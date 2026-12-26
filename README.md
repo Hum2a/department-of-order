@@ -2,7 +2,7 @@
 
 **The Vacant Chair** is a playable Windows x64 first shift set in the Archive Quarter of Veyr. Walk from the tram stop to the Ministry of Civic Continuity, take Venn's vacant desk, rule on eight files and see what your signature bought the city.
 
-This branch is an internal Day One checkpoint. The campaign, promotion ladder, two additional districts and release work remain gated by [D44](docs/VERIFICATION.md). No public build is provided.
+This branch is the internal [Counterfoil 0.1.1 checkpoint](docs/COUNTERFOIL.md). The player builds to Builds/Counterfoil. The campaign, promotion ladder, two additional districts and release work remain gated by [D44](docs/VERIFICATION.md). No public build is provided.
 
 ## Play locally
 
