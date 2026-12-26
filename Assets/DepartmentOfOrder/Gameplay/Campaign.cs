@@ -91,6 +91,7 @@ namespace Veyr
             {
                 var tomorrow=Office.Advance(book,state,new StartShift(state.Day+1)).State;
                 string change=tomorrow.Grade>state.Grade?"Promotion":tomorrow.Grade<state.Grade?"Demotion":"Posting";
+                if(tomorrow.Credits>0&&state.Commend.Length==state.Day&&state.Commend[state.Day-1]>'0')change="Commended.    "+change;
                 string gossip=state.Day==1?(state.Trust>=48?"Malk has left you a spare key.":"Malk has begun clearing the desk."):Today.update;
                 news=gossip+"\n"+change+"    /    "+tomorrow.Rank+"    /    "+tomorrow.Credits+" Cr    /    "+book.At(tomorrow.Day).title;
             }

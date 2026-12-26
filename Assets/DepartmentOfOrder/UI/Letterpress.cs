@@ -11,17 +11,34 @@ namespace Veyr
         readonly List<Graphic> pool=new List<Graphic>();
         readonly List<Rect> hits=new List<Rect>();
         int active;
-        RectTransform root;
+        RectTransform root,page;
+        float jolt;
+        public void Shake(float strength)=>jolt=Mathf.Max(jolt,strength);
+        // Turn one part of a group about a shared centre, both given in page coordinates.
+        public static void Turn(RectTransform r,Vector2 pivot,float degrees,float own)
+        {
+            if(degrees==0){if(own!=0)r.localRotation=Quaternion.Euler(0,0,own);return;}
+            var centre=new Vector2(pivot.x-640,360-pivot.y);
+            var spin=Quaternion.Euler(0,0,degrees);
+            r.anchoredPosition=centre+(Vector2)(spin*(r.anchoredPosition-centre));
+            r.localRotation=spin*Quaternion.Euler(0,0,own);
+        }
         Font font;
         public float size=1;
         public bool contrast;
         RectTransform ink, stamp;
         float filedAt;
         bool staticStamp;
-        public void Seal(int serial,float time,bool calm)
+        public void Seal(int serial,float time,bool calm,string word="FILED")
         {
+            if(!calm)
+                for(int i=0;i<9;i++)
+                {
+                    float d=5+i*5%9;
+                    Box(842+i*29,(i%2==0?52:103)+i*7%9,d,d*.7f,Red);
+                }
             ink=Box(850,61,241,43,Red);
-            stamp=Type($"FILED    /    {serial:000}",850,61,241,43,21,Cream,true,true);
+            stamp=Type($"{word}    /    {serial:000}",850,61,241,43,21,Cream,true,true);
             filedAt=time;
             staticStamp=calm;
             Impress();
@@ -29,12 +46,19 @@ namespace Veyr
         void Impress()
         {
             float t=staticStamp?1:Mathf.Clamp01((Time.unscaledTime-filedAt)*6);
-            float compression=1+.26f*Mathf.Pow(1-t,4)-.07f*Mathf.Sin(t*Mathf.PI*2)*(1-t);
+            float compression=1+1.5f*Mathf.Pow(1-t,3)-.09f*Mathf.Sin(t*Mathf.PI*2)*(1-t);
             stamp.localScale=ink.localScale=Vector3.one*compression;
             stamp.localRotation=ink.localRotation=Quaternion.Euler(0,0,-3-7*(1-t));
         }
         void Update()
         {
+            if(jolt>0)
+            {
+                jolt=Mathf.Max(0,jolt-Time.unscaledDeltaTime*(24+jolt*6));
+                float t=Time.unscaledTime;
+                page.anchoredPosition=new Vector2(Mathf.Sin(t*83),Mathf.Sin(t*101+1))*jolt;
+                page.localRotation=Quaternion.Euler(0,0,Mathf.Sin(t*67)*jolt*.05f);
+            }
             if(stamp&&!staticStamp)
             {
                 Impress();
@@ -47,6 +71,8 @@ namespace Veyr
             var scaler=gameObject.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new Vector2(1280,720);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
             root=(RectTransform)transform;
+            page=(RectTransform)new GameObject("Page",typeof(RectTransform)).transform;
+            page.SetParent(root,false);page.sizeDelta=Vector2.zero;
             font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Hang();
         }
@@ -66,6 +92,7 @@ namespace Veyr
             veil.transform.SetParent(layer.transform,false);veil.raycastTarget=false;
             veil.rectTransform.sizeDelta=new Vector2(3680,1840);Veil=0;
         }
+        public void Zone(float x,float y,float w,float h)=>hits.Add(new Rect(x,y,w,h));
         public int Count=>hits.Count;
         public int Hit(Vector2 pos)
         {
@@ -88,7 +115,7 @@ namespace Veyr
             }
             if(!graphic)
             {
-                var go=new GameObject(typeof(T).Name,typeof(RectTransform));go.transform.SetParent(root,false);
+                var go=new GameObject(typeof(T).Name,typeof(RectTransform));go.transform.SetParent(page,false);
                 graphic=go.AddComponent<T>();pool.Insert(active,graphic);
             }
             active++;

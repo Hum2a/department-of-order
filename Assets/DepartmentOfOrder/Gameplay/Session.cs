@@ -18,6 +18,7 @@ namespace Veyr
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
+            public int tube;    // 0 standard, 1 relaxed, 2 off.
             public Key[] keys;
         }
         // Assigned by the generator. The picture telephone reuses the same tailored cast.
@@ -25,7 +26,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -66,7 +67,7 @@ namespace Veyr
                 : Path.Combine(Application.persistentDataPath,"Briefing");
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();
+            book=Records.Open();tubes=Records.OpenTubes(book);
             SelectSlot(1);
             state=new Shift(391);
             try{ if(File.Exists(settings)) JsonUtility.FromJsonOverwrite(File.ReadAllText(settings),prefs); }
@@ -75,7 +76,7 @@ namespace Veyr
             prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
             if(prefs.swap){prefs.use=1;prefs.swap=false;}
-            prefs.use=Mathf.Clamp(prefs.use,0,2);
+            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
             ValidateBindings();SetupInput();
             walker=new GameObject("Clerk",typeof(CharacterController)).GetComponent<CharacterController>();
             walker.height=1.83f;walker.radius=.31f;walker.center=new Vector3(0,.92f,0);
@@ -252,6 +253,7 @@ namespace Veyr
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
+            Recoil();
             if(testing&&!keyTest) return;
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
             if(mode==Mode.Bindings&&listening>=0){Capture(k,g);return;}
@@ -285,6 +287,15 @@ namespace Veyr
             bool left=down(Key.LeftArrow)||down(prefs.keys[2])||(g!=null&&g.dpad.left.wasPressedThisFrame);
             bool right=down(Key.RightArrow)||down(prefs.keys[3])||(g!=null&&g.dpad.right.wasPressedThisFrame);
             if(mode==Mode.Title&&focus==0&&(left||right)){seedChoice=(seedChoice+(right?1:seeds.Length-1))%seeds.Length;Draw();return;}
+            if(mode==Mode.Rush&&rushPhase==1)
+            {
+                RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));
+                if(rushPhase!=1)return;
+                if(left)RushSort(0);else if(dn)RushSort(1);else if(right)RushSort(2);
+                else if(mouse!=null&&mouse.leftButton.wasPressedThisFrame)
+                {int tray=ui.Hit(mouse.position.ReadValue());if(tray>=0)RushSort(tray);}
+                return;
+            }
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
@@ -296,6 +307,30 @@ namespace Veyr
             if(up||dn) Select(focus+(dn?1:-1));
             if(ok)Choose();
         }
+        // Filing has weight. The desk, the page and the eye all take the blow.
+        float recoil;
+        Shift ledgerBefore;
+        void Jolt(float strength){if(!prefs.calm){ui.Shake(strength);recoil=Mathf.Max(recoil,strength*.09f);}}
+        void Recoil()
+        {
+            if(recoil>0)
+            {
+                recoil=prefs.calm?0:Mathf.Max(0,recoil-Time.unscaledDeltaTime*(1.2f+recoil*5));
+                eye.transform.localRotation=Quaternion.Euler(pitch+recoil*1.7f,0,Mathf.Sin(Time.unscaledTime*39)*recoil*.5f);
+                if(mode!=Mode.Walk)eye.fieldOfView=prefs.fov-recoil*2.4f;
+            }
+            // Balances run up or down to the new figure after the seal lands.
+            if(mode==Mode.Stamp&&ledgerBefore!=null)
+            {
+                if(Time.unscaledTime-stampTime>.75f)ledgerBefore=null;
+                Draw();
+            }
+        }
+        int Rolled(int from,int to)
+        {
+            float u=Mathf.Clamp01((Time.unscaledTime-stampTime-.12f)/.55f);
+            return Mathf.RoundToInt(Mathf.Lerp(from,to,1-(1-u)*(1-u)));
+        }
         void Select(int i)
         {
             if(ui.Count==0)return;
@@ -303,7 +338,7 @@ namespace Veyr
         }
         void OnApplicationFocus(bool hasFocus)
         {
-            if(!hasFocus && !testing && !busy && mode==Mode.Walk) Back();
+            if(!hasFocus && !testing && !busy && (mode==Mode.Walk||(mode==Mode.Rush&&rushPhase==1))) Back();
         }
     }
 }

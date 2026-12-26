@@ -208,6 +208,7 @@ namespace Veyr
                     foreach(var sheet in quarter.folders)if(sheet.activeSelf)inTray++;
                     Require(inTray==state.Quota-state.Cases,"Folio count");
                     Press();yield return null;
+                    if(mode==Mode.Rush)yield return RushRun(complete||day%2==0);
                 }
                 Require(mode==Mode.Review && state.Tape==tape.Substring(0,state.Position),"Appraisal");
                 var read=Records.Load(book,file,out string issue);
@@ -362,6 +363,7 @@ namespace Veyr
                         Debug.Log("DOO CONTINUE "+state.Tape);
                     }
                     else Press();
+                    if(mode==Mode.Rush)yield return RushRun(n!=1);
                     yield return null;
                 }
                 Require(mode==Mode.Review && state.Signed && state.Tape==tape,"Review mismatch");

@@ -149,6 +149,10 @@ namespace Veyr
         public int Tension { get; } = 34;
         public int Trust { get; } = 40;
         public string Tape { get; } = "";
+        // One digit per finished tube delivery. Empty when the player has never sorted one.
+        public string Commend { get; private set; } = "";
+        int Cited(int day)=>day<=Commend.Length?Commend[day-1]-'0':0;
+        internal Shift Cite(string record){var s=(Shift)MemberwiseClone();s.Commend=record;return s;}
         public int Position => Tape.Length;
         public int Cases { get; }
         public bool Signed { get; }
@@ -181,7 +185,8 @@ namespace Veyr
             if(prev.Stability<32 || prev.Tension>77)Grade=Math.Max(0,Grade-1);
             else if(Day>=7 && Grade>=1 && prev.Standing>=48 && prev.Loyalty+prev.Trust>=91)Grade=2;
             else if(Day>=3 && prev.Loyalty+prev.Trust+prev.Stability>=112)Grade=Math.Max(1,Grade);
-            Credits=Math.Min(Legacy?22:14,prev.Credits+(Legacy?5:1)+Grade+Variant(501+Day)%3);
+            Credits=Math.Min(Legacy?22:14,prev.Credits+(Legacy?5:1)+Grade+Variant(501+Day)%3+(Legacy?0:prev.Cited(prev.Day)));
+            Commend=prev.Commend;
             int Carry(int v,int target)=>Clamp((v*9+target)/10);
             Stability=Carry(prev.Stability,50)-3;Loyalty=Carry(prev.Loyalty,45)-4;
             Services=Carry(prev.Services,50)-4;Tension=Carry(prev.Tension,45)+3;Trust=Carry(prev.Trust,50)-3;
@@ -191,7 +196,7 @@ namespace Veyr
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
-            Tape = prev.Tape + pick;
+            Tape = prev.Tape + pick;Commend=prev.Commend;
             Cases = prev.Cases + (c.IsCase ? 1 : 0);
             Signed = c.Report;
             int Favor(int v,int p)=>Clamp(v+(o.patron==0?0:o.patron==p?4:-1));
@@ -260,18 +265,28 @@ namespace Veyr
             return new Receipt(new Shift(s,c,n),o.reply+note,$"{s.Day}/{c.id}/{n}");
         }
 
-        public static Shift Replay(Book b, int seed, string tape,bool legacy=false)
+        // The tube pays out overnight, so a grade never changes the shift that earned it.
+        public static Receipt Award(Shift s,int grade)
+        {
+            if(s.Legacy||s.Signed||s.Local==0||grade<0||grade>2||s.Commend.Length>=s.Day)return new Receipt(s,"No delivery outstanding.");
+            return new Receipt(s.Cite(s.Commend.PadRight(s.Day-1,'0')+grade),"",$"{s.Day}/tube/{grade}");
+        }
+
+        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="")
         {
             if (tape == null || tape.Length > b.cards.Length) throw new FormatException("Invalid ledger length");
+            commend??="";
+            if(commend.Any(c=>c<'0'||c>'2')||(legacy&&commend.Length>0))throw new FormatException("Invalid tube record");
             var s = new Shift(seed,legacy);
             foreach (char pick in tape)
             {
-                if(s.Signed)s=Advance(b,s,new StartShift(s.Day+1)).State;
+                if(s.Signed)s=Advance(b,s.Cite(commend.Substring(0,Math.Min(commend.Length,s.Day))),new StartShift(s.Day+1)).State;
                 var r = File(b,s,new FileDecision(b.cards[s.Position].id,pick-'0'));
                 if (!r.Accepted) throw new FormatException(r.Message);
                 s = r.State;
             }
-            return s;
+            if(commend.Length>s.Day||(commend.Length==s.Day&&s.Local==0))throw new FormatException("Tube record is ahead of the shift");
+            return commend.Length>0?s.Cite(commend):s;
         }
     }
 }

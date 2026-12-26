@@ -76,7 +76,7 @@ namespace Veyr
             float gain=music*(paused?.16f:1);
             float speed=ending==1?1.12f:ending==3?.91f:ending==4?.77f:ending==2?1.03f:1;
             score.pitch=glass.pitch=Mathf.MoveTowards(score.pitch,speed,dt*.21f);
-            score.volume=Mathf.MoveTowards(score.volume,gain*(lift?.48f:.77f),dt);
+            score.volume=Mathf.MoveTowards(score.volume,gain*(rush>0?.2f:lift?.48f:.77f),dt);
             glass.volume=Mathf.MoveTowards(glass.volume,gain*Mathf.Clamp01(.27f+heat*.008f+chapter*.02f),dt);
             station.volume=street&&!paused?ambience*.5f:0;
             if(street&&!paused && (signal-=dt)<=0)

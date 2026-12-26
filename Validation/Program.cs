@@ -132,6 +132,62 @@ foreach(var c in book.cards)
 Require(reached.Count==totalChoices);
 Console.WriteLine("PASS 4096 campaigns");
 
+// The mid-shift post. A perfect hand always earns two, a wrong hand never does, and the
+// bonus survives replay without touching the shift that earned it.
+var tubes=JsonSerializer.Deserialize<TubeBook>(File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Tubes.json"),new JsonSerializerOptions{IncludeFields=true});
+tubes.Validate(book.DayCount);
+int deliveries=0,ordered=0,forms=0;var tally=new int[3,3];
+for(int day=0;day<10;day++)for(int seed=0;seed<60;seed++)foreach(bool relaxed in new[]{false,true})for(int hand=0;hand<3;hand++)
+{
+    var r=new Rush(tubes.days[day],seed*31+day,relaxed);var luck=new Random(seed);float wait=0;
+    while(!r.Over)
+    {
+        r.Tick(.05f);wait+=.05f;
+        if(r.Over||wait<(hand==1?1.5f:.95f)||r.Queue.Count==0||hand==2)continue;
+        wait=0;var f=r.Queue[0];int tray=r.Tray(f);
+        forms++;if(tray!=f.Seal)ordered++;
+        if(hand==0)Require(r.Sort(tray));else r.Sort(luck.Next(3));
+    }
+    Require(r.Orders==3&&r.Queue.Count<=Rush.Capacity&&!r.Sort(0));
+    tally[hand,r.Grade]++;deliveries++;
+}
+Require(tally[0,2]==1200&&tally[1,2]==0&&tally[2,0]==1200);
+Console.WriteLine($"PASS {deliveries} tube deliveries, {ordered} of {forms} forms moved by an order. Careful {tally[0,2]} commended. Random {tally[1,0]} noted, {tally[1,1]} accepted");
+int richer=0;
+foreach(int seed in new[]{391,1607,4871,9031})
+{
+    Shift plain=new Shift(seed),cited=new Shift(seed);
+    var pick=new Random(seed);
+    while(plain.Outcome==Ending.Pending)
+    {
+        if(plain.Signed)
+        {
+            var day=new StartShift(plain.Day+1);
+            plain=Office.Advance(book,plain,day).State;cited=Office.Advance(book,cited,day).State;
+            Require(!Office.Award(cited,2).Accepted);
+        }
+        var c=book.cards[plain.Position];
+        var legal=Enumerable.Range(0,c.options.Length).Where(i=>Office.File(book,plain,new FileDecision(c.id,i)).Accepted).ToArray();
+        int n=legal[pick.Next(legal.Length)];
+        plain=Office.File(book,plain,new FileDecision(c.id,n)).State;
+        var richerFile=Office.File(book,cited,new FileDecision(c.id,n));
+        Require(richerFile.Accepted);cited=richerFile.State;
+        if(!cited.Signed&&cited.Cases==2&&cited.Commend.Length<cited.Day)
+        {
+            int cash=cited.Credits;
+            var award=Office.Award(cited,cited.Day%3);
+            Require(award.Accepted&&award.State.Credits==cash&&!Office.Award(award.State,1).Accepted);
+            cited=award.State;
+        }
+        Require(cited.Credits>=plain.Credits&&cited.Outcome==plain.Outcome&&cited.Grade==plain.Grade);
+        if(cited.Credits>plain.Credits)richer++;
+        var back=Office.Replay(book,seed,cited.Tape,false,cited.Commend);
+        Require(back.Credits==cited.Credits&&back.Commend==cited.Commend);
+    }
+}
+Require(richer>0);
+Console.WriteLine($"PASS tube bonus replay, {richer} richer checkpoints, no ending changed");
+
 // Probe repeatable habits separately from the random sample. These are gameplay
 // diagnostics, never a duration estimate or an expected outcome distribution.
 foreach(string tactic in new[]{"First","Last","Cash","Loyalty","Services","Trust","Rebate","Civic","Chair"})

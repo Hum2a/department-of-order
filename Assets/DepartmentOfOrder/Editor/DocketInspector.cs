@@ -100,6 +100,12 @@ namespace DepartmentOfOrder.Editor
             }
             for(int d=1;d<=b.DayCount;d++)cues.Add("visit."+d);
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))if(ending!=Ending.Pending)cues.Add("end."+ending);
+            var tubes=Records.OpenTubes(b);
+            for(int d=0;d<tubes.days.Length;d++)
+            {
+                Add($"tube.{d+1}.title",tubes.days[d].title);
+                for(int i=0;i<3;i++)Add($"tube.{d+1}.order.{i+1}",tubes.days[d].orders[i].text);
+            }
             var scenes=new HashSet<string>(Session.SceneCues());
             foreach(var line in Switchboard.Load().lines)scenes.Remove(line.id);
             if(scenes.Count>0)throw new FormatException("Missing scene line "+string.Join(", ",scenes));

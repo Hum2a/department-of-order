@@ -31,6 +31,7 @@ namespace Veyr
         {
             for(int i=1;i<=4;i++)yield return "scene.intro."+i;
             for(int d=2;d<=10;d++)yield return "scene.day."+d;
+            foreach(var note in new[]{"start","jam","streak","0","1","2"})yield return "rush."+note;
             foreach(var street in new[]{District.Blackout,District.Jubilee,District.NightLine})yield return "scene.dusk."+street;
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))
                 if(ending!=Ending.Pending)for(int i=1;i<=3;i++)yield return $"scene.{ending}.{i}";

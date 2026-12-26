@@ -52,7 +52,7 @@ namespace Veyr
                 case "desk":
                     if(state.Signed)Show(Mode.Review);
                     else if(state.Position==1)Note("Badge locked","Introduce yourself to Irena Vale at the supervisor's booth.");
-                    else Show(Mode.Card);
+                    else NextFile();
                     break;
                 case "oren":Note("Oren Malk",state.Flag(book,"copy")==1?"Malk clears a space on his shelf. \"For our joint memoirs. The first volume will be a list of corrections.\"":state.Flag(book,"copy")==0?"\"Enjoy the window. Venn said the drafts were murder on the neck.\"":target.note);break;
                 case "source":
@@ -123,6 +123,7 @@ namespace Veyr
                 case 12:prefs.hideHints=!prefs.hideHints;break;
                 case 13:RestoreLayout(!prefs.leftHand);break;
                 case 14:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
+                case 15:prefs.tube=(prefs.tube+d+3)%3;break;
                 default:Back();return;
             }
             Apply();Draw();
@@ -163,17 +164,18 @@ namespace Veyr
                     if(focus==Current.options.Length){Show(Mode.Walk);break;}
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
                     if(!r.Accepted){notice=r.Message;Draw();break;}
-                    lastForecast=state.Preview(Current,focus);
+                    lastForecast=state.Preview(Current,focus);ledgerBefore=prefs.calm?null:state;
                     state=r.State;lastEvent=r.Id;reply=r.Message;
-                    Persist(r.Id);audioBus.Key(true);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
+                    Persist(r.Id);audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
                     quarter.Apply(state,prefs.calm,book);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
                     else if(FirstBrief&&state.Day>1&&focus==1)StartCoroutine(Travel(4));
                     else if(FirstBrief || focus==1)Show(Mode.Walk);
-                    else Show(Mode.Card);
+                    else NextFile();
                     break;
+                case Mode.Rush:ChooseRush();break;
                 case Mode.Note:Show(Mode.Walk);break;
                 case Mode.Review:
                     if(Outside && focus==0){if(state.Day==book.DayCount)Show(Mode.Credits);else NextMorning();}
@@ -232,7 +234,8 @@ namespace Veyr
             void Choices(float x,float y,float w,float h,params string[] labels)
             {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
             string header=$"DAY   {state.Day:00}      /      {state.Clock}      /      {state.Rank.ToUpperInvariant()}       +       {state.Cases}  OF  {state.Quota}   FILED";
-            string scores=$"Cr   {state.Credits}       Order   {state.Stability}       Loyalty   {state.Loyalty}       Services   {state.Services}       Heat   {state.Tension}       Trust   {state.Trust}";
+            var was=mode==Mode.Stamp&&ledgerBefore!=null?ledgerBefore:state;
+            string scores=$"Cr   {Rolled(was.Credits,state.Credits)}       Order   {Rolled(was.Stability,state.Stability)}       Loyalty   {Rolled(was.Loyalty,state.Loyalty)}       Services   {Rolled(was.Services,state.Services)}       Heat   {Rolled(was.Tension,state.Tension)}       Trust   {Rolled(was.Trust,state.Trust)}";
             string controls=pad?"D-pad   Select       A   Confirm       B   Back":"Arrows   Select       Enter   Confirm       Esc   Back";
             switch(mode)
             {
@@ -259,19 +262,21 @@ namespace Veyr
                     if(!prefs.hideHints){ui.Box(161,654,958,42,Base);ui.Type(guide,165,654,950,42,17,Cream,false,true);}
                     break;
                 case Mode.Scene:DrawScene();break;
+                case Mode.Rush:DrawRush();break;
                 case Mode.Dossier:Dossier();break;
                 case Mode.Bindings:BindingPage();break;
                 case Mode.Options:
                     ui.Box(227,17,826,686,Base);ui.Type("PREFERENCES   /   LEFT   +   RIGHT",262,35,759,48,23,Gold,true);
                     string Yes(bool v)=>v?"On":"Off";
-                    Choices(262,84,757,31,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
+                    Choices(262,82,757,29,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
                         "Sensitivity      /      "+prefs.sense.ToString("0.00"),"Text size      /      "+prefs.scale.ToString("P0"),
                         "Effects      /      "+prefs.fx.ToString("P0"),"Atmosphere      /      "+prefs.room.ToString("P0"),
                         "Reduced motion      /      "+Yes(prefs.calm),"High contrast      /      "+Yes(prefs.contrast),
                         "Keyboard bindings      /      Use    "+KeyLabel(UseIndex),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
                         "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
                         "Walking guide      /      "+Yes(!prefs.hideHints),"Switch to "+(prefs.leftHand?"WASD":"IJKL")+" defaults",
-                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Bridge?"":"     /     Built-in voices"),"Save and return");
+                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Bridge?"":"     /     Built-in voices"),
+                        "Tube rush      /      "+(prefs.tube==0?"Standard":prefs.tube==1?"Relaxed    60 seconds, slower post":"Off"),"Save and return");
                     break;
                 case Mode.Confirm:
                     ui.Paper("PERSONNEL     /     REPLACEMENT","Replace the active ledger?","A new shift replaces the current checkpoint. Your preferences will be kept.");
@@ -332,7 +337,8 @@ namespace Veyr
                         fresh?entry.news:state.Decision(book,page).label+"\n"+state.Decision(book,page).reply,85);
                     if(!fresh)
                     {
-                        var prior=Office.Replay(book,state.Seed,state.Tape.Substring(0,page),state.Legacy);
+                        var prior=Office.Replay(book,state.Seed,state.Tape.Substring(0,page),state.Legacy,
+                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))));
                         if(prior.Signed)prior=Office.Advance(book,prior,new StartShift(day)).State;
                         int pick=state.Tape[page]-'0';
                         int credits=Office.File(book,prior,new FileDecision(book.cards[page].id,pick)).State.Credits;
