@@ -7,12 +7,16 @@ namespace Veyr
 {
     public sealed partial class Session
     {
+        readonly int[] seeds={391,1607,4871,9031};
+        int seedChoice;
+        bool fromBackup;
         void SelectSlot(int n)
         {
             slot=n;
             string dir=Path.GetDirectoryName(settings);
             file=Path.Combine(dir,"campaign-"+slot+".json");
             saved=Records.Load(book,file,out notice);
+            fromBackup=saved!=null&&notice!="";
             if(n!=1 || saved!=null || File.Exists(file)||File.Exists(file+".bak"))return;
             // The first slot offers read-only import. Never write to the original ledger.
             saved=Records.Load(book,Path.Combine(dir,"ledger.json"),out notice);
@@ -27,6 +31,28 @@ namespace Veyr
             Ending.Collapse=>"The unlit office",
             _=>state.Street==District.Blackout?"Under investigation":state.Street==District.Jubilee?"Shortlisted by Sable":"A seat on Transit"
         };
+        string CityWire(int day)
+        {
+            if(day==1)return book.At(day).rumour;
+            string grant=(state.Variant(501+day)%3) switch {
+                2=>"Unclaimed wages add 2 Cr.",
+                1=>"A licence refund adds 1 Cr.",
+                _=>"No supplementary grant."
+            };
+            return grant+"  "+book.At(day).rumour;
+        }
+
+        string Evening()
+        {
+            if(state.Day==1)return Result();
+            string line=state.Street switch {
+                District.Blackout=>state.Services<36?"The grid order came back without a current.":state.Stability<36?"The ministries cannot agree who owns the switch.":"The square is louder than the evening bell. The shutters come down.",
+                District.Jubilee=>"The cabinet rates loyalty above the service returns. The flags go up before the accounts are dry.",
+                _=>"Works has enough current to keep the tram running through dinner."
+            };
+            return line+"  "+state.Decision(book,state.Position-2).echo;
+        }
+
         string Closing()
         {
             switch(state.Outcome)
@@ -37,7 +63,7 @@ namespace Veyr
                     "Sable reads out your loyalty return. The signatures on your motion quietly become signatures on your transfer. By the time you reach the grille your badge is already warm.":
                     "Ceremony paid for your ascent. Too few witnesses are prepared to sign for it. Sable thanks you for acting on his behalf. Malk has been told to keep your cup.";
                 case Ending.Collapse:return (state.Services<29?"The grid has no current left. ":state.Stability<35?"The cabinet has lost its quorum. ":"The square can drown out the bells. ")+"The lift stops between floors. For the first time the Ministry cannot tell you which way is up. Somewhere below, Nima is selling hot water for signatures.";
-                default:return Result();
+                default:return Evening();
             }
         }
 

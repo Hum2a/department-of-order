@@ -22,7 +22,7 @@ namespace DepartmentOfOrder.Editor
         [MenuItem("Veyr/Build Windows")]
         public static void BuildWindows()
         {
-            Veyr.Records.Open();
+            DocketInspector.Check();
             var paths=System.Array.ConvertAll(EditorBuildSettings.scenes,s=>s.path);
             if(paths.Length!=7) throw new Exception("Generate the districts first");
             Export(paths,"Campaign");

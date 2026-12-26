@@ -19,19 +19,19 @@ namespace Veyr
             public string tape, rank, last;
         }
 
-        public static void Write(string path, string text)
+        public static void Write(string path, string text, bool retainBackup=false)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string tmp = path + ".tmp";
             File.WriteAllText(tmp, text);
-            if (File.Exists(path)) File.Replace(tmp,path,path+".bak");
+            if (File.Exists(path)) File.Replace(tmp,path,retainBackup?null:path+".bak");
             else File.Move(tmp,path);
         }
 
-        public static void Save(string path, Shift s, string id)
+        public static void Save(string path, Shift s, string id, bool retainBackup=false)
         {
             Write(path,JsonUtility.ToJson(new Record
-                {version=2,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id}));
+                {version=2,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id}),retainBackup);
         }
 
         static Shift Read(Book b,string path)
@@ -50,7 +50,7 @@ namespace Veyr
         public static Shift Load(Book b,string path,out string notice)
         {
             notice = "";
-            if (!File.Exists(path) && !File.Exists(path+".bak")) return null;
+            if (!File.Exists(path) && !File.Exists(path+".bak") && !File.Exists(path+".tmp")) return null;
             try { return Read(b,path); }
             catch (Exception)
             {
@@ -62,8 +62,17 @@ namespace Veyr
                 }
                 catch (Exception)
                 {
-                    notice = "Unreadable ledger and backup. Start a new shift to replace.";
-                    return null;
+                    try
+                    {
+                        var pending=Read(b,path+".tmp");
+                        notice="An interrupted save was recovered.";
+                        return pending;
+                    }
+                    catch(Exception)
+                    {
+                        notice="Unreadable ledger and backup. Start a new shift to replace.";
+                        return null;
+                    }
                 }
             }
         }

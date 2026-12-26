@@ -116,7 +116,17 @@ namespace Veyr
             {
                 int day=state.Day;
                 Require(area==Today.area && state.Local==0,"Wake in correct district");
-                if(day==2||day==3)yield return Shot("10-"+DistrictName,150);
+                if(day==2||day==3)
+                {
+                    yield return Shot("10-"+DistrictName,150);
+                    // Check the contact, walking lanes and an off-axis street view.
+                    var origin=walker.transform.position;
+                    Position(new Vector3(-1.07f,.07f,-9.35f),-60,0);FindTarget();
+                    Require(target!=null&&target.id=="source","Ward contact");
+                    yield return Shot("10-contact-"+day);
+                    Use();Require(mode==Mode.Note,"Resident note");Back();
+                    Position(origin,0,-9);
+                }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
                 yield return Route(-1.62f,"check",-64);Use();
                 if(day==2)yield return Shot("11-calendar");
@@ -131,7 +141,13 @@ namespace Veyr
                 while(!state.Signed)
                 {
                     Require(mode==Mode.Card,"Card for "+state.Position);
-                    if(day==7&&state.Local==1)yield return Shot("13-rank");
+                    if(day==7&&state.Local==1)
+                    {
+                        float former=prefs.scale;
+                        prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();
+                        yield return Shot("13-rank");
+                        prefs.scale=former;prefs.contrast=false;Apply();Draw();
+                    }
                     if(day==5&&state.Local==3)
                     {
                         returnTo=mode;page=state.Position-1;Show(Mode.Journal);
@@ -247,10 +263,14 @@ namespace Veyr
             var recovered=Records.Load(book,file,out string warning);
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
-            yield return CampaignRun("0020112110200020110100010101201111120110101111011100101020100011102011110001",Ending.Ascension,true);
+            const string rise="0020112110200020110100010101201111120110101111011100101020100011102011110001";
+            const string fall="1021011021010120111002011000200021010001111000210000111110001002100110111000";
+            if(Screen.height<900)yield return CampaignRun(fall,Ending.Collapse,true);
+            else yield return CampaignRun(rise,Ending.Ascension,true);
             yield return CampaignRun("0020112000110110100012110010210000000111001101011101101111001101100001000211",Ending.Betrayal,false);
             yield return CampaignRun("0121102011221110101110011111110101111012102000200111010121000111010101101220",Ending.Consolidation,false);
-            yield return CampaignRun("1021011021010120111002011000200021010001111000210000111110001002100110111000",Ending.Collapse,false);
+            if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
+            else yield return CampaignRun(fall,Ending.Collapse,false);
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }

@@ -57,7 +57,7 @@ namespace Veyr
                     break;
                 case "ticker":
                     if(state.Signed)Show(Mode.Review);
-                    else Note(Today.title,Today.news+"\n"+Today.source+"    /    "+Today.rumour);
+                    else Note(Today.title,Today.news+"\n"+Today.source+"    /    "+CityWire(state.Day));
                     break;
                 default:Note(target.label,target.note);break;
             }
@@ -80,14 +80,14 @@ namespace Veyr
         void Begin(bool resume)
         {
             notice="";
-            state=resume?saved:new Shift(testing?391:UnityEngine.Random.Range(100,999999));
+            state=resume?saved:new Shift(seeds[seedChoice]);
             if(!resume)Persist("start");
             else if(!File.Exists(file))Persist(state.Position==0?"start":state.Local==0?$"{state.Day}/opening":$"{state.Day}/{book.cards[state.Position-1].id}/{state.Tape[state.Position-1]}");
             StartCoroutine(Travel(state.Signed||state.Local==0?Today.area:state.Local==1?2:4,state.Signed));
         }
         void Persist(string eventId)
         {
-            try{Records.Save(file,state,eventId);saved=state;}
+            try{Records.Save(file,state,eventId,fromBackup);saved=state;fromBackup=false;}
             catch(Exception){notice="Could not save. Check local disk space and permissions.";}
         }
         void SavePrefs()
@@ -155,7 +155,7 @@ namespace Veyr
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
                     if(!r.Accepted){notice=r.Message;Draw();break;}
                     state=r.State;lastEvent=r.Id;reply=r.Message;
-                    Persist(r.Id);audioBus.Key(true);audioBus.heat=state.Tension;
+                    Persist(r.Id);audioBus.Key(true);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
                     quarter.Apply(state,prefs.calm);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);break;
                 case Mode.Stamp:
@@ -180,7 +180,7 @@ namespace Veyr
         string Goal()
         {
             if(area==3) return destination==4?"07    /    Open onto Records":"G    /    Return to the lobby";
-            if(state.Signed) return Outside?"Read the bulletin to close the shift":
+            if(state.Signed) return Outside?"Read the bulletin or open the journal":
                 area==4?"Leave by the lift behind you":"Follow EXIT to the square";
             if(Outside)return state.Day==1?"Enter the Ministry across the square":DistrictName+"    /    Enter the Ministry";
             if(state.Local==0)return "Check in at counter 01 on the left";
@@ -228,7 +228,7 @@ namespace Veyr
                     ui.Logo(54,63,49);ui.Type("V E Y R      /      M C C      0 4",130,66,333,43,16,Gold,true);
                     ui.Type("Department\nof Order",50,135,425,171,71,Cream,true);
                     ui.Type("TEN   SHIFTS     /     VEYR",55,322,386,29,18,Gold,true);
-                    Choices(54,368,385,46,"New campaign",saved==null?"Continue   /   No file":"Continue   /   Day "+saved.Day+"   "+saved.Clock,"Settings","Switch ledger      /      "+slot+" of 3","Quit");
+                    Choices(54,368,385,46,"New campaign    <  "+seeds[seedChoice]+"  >",saved==null?"Continue   /   No file":"Continue   /   Day "+saved.Day+"   "+saved.Clock,"Settings","Switch ledger      /      "+slot+" of 3","Quit");
                     ui.Type("ARCHIVE QUARTER     /     v"+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
                     break;
                 case Mode.Walk:
@@ -296,7 +296,7 @@ namespace Veyr
                     var entry=book.At(day);
                     ui.Paper($"LEDGER   /   DAY {day:00}    /    {entry.title}    /    {state.Seed}",state.Position==0?"No entries":book.cards[page].title,
                         state.Position==0?Goal():state.Decision(book,page).label+"\n"+state.Decision(book,page).reply);
-                    ui.Type(entry.source+"    /    "+entry.rumour,186,328,901,64,20,Teal);
+                    ui.Type(entry.source+"    /    "+CityWire(day),186,328,901,64,20,Teal);
                     Choices(186,398,902,43,"Previous entry","Next entry","Close ledger");
                     if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,545,902,43);
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;

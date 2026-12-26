@@ -142,6 +142,7 @@ namespace Veyr
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
             quarter.Apply(state,prefs.calm);
+            audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3) audioBus.Ding();
             Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
@@ -218,6 +219,7 @@ namespace Veyr
             bool dn=down(prefs.leftHand?Key.K:Key.S)||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
             bool left=down(Key.LeftArrow)||down(prefs.leftHand?Key.J:Key.A)||(g!=null&&g.dpad.left.wasPressedThisFrame);
             bool right=down(Key.RightArrow)||down(prefs.leftHand?Key.L:Key.D)||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            if(mode==Mode.Title&&focus==0&&(left||right)){seedChoice=(seedChoice+(right?1:seeds.Length-1))%seeds.Length;Draw();return;}
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))

@@ -47,6 +47,36 @@ namespace Veyr.Tests
             Assert.AreEqual(outcome,s.Outcome);
             Assert.AreEqual(10,s.Day);
         }
+        [Test] public void RecoverySurvivesAnotherFailure()
+        {
+            string p=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+            try
+            {
+                var b=Records.Open();
+                var one=Office.Replay(b,391,"0");
+                Records.Save(p,one,"1/arrival/0");
+                File.Move(p,p+".tmp");
+                Assert.AreEqual("0",Records.Load(b,p,out var note).Tape);
+                Assert.IsNotEmpty(note);
+                File.Move(p+".tmp",p+".bak");
+                File.WriteAllText(p,"incomplete");
+                Records.Save(p,Office.Replay(b,391,"01"),"1/brief/1",true);
+                Assert.AreEqual("01",Records.Load(b,p,out _).Tape);
+                File.WriteAllText(p,"incomplete");
+                Assert.AreEqual("0",Records.Load(b,p,out _).Tape);
+            }
+            finally{File.Delete(p);File.Delete(p+".bak");File.Delete(p+".tmp");}
+        }
+
+        [Test] public void RejectBadLinksAndCosts()
+        {
+            var b=Records.Open();
+            b.cards[1].link="missing";
+            Assert.Throws<FormatException>(()=>b.Validate());
+            b.cards[1].link="arrival";
+            foreach(var o in b.cards[1].options)o.cost=1;
+            Assert.Throws<FormatException>(()=>b.Validate());
+        }
         [Test] public void RejectTampering()
         {
             var b=Records.Open();

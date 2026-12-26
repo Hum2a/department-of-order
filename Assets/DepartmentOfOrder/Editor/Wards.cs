@@ -5,6 +5,84 @@ namespace DepartmentOfOrder.Editor
 {
     public static partial class WorldBuilder
     {
+        static void Annex(int ward)
+        {
+            if(ward==5)
+            {
+                for(int i=-2;i<=2;i++)
+                {
+                    float x=i*4.1f,top=5+Mathf.Abs(i);
+                    B(i%2==0?Wood:Rust,x,2.1f+top*1.5f,12,4.07f,top*3+6,5);
+                    for(int k=0;k<top;k++)
+                    {
+                        float y=k*2.96f+7.8f;
+                        B(Green,x,y+1.4f,9.25f,4.28f,.29f,1.78f);
+                        B(Brass,x,y-.58f,8.51f,4.01f,.074f,.07f);
+                        for(int j=-1;j<=1;j++)
+                        {
+                            B(Pane,x+1.22f*j,y,9.33f,1.13f,2.32f,.32f);
+                            B((k+i+j)%4==0?Pane:Lit,x+1.22f*j,y,9.12f,.9f,1.9f,.14f);
+                            B(Wood,x+1.22f*j,y-.31f,9,.97f,.088f,.17f);
+                            B(Coal,x+1.22f*j,y-1.04f,8.52f,.067f,.94f,.08f);
+                        }
+                    }
+                    B(Green,x,top*3+5.88f,10,4.43f,.52f,4,false,0,0,-12);
+                }
+            }
+            else
+            {
+                B(Ink,0,7.87f,12,19,15.65f,6);
+                B(Coal,0,10.24f,8.57f,7.93f,7.92f,.41f);
+                for(int k=0;k<12;k++)
+                {
+                    float a=k*Mathf.PI/6;
+                    B(Mint,2.48f*Mathf.Sin(a),10.36f+2.48f*Mathf.Cos(a),7.44f,.089f,.39f,.23f,false,0,-k*30);
+                }
+                foreach(int s in new[]{-1,1})
+                {
+                    B(Rust,s*6.28f,12,9.4f,2.9f,24,3.11f);
+                    for(int j=0;j<8;j++) B(j==7?Scarlet:Zinc,s*6.28f,6.45f+j*2.41f,9.4f,3.21f,.46f,3.38f);
+                    for(int j=0;j<3;j++)B(Lit,s*(4.25f+j*.34f),10.29f,7.72f,.16f,7.67f,.46f);
+                }
+            }
+        }
+
+        static void DistrictFixture(int ward)
+        {
+            float x=-3.28f;
+            if(ward==5)
+            {
+                B(Wood,x,.46f,0,2.6f,.92f,1.6f,true);
+                B(Brass,x,.95f,0,2.75f,.1f,1.72f);
+                B(Ink,x,1.37f,0,1.09f,.76f,.92f,false,23);
+                B(Ochre,x,1.78f,0,1.11f,.11f,.92f,false,23);
+                foreach(int s in new[]{-1,1})
+                {
+                    B(Wood,x+s*1.19f,1.44f,0,.11f,2.88f,.11f);
+                    for(int n=0;n<4;n++)B(Paper,x+s*.95f,1.07f+n*.094f,-.34f,.34f,.081f,.34f,false,n*12);
+                }
+                for(int n=-4;n<=4;n++)B(n%2==0?Red:Paper,x+n*.38f,2.78f,0,.38f,.18f,2.54f,false,0,0,-11);
+                B(Ink,x,2.62f,-1.18f,2.7f,.52f,.13f);
+                Sign("NIMA'S    FIREPOT",x,2.61f,-1.27f,2.42f,.33f);
+                LightAt(x,2.16f,-.47f,4,3);
+                Spot("pot","Read the menu",x,1.42f,-.48f,"Today's soup is tomorrow's national treasure. Bring a bowl and your own sense of occasion.");
+            }
+            else
+            {
+                B(Rust,x,.54f,0,2.13f,1.08f,1.54f,true);
+                B(Ink,x,1.05f,0,2.39f,.19f,1.74f);
+                for(int n=0;n<16;n++)
+                {
+                    float a=n*Mathf.PI/8;
+                    B(n%2==0?Brass:Zinc,x+Mathf.Sin(a),2.17f+Mathf.Cos(a),0,.38f,n%2==0?.59f:.3f,.42f,false,0,-n*22.5f);
+                    if(n%4==0)B(Rust,x+.5f*Mathf.Sin(a),2.17f+.5f*Mathf.Cos(a),0,.14f,.97f,.19f,false,0,-n*22.5f);
+                }
+                B(Coal,x,2.17f,0,.59f,.59f,.62f,false,0,45);
+                Sign("F O U N D R Y    7",x,.58f,-.795f,1.91f,.32f);
+                Spot("bell","Read the maker's mark",x,.85f,-.78f,"Seven years of exemplary service. The wheel was retired after an eighth year could not be fitted.");
+            }
+        }
+
         static void Lantern(int s)
         {
             for(int j=0;j<5;j++)
@@ -49,12 +127,14 @@ namespace DepartmentOfOrder.Editor
         {
             for(int n=0;n<3;n++)
             {
-                int z=-8+n*6;
+                int z=-6+n*6;
                 for(int k=-6;k<=6;k++)
                 {
-                    float x=k*1.37f,y=4.95f+.046f*k*k;
+                    float x=k*1.37f,y=5.48f+.046f*k*k;
+
                     B(Ink,x,y,z,1.48f,.034f,.037f,false,0,k*3.9f);
                     B(Brass,x,y-.22f,z,.029f,.45f,.029f);
+                    if(n==2&&Mathf.Abs(k)<4)continue;
                     B(Red,x,y-.85f,z,.43f,.81f,.43f,false,45);
                     B(k%3==0?Lamp:Lit,x,y-.85f,z,.59f,.59f,.59f,false,45);
                     B(Brass,x,y-1.26f,z,.41f,.096f,.41f);
@@ -64,8 +144,7 @@ namespace DepartmentOfOrder.Editor
             LightAt(0,3,-8,6,4);
             Person(1,-3.53f,-8,116);
             Spot("source","Speak to Nima Voss",-3.54f,1.42f,-8);
-            B(Red,0,8.2f,7.94f,6,2.2f,.24f);
-            Sign("LANTERN   WARD\nAPARTMENTS     /     MARKET",0,8.2f,7.8f,5.72f,1.61f);
+
         }
 
         static void Foundry(int s)
@@ -101,11 +180,12 @@ namespace DepartmentOfOrder.Editor
 
         static void Gantry()
         {
-            foreach(int z in new[]{-10,2})
+            foreach(int z in new[]{-12,-6})
             {
                 B(Rust,0,8,z,18,.63f,1.1f);
                 B(Zinc,0,5.85f,z,18,.42f,1.1f);
                 for(int i=-5;i<=5;i++)B(Brass,i*1.41f,6.98f,z,.29f,2.52f,.46f,false,0,i%2==0?34:-34);
+                if(z==-6)continue;
                 B(Coal,0,5.77f,z,6,1.72f,1.23f);
                 Sign("IRON   RING     /     07",0,5.77f,z-.63f,5.66f,.77f);
                 Sign("WAY   OUT     /     07",0,5.77f,z+.63f,5.66f,.77f,180);
@@ -156,6 +236,20 @@ namespace DepartmentOfOrder.Editor
                 {
                     Solid(g.transform,"Columns",new Vector3(s*3.6f,1.44f,-3.4f),new Vector3(.21f,2.87f,.26f),Brass);
                     if(i<3)Person(s<0?1:0,s*1.85f,-3.94f,0,0,g.transform);
+                    if(i==3)
+                    {
+                        Solid(g.transform,"Vacancy drape",new Vector3(s*2.72f,1.59f,-3.62f),new Vector3(1.36f,2.64f,.09f),Red);
+                        Sign("0\n4",s*2.72f,1.53f,-3.55f,1.11f,1.92f,180,Lamp,g.transform);
+                        LightAt(s*2.11f,1.42f,-2.87f,4,5,false,g.transform);
+                    }
+                    if(i==4)
+                    {
+                        for(int j=0;j<31;j++)
+                        {
+                            var leaf=Solid(g.transform,"Unpaid order",new Vector3(s*(.51f+random.Next(48)*.071f),.065f+j*.0008f,random.Next(-98,65)*.067f),new Vector3(.23f,.012f,.36f),j%7==0?Red:Paper);
+                            leaf.transform.localRotation=Quaternion.Euler(0,j*47,0);
+                        }
+                    }
                 }
                 Sign(new[]{"","ALL   RISE","THE   COUNCIL   SITS","POSITION   VACANT","POWER   SUSPENDED"}[i],0,3.11f,-3.24f,7,.68f,180,i==3?Scarlet:Lamp,g.transform);
             }
