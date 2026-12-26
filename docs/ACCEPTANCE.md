@@ -2,7 +2,7 @@
 
 Projects is the authoritative board. This is a source checkpoint for reconciliation by Dot. Each row records evidence and open work, without changing ticket state. D44 is open. No merge or distribution.
 
-[Overtime evidence](OVERTIME.md) records the current Windows candidate, source f6f88f4. Rows with an older revision were not rechecked individually for it.
+[Overtime evidence](OVERTIME.md) records the current Windows candidate, source 7e3c7f5. Rows with an older revision were not rechecked individually for it.
 
 [Switchboard evidence](SWITCHBOARD.md) records the merged 0.3.0 candidate, source 2faf043. See [the review kit](REVIEW-KIT.md) for controls and art checks. The branch incorporates main at 534b1a8 through merge 5d7067b. Validation and archive tooling are at f88e0d7. The player source did not change in those commits. No state in this file implies that a native ticket has been closed.
 
@@ -12,7 +12,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | --- | --- | --- | --- |
 | D01 · PRJ-2563 | 7a6ab8d | Preflight and blank frame 60 recorded in VERIFICATION. Pinned Unity 6000.7.1f1. | Owner maintains Hub entitlement. |
 | D02 · PRJ-2564 | 2faf043 | Unity imported the pinned project and produced a seven-scene Mono build with the package lock. | Fresh-checkout test on this exact revision. |
-| D03 · PRJ-2565 | 2faf043 | WorldBuilder generated six locations. Layout fingerprints in SWITCHBOARD. Previous dbb0c5d clone matched six hashes. | Unity can reassign file IDs. Repeat clean generation for the revised set. |
+| D03 · PRJ-2565 | 7e3c7f5 | Regenerated all 20 files. Apart from reassigned IDs, only the intentionally moved sign differed. Layout hashes unchanged. | None known. |
 | D04 · PRJ-2566 | b3185d9 | Core/Shift and Validation/Program test invalid commands, paths, bounds and deterministic replay. | More adversarial content tests welcome. |
 | D05 · PRJ-2567 | dbb0c5d | Launcher mutex, AGENTS and clean clone exercise handoff. | Simultaneous agent edits deliberately untested. |
 | D06 · PRJ-2568 | ed99f7d | Session, InputChecks and Route use the Unity Input System, CharacterController and live targets. | Physical mouse comfort and side-street collisions. |
