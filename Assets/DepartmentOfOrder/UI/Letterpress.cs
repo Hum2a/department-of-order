@@ -15,7 +15,32 @@ namespace Veyr
         Font font;
         public float size=1;
         public bool contrast;
-        public RectTransform stamp;
+        RectTransform ink, stamp;
+        float filedAt;
+        bool staticStamp;
+        public void Seal(int serial,float time,bool calm)
+        {
+            ink=Box(850,61,241,43,Red);
+            stamp=Type($"FILED    /    {serial:000}",850,61,241,43,21,Cream,true,true);
+            filedAt=time;
+            staticStamp=calm;
+            Impress();
+        }
+        void Impress()
+        {
+            float t=staticStamp?1:Mathf.Clamp01((Time.unscaledTime-filedAt)*6);
+            float compression=1+.26f*Mathf.Pow(1-t,4)-.07f*Mathf.Sin(t*Mathf.PI*2)*(1-t);
+            stamp.localScale=ink.localScale=Vector3.one*compression;
+            stamp.localRotation=ink.localRotation=Quaternion.Euler(0,0,-3-7*(1-t));
+        }
+        void Update()
+        {
+            if(stamp&&!staticStamp)
+            {
+                Impress();
+                if(Time.unscaledTime-filedAt>.17f)staticStamp=true;
+            }
+        }
         public void Init()
         {
             var canvas=gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;

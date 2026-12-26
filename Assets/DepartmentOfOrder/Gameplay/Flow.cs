@@ -70,7 +70,7 @@ namespace Veyr
             switch(mode)
             {
                 case Mode.Title:break;
-                case Mode.Journal:Show(returnTo);break;
+                case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
                 case Mode.Options:SavePrefs();Show(optionsFrom);break;
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
@@ -165,12 +165,14 @@ namespace Veyr
                     Show(Mode.Stamp);break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
+                    else if(FirstBrief&&state.Day>1&&focus==1)StartCoroutine(Travel(4));
                     else if(FirstBrief || focus==1)Show(Mode.Walk);
                     else Show(Mode.Card);
                     break;
                 case Mode.Note:Show(Mode.Walk);break;
                 case Mode.Review:
                     if(Outside && focus==0){if(state.Day==book.DayCount)Show(Mode.Credits);else NextMorning();}
+                    else if(!Outside&&focus==1&&state.Day>1)StartCoroutine(Travel(Today.area,true));
                     else Show(Mode.Walk);
                     break;
                 case Mode.Credits:ReturnTitle();break;
@@ -280,6 +282,11 @@ namespace Veyr
                         ui.Type("BID    /    "+Today.offers[state.Bid],205,282,874,40,19,Gold,true);
                     }
                     ui.Type(scores,187,327,909,32,18,Teal,true);
+                    if(!c.IsCase||offer)
+                    {
+                        ui.Box(849,61,244,42,offer?Red:Dim);
+                        ui.Type(offer?"PRIVATE  /  3 Cr":c.Report?"SIGNATURE":"DIRECT LINE",849,61,244,42,17,Cream,true,true);
+                    }
                     for(int i=0;i<c.options.Length;i++)
                     {
                         var o=c.options[i];bool can=o.cost<=state.Credits && o.rank<=state.Grade;
@@ -296,9 +303,9 @@ namespace Veyr
                     if(!state.Signed&&state.OfferAt(Current))
                         ui.Type("NEXT FILE    /    "+Today.offers[state.Bid],186,424,907,38,18,Gold,true);
                     else if(state.Position>3) ui.Type("DISPATCH     /     "+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
-                    ui.Box(844,64,239,40,Red);ui.stamp=ui.Type("F I L E D",844,64,239,40,23,Cream,true,true);
-                    ui.stamp.localRotation=Quaternion.Euler(0,0,-6);
-                    if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?"Read appraisal":Goal());
+                    ui.Seal(state.Position,stampTime,prefs.calm);
+                    if(FirstBrief&&state.Day>1)Choices(186,470,906,55,Goal(),"Use the staff pass    /    Go straight to Records");
+                    else if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?"Read appraisal":Goal());
                     else Choices(186,470,906,55,Current.IsCase?"Open next case":"Take the call    /    "+Current.speaker,"Stand up");
                     break;
                 case Mode.Review:Appraisal(scores);break;

@@ -21,10 +21,10 @@ namespace Veyr
         }
         enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits}
         Mode mode,returnTo,optionsFrom,pauseFrom;
-        int area, focus, page, priorFocus, destination;
+        int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
         string revision="LOCAL", file, settings, notice="", title, body, reply, lastForecast, lastEvent;
-        float yaw,pitch,stepDistance,stampTime;
+        float settle,yaw,pitch,stepDistance,stampTime;
         Camera eye;
         CharacterController walker;
         Quarter quarter;
@@ -147,6 +147,7 @@ namespace Veyr
         IEnumerator Travel(int next,bool reverse=false,bool menuScene=false)
         {
             speech.Skip();
+            bool lift=next==3||area==3;
             if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
             ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
@@ -165,9 +166,15 @@ namespace Veyr
             quarter.Apply(state,prefs.calm);
             audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
-            if(area==3) audioBus.Ding();
+            if(area==3)
+            {
+                audioBus.Ding();
+                if(quarter.liftFace)quarter.liftFace.text=destination==4?"07     /     RECORDS":"G     /     LOBBY";
+            }
             Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
                 menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);
+            settle=lift&&!prefs.calm?1:0;
+            eye.fieldOfView=prefs.fov-3*settle;
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
         }
         void Position(Vector3 pos,float direction,float tilt)
@@ -219,8 +226,11 @@ namespace Veyr
         {
             if(busy)return;
             audioBus.music=prefs.score*(speech.Active?.57f:1);
-            if(ui.stamp && !prefs.calm)
-                ui.stamp.localScale=Vector3.one*(1+Mathf.Max(0,.19f-(Time.unscaledTime-stampTime)*1.5f));
+            if(settle>0)
+            {
+                settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
+                eye.fieldOfView=prefs.fov-3*settle*settle;
+            }
             if(testing&&!keyTest) return;
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
@@ -234,7 +244,7 @@ namespace Veyr
             if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
             {
                 if(mode==Mode.Journal)Back();
-                else {returnTo=mode;page=LastPage;Show(Mode.Journal);}
+                else {returnTo=mode;returnFocus=focus;page=LastPage;Show(Mode.Journal);}
                 return;
             }
             bool ok=act.WasPressedThisFrame()||down(Key.Enter)||down(Key.NumpadEnter);

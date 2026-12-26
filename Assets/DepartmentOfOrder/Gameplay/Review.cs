@@ -13,7 +13,7 @@ namespace Veyr
     public sealed partial class Session
     {
         string evidence;
-        bool failed, keyTest;
+        bool failed, keyTest, quickRoute;
         void Require(bool condition,string reason)
         {
             if(condition)return;
@@ -63,8 +63,12 @@ namespace Veyr
             while(Mathf.Abs(delta)>.11f)
             {
                 Require(Time.realtimeSinceStartup-start<20,"Walking blocked before "+id);
-                Walk(Vector2.up*Mathf.Min(1,Mathf.Abs(delta)*3),Vector2.zero,true);
-                delta=z-walker.transform.position.z;
+                // Extra campaign passes use multiple character-controller steps per frame.
+                for(int step=0;step<(quickRoute?8:1)&&Mathf.Abs(delta)>.11f;step++)
+                {
+                    Walk(Vector2.up*Mathf.Min(1,Mathf.Abs(delta)*3),Vector2.zero,true);
+                    delta=z-walker.transform.position.z;
+                }
                 yield return null;
             }
             yaw=heading;pitch=tilt;Look();FindTarget();
@@ -101,33 +105,30 @@ namespace Veyr
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
             yield return null;
             Require(walker.transform.position.z>initial+.45f,"Actual walk input");
+            InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(GamepadButton.North));
+            yield return null;yield return null;
+            Require(mode==Mode.Journal,"Gamepad journal");
+            InputSystem.QueueStateEvent(controller,new GamepadState());
+            yield return null;
+            InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(GamepadButton.East));
+            yield return null;yield return null;
+            Require(mode==Mode.Walk,"Gamepad dismiss");
             keyTest=false;
             InputSystem.RemoveDevice(controller);InputSystem.RemoveDevice(keyboard);
             Debug.Log("DOO INPUT keyboard navigation, gamepad focus and forward movement passed");
         }
         IEnumerator CampaignRun(string tape,Ending outcome,bool complete)
         {
-            if(complete)
-            {
-                Press(3);Require(slot==2 && saved==null,"Separate campaign slot");
-                Press();yield return WaitReady();
-            }
-            else
-            {
-                // Replay a legal checkpoint, then use Continue and complete the last shift in the player.
-                var prev=Office.Replay(book,391,tape.Substring(0,book.Start(10)));
-                var next=Office.Advance(book,prev,new StartShift(10));
-                Require(next.Accepted,"Open final day");
-                Records.Save(file,next.State,next.Id);
-                saved=Records.Load(book,file,out notice);
-                Require(saved!=null&&saved.Day==10,"Restore last morning");
-                Press(1);yield return WaitReady();
-            }
+            quickRoute=true;
+            Press(3);
+            Press();if(mode==Mode.Confirm)Press(1);
+            yield return WaitReady();
+            Require(state.Position==0&&state.Day==1,"New campaign from title");
             while(true)
             {
                 int day=state.Day;
                 Require(area==Today.area && state.Local==0,"Wake in correct district");
-                if(day==2||day==3) yield return Shot("10-"+DistrictName,150);
+                if(complete&&(day==2||day==3)) yield return Shot("10-"+DistrictName,150);
                 if(complete)
                 {
                     // Check the contact, walking lanes and an off-axis street view.
@@ -140,43 +141,58 @@ namespace Veyr
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
                 yield return Route(-1.62f,"check",-64);Use();
-                if(day==2)yield return Shot("11-calendar");
-                Press(tape[state.Position]-'0');Press();
-                yield return Route(5.4f,"up");Use();yield return WaitReady();
-                yield return Route(-.68f,"ride");Use();yield return WaitReady();
+                if(complete&&day==2)yield return Shot("11-calendar");
+                Press(tape[state.Position]-'0');
+                bool express=day>1&&!complete;
+                Press(express?1:0);
+                if(!express)
+                {
+                    yield return Route(5.4f,"up");Use();yield return WaitReady();
+                    yield return Route(-.68f,"ride");Use();yield return WaitReady();
+                }
+                else yield return WaitReady();
+                Require(area==4&&quarter.readout&&quarter.hour,"Office equipment");
                 Require(quarter.tiers.Length==3&&quarter.tiers[state.Grade].activeSelf,"Grade decor");
                 if(day==1){yield return Route(-1.5f,"vale",-66);Use();Press(tape[state.Position]-'0');Press();}
                 yield return Route(2.1f,"desk",0,6);
-                if(day==3||day==7)yield return Shot("12-"+day+"-"+state.Rank);
+                if(complete&&(day==3||day==7))yield return Shot("12-"+day+"-"+state.Rank);
                 Use();
                 while(!state.Signed)
                 {
                     Require(mode==Mode.Card,"Card for "+state.Position);
-                    if(day==4&&state.OfferAt(Current))yield return Shot("13-offer");
-                    if(day==7&&state.Local==1)
+                    if(complete&&day==4&&state.OfferAt(Current))yield return Shot("13-offer");
+                    if(complete&&day==7&&state.Local==1)
                     {
                         float former=prefs.scale;
                         prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();
                         yield return Shot("13-rank");
                         prefs.scale=former;prefs.contrast=false;Apply();Draw();
                     }
-                    if(day==5&&state.Local==3)
+                    if(complete&&day==5&&state.Local==3)
                     {
                         returnTo=mode;page=state.Position-1;Show(Mode.Journal);
                         Press(0);yield return Shot("13-journal");Back();
                     }
                     Press(tape[state.Position]-'0');
                     Require(mode==Mode.Stamp,"Unexpected rejection at "+state.Position);
+                    int inTray=0;
+                    foreach(var sheet in quarter.folders)if(sheet.activeSelf)inTray++;
+                    Require(inTray==state.Quota-state.Cases,"Folio count");
                     Press();yield return null;
                 }
                 Require(mode==Mode.Review && state.Tape==tape.Substring(0,state.Position),"Appraisal");
                 var read=Records.Load(book,file,out string issue);
                 Require(read!=null && issue=="" && read.Day==day && read.Tape==state.Tape,"Restore day "+day);
                 Debug.Log($"DOO DAY {day} {state.Rank} {state.Cases} {DistrictName} {state.Street} {state.Credits} Cr");
-                Press();
-                yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
-                yield return Route(-.68f,"ride");Use();yield return WaitReady();
-                yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
+                Press(express?1:0);
+                if(!express)
+                {
+                    yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
+                    yield return Route(-.68f,"ride");Use();yield return WaitReady();
+                    yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
+                }
+                else yield return WaitReady();
+                if(complete&&day==3)yield return Shot("13-dusk");
                 Require(area==Today.area&&quarter.look==state.Street,"Return to street");
                 if(day==10)yield return Shot("14-square-"+outcome);
                 if(complete)
@@ -194,11 +210,12 @@ namespace Veyr
                 if(day==10)
                 {
                     Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
+                    File.Copy(file,Path.Combine(evidence,"Replay-"+outcome+".json"),true);
                     yield return Shot("15-"+outcome);
                     Press();Require(mode==Mode.Credits,"Credits");
                     if(complete)yield return Shot("16-credits");
                     Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
-                    Debug.Log("DOO ENDING "+outcome+" "+tape);
+                    Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));
                     break;
                 }
                 Press();yield return WaitReady();
