@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace Veyr
+{
+    // A live speech on a short delay. Words run past a needle and the clerk holds the only
+    // button. Each part of the speech adds one rule, and every earlier rule stays in force.
+    [Serializable] public sealed class AirRule
+    {
+        public string kind,value,text;
+        public int over;
+        public bool Covers(string key)=>key.Length>0&&kind switch
+        {
+            "word"=>key==value,
+            "starts"=>key.StartsWith(value,StringComparison.Ordinal),
+            "long"=>key.Length>over,
+            _=>false
+        };
+    }
+    [Serializable] public sealed class AirDay
+    {
+        public int day;
+        public string title,by,voice;
+        public string[] parts;
+        public AirRule[] rules;
+    }
+    [Serializable] public sealed class AirBook
+    {
+        public AirDay[] speeches;
+        public AirDay For(int day)=>Array.Find(speeches,s=>s.day==day);
+        public void Validate(int count)
+        {
+            if(speeches==null||speeches.Length!=count-1)throw new FormatException("One speech per shift after the first");
+            for(int i=0;i<speeches.Length;i++)
+            {
+                var s=speeches[i];
+                if(s.day!=i+2||string.IsNullOrWhiteSpace(s.title)||string.IsNullOrWhiteSpace(s.by)||string.IsNullOrWhiteSpace(s.voice)||
+                    s.parts==null||s.parts.Length!=3||s.parts.Any(string.IsNullOrWhiteSpace)||s.rules==null||s.rules.Length!=3)
+                    throw new FormatException("Incomplete speech "+s.title);
+                foreach(var r in s.rules)
+                    if(string.IsNullOrWhiteSpace(r.text)||r.text.Length>64||
+                        !(r.kind=="long"&&r.over>=5&&r.over<=10||(r.kind=="word"||r.kind=="starts")&&!string.IsNullOrEmpty(r.value)&&r.value==r.value.ToUpperInvariant()))
+                        throw new FormatException("Bad broadcast rule "+r.text);
+                // Every rule has to earn its place, whichever words the seed picks.
+                for(int seed=0;seed<12;seed++)
+                {
+                    var wire=new Wire(s,seed);
+                    for(int k=0;k<3;k++)
+                        if(wire.Words.Count(w=>w.Part>=k&&s.rules[k].Covers(w.Key))<3)throw new FormatException("Idle broadcast rule "+s.rules[k].text);
+                }
+            }
+        }
+    }
+
+    public sealed class Word
+    {
+        public string Text,Key;
+        public int Part;
+        public float At,Length;
+        public bool Banned,Cut,Slipped,Heard;
+        public float End=>At+Length;
+    }
+
+    public enum Verdict { None, Caught, Wasted }
+
+    public sealed class Wire
+    {
+        public const int Lines=4;
+        const float Early=.2f,Late=.24f,Stand=1.7f;
+        readonly AirDay day;
+        readonly List<Word> words=new List<Word>();
+        readonly float[] starts=new float[3];
+        int next;
+        public IReadOnlyList<Word> Words=>words;
+        public float Length {get;}
+        public float Elapsed {get; private set;}
+        public float Left=>Math.Max(0,Length-Elapsed);
+        public bool Over=>Elapsed>=Length;
+        // The switchboard is flooded and the anthem is playing over the speaker.
+        public float Standby {get; private set;}
+        public int Right {get; private set;}
+        public int Wrong {get; private set;}
+        public int Slips {get; private set;}
+        public int Streak {get; private set;}
+        public int Best {get; private set;}
+        public int Jams {get; private set;}
+        public string Title=>day.title;
+        public string By=>day.by;
+        public string Voice=>day.voice;
+        public int Rules {get; private set;}=1;
+        public AirRule Rule(int i)=>day.rules[i];
+        public float RuleAge=>Elapsed-(starts[Rules-1]-1.5f);
+        float Accuracy=>Right+Wrong+Slips==0?0:(float)Right/(Right+Wrong+Slips);
+        public int Grade=>Accuracy>=.85f&&Jams==0?2:Accuracy>=.6f?1:0;
+
+        public Wire(AirDay day,int seed,bool relaxed=false)
+        {
+            this.day=day;
+            var rng=new Random(seed);
+            float slow=relaxed?1.5f:1,t=1.6f;
+            for(int part=0;part<3;part++)
+            {
+                if(part>0)t+=1.9f*slow;
+                starts[part]=t;
+                foreach(string raw in Fill(day.parts[part],rng).Split(' '))
+                {
+                    var key=new string(raw.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+                    float length=(.2f+.052f*key.Length)*slow;
+                    words.Add(new Word {Text=raw,Key=key,Part=part,At=t,Length=length,
+                        Banned=Enumerable.Range(0,part+1).Any(i=>day.rules[i].Covers(key))});
+                    t+=length;
+                    if(".?!".IndexOf(raw[raw.Length-1])>=0)t+=.22f*slow;
+                }
+            }
+            Length=t+.5f;
+        }
+        // Text such as {trams|pigeons} takes one of its choices from the campaign seed.
+        static string Fill(string text,Random rng)
+        {
+            var result=new StringBuilder();
+            for(int i=0;i<text.Length;)
+            {
+                int end;
+                if(text[i]!='{'||(end=text.IndexOf('}',i))<0){result.Append(text[i++]);continue;}
+                var choices=text.Substring(i+1,end-i-1).Split('|');
+                result.Append(choices[rng.Next(choices.Length)]);i=end+1;
+            }
+            return result.ToString();
+        }
+        public Word Current
+        {
+            get {foreach(var w in words)if(Elapsed>=w.At&&Elapsed<w.End)return w;return null;}
+        }
+        // Returns true on the tick that floods the switchboard.
+        public bool Tick(float dt)
+        {
+            if(Over)return false;
+            if(Standby>0){Standby=Math.Max(0,Standby-dt);return false;}
+            Elapsed=Math.Min(Length,Elapsed+dt);
+            while(Rules<3&&Elapsed>=starts[Rules]-1.5f)Rules++;
+            bool flooded=false;
+            // A late thumb still counts, so a word is only judged once it is out of reach.
+            while(next<words.Count&&Elapsed>words[next].End+Late)
+            {
+                var w=words[next++];
+                if(!w.Banned||w.Cut)continue;
+                w.Slipped=true;Slips++;Streak=0;
+                if(Slips%Lines==0){Jams++;flooded=true;Standby=Stand;}
+            }
+            return flooded;
+        }
+        public Verdict Cut()
+        {
+            if(Over||Standby>0)return Verdict.None;
+            Word hit=null;
+            float nearest=float.MaxValue;
+            foreach(var w in words)
+            {
+                if(!w.Banned||w.Cut||w.Slipped||Elapsed<w.At-Early||Elapsed>w.End+Late)continue;
+                float gap=Elapsed<w.At?w.At-Elapsed:Elapsed>w.End?Elapsed-w.End:0;
+                if(gap<nearest){nearest=gap;hit=w;}
+            }
+            if(hit!=null){hit.Cut=true;Right++;Streak++;Best=Math.Max(Best,Streak);return Verdict.Caught;}
+            hit=Current;
+            if(hit==null||hit.Cut)return Verdict.None;
+            hit.Cut=true;Wrong++;Streak=0;return Verdict.Wasted;
+        }
+        // The sentence the country will be quoting tomorrow.
+        public string Quote()
+        {
+            string best="";int top=-1;
+            var line=new StringBuilder();int cuts=0;
+            foreach(var w in words)
+            {
+                char tail=w.Text[w.Text.Length-1];
+                if(line.Length>0)line.Append(' ');
+                line.Append(w.Cut?"[BEEP]"+(char.IsLetterOrDigit(tail)?"":tail.ToString()):w.Text);
+                if(w.Cut)cuts++;
+                if(".?!".IndexOf(tail)<0)continue;
+                // Prefer a sentence with a few holes in it over one that is nothing but holes.
+                int score=cuts==0?0:10-Math.Abs(cuts-3);
+                if(score>top&&line.Length>18){top=score;best=line.ToString();}
+                line.Clear();cuts=0;
+            }
+            return best;
+        }
+    }
+}

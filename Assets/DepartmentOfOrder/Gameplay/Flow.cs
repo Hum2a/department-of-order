@@ -276,7 +276,7 @@ namespace Veyr
                         "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
                         "Walking guide      /      "+Yes(!prefs.hideHints),"Switch to "+(prefs.leftHand?"WASD":"IJKL")+" defaults",
                         "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Bridge?"":"     /     Built-in voices"),
-                        "Tube rush      /      "+(prefs.tube==0?"Standard":prefs.tube==1?"Relaxed    60 seconds, slower post":"Off"),"Save and return");
+                        "Desk rush      /      "+(prefs.tube==0?"Standard":prefs.tube==1?"Relaxed    Slower tube, slower speeches":"Off"),"Save and return");
                     break;
                 case Mode.Confirm:
                     ui.Paper("PERSONNEL     /     REPLACEMENT","Replace the active ledger?","A new shift replaces the current checkpoint. Your preferences will be kept.");

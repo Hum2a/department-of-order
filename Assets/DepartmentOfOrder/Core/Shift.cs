@@ -151,6 +151,9 @@ namespace Veyr
         public string Tape { get; } = "";
         // One digit per finished tube delivery. Empty when the player has never sorted one.
         public string Commend { get; private set; } = "";
+        // Mid-shift duties take turns. The seed decides which kind falls on day three.
+        public bool AirOn(int day)=>day==2||(day>2&&(((Variant(613)>>7)+day)&1)==0);
+        public bool OnAir=>AirOn(Day);
         int Cited(int day)=>day<=Commend.Length?Commend[day-1]-'0':0;
         internal Shift Cite(string record){var s=(Shift)MemberwiseClone();s.Commend=record;return s;}
         public int Position => Tape.Length;

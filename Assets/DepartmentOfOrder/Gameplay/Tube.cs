@@ -27,6 +27,8 @@ namespace Veyr
         void NextFile()
         {
             if(!RushDue){Show(Mode.Card);return;}
+            wire=null;
+            if(state.OnAir){OpenAir();return;}
             rush=new Rush(tubes.days[state.Day-1],state.Variant(907+state.Day),prefs.tube==1);
             rushPhase=0;ordersSeen=0;praised=false;flights.Clear();flashAt=-9;
             Show(Mode.Rush);speech.Cue("rush.start");Draw();
@@ -38,14 +40,14 @@ namespace Veyr
         {
             state=Office.Award(state,grade).State;
             Persist(Checkpoint);
-            audioBus.rush=0;
+            audioBus.rush=0;Hush();
         }
         void ChooseRush()
         {
             if(rushPhase==0)
             {
                 if(focus==1){EndRush(0);Show(Mode.Card);return;}
-                rushPhase=1;formAt=Time.unscaledTime;audioBus.Pop();
+                rushPhase=1;formAt=Time.unscaledTime;audioBus.Pop();if(wire!=null)speech.Skip();
             }
             else if(rushPhase==2){Show(Mode.Card);return;}
             Draw();
@@ -74,6 +76,7 @@ namespace Veyr
         }
         void RushFrame(float dt)
         {
+            if(wire!=null){AirFrame(dt);return;}
             int before=rush.Queue.Count;
             bool jam=rush.Tick(dt);
             if(jam)
@@ -123,6 +126,7 @@ namespace Veyr
 
         void DrawRush()
         {
+            if(wire!=null){DrawAir();return;}
             if(rushPhase==0)
             {
                 ui.Paper($"PNEUMATIC POST     /     DAY {state.Day:00}     /     {(rush.Length<50?"STANDARD":"RELAXED")}",rush.Title,
@@ -226,6 +230,7 @@ namespace Veyr
         // Harness. The careful run clears the post and the careless one guesses.
         IEnumerator RushRun(bool careful)
         {
+            if(wire!=null){yield return AirRun(careful);yield break;}
             Require(rushPhase==0&&rush!=null,"Tube briefing");
             string own=$"{state.Day}-{(careful?"clean":"careless")}";
             bool first=filmed.Add("rush-"+(careful?"clean":"careless"));

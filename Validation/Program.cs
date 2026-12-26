@@ -221,3 +221,35 @@ foreach(string tactic in new[]{"First","Last","Cash","Loyalty","Services","Trust
     }
     Console.WriteLine($"Tactic {tactic}: {string.Join(", ",result)}");
 }
+
+// The broadcast. A clean hand cuts every listed word and nothing else.
+var air=JsonSerializer.Deserialize<AirBook>(File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Speeches.json"),new JsonSerializerOptions{IncludeFields=true});
+air.Validate(book.DayCount);
+int speechesRun=0;var heard=new int[4,3];
+foreach(var speech in air.speeches)
+{
+    float longest=0;int listed=0,all=0;string quote="";
+    for(int seed=0;seed<40;seed++)foreach(bool relaxed in new[]{false,true})for(int hand=0;hand<4;hand++)
+    {
+        var w=new Wire(speech,seed,relaxed);float since=0;
+        while(!w.Over)
+        {
+            w.Tick(.02f);since+=.02f;
+            var at=w.Current;
+            // Prompt, a quarter second late, leaning on the button, asleep.
+            if(hand==0&&at!=null&&at.Banned&&!at.Cut)Require(w.Cut()==Verdict.Caught);
+            if(hand==1&&w.Words.Any(x=>x.Banned&&!x.Cut&&!x.Slipped&&w.Elapsed>=x.At+.25f))w.Cut();
+            if(hand==2&&since>.3f){since=0;w.Cut();}
+        }
+        Require(w.Words.Count(x=>x.Banned)==w.Words.Count(x=>x.Banned&&x.Cut)+w.Slips);
+        heard[hand,w.Grade]++;speechesRun++;
+        if(hand==0){Require(w.Wrong==0&&w.Slips==0);if(!relaxed)longest=Math.Max(longest,w.Length);listed=w.Words.Count(x=>x.Banned);all=w.Words.Count;if(seed==0)quote=w.Quote();}
+    }
+    Console.WriteLine($"Day {speech.day} {longest:F0} s, {listed} of {all} words listed. {quote}");
+}
+Require(heard[0,2]==720&&heard[2,2]==0&&heard[3,0]==720);
+Console.WriteLine($"PASS {speechesRun} broadcasts. Late hand {heard[1,0]}/{heard[1,1]}/{heard[1,2]}, mashing {heard[2,0]}/{heard[2,1]}/{heard[2,2]}");
+// The menu's four campaigns must not all alternate the same way.
+var turns=new[]{391,1607,4871,9031}.Select(seed=>string.Concat(Enumerable.Range(1,10).Select(d=>Office.Replay(book,seed,"").AirOn(d)?'A':'T'))).ToArray();
+Console.WriteLine("Duties by menu seed "+string.Join(" ",turns));
+Require(turns.Distinct().Count()==2&&turns.All(t=>t.StartsWith("TA")));

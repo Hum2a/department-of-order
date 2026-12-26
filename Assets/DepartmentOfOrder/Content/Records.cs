@@ -20,6 +20,13 @@ namespace Veyr
             return tubes;
         }
 
+        public static AirBook OpenSpeeches(Book book)
+        {
+            var air=JsonUtility.FromJson<AirBook>(Resources.Load<TextAsset>("Speeches").text);
+            air.Validate(book.DayCount);
+            return air;
+        }
+
         [Serializable] sealed class Record
         {
             public int version, seed, day;

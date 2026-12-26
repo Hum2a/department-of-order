@@ -41,7 +41,9 @@ A new campaign opens with a short staged introduction. Each morning, each evenin
 
 ## The tube
 
-Once a shift, partway through the docket, the pneumatic tube empties onto your desk. Send each form to a tray:
+Partway through each shift something lands on your desk that isn't a case. On day one it is the tube. After that the tube and the live broadcast take turns, and the campaign seed decides the order.
+
+The pneumatic tube empties onto your desk. Send each form to a tray:
 
 | Tray | Seal | Keyboard | Controller |
 | --- | --- | --- | --- |
@@ -49,7 +51,11 @@ Once a shift, partway through the docket, the pneumatic tube empties onto your d
 | Works | Diamond | Down or S | D-pad down |
 | Ledger | Bars | Right or D | D-pad right |
 
-You can click a tray instead. Three standing orders arrive during the run and the newest one that applies wins. If an order has only just landed, the old answer still counts for about a second. When six forms are waiting and another arrives, the tube jams and your run resets. A clean run adds 2 Cr to tomorrow's grant and a useful one adds 1, within the usual morning ceiling of 14. A poor run costs nothing. You can let Malk sort it. **Settings → Tube rush** offers Standard (40 seconds), Relaxed (60 seconds and slower post) and Off.
+You can click a tray instead. Three standing orders arrive during the run and the newest one that applies wins. If an order has only just landed, the old answer still counts for about a second. When six forms are waiting and another arrives, the tube jams and your run resets. A clean run adds 2 Cr to tomorrow's grant and a useful one adds 1, within the usual morning ceiling of 14. A poor run costs nothing. You can let Malk sort it. **Settings → Desk rush** offers Standard (40 seconds), Relaxed (60 seconds and slower post) and Off.
+
+## The live broadcast
+
+Somebody goes out live to the whole city and you hold the delay button. Words run along a tape towards a red needle. Press **Use**, Enter, any arrow, a left click or A as a listed word crosses it. Let everything else through. The list starts with one rule and grows to three, and earlier rules stay in force. A cut that is a little early or late still counts. Cutting an innocent word breaks your run. Every fourth word that escapes floods the switchboard and the anthem plays while you wait. Afterwards you read the sentence the public will be quoting. It pays the same bonus as the tube and uses the same Desk rush setting. Relaxed slows the speech by half.
 
 ## The rest of the week
 

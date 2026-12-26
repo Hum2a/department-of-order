@@ -106,6 +106,12 @@ namespace DepartmentOfOrder.Editor
                 Add($"tube.{d+1}.title",tubes.days[d].title);
                 for(int i=0;i<3;i++)Add($"tube.{d+1}.order.{i+1}",tubes.days[d].orders[i].text);
             }
+            foreach(var speech in Records.OpenSpeeches(b).speeches)
+            {
+                string k="air."+speech.day+".";
+                Add(k+"title",speech.title);Add(k+"by",speech.by);
+                for(int i=0;i<3;i++){Add(k+"part."+(i+1),speech.parts[i]);Add(k+"rule."+(i+1),speech.rules[i].text);}
+            }
             var scenes=new HashSet<string>(Session.SceneCues());
             foreach(var line in Switchboard.Load().lines)scenes.Remove(line.id);
             if(scenes.Count>0)throw new FormatException("Missing scene line "+string.Join(", ",scenes));

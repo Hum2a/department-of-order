@@ -68,7 +68,7 @@ namespace Veyr
             earlier=testing?Path.Combine(path,"Briefing"):Path.Combine(Application.persistentDataPath,"Briefing");
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();tubes=Records.OpenTubes(book);
+            book=Records.Open();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);
             SelectSlot(1);
             state=new Shift(391);
             // Preferences from 0.3 are read once and only ever written to the new folder.
@@ -294,6 +294,12 @@ namespace Veyr
             {
                 RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));
                 if(rushPhase!=1)return;
+                if(wire!=null)
+                {
+                    // One job, one button. Any of them will do.
+                    if(ok||left||dn||right||(mouse!=null&&mouse.leftButton.wasPressedThisFrame))AirCut();
+                    return;
+                }
                 if(left)RushSort(0);else if(dn)RushSort(1);else if(right)RushSort(2);
                 else if(mouse!=null&&mouse.leftButton.wasPressedThisFrame)
                 {int tray=ui.Hit(mouse.position.ReadValue());if(tray>=0)RushSort(tray);}

@@ -1,0 +1,148 @@
+{
+  "speeches": [
+    {
+      "day": 2,
+      "title": "The weather, with rent",
+      "by": "the evening forecast",
+      "voice": "Veyr Radio",
+      "parts": [
+        "Good evening, Lantern Ward. The rent will be heavy in the north, with light rent by morning. Residents should wrap up warm and pay their rent. More rent is moving in from the {coast|hills|bakery}.",
+        "Stairs are slippery. Several soggy shirts were seen sulking on Spoon Street. Please do not feed the shirts. If a shirt follows you home, give it {soup|a name|an alibi}.",
+        "The thirteenth floor remains cancelled. Anybody standing on it is congratulated and extraordinarily tall. Ask the neighbours to describe the ceiling. Goodnight."
+      ],
+      "rules": [
+        { "kind": "word", "value": "RENT", "text": "RENT is private. Cut it every time." },
+        { "kind": "starts", "value": "S", "text": "Nothing beginning with S. It whistles." },
+        { "kind": "long", "over": 8, "text": "No word over 8 letters. The mast is tired." }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "Midnight, as amended",
+      "by": "the speaking clock",
+      "voice": "Lio Quen",
+      "parts": [
+        "This is the speaking clock. Midnight has been delayed by midnight on the line. Anyone holding a {ticket|pigeon|candle} for midnight should hold it until midnight.",
+        "At the third stroke the time will be ten past the teapot. Tonight two trams will trade places. Tell them nothing.",
+        "Apologies to passengers who arrived yesterday. Compensation is available in {biscuits|gravel|poetry}. The management accepts no responsibility for breakfast."
+      ],
+      "rules": [
+        { "kind": "word", "value": "MIDNIGHT", "text": "MIDNIGHT is under review. Cut it." },
+        { "kind": "starts", "value": "T", "text": "Nothing beginning with T. Yes, even THE." },
+        { "kind": "long", "over": 7, "text": "No word over 7 letters. We pay by the letter." }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "Grace before soup",
+      "by": "the canteen",
+      "voice": "Nima Voss",
+      "parts": [
+        "Tonight we give thanks for soup. Soup made this city. My mother was mostly soup. Raise your soup to the Ministry, which has never once paid for soup.",
+        "Bring a bowl, bread, bib and bail. Barons sit by the band. Bishops sit by the {boiler|bins|bouncer}. Butter is by appointment.",
+        "If you see a spoon, you may keep it. If you see two, you have been followed. Did you pay? You did not. You know who you are."
+      ],
+      "rules": [
+        { "kind": "word", "value": "SOUP", "text": "SOUP is a state secret. Cut it." },
+        { "kind": "starts", "value": "B", "text": "Nothing beginning with B. It pops the needle." },
+        { "kind": "word", "value": "YOU", "text": "Nobody may say YOU. It sounds like an accusation." }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "The signature tune",
+      "by": "the evening edition",
+      "voice": "Sera Ilk",
+      "parts": [
+        "Clerk Venn is gone. Venn signed for his own departure. We asked Venn for a comment and Venn posted us a {glove|kettle|receipt}. There is no Venn.",
+        "A distinguished handwriting consultant has examined everybody. Unfortunately the signatures are enthusiastic. Congratulations to the counterfeit department.",
+        "Who wrote this? We would never wonder. Walls were whispering on Wednesday. We {wallpapered|warned|widowed} them. Good night."
+      ],
+      "rules": [
+        { "kind": "word", "value": "VENN", "text": "There is no VENN. Cut him." },
+        { "kind": "long", "over": 9, "text": "No word over 9 letters. The public has supper." },
+        { "kind": "starts", "value": "W", "text": "Nothing beginning with W. It leads to questions." }
+      ]
+    },
+    {
+      "day": 6,
+      "title": "A minute's noise",
+      "by": "Foundry Seven",
+      "voice": "Taro Esch",
+      "parts": [
+        "The bell was a bridge. The bridge was a promise. Now the bell rings for lunch. Every bell weighs four tonnes and sounds like {an egg|a cousin|an apology}. Thank the bell.",
+        "Cast iron cannot cry. Copper can. Cool it carefully and count the cracks. Call a {colleague|cousin|cardinal} if the casting calls first.",
+        "Be quiet near the furnace. It is quiet because it is thinking. A quiet furnace once ate a hat. Quiet, please. Quiet."
+      ],
+      "rules": [
+        { "kind": "word", "value": "BELL", "text": "The BELL is not a BELL yet. Cut it." },
+        { "kind": "starts", "value": "C", "text": "Nothing beginning with C. It sounds like coughing." },
+        { "kind": "word", "value": "QUIET", "text": "QUIET is too loud. Cut it." }
+      ]
+    },
+    {
+      "day": 7,
+      "title": "An auction of air",
+      "by": "the Unwritten",
+      "voice": "Rusk Veil",
+      "parts": [
+        "Lot one is air. Slightly used air, one careful owner. Who will start me at {nine|forty|eleven}? The air includes a view of more air. No refunds on air.",
+        "Examine the invisible wallpaper. The balcony is imaginary but structurally sincere. Previous occupants described the emptiness as spacious.",
+        "For five forks, a fine floor. Fifty for four. Fog is free. Final offer for the front door. Fools and families first."
+      ],
+      "rules": [
+        { "kind": "word", "value": "AIR", "text": "AIR is held in trust. Cut it." },
+        { "kind": "long", "over": 7, "text": "No word over 7 letters. They cost extra." },
+        { "kind": "starts", "value": "F", "text": "Nothing beginning with F. You know why." }
+      ]
+    },
+    {
+      "day": 8,
+      "title": "Mind the doors",
+      "by": "Transit",
+      "voice": "Lio Quen",
+      "parts": [
+        "The next carriage has no door. Please use the door on the previous carriage. That door is painted on. If the door opens, close your eyes and {hum|pay|apologise}.",
+        "Passengers with parcels, pigeons or pianos should proceed to platform pi. Please praise the driver. Polite applause is printed on your permit.",
+        "We are sorry for the delay. The delay is also sorry. The driver is not sorry, but he is sorry you asked. Sorry about the {bees|bridge|gravy}."
+      ],
+      "rules": [
+        { "kind": "word", "value": "DOOR", "text": "There is no DOOR. Cut it." },
+        { "kind": "starts", "value": "P", "text": "Nothing beginning with P. The microphone is wet." },
+        { "kind": "word", "value": "SORRY", "text": "The Ministry is never SORRY. Cut it." }
+      ]
+    },
+    {
+      "day": 9,
+      "title": "Errata",
+      "by": "the office of corrections",
+      "voice": "Pell Avra",
+      "parts": [
+        "The last page is missing. The page before it saw nothing. Every page should report to a {bishop|plumber|lawyer}. A blank page is not a page. It is a page that knows something.",
+        "Yesterday's corrections were themselves incorrect. The dictionary has resigned. Apostrophes are temporarily unavailable. Alphabetical order is now compulsory.",
+        "Nobody is named in this notice. No names. Not Norman. Nor his nine nieces. Never mention the {nectarines|napkins|newt}. Good night."
+      ],
+      "rules": [
+        { "kind": "word", "value": "PAGE", "text": "No PAGE is missing. Cut every PAGE." },
+        { "kind": "long", "over": 8, "text": "No word over 8 letters. The dictionary is resting." },
+        { "kind": "starts", "value": "N", "text": "Nothing beginning with N. It sounds negative." }
+      ]
+    },
+    {
+      "day": 10,
+      "title": "Address to the nation",
+      "by": "the Director",
+      "voice": "Director Sable",
+      "parts": [
+        "Citizens. A chair is a heavy thing. I have carried this chair, and the chair has carried me. No one loves a chair like I love my chair.",
+        "I built the lamps. I warmed the rain. I taught the {trams|pigeons|ministers} to queue. I regret nothing I can remember. I remember lunch.",
+        "So smile. Somebody sensible shall succeed me. Slowly. The seal is sticky and the stairs are steep. Save me a seat. Sincerely, Sable."
+      ],
+      "rules": [
+        { "kind": "word", "value": "CHAIR", "text": "The CHAIR is not up for discussion. Cut it." },
+        { "kind": "word", "value": "I", "text": "The word I is reserved for his successor." },
+        { "kind": "starts", "value": "S", "text": "Nothing beginning with S. He is spelling his name." }
+      ]
+    }
+  ]
+}

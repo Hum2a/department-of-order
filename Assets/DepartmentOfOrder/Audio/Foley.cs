@@ -68,7 +68,7 @@ namespace Veyr
         public void Key(bool stamp=false)=>keys.PlayOneShot(stamp?thump:click,effects*.83f);
         public void Ding()=>keys.PlayOneShot(bell,effects);
         AudioSource toy,drums;
-        AudioClip pop,buzz,klaxon,slam;
+        AudioClip pop,buzz,klaxon,slam,bleep,complaint;
         // 0 quiet, 1 the tube is open, 2 the last few seconds.
         public int rush;
         void Percussion()
@@ -79,6 +79,8 @@ namespace Veyr
             klaxon=Sound("Jam",.92f,(t,n)=>(float)Math.Tanh(3*Tone(t%.46f<.23f?392:311,t))*.21f*Mathf.Clamp01((.92f-t)*9));
             slam=Sound("Great seal",.62f,(t,n)=>Tone(38+52*Mathf.Exp(-26*t),t)*.85f*Mathf.Exp(-7*t)+n*.5f*Mathf.Exp(-60*t)
                 +(t>.09f?.2f*n*Mathf.Exp(-34*(t-.09f)):0));
+            bleep=Sound("Delay key",.3f,(t,n)=>Tone(1000,t)*.26f);
+            complaint=Sound("Complaint",.5f,(t,n)=>(Tone(853,t)+Tone(1031,t))*.12f*(.55f+.45f*Mathf.Sign(Tone(23,t)))*(t<.2f||t>.27f?1:0));
             // Two bars at 150. Typewriter hats, a mailbag kick and a duct for a bass.
             const float beat=.4f;
             float[] low={49,49,58.3f,49,65.4f,58.3f,49,43.7f};
@@ -101,6 +103,8 @@ namespace Veyr
         public void Pop()=>keys.PlayOneShot(pop,effects*.35f);
         public void Buzz()=>Toy(buzz,1);
         public void Klaxon()=>Toy(klaxon,1,.8f);
+        public void Bleep(bool deserved)=>Toy(bleep,deserved?1:.72f,.62f);
+        public void Ring()=>keys.PlayOneShot(complaint,effects*.55f);
         public void Slam()=>keys.PlayOneShot(slam,effects);
         void Update()
         {
