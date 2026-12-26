@@ -45,3 +45,53 @@ void Visit(Shift s)
 Visit(fresh);
 Require(paths.Count == 3);
 Console.WriteLine($"PASS {total} legal paths, no dead ends");
+Require(!Office.Advance(book,fresh,new StartShift(2)).Accepted);
+var ends=new Dictionary<Ending,string>();
+var counts=new int[5];
+var grades=new HashSet<int>();
+int demotions=0;
+var rng=new Random(721);
+for(int j=0;j<4096;j++)
+{
+    var s=new Shift(j<2048?391:j);
+    for(int day=1;day<=book.DayCount;day++)
+    {
+        if(s.Signed)
+        {
+            int old=s.Grade;
+            var next=Office.Advance(book,s,new StartShift(day));
+            Require(next.Accepted && next.State.Yesterday==s.Street);
+            s=next.State;
+            if(s.Grade<old)demotions++;
+        }
+        grades.Add(s.Grade);
+        Require(s.Local==0 && s.Day==day && s.Cases==0);
+        while(!s.Signed)
+        {
+            var c=book.cards[s.Position];
+            var legal=new List<Shift>();
+            for(int k=0;k<c.options.Length;k++)
+            {
+                var r=Office.File(book,s,new FileDecision(c.id,k));
+                var opt=c.options[k];
+                Require(r.Accepted==(opt.cost<=s.Credits && opt.rank<=s.Grade));
+                if(r.Accepted) legal.Add(r.State);
+            }
+            if(!string.IsNullOrEmpty(c.link))Require(book.Context(s).Length>0);
+            Require(legal.Count>0);
+            s=legal[rng.Next(legal.Count)];
+        }
+        Require(s.Cases==s.Quota && s.Signed);
+    }
+    Require(s.Outcome!=Ending.Pending && !Office.Advance(book,s,new StartShift(11)).Accepted);
+    var restored=Office.Replay(book,s.Seed,s.Tape);
+    Require(restored.Grade==s.Grade && restored.Outcome==s.Outcome && restored.Trust==s.Trust && restored.Credits==s.Credits);
+    counts[(int)s.Outcome]++;
+    if(!ends.ContainsKey(s.Outcome)&&s.Seed==391){
+        ends.Add(s.Outcome,s.Tape);
+        Console.WriteLine($"PATH {s.Outcome} {s.Tape}");
+    }
+}
+Console.WriteLine($"Ending counts {string.Join(",",counts)}. Demotions {demotions}.");
+Require(ends.Count==4 && grades.Count==3 && demotions>0);
+Console.WriteLine("PASS 4096 campaigns");

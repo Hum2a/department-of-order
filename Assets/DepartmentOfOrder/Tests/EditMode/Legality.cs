@@ -18,6 +18,35 @@ namespace Veyr.Tests
             Assert.IsFalse(Office.File(b,s,new FileDecision("report",0)).Accepted);
         }
 
+        [Test] public void MigrateAndResumeAtDayBoundary()
+        {
+            string path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+            try
+            {
+                var b=Records.Open();
+                var s=Office.Replay(b,391,"0000000000000");
+                Records.Save(path,s,"1/report/0");
+                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":2","\"version\":1"));
+                var n=Office.Advance(b,Records.Load(b,path,out _),new StartShift(2));
+                Assert.IsTrue(n.Accepted);
+                Records.Save(path,n.State,n.Id);
+                Assert.AreEqual(2,Records.Load(b,path,out _).Day);
+                File.WriteAllText(path,File.ReadAllText(path).Replace("Clerk","Director"));
+                Assert.AreEqual(1,Records.Load(b,path,out _).Day);
+            }
+            finally{File.Delete(path);File.Delete(path+".bak");}
+        }
+
+        [TestCase("0020112110200020110100010101201111120110101111011100101020100011102011110001",Ending.Ascension)]
+        [TestCase("0020112000110110100012110010210000000111001101011101101111001101100001000211",Ending.Betrayal)]
+        [TestCase("0121102011221110101110011111110101111012102000200111010121000111010101101220",Ending.Consolidation)]
+        [TestCase("1021011021010120111002011000200021010001111000210000111110001002100110111000",Ending.Collapse)]
+        public void Route(string tape,Ending outcome)
+        {
+            var s=Office.Replay(Records.Open(),391,tape);
+            Assert.AreEqual(outcome,s.Outcome);
+            Assert.AreEqual(10,s.Day);
+        }
         [Test] public void RejectTampering()
         {
             var b=Records.Open();
