@@ -35,7 +35,17 @@ namespace Veyr
                 Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
             }
             yield return new WaitForEndOfFrame();
-            var img=ScreenCapture.CaptureScreenshotAsTexture();
+            Texture2D img;
+            if(proofSurface)
+            {
+                var previous=RenderTexture.active;
+                RenderTexture.active=proofSurface;
+                img=new Texture2D(proofSurface.width,proofSurface.height,TextureFormat.RGB24,false);
+                img.ReadPixels(new Rect(0,0,img.width,img.height),0,0,false);
+                img.Apply(false);
+                RenderTexture.active=previous;
+            }
+            else img=ScreenCapture.CaptureScreenshotAsTexture();
             Require(img!=null,"Capture failed");
             var bytes=img.EncodeToPNG();
             Require(bytes.Length>60000,"Unexpectedly blank frame");
@@ -200,6 +210,23 @@ namespace Veyr
             Directory.CreateDirectory(evidence);
             Debug.Log($"DOO START {SystemInfo.processorType} {SystemInfo.systemMemorySize} MB {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} low={prefs.low}");
             yield return Shot("00-title");
+            if(speech.Available)
+            {
+                foreach(string id in new[]{"arrival","brief","loaf.0"})
+                {
+                    int before=speech.Rendered;
+                    speech.Cue(id);
+                    float start=Time.realtimeSinceStartup;
+                    while(speech.Rendered==before&&Time.realtimeSinceStartup-start<5)yield return null;
+                    Require(speech.Caption!=null&&speech.Caption.id==id,"Missing subtitle");
+                    speech.Skip();Require(speech.Caption==null,"Skip");
+                }
+                Debug.Log($"DOO VOICES {speech.Rendered} non-silent renders, profile mask {speech.Profiles}");
+            }
+            else Debug.Log("DOO CAPTIONS only");
+            speech.Volume=0;speech.Cue("arrival");
+            Require(speech.Caption!=null&&!speech.Active,"Mute leaves captions");
+            speech.Skip();speech.Volume=prefs.dialogue;
             int scanned=0;
             foreach(var rend in FindObjectsByType<Renderer>())
             {
@@ -222,7 +249,7 @@ namespace Veyr
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
                 if(n==0)yield return Shot("02-lobby",120);
-                yield return Route(-1.62f,"check",-64);Use();Press();Press();
+                yield return Route(-1.62f,"check",-64);Use();if(n==0)yield return Shot("02-badge");Press();Press();
                 yield return Route(5.4f,"up");Use();yield return WaitReady();
                 if(n==0)yield return Shot("03-lift");
                 yield return Route(-.68f,"ride");Use();yield return WaitReady();

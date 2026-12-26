@@ -10,13 +10,18 @@ namespace Veyr
         void Show(Mode next,int index=0)
         {
             mode=next;focus=index;
+            string cue=null;
+            if(next==Mode.Card)cue=Current.id;
+            else if(next==Mode.Stamp)cue=book.cards[state.Position-1].id+"."+state.Tape[state.Position-1];
+            else if(next==Mode.Note&&title==Today.visitor&&state.Flag(book,Today.topic)<0)cue="visit."+state.Day;
+            else if(next==Mode.Review&&!Outside&&state.Outcome!=Ending.Pending)cue="end."+state.Outcome;
+            speech.Cue(cue);
             if(next==Mode.Card){if(Current.IsCase)audioBus.Type();else audioBus.Call();}
             if(next==Mode.Journal||next==Mode.Note||next==Mode.Review)audioBus.Paper();
             bool walking=mode==Mode.Walk;
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
-            Cursor.lockState=walking&&!testing?CursorLockMode.Locked:CursorLockMode.None;
-            Cursor.visible=!walking&&!testing;
+            if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
             Draw();
         }
         void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
@@ -114,6 +119,7 @@ namespace Veyr
                 case 11:prefs.invert=!prefs.invert;break;
                 case 12:prefs.hideHints=!prefs.hideHints;break;
                 case 13:prefs.leftHand=!prefs.leftHand;DisposeInput();SetupInput();break;
+                case 14:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
                 default:Back();return;
             }
             Apply();Draw();
@@ -247,13 +253,14 @@ namespace Veyr
                 case Mode.Options:
                     ui.Box(227,17,826,686,Base);ui.Type("PREFERENCES   /   LEFT   +   RIGHT",262,35,759,48,23,Gold,true);
                     string Yes(bool v)=>v?"On":"Off";
-                    Choices(262,90,757,33,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
+                    Choices(262,84,757,31,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
                         "Sensitivity      /      "+prefs.sense.ToString("0.00"),"Text size      /      "+prefs.scale.ToString("P0"),
                         "Effects      /      "+prefs.fx.ToString("P0"),"Atmosphere      /      "+prefs.room.ToString("P0"),
                         "Reduced motion      /      "+Yes(prefs.calm),"High contrast      /      "+Yes(prefs.contrast),
                         "Use key      /      "+(prefs.use==2?"Space":prefs.use==1?"F":"E"),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
                         "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
-                        "Walking guide      /      "+Yes(!prefs.hideHints),"Movement      /      "+(prefs.leftHand?"IJKL":"WASD"),"Save and return");
+                        "Walking guide      /      "+Yes(!prefs.hideHints),"Movement      /      "+(prefs.leftHand?"IJKL":"WASD"),
+                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Available?"":"     /     Text only"),"Save and return");
                     break;
                 case Mode.Confirm:
                     ui.Paper("PERSONNEL     /     REPLACEMENT","Replace the active ledger?","A new shift replaces the current checkpoint. Your preferences will be kept.");
@@ -301,6 +308,14 @@ namespace Veyr
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;
                 case Mode.Note:
                     ui.Paper("ARCHIVE   /   FIELD NOTE",title,body);Choices(186,493,902,59,"Close");break;
+            }
+            var line=speech.Caption;
+            if(line!=null&&notice=="")
+            {
+                ui.Box(141,666,998,51,Base);ui.Box(141,666,9,51,Gold);
+                ui.Type(line.speaker.ToUpperInvariant(),167,667,173,49,16,Gold,true);
+                ui.Type(line.text,345,667,668,49,19,Cream,true);
+                ui.Type(pad?"X   Skip":"Tab   Skip",1017,667,108,49,15,Muted,true,true);
             }
             if(notice!=""){ui.Box(193,663,894,48,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
         }

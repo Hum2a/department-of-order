@@ -14,6 +14,7 @@ namespace Veyr
     {
         [Serializable] sealed class Preferences
         {
+            public float dialogue=.83f;
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
@@ -30,6 +31,8 @@ namespace Veyr
         Target target;
         Letterpress ui;
         Foley audioBus;
+        Switchboard speech;
+        RenderTexture proofSurface;
         Preferences prefs=new Preferences();
         Book book;
         Shift state, saved;
@@ -82,6 +85,19 @@ namespace Veyr
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
             audioBus=walker.gameObject.AddComponent<Foley>();
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();
+            speech=gameObject.AddComponent<Switchboard>();
+            if(testing)
+            {
+                AudioListener.volume=0;
+                if(Application.isBatchMode)
+                {
+                    proofSurface=new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+                    proofSurface.Create();eye.targetTexture=proofSurface;
+                    var canvas=ui.GetComponent<Canvas>();
+                    canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=eye;canvas.planeDistance=.16f;
+                    Debug.Log($"DOO Offscreen camera {proofSurface.width} x {proofSurface.height}");
+                }
+            }
             Apply();
             yield return Travel(1,false,true);
             if(testing) StartCoroutine(ReviewRun());
@@ -93,6 +109,7 @@ namespace Veyr
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
             if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
+            speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
             if(quarter) quarter.Apply(state,prefs.calm);
@@ -123,10 +140,13 @@ namespace Veyr
         {
             foreach(var a in new[]{move,aim,act,menu,log,run})a?.Dispose();
         }
-        void OnDestroy(){DisposeInput();Time.timeScale=1;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
+        void OnDestroy(){DisposeInput();Time.timeScale=1;
+            if(proofSurface){proofSurface.Release();Destroy(proofSurface);}
+            if(!testing){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
 
         IEnumerator Travel(int next,bool reverse=false,bool menuScene=false)
         {
+            speech.Skip();
             if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
             ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
@@ -189,6 +209,7 @@ namespace Veyr
         void Update()
         {
             if(busy)return;
+            audioBus.music=prefs.score*(speech.Active?.57f:1);
             if(ui.stamp && !prefs.calm)
                 ui.stamp.localScale=Vector3.one*(1+Mathf.Max(0,.19f-(Time.unscaledTime-stampTime)*1.5f));
             if(testing&&!keyTest) return;
@@ -197,6 +218,8 @@ namespace Veyr
             if(g!=null && (g.leftStick.IsActuated(.25f)||g.buttonSouth.wasPressedThisFrame||g.dpad.IsActuated()))pad=true;
             if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
             if(down(Key.H)&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
+            if(speech.Caption!=null&&(down(Key.Tab)||(g!=null&&g.buttonWest.wasPressedThisFrame)))
+            {speech.Skip();Draw();return;}
             bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
             if(escape){Back();return;}
             if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
