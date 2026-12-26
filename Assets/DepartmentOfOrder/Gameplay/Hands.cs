@@ -1,0 +1,208 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace Veyr
+{
+    // A whole first day through a virtual keyboard, then again through a virtual controller.
+    // Nothing here calls a menu or moves the clerk directly. Largest text, high contrast.
+    public sealed partial class Session
+    {
+        struct Hand
+        {
+            public Vector2 move,look;
+            public bool use,back,log,up,down,left,right,run;
+        }
+        Keyboard board;Gamepad padOnly;
+        int presses;
+        void Send(Hand h)
+        {
+            if(padOnly!=null)
+            {
+                var s=new GamepadState{leftStick=h.move,rightStick=h.look};
+                void Set(bool on,GamepadButton b){if(on)s=s.WithButton(b);}
+                Set(h.use,GamepadButton.South);Set(h.back,GamepadButton.East);Set(h.log,GamepadButton.North);Set(h.run,GamepadButton.LeftStick);
+                Set(h.up,GamepadButton.DpadUp);Set(h.down,GamepadButton.DpadDown);Set(h.left,GamepadButton.DpadLeft);Set(h.right,GamepadButton.DpadRight);
+                InputSystem.QueueStateEvent(padOnly,s);return;
+            }
+            var keys=new System.Collections.Generic.List<Key>();
+            void Add(bool on,Key k){if(on)keys.Add(k);}
+            Add(h.move.y>.1f,prefs.keys[0]);Add(h.move.y<-.1f,prefs.keys[1]);
+            Add(h.look.x<-.1f||h.left,Key.LeftArrow);Add(h.look.x>.1f||h.right,Key.RightArrow);
+            Add(h.look.y>.1f||h.up,Key.UpArrow);Add(h.look.y<-.1f||h.down,Key.DownArrow);
+            Add(h.use,prefs.keys[UseIndex]);Add(h.back,Key.Escape);Add(h.log,prefs.keys[LogIndex]);Add(h.run,prefs.keys[RunIndex]);
+            InputSystem.QueueStateEvent(board,new KeyboardState(keys.ToArray()));
+        }
+        IEnumerator Tap(Hand h){presses++;Send(h);yield return null;yield return null;Send(default);yield return null;yield return null;}
+        IEnumerator Settled()
+        {
+            float began=Time.realtimeSinceStartup;
+            while(busy)
+            {
+                Require(Time.realtimeSinceStartup-began<60,"Stuck in a scene");
+                // A player in a hurry presses Use through the staging.
+                if(playing||riding)yield return Tap(new Hand{use=true});
+                yield return null;
+            }
+        }
+        IEnumerator PickRow(int row)
+        {
+            Require(row<ui.Count,"No row "+row);
+            for(int i=0;focus!=row;i++){Require(i<20,"Cannot reach row "+row);yield return Tap(new Hand{down=true});}
+            yield return Tap(new Hand{use=true});
+        }
+        IEnumerator Aim(Vector3 at,string id)
+        {
+            float began=Time.realtimeSinceStartup;
+            while(id==null||target==null||target.id!=id)
+            {
+                Require(Time.realtimeSinceStartup-began<15,"Cannot aim at "+id);
+                var look=Quaternion.LookRotation(at-eye.transform.position).eulerAngles;
+                float x=Mathf.DeltaAngle(yaw,look.y),y=id==null?0:-Mathf.DeltaAngle(pitch,look.x);
+                if(Mathf.Abs(x)<2.5f&&Mathf.Abs(y)<2.5f){if(id==null)break;x=y=0;}
+                float Turn(float d)=>Mathf.Abs(d)<2?0:padOnly==null?Mathf.Sign(d):Mathf.Clamp(d/25,-1,1)+.2f*Mathf.Sign(d);
+                Send(new Hand{look=Vector2.ClampMagnitude(new Vector2(Turn(x),Turn(y)),1)});
+                yield return null;
+            }
+            Send(default);yield return null;yield return null;
+        }
+        IEnumerator GoTo(float x,float z)
+        {
+            var goal=new Vector3(x,0,z);float began=Time.realtimeSinceStartup;
+            Vector3 Gap(){var g=goal-walker.transform.position;g.y=0;return g;}
+            yield return Aim(new Vector3(x,eye.transform.position.y,z),null);
+            var way=Gap().normalized;
+            while(Vector3.Dot(Gap(),way)>.12f)
+            {
+                Require(Time.realtimeSinceStartup-began<25,"Walk blocked");
+                float off=Mathf.DeltaAngle(yaw,Quaternion.LookRotation(Gap()).eulerAngles.y);
+                bool far=Gap().magnitude>1;
+                Send(new Hand{move=Vector2.up,run=far,look=far&&Mathf.Abs(off)>2?Vector2.right*Mathf.Sign(off)*.5f:Vector2.zero});
+                yield return null;
+            }
+            Send(default);yield return null;yield return null;
+        }
+        IEnumerator Touch(string id)
+        {
+            Require(mode==Mode.Walk,"Not walking before "+id);
+            var t=System.Array.Find(quarter.points,p=>p.id==id);
+            Require(t,"No "+id+" here");
+            yield return Aim(t.transform.position,id);
+            yield return Tap(new Hand{use=true});
+        }
+        IEnumerator HandsDay(string tag)
+        {
+            float began=Time.realtimeSinceStartup;presses=0;
+            yield return PickRow(0);if(mode==Mode.Confirm)yield return PickRow(1);
+            yield return Settled();
+            yield return Tap(new Hand{log=true});Require(mode==Mode.Journal,"Journal by hand");
+            yield return Shot("30-"+tag+"-journal");
+            yield return PickRow(4);Require(mode==Mode.Carbon,"Carbon page");yield return Shot("30-"+tag+"-hint");
+            yield return Tap(new Hand{back=true});yield return Tap(new Hand{log=true});Require(mode==Mode.Walk,"Close the journal");
+            yield return GoTo(0,6.1f);yield return Touch("door");yield return Settled();
+            yield return GoTo(0,-1.62f);yield return Touch("check");yield return PickRow(0);yield return PickRow(0);
+            yield return GoTo(0,5.4f);yield return Touch("up");yield return Settled();
+            yield return Touch("carbon");Require(mode==Mode.Carbon&&state.Sheets==1,"Carbon by hand");
+            yield return Shot("30-"+tag+"-carbon");yield return PickRow(2);
+            yield return Touch("ride");yield return Settled();
+            yield return GoTo(0,-1.5f);yield return Touch("vale");yield return PickRow(0);yield return PickRow(0);
+            yield return GoTo(0,2.1f);yield return Touch("desk");
+            bool left=false;
+            while(!state.Signed)
+            {
+                if(mode==Mode.Card)
+                {
+                    if(!left)
+                    {
+                        // Walk away with a file open, look out of the window, and come back to it.
+                        left=true;string open=Current.id;
+                        yield return Shot("30-"+tag+"-card");
+                        yield return PickRow(Current.options.Length);
+                        yield return GoTo(2.4f,-.4f);yield return GoTo(0,2.1f);yield return Touch("desk");
+                        Require(mode==Mode.Card&&Current.id==open,"Same file on return");
+                    }
+                    yield return PickRow(0);
+                }
+                else if(mode==Mode.Stamp)yield return PickRow(0);
+                else if(mode==Mode.Rush)yield return HandsRush(tag);
+                else Require(false,"Lost at the desk");
+            }
+            yield return PickRow(0);Require(mode==Mode.Review,"Appraisal by hand");
+            yield return Shot("30-"+tag+"-review");
+            yield return PickRow(0);
+            yield return GoTo(0,-5.5f);yield return Touch("back");yield return Settled();
+            yield return Touch("ride");yield return Settled();
+            yield return GoTo(0,-5.5f);yield return Touch("back");yield return Settled();
+            yield return GoTo(0,-1.48f);yield return Touch("ticker");Require(mode==Mode.Review,"Bulletin by hand");
+            yield return PickRow(0);yield return Settled();
+            Require(state.Day==2&&state.Local==0&&Records.Load(book,file,out _).Day==2,"Second morning by hand");
+            yield return Tap(new Hand{back=true});Require(mode==Mode.Pause,"Pause by hand");
+            yield return PickRow(3);yield return Settled();Require(mode==Mode.Title,"Title by hand");
+            Debug.Log($"DOO HANDS {tag} first day, {presses} presses, {Time.realtimeSinceStartup-began:F0} s");
+        }
+        IEnumerator HandsRush(string tag)
+        {
+            yield return Shot("30-"+tag+"-tube-brief");
+            yield return PickRow(0);
+            bool shot=false;
+            while(rushPhase==1)
+            {
+                if(!shot&&rush.Orders==2){shot=true;yield return Shot("30-"+tag+"-tube",-1);}
+                if(rush.Queue.Count>0)
+                {
+                    int tray=rush.Tray(rush.Queue[0]);
+                    yield return Tap(new Hand{left=tray==0,down=tray==1,right=tray==2});
+                }
+                for(int i=0;i<12&&rushPhase==1;i++)yield return null;
+            }
+            Require(rush.Grade==2,"Tube by hand graded "+rush.Grade);
+            yield return Shot("30-"+tag+"-tube-return");
+            yield return PickRow(0);
+        }
+        // Later screens that a first day never shows, at the same large size.
+        IEnumerator LargeType()
+        {
+            foreach(var speech in speeches.speeches)
+                foreach(int phase in new[]{0,1,2})
+                {
+                    wire=new Wire(speech,391);rushPhase=phase;focus=0;mode=Mode.Rush;
+                    if(phase>0)while(!wire.Over&&(phase==2||wire.Rules<3||wire.RuleAge<2))
+                    {wire.Tick(.05f);if(wire.Current?.Banned==true&&!wire.Current.Cut&&wire.Words.Count%2==0)wire.Cut();}
+                    Draw();
+                    if(speech.day==2||speech.day==10)yield return Shot($"31-air-{speech.day}-{phase}");
+                    else {yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped speech "+lost);}
+                }
+            var kept=state;fromFloor=true;
+            state=Office.Restore(Office.Replay(book,391,"0020112000110110100010010010210000000111001001011100101110010001100001000211"),1023);
+            for(sheet=0;sheet<book.DayCount;sheet++)
+            {
+                mode=Mode.Carbon;Draw();
+                if(sheet==0||sheet==7)yield return Shot("31-sheet-"+(sheet+1));
+                else {yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped sheet "+lost);}
+            }
+            page=LastPage;mode=Mode.Journal;Draw();yield return Shot("31-journal-full");
+            mode=Mode.Credits;focus=0;Draw();yield return Shot("31-credits");
+            prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot("31-title-record");
+        }
+        IEnumerator HandsRun()
+        {
+            evidence=Path.GetFullPath("Evidence-Hands-"+Screen.height);
+            Directory.CreateDirectory(evidence);
+            Debug.Log($"DOO START hands {Screen.width}x{Screen.height}");
+            prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();keyTest=true;film=false;
+            board=InputSystem.AddDevice<Keyboard>();
+            yield return Shot("30-title");
+            yield return HandsDay("keys");
+            InputSystem.RemoveDevice(board);
+            padOnly=InputSystem.AddDevice<Gamepad>();
+            yield return HandsDay("pad");
+            InputSystem.RemoveDevice(padOnly);keyTest=false;
+            yield return LargeType();
+            Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
+            Debug.Log("DOO FINISH");
+            Application.Quit(failed?9:0);
+        }
+    }
+}

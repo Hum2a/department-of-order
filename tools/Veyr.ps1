@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Package','ExtractReview','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Package','ExtractReview','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -27,13 +27,14 @@ foreach ($id in $manifest.PSObject.Properties.Name) {
     if ($lock.$id.version -ne $manifest.$id) { throw "Package lock mismatch for $id" }
 }
 Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds and launches to test licensing."
-$output = Join-Path $root 'Builds/Overtime'
+$output = Join-Path $root 'Builds/CarbonCopy'
 function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $player = Join-Path $Directory 'DepartmentOfOrder.exe'
-    $playerLog = Join-Path $root "Logs/Overtime-$Action-player-$Height.log"
+    $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$Height.log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
+    if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
@@ -58,11 +59,11 @@ if ($Action -eq 'Check') {
     if ($LASTEXITCODE) { throw 'Core validation failed' }
     return
 }
-if ($Action -eq 'Review') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -in 'Review','Hands') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
-    $commit = (Get-Content Builds/Overtime/source.txt -Raw).Trim()
+    $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
-    $name = "DepartmentOfOrder-0.4.0-$($commit.Substring(0,10))-win64"
+    $name = "DepartmentOfOrder-0.5.0-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
     if ($Action -eq 'ExtractReview') {
@@ -111,10 +112,10 @@ if (Test-Path -LiteralPath Temp/UnityLockfile) {
 $guard = [Threading.Mutex]::new($false,'Local\VeyrUnitySlot')
 if (!$guard.WaitOne(0)) { throw 'Another Veyr editor task is running.' }
 try {
-    $log = Join-Path $root "Logs/Overtime-$Action.log"
+    $log = Join-Path $root "Logs/CarbonCopy-$Action.log"
     $arguments = @('-batchmode','-projectPath',('"' + $root + '"'),'-buildTarget','Win64','-logFile',('"' + $log + '"'))
     if ($Action -in 'EditMode','PlayMode') {
-        $xml = Join-Path $root "Logs/Overtime-$Action.xml"
+        $xml = Join-Path $root "Logs/CarbonCopy-$Action.xml"
         $arguments += @('-runTests','-testPlatform',$Action,'-testResults',('"' + $xml + '"'))
     } else {
         $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank'}[$Action]
@@ -124,7 +125,7 @@ try {
     (Select-String '^DOO |error CS[0-9]+|warning CS[0-9]+|^Build completed' $log).Line |
         Where-Object { $_ } | ForEach-Object { $_.Replace($root,'<project>').Replace($root.Replace('\','/'),'<project>') } |
         Tee-Object -FilePath "$log.summary"
-    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/Overtime-$Action.log and Hub activation." }
+    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/CarbonCopy-$Action.log and Hub activation." }
     if ($xml) {
         $suite = ([xml](Get-Content $xml -Raw)).'test-run'
         if ($suite.result -ne 'Passed' -or [int]$suite.passed -lt 1) { throw 'No passing suite.' }
@@ -135,7 +136,7 @@ try {
         & (Join-Path $PSScriptRoot 'BuildSpeech.ps1') -OutputFolder $output
         $revision = git rev-parse HEAD
         if (git status --porcelain -- Assets Packages ProjectSettings) { $revision += '-dirty' }
-        Set-Content Builds/Overtime/source.txt $revision
+        Set-Content Builds/CarbonCopy/source.txt $revision
     }
 } finally {
     $guard.ReleaseMutex()

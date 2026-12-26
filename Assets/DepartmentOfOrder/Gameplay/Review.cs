@@ -14,6 +14,7 @@ namespace Veyr
     {
         string evidence;
         bool failed, keyTest, quickRoute;
+        float smallest=99;
         void Require(bool condition,string reason)
         {
             if(condition)return;
@@ -35,6 +36,9 @@ namespace Veyr
                 Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
             }
             yield return new WaitForEndOfFrame();
+            string lost=ui.Clipped(out float least);
+            Require(lost==null,"Clipped text on "+name+": "+lost);
+            smallest=Mathf.Min(smallest,least);
             Texture2D img;
             if(proofSurface)
             {
@@ -390,7 +394,7 @@ namespace Veyr
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
             // A ledger from the previous version opens in an empty slot and its own file stays as it was.
-            string old=Path.Combine(earlier,"campaign-3.json");
+            string old=Path.Combine(earlier[n%2],"campaign-3.json");
             var veteran=Office.Replay(book,391,"0020112000110");
             Records.Save(old,veteran,"1/report/0");
             string original=File.ReadAllText(old);
@@ -408,6 +412,7 @@ namespace Veyr
             yield return CampaignRun("0121102011221110001010011011010001111012002000200100100120000111010101101210",Ending.Consolidation,false);
             if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
             else yield return CampaignRun(fall,Ending.Collapse,false);
+            Debug.Log($"DOO TEXT nothing clipped, smallest {smallest:F1} page pixels");
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }

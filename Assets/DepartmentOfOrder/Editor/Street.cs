@@ -92,7 +92,7 @@ namespace DepartmentOfOrder.Editor
             Seal(0,15.6f,8.23f,1.32f,Lamp);
             for(int i=-1;i<=1;i++)B(Brass,i*.44f,10.46f,8.24f,.09f,5.5f,.09f);
             }else Annex(ward);
-            B(Stone,0,5.69f,8.18f,19.8f,1.55f,5.68f);
+            B(Stone,0,5.69f,8.18f,19.8f,1.55f,5.72f);
             B(Coal,0,5.63f,5.26f,18.8f,1.05f,.21f);
             Sign(ward==5?"L A N T E R N      /      M A R K E T":ward==6?"I R O N    R I N G     /     0 7":"M I N I S T R Y    O F    C I V I C    C O N T I N U I T Y",0,5.62f,5.135f,15,.69f);
             B(Brass,0,5.01f,5.22f,19.67f,.082f,.19f);
@@ -159,7 +159,7 @@ namespace DepartmentOfOrder.Editor
                 B(Coal,s*5.2f,4.97f,-7,.065f,.75f,.065f);
                 for(int j=0;j<5;j++)
                 {
-                    B(Coal,s*9.2f,1.21f,-14+j*5.4f,.18f,2.42f,.09f);
+                    B(Coal,s*9.2f,1.21f,-14+j*5.4f,.18f,2.42f,.13f);
                     B(Brass,s*9.2f,1.51f,-14.12f+j*5.4f,.11f,.41f,.059f);
                 }
             }

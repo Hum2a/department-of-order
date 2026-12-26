@@ -141,6 +141,19 @@ namespace Veyr
             t.resizeTextMaxSize=Mathf.RoundToInt(px*size);t.fontSize=t.resizeTextMaxSize;
             return t.rectTransform;
         }
+        // The first line that lost characters to its box, and the smallest type in use.
+        public string Clipped(out float least)
+        {
+            least=99;Canvas.ForceUpdateCanvases();
+            for(int i=0;i<active;i++)
+                if(pool[i] is Text t&&t.isActiveAndEnabled&&t.text.Length>0)
+                {
+                    var set=t.cachedTextGenerator;
+                    least=Mathf.Min(least,set.fontSizeUsedForBestFit/t.pixelsPerUnit);
+                    if(set.characterCountVisible<t.text.TrimEnd().Length)return t.text;
+                }
+            return null;
+        }
         // A live picture in the same retained pool as the type.
         public RectTransform Picture(Texture image,float x,float y,float w,float h)
         {

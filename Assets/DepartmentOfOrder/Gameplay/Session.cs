@@ -64,16 +64,18 @@ namespace Veyr
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Overtime",Guid.NewGuid().ToString("N"))
-                : Path.Combine(Application.persistentDataPath,"Overtime");
-            earlier=testing?Path.Combine(path,"Briefing"):Path.Combine(Application.persistentDataPath,"Briefing");
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","CarbonCopy",Guid.NewGuid().ToString("N"))
+                : Path.Combine(Application.persistentDataPath,"CarbonCopy");
+            string shelf=testing?path:Application.persistentDataPath;
+            earlier=new[]{Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);carbons=Records.OpenCarbons(book);
             SelectSlot(1);
             state=new Shift(391);
-            // Preferences from 0.3 are read once and only ever written to the new folder.
-            string oldSettings=Path.Combine(earlier,"campaign-preferences.json"),known=File.Exists(settings)?settings:oldSettings;
+            // Older preferences are read once and only ever written to the new folder.
+            string known=settings;
+            foreach(string folder in earlier)if(!File.Exists(known))known=Path.Combine(folder,"campaign-preferences.json");
             try{ if(File.Exists(known)) JsonUtility.FromJsonOverwrite(File.ReadAllText(known),prefs); }
             catch(Exception){prefs=new Preferences();notice="Unreadable preferences. Defaults restored.";}
             prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
@@ -114,7 +116,7 @@ namespace Veyr
             }
             Apply();
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(ReviewRun());
+            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():ReviewRun());
         }
 
         void Apply()
