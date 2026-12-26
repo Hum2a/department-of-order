@@ -50,7 +50,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D26 · PRJ-2588 | 2faf043 | DocketInspector validates links, prices, headline coverage and speech keys. English export and AUTHORING guide. | Writer trial and moving interface strings to content. |
 | D27 · PRJ-2589 | 76cc494 | Staged opening (24.8 s), mornings, evenings, endings, recap and lift ride. Reduced motion keeps framing only. | Motion comfort. |
 | D28 · PRJ-2590 | 1343462 | Tube rush on keys, D-pad or mouse. Keys tested with a virtual keyboard. | Physical 15-minute session. D-pad and mouse trays not driven automatically. |
-| D29 · PRJ-2591 | f6f88f4 | Frame samples and working sets in OVERTIME. | Visible presentation, sustained profile and the higher 1080p peak memory. |
+| D29 · PRJ-2591 | f6f88f4 | Frame samples and working sets in OVERTIME. | Visible presentation and sustained profile. Repeated 1080p runs show no memory increase over 0.3.0. |
 | D30 · PRJ-2592 | 2faf043 | Interaction key presets, IJKL, scaling, captions, speech mute, journal and virtual controller actions. | Per-key mapping, full localization and device testing. |
 | D31 · PRJ-2593 | f6f88f4 | New Overtime directory. A 0.3 save is copied on request and its original compared byte for byte. Save version 4 only when a tube result exists. | Disk-full and physical power interruption. |
 | D45 · PRJ-2608 | f88e0d7 | 44 decisions on case cards plus calls. Later days include offers, locked choices and follow-up consequences. | Player assessment of difficult tradeoffs. |

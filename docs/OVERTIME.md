@@ -55,7 +55,15 @@ Ryzen 7 5800H, RTX 3070 Laptop GPU. Offscreen, uncapped, short stationary sample
 | Lantern | 1.94 / 2.62 | 2.28 / 2.95 |
 | Iron | 1.76 / 2.70 | 1.69 / 2.45 |
 
-Peak working set was 634 MiB at 1080p and 386 MiB at 720p. The 1080p figure is higher than the 480 MiB recorded for 0.3.0. It includes rendering all 84 voice lines and saving 105 screenshots. The cause has not been isolated.
+Memory did not grow in this version. The 480 MiB recorded for 0.3.0 was an unusually low reading. Repeating the 1080p review on the same PC gave:
+
+| Version | Runs | Peak working set, MiB | Peak private memory, MiB |
+| --- | ---: | ---: | ---: |
+| 0.3.0 | 2 | 617, 618 | 1,066, 1,077 |
+| 0.3.1 | 1 | 619 | 1,062 |
+| 0.4.0 | 2 | 593, 639 | 1,048, 1,092 |
+
+Working set is only the part Windows keeps in RAM, and Windows can trim it when memory is short. That is the likely reason for the 480 reading, but private memory was not recorded then, so it cannot be confirmed. The review script now reports both. In the sampled 0.4.0 run, private memory levelled off at about 1,035 MiB for the last three campaigns, and the working set stayed near 340 MiB while voice lines rendered. The 720p working set peak was 386 MiB.
 
 ## Length
 

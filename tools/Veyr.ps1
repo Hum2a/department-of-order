@@ -36,10 +36,12 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
-    $peak = 0
+    # Windows trims the working set when memory is short. Compare builds by private memory.
+    $peak = 0; $private = 0
     while (!$process.HasExited) {
         $process.Refresh()
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
+        $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
         if (((Get-Date) - $process.StartTime).TotalMinutes -gt 10) { throw "Player timed out. Inspect process $($process.Id)." }
         Start-Sleep -Milliseconds 300
     }
@@ -48,7 +50,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         throw "Inspect the private player log in Logs. Exit $($process.ExitCode)"
     }
     (Select-String '^DOO ' $playerLog).Line
-    "Peak working set $([math]::Round($peak/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
+    "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
 }
 if ($Action -eq 'Check') {
     $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
