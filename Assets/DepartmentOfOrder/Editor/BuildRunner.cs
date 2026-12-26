@@ -25,7 +25,7 @@ namespace DepartmentOfOrder.Editor
             Veyr.Records.Open();
             var paths=System.Array.ConvertAll(EditorBuildSettings.scenes,s=>s.path);
             if(paths.Length!=5) throw new Exception("Generate the districts first");
-            Export(paths,"Windows");
+            Export(paths,"Counterfoil");
         }
 
         static void Export(string[] paths, string folder)
@@ -36,7 +36,7 @@ namespace DepartmentOfOrder.Editor
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = "0.1.1";
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = paths, target = BuildTarget.StandaloneWindows64,

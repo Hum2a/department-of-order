@@ -27,10 +27,10 @@ foreach ($id in $manifest.PSObject.Properties.Name) {
     if ($lock.$id.version -ne $manifest.$id) { throw "Package lock mismatch for $id" }
 }
 Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds and launches to test licensing."
-$output = Join-Path $root 'Builds/Windows'
+$output = Join-Path $root 'Builds/Counterfoil'
 function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $player = Join-Path $Directory 'DepartmentOfOrder.exe'
-    $playerLog = Join-Path $root "Logs/$Action-player-$Height.log"
+    $playerLog = Join-Path $root "Logs/Counterfoil-$Action-player-$Height.log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += '-veyReview' }
@@ -58,16 +58,16 @@ if ($Action -eq 'Check') {
 }
 if ($Action -eq 'Review') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -eq 'Package') {
-    $commit = (Get-Content Builds/source.txt -Raw).Trim()
+    $commit = (Get-Content Builds/Counterfoil/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
-    $name = "DepartmentOfOrder-0.1.0-$($commit.Substring(0,10))-win64"
+    $name = "DepartmentOfOrder-0.1.1-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
     if ((Test-Path $zip) -or (Test-Path $stage)) { throw "Package exists for this revision." }
     [void][IO.Directory]::CreateDirectory($stage)
     Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
         Copy-Item -Destination $stage -Recurse
-    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md,Builds/source.txt -Destination $stage
+    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md -Destination $stage
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
     Get-FileHash $zip,(Join-Path $stage 'DepartmentOfOrder.exe') | Format-List
@@ -77,10 +77,10 @@ if (Test-Path Temp/UnityLockfile) { throw 'This project is in use. Close its Edi
 $guard = [Threading.Mutex]::new($false,'Local\VeyrUnitySlot')
 if (!$guard.WaitOne(0)) { throw 'Another Veyr editor task is running.' }
 try {
-    $log = Join-Path $root "Logs/$Action.log"
+    $log = Join-Path $root "Logs/Counterfoil-$Action.log"
     $arguments = @('-batchmode','-projectPath',('"' + $root + '"'),'-buildTarget','Win64','-logFile',('"' + $log + '"'))
     if ($Action -in 'EditMode','PlayMode') {
-        $xml = Join-Path $root "Logs/$Action.xml"
+        $xml = Join-Path $root "Logs/Counterfoil-$Action.xml"
         $arguments += @('-runTests','-testPlatform',$Action,'-testResults',('"' + $xml + '"'))
     } else {
         $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank'}[$Action]
@@ -90,7 +90,7 @@ try {
     (Select-String '^DOO |error CS[0-9]+|warning CS[0-9]+|^Build completed' $log).Line |
         Where-Object { $_ } | ForEach-Object { $_.Replace($root,'<project>').Replace($root.Replace('\','/'),'<project>') } |
         Tee-Object -FilePath "$log.summary"
-    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/$Action.log and Hub activation." }
+    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/Counterfoil-$Action.log and Hub activation." }
     if ($xml) {
         $suite = ([xml](Get-Content $xml -Raw)).'test-run'
         if ($suite.result -ne 'Passed' -or [int]$suite.passed -lt 1) { throw 'No passing suite.' }
@@ -100,8 +100,7 @@ try {
     if ($Action -eq 'Build') {
         $revision = git rev-parse HEAD
         if (git status --porcelain -- Assets Packages ProjectSettings) { $revision += '-dirty' }
-        Set-Content Builds/source.txt $revision
-        Set-Content Builds/Windows/source.txt $revision
+        Set-Content Builds/Counterfoil/source.txt $revision
     }
 } finally {
     $guard.ReleaseMutex()
