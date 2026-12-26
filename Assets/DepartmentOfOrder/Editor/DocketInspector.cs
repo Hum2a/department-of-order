@@ -74,6 +74,7 @@ namespace DepartmentOfOrder.Editor
                 string k="day."+d+".";
                 var a=b.At(d);
                 Add(k+"name",a.title);Add(k+"news",a.news);Add(k+"update",a.update);
+                if(d>1){Add(k+"bid.0",a.offers[0]);Add(k+"bid.1",a.offers[1]);}
                 Add(k+"visitor",a.visitor);Add(k+"opening",a.opening);Add(k+"after",a.after);
                 Add(k+"contact",a.source);Add(k+"aside",a.rumour);
             }

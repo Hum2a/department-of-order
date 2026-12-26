@@ -99,7 +99,7 @@ namespace Veyr
             }
             var sky = dark ? new Color(.21f,.27f,.34f) : look == District.Jubilee ? new Color(.81f,.53f,.4f) :
                 look==District.NightLine ? new Color(.32f,.44f,.54f) : new Color(.58f,.68f,.74f);
-            var camera=Camera.main;
+            var camera=Camera.main ?? FindAnyObjectByType<Camera>();
             if (camera) camera.backgroundColor=sky;
             RenderSettings.skybox=null;
             RenderSettings.ambientMode=AmbientMode.Trilight;

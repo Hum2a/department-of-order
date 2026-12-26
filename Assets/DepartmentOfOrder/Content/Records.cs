@@ -31,15 +31,15 @@ namespace Veyr
         public static void Save(string path, Shift s, string id, bool retainBackup=false)
         {
             Write(path,JsonUtility.ToJson(new Record
-                {version=2,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id}),retainBackup);
+                {version=s.Legacy?2:3,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id}),retainBackup);
         }
 
         static Shift Read(Book b,string path)
         {
             var r = JsonUtility.FromJson<Record>(File.ReadAllText(path));
-            if (r == null || (r.version != 1 && r.version != 2) || (r.version==1 && r.day!=1) || r.day<1 || r.day>b.DayCount)
+            if (r == null || (r.version<1 || r.version>3) || (r.version==1 && r.day!=1) || r.day<1 || r.day>b.DayCount)
                 throw new FormatException("Unsupported save");
-            var s = Office.Replay(b,r.seed,r.tape);
+            var s = Office.Replay(b,r.seed,r.tape,r.version<3&&r.day>1);
             if(r.day==s.Day+1 && s.Signed)s=Office.Advance(b,s,new StartShift(r.day)).State;
             int i=s.Position-1;
             string expected=i<0?"start":s.Local==0?$"{s.Day}/opening":$"{s.Day}/{b.cards[i].id}/{r.tape[i]}";

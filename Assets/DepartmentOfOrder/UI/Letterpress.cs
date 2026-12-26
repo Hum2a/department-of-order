@@ -91,14 +91,14 @@ namespace Veyr
             Type(label,x+64,y,w-72,hint.Length==0?h:h*.56f,21,ink,true);
             if(hint.Length!=0) Type(hint,x+64,y+h*.5f,w-77,h*.43f,17,on?Base:allowed?Teal:Error);
         }
-        public void Paper(string kicker,string title,string body)
+        public void Paper(string kicker,string title,string body,float bodyHeight=143)
         {
             Box(-1200,-560,3680,1840,"08121970");
             Box(142,49,996,622,Base);Box(142,49,9,622,Gold);
             Type(kicker,186,68,870,32,18,Gold,true);
             Box(186,109,908,2,Line);
             Type(title,184,123,916,61,37,Cream,true);
-            Type(body,186,190,902,143,24);
+            Type(body,186,190,902,bodyHeight,24);
         }
         public void Foot(string label) => Type(label,186,607,899,42,17,Muted);
     }

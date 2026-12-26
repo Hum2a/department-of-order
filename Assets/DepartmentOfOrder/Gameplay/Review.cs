@@ -152,6 +152,7 @@ namespace Veyr
                 while(!state.Signed)
                 {
                     Require(mode==Mode.Card,"Card for "+state.Position);
+                    if(day==4&&state.OfferAt(Current))yield return Shot("13-offer");
                     if(day==7&&state.Local==1)
                     {
                         float former=prefs.scale;
@@ -301,12 +302,12 @@ namespace Veyr
             var recovered=Records.Load(book,file,out string warning);
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
-            const string rise="0020112110200020110100010101201111120110101111011100101020100011102011110001";
-            const string fall="1021011021010120111002011000200021010001111000210000111110001002100110111000";
+            const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+            const string fall="1021011021010120111002011000200021010001111000210000111100001001100110111000";
             if(Screen.height<900)yield return CampaignRun(fall,Ending.Collapse,true);
             else yield return CampaignRun(rise,Ending.Ascension,true);
-            yield return CampaignRun("0020112000110110100012110010210000000111001101011101101111001101100001000211",Ending.Betrayal,false);
-            yield return CampaignRun("0121102011221110101110011111110101111012102000200111010121000111010101101220",Ending.Consolidation,false);
+            yield return CampaignRun("1000102111200000110011001111001110121000001011000010100021111011100010010000",Ending.Betrayal,false);
+            yield return CampaignRun("0121102011221110001010011011010001111012002000200100100120000111010101101210",Ending.Consolidation,false);
             if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
             else yield return CampaignRun(fall,Ending.Collapse,false);
             Debug.Log("DOO FINISH");

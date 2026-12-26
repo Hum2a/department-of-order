@@ -14,7 +14,7 @@ namespace Veyr
     {
         [Serializable] sealed class Preferences
         {
-            public float dialogue=.83f;
+            public float dialogue=.8f;
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
@@ -23,7 +23,7 @@ namespace Veyr
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
-        string revision="LOCAL", file, settings, notice="", title, body, reply, lastEvent;
+        string revision="LOCAL", file, settings, notice="", title, body, reply, lastForecast, lastEvent;
         float yaw,pitch,stepDistance,stampTime;
         Camera eye;
         CharacterController walker;

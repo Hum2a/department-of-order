@@ -49,7 +49,7 @@ Require(!Office.Advance(book,fresh,new StartShift(2)).Accepted);
 var ends=new Dictionary<Ending,string>();
 var counts=new int[5];
 var grades=new HashSet<int>();
-int demotions=0;
+int demotions=0, kept=0, passed=0, atZero=0, budgetGates=0;
 var rng=new Random(721);
 for(int j=0;j<4096;j++)
 {
@@ -74,12 +74,22 @@ for(int j=0;j<4096;j++)
             {
                 var r=Office.File(book,s,new FileDecision(c.id,k));
                 var opt=c.options[k];
+                if(s.OfferAt(c) && r.Accepted)
+                {
+                    int bonus=k==s.Bid?3:0;
+                    Require(r.State.Credits==s.Credits-opt.cost+bonus);
+                    Require(s.Preview(c,k).Contains("REBATE")== (bonus>0));
+                }
+                if(opt.cost>s.Credits && s.Grade>=opt.rank)budgetGates++;
                 Require(r.Accepted==(opt.cost<=s.Credits && opt.rank<=s.Grade));
                 if(r.Accepted) legal.Add(r.State);
             }
             if(!string.IsNullOrEmpty(c.link))Require(book.Context(s).Length>0);
             Require(legal.Count>0);
-            s=legal[rng.Next(legal.Count)];
+            var pick=legal[rng.Next(legal.Count)];
+            if(s.OfferAt(c)){if(pick.Flag(book,c.id)==s.Bid)kept++;else passed++;}
+            s=pick;
+            if(s.Credits==0)atZero++;
         }
         Require(s.Cases==s.Quota && s.Signed);
     }
@@ -94,4 +104,6 @@ for(int j=0;j<4096;j++)
 }
 Console.WriteLine($"Ending counts {string.Join(",",counts)}. Demotions {demotions}.");
 Require(ends.Count==4 && grades.Count==3 && demotions>0);
+Require(kept+passed==9*4096 && kept>0 && passed>0 && atZero>0 && budgetGates>0);
+Console.WriteLine($"Matched {kept}, declined {passed}, zero-credit states {atZero}, blocked costs {budgetGates}");
 Console.WriteLine("PASS 4096 campaigns");
