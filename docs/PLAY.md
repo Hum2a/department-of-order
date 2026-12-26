@@ -1,5 +1,5 @@
 # Department of Order
-## Ten Shifts in Veyr · Windows x64 · 0.2.0
+## Switchboard · Windows x64 · 0.3.0
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -19,24 +19,25 @@ Extract the entire ZIP to a new writable folder. Keep the EXE, its Data director
 | Use / submit | E, Enter or left click | A |
 | Menu selection | W/S or up/down, mouse | D-pad |
 | Journal | J | Y |
+| Skip the current intercom line | Tab | X |
 | Back / pause | Esc | B or Start |
 | Change a setting | Left / right or Enter | D-pad or A |
 
-Settings include a choice of E, F or Space, hold or toggle sprint, sensitivity, field of view, medium or low rendering, text scale, higher contrast, reduced motion and separate effects, atmosphere and score levels. H hides the walking guide. IJKL movement moves the journal to U. Invert look is optional. All dialogue appears as text. Use the D-pad in menus. From a card, choose the last row to leave without filing. To close a paused page directly, choose Return to walking.
+Settings include a choice of E, F or Space, hold or toggle sprint, sensitivity, field of view, medium or low rendering, text scale, higher contrast, reduced motion and separate effects, atmosphere, dialogue and score levels. Select Dialogue and turn it down to Muted to keep captions alone. H hides the walking guide. IJKL movement moves the journal to U. Invert look is optional. All dialogue appears as text. Use the D-pad in menus. From a card, choose the last row to leave without filing. To close a paused page directly, choose Return to walking.
 
 ## Your first shift
 
 1. Cross the tram tracks and face the brass handles under the Ministry sign. Use the door once the prompt appears.
 2. Approach the left counter, turn to Malk and sign in. Walk up the carpet and call the lift under the seal. Use the door inside the cabin.
 3. Get your brief from Vale on the left. Follow the carpet to the mint screen beneath 04. You may leave the desk and return between files. The vacancy board, drawer, monument and other objects have additional stories.
-4. Read the disposition costs before confirming. Cr are spendable credits. Order represents stability. Loyalty is your standing upstairs. Services measure civic capacity. Heat is tension. Trust is Malk's willingness to back you. The journal shows the delayed effect of each order.
+4. Read the disposition costs before confirming. Cr are spendable credits. Order represents stability. Loyalty is your standing upstairs. Services measure civic capacity. Heat is tension. Trust is Malk's willingness to back you. The journal keeps the original ruling, the receipt, the credit balance and the day's street story. Read across prior entries with left and right.
 5. File eight cases, respond to the interruptions and sign the report. Turn around and retrace the route through the lift and lobby. Read the bulletin in the square to revisit your report and end the shift. Esc opens a pause menu while walking.
 
 ## The rest of the week
 
-Read the closing bulletin on the way out, or open the journal in the square and select the last row. Choose Begin day to advance. Each day begins at an entrance in the assigned ward. Visit the check-in counter for the next call. From day two the terminal holds four cases, a conversation and an appraisal. The report previews tomorrow's rank and allocation. Optional gossip remains available in the ledger.
+Read the closing bulletin on the way out, or open the journal in the square and select the last row. Choose Begin day to advance. Each day begins at an entrance in the assigned ward. Visit the check-in counter for the next call. From day two the terminal holds four cases, a conversation and an appraisal. The report previews tomorrow's rank and allocation. Look for a visitor to your left on the approach to the Ministry. Ask again after filing to see how your order landed. The bulletin across the square prints a headline based on a different lead case each day. The journal preserves the story if you missed them. Starting on day two you can take the staff pass at check-in and the staff exit after appraisal. Both shortcuts keep every decision.
 
-Ceremony deals in prestige. Works prefers dependable services. Ledger sells certainty at a price. Each favour buys four points with one office and costs a point with each rival. Budgets roll forward to a ceiling of 22 at the start of a day. Spending and repayments affect the next morning. An extra grant varies with the seed. The city incurs daily costs even if no department asks for money.
+Ceremony deals in prestige. Works prefers dependable services. Ledger sells certainty at a price. Each favour buys four points with one office and costs a point with each rival. Keep a little cash for tomorrow. You carry unspent credits plus a basic grant of one credit, one more for each grade above Clerk and a seed-dependent bonus of zero to two. The morning ceiling is 14. On the last case of each later shift, one office offers a rebate. Match its marked choice to receive three credits and two extra Heat, or turn it down for two extra Trust. The row shows the net change. You must cover the full fee before the rebate. The city incurs daily costs even if no department asks for money.
 
 A strong record can earn Commissioner from day three and Director from day seven. Very low Order or very high Heat can cost a grade. Some options require the appropriate seal. You can always choose at least one disposition with the money and rank you have. The last appraisal accounts for your service record, stability, trust and alliances. Walk back outside, read the final bulletin and select the colophon for credits and a return to title.
 
@@ -44,10 +45,14 @@ Use left and right on New campaign to pick a seed. Switch ledger cycles three in
 
 ## Saves and recovery
 
-The local directory is %USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. When slot one is empty, Continue can copy a valid original ledger.json from Day One. The older game keeps its own save. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
+This version keeps its own directory at `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\Switchboard`. The earlier Day One and 0.2.0 files in the parent folder are left alone. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. You can optionally copy a Day One ledger.json into this new folder while the game is closed. Continue offers the copy if slot one is empty. Copied 0.2.0 campaign files already beyond day one retain the old economy, with a morning cap of 22 and no rival envelopes. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
 
 If the player will not start, check that you extracted all files and inspect Player.log locally. For a smaller window use DepartmentOfOrder.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720. To uninstall, remove the extracted folder. Keep the LocalLow folder to retain your save.
 
+## Switchboard
+
+Selected calls, street greetings, reactions and closing lines have short, synthetic English voices through the Windows speech system. The subtitle matches the spoken line. Tab or X dismisses the line without choosing anything. Moving on cuts off speech. Silence on a line can mean the relevant system voice is unavailable. Captions and written scenes are always available. You do not need to install anything.
+
 ## Limits
 
-The campaign remains under review. The city uses three compact exteriors and the same Ministry interiors. English text only. No voiced performances or full key rebinding. The music and effects are synthesized in Unity. Individual NPCs use simple joint motion and can be walked through. Automatic checks use a local virtual controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.
+The campaign remains under review. The city uses three compact exteriors and the same Ministry interiors. English text only. Keyboard layouts and Use presets are supported. Full individual rebinding is still pending. The music and effects are synthesized in Unity. Individual NPCs use simple joint motion and can be walked through. Automatic checks use a local virtual controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.

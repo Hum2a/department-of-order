@@ -50,10 +50,13 @@ var ends=new Dictionary<Ending,string>();
 var counts=new int[5];
 var grades=new HashSet<int>();
 int demotions=0, kept=0, passed=0, atZero=0, budgetGates=0;
+var reached=new HashSet<string>();
+int recoveries=0, decidingSignatures=0;
 var rng=new Random(721);
 for(int j=0;j<4096;j++)
 {
     var s=new Shift(j<2048?391:j);
+    bool lostOffice=false;
     for(int day=1;day<=book.DayCount;day++)
     {
         if(s.Signed)
@@ -62,7 +65,8 @@ for(int j=0;j<4096;j++)
             var next=Office.Advance(book,s,new StartShift(day));
             Require(next.Accepted && next.State.Yesterday==s.Street);
             s=next.State;
-            if(s.Grade<old)demotions++;
+            if(s.Grade<old){demotions++;lostOffice=true;}
+            if(s.Grade>old&&lostOffice){recoveries++;lostOffice=false;}
         }
         grades.Add(s.Grade);
         Require(s.Local==0 && s.Day==day && s.Cases==0);
@@ -82,10 +86,22 @@ for(int j=0;j<4096;j++)
                 }
                 if(opt.cost>s.Credits && s.Grade>=opt.rank)budgetGates++;
                 Require(r.Accepted==(opt.cost<=s.Credits && opt.rank<=s.Grade));
-                if(r.Accepted) legal.Add(r.State);
+                if(!r.Accepted){Require(r.State==s&&r.Id==null);continue;}
+                Require(r.Id==$"{day}/{c.id}/{k}" && r.State.Minutes>s.Minutes);
+                reached.Add(r.Id);
+                if(c.id==book.At(day).topic)
+                {
+                    Require(book.Headline(r.State,day)==book.At(day).headlines[k]);
+                    Require(book.Encounter(r.State,day).StartsWith(opt.echo,StringComparison.Ordinal));
+                }
+                foreach(int value in new[]{r.State.Credits,r.State.Loyalty,r.State.Stability,r.State.Services,
+                    r.State.Trust,r.State.Tension,r.State.Ceremony,r.State.Works,r.State.Ledger})
+                    Require(value>=0 && value<=100);
+                legal.Add(r.State);
             }
             if(!string.IsNullOrEmpty(c.link))Require(book.Context(s).Length>0);
             Require(legal.Count>0);
+            if(day==10&&c.Report&&legal.Select(x=>x.Outcome).Distinct().Count()>1)decidingSignatures++;
             var pick=legal[rng.Next(legal.Count)];
             if(s.OfferAt(c)){if(pick.Flag(book,c.id)==s.Bid)kept++;else passed++;}
             s=pick;
@@ -106,4 +122,46 @@ Console.WriteLine($"Ending counts {string.Join(",",counts)}. Demotions {demotion
 Require(ends.Count==4 && grades.Count==3 && demotions>0);
 Require(kept+passed==9*4096 && kept>0 && passed>0 && atZero>0 && budgetGates>0);
 Console.WriteLine($"Matched {kept}, declined {passed}, zero-credit states {atZero}, blocked costs {budgetGates}");
+Require(recoveries>0&&decidingSignatures>0);
+Console.WriteLine($"Re-promotions {recoveries}, final signatures changing outcome {decidingSignatures}");
+var totalChoices=book.cards.Sum(c=>c.options.Length);
+Console.WriteLine($"Reached {reached.Count} of {totalChoices} authored choices");
+foreach(var c in book.cards)
+    for(int i=0;i<c.options.Length;i++)
+        if(!reached.Contains($"{c.Day}/{c.id}/{i}"))Console.WriteLine($"Not sampled {c.id}/{i}");
+Require(reached.Count==totalChoices);
 Console.WriteLine("PASS 4096 campaigns");
+
+// Probe repeatable habits separately from the random sample. These are gameplay
+// diagnostics, never a duration estimate or an expected outcome distribution.
+foreach(string tactic in new[]{"First","Last","Cash","Loyalty","Services","Trust","Rebate","Civic","Chair"})
+{
+    var result=new List<string>();
+    foreach(int seed in new[]{391,1607,4871,9031})
+    {
+        var s=new Shift(seed);
+        while(s.Outcome==Ending.Pending)
+        {
+            if(s.Signed)s=Office.Advance(book,s,new StartShift(s.Day+1)).State;
+            var c=book.cards[s.Position];
+            var choices=Enumerable.Range(0,c.options.Length)
+                .Select(i=>Office.File(book,s,new FileDecision(c.id,i)))
+                .Where(x=>x.Accepted).Select(x=>x.State);
+            s=choices.MaxBy(x=>tactic switch
+            {
+                "First"=>-x.Flag(book,c.id),
+                "Last"=>x.Flag(book,c.id),
+                "Cash"=>x.Credits,
+                "Loyalty"=>x.Loyalty,
+                "Services"=>x.Services,
+                "Trust"=>x.Trust,
+                "Civic"=>Math.Min(x.Stability-35,Math.Min(x.Services-29,77-x.Tension)),
+                "Chair"=>new[]{x.Stability-35,x.Services-29,77-x.Tension,x.Loyalty-62,x.Trust-48}.Min()*10+
+                    x.Standing/10+Math.Min(x.Credits,4),
+                _=>s.OfferAt(c)&&x.Flag(book,c.id)==s.Bid?1:0
+            });
+        }
+        result.Add(s.Outcome.ToString());
+    }
+    Console.WriteLine($"Tactic {tactic}: {string.Join(", ",result)}");
+}

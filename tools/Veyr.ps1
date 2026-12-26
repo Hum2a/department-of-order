@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Package','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Package','ExtractReview','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -57,17 +57,39 @@ if ($Action -eq 'Check') {
     return
 }
 if ($Action -eq 'Review') { Invoke-VeyrPlayer $output $true; return }
-if ($Action -eq 'Package') {
+if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/Switchboard/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
     $name = "DepartmentOfOrder-0.3.0-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
+    if ($Action -eq 'ExtractReview') {
+        # Verify every file against the local staging tree before running the extracted player.
+        $clean = Join-Path $root ("Builds/Verify-" + $commit.Substring(0,10) + "-" + [Guid]::NewGuid().ToString('N').Substring(0,8))
+        if ((Test-Path -LiteralPath $clean) -or !(Test-Path -LiteralPath "$stage/source.txt") -or !(Test-Path -LiteralPath $zip)) {
+            throw 'Expected the matching package and staging tree and an unused verification directory.'
+        }
+        if ((Get-Content -LiteralPath "$stage/source.txt" -Raw).Trim() -ne $commit) { throw 'Staging revision mismatch.' }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip,$clean)
+        $expected = @(Get-ChildItem -LiteralPath $stage -File -Recurse -Force)
+        $actual = @(Get-ChildItem -LiteralPath $clean -File -Recurse -Force)
+        if ($actual.Count -ne $expected.Count) { throw 'Unexpected package contents.' }
+        foreach ($file in $expected) {
+            $path = Join-Path $clean $file.FullName.Substring($stage.Length+1)
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $path).Hash) {
+                throw "Package file mismatch for $($file.Name)"
+            }
+        }
+        "Verified $($expected.Count) files by SHA-256 in Builds/$(Split-Path $clean -Leaf)"
+        Invoke-VeyrPlayer $clean $true
+        return
+    }
     if ((Test-Path $zip) -or (Test-Path $stage)) { throw "Package exists for this revision." }
     [void][IO.Directory]::CreateDirectory($stage)
     Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
         Copy-Item -Destination $stage -Recurse
-    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md -Destination $stage
+    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md,docs/NOTICES.md -Destination $stage
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
     Get-FileHash $zip,(Join-Path $stage 'DepartmentOfOrder.exe') | Format-List
