@@ -103,7 +103,7 @@ After changing the generator, run `./tools/Veyr.ps1 Generate`, check the six lay
 
 **Switchboard** adds daily street encounters, rival offers, ledger receipts, thirty possible headlines and fifty short intercom cues. The optional bridge uses three English Windows voices when available. Each line has a matching caption and can be muted or skipped. No speech model or recording ships with the game.
 
-**Automated evidence** is tracked by revision in [the acceptance table](docs/ACCEPTANCE.md). The public workflow checks deterministic source validation and asset metadata. Unity imports, graphics and Windows builds require separate local checks.
+**Automated checks** reached all four endings from shift one at 1080p and 720p. A clean extraction matched all 213 packaged files and repeated the four runs at 720p. [Windows measurements and limits](docs/SWITCHBOARD.md) · [Review kit](docs/REVIEW-KIT.md). The public workflow checks deterministic source validation and asset metadata. Unity imports, graphics and Windows builds require separate local checks.
 
 **Human review remains open** for physical controls, first impressions, character motion, listening, natural play duration and disconnected play.
 
