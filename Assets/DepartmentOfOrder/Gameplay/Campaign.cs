@@ -75,7 +75,7 @@ namespace Veyr
             state=n.State;
             Persist(n.Id);
             if(old!=state.Rank)audioBus.Ding();
-            StartCoroutine(Travel(Today.area));
+            queued="morning";StartCoroutine(Travel(Today.area));
         }
 
         void ReturnTitle(){state=new Shift(391);StartCoroutine(Travel(1,false,true));}

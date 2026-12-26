@@ -48,6 +48,23 @@ namespace Veyr
             scaler.referenceResolution=new Vector2(1280,720);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
             root=(RectTransform)transform;
             font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Hang();
+        }
+        // A separate layer above the page. Used for scene and doorway fades.
+        Image veil;
+        public float Veil
+        {
+            get=>veil.enabled?veil.color.a:0;
+            set {float a=Mathf.Clamp01(value);veil.enabled=a>0;veil.color=new Color(.02f,.035f,.047f,a);}
+        }
+        void Hang()
+        {
+            var layer=new GameObject("Veil",typeof(RectTransform),typeof(Canvas));
+            layer.transform.SetParent(root,false);
+            var c=layer.GetComponent<Canvas>();c.overrideSorting=true;c.sortingOrder=20;
+            veil=new GameObject("Cloth",typeof(RectTransform)).AddComponent<Image>();
+            veil.transform.SetParent(layer.transform,false);veil.raycastTarget=false;
+            veil.rectTransform.sizeDelta=new Vector2(3680,1840);Veil=0;
         }
         public int Count=>hits.Count;
         public int Hit(Vector2 pos)

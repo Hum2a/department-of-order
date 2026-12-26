@@ -100,6 +100,10 @@ namespace DepartmentOfOrder.Editor
             }
             for(int d=1;d<=b.DayCount;d++)cues.Add("visit."+d);
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))if(ending!=Ending.Pending)cues.Add("end."+ending);
+            var scenes=new HashSet<string>(Session.SceneCues());
+            foreach(var line in Switchboard.Load().lines)scenes.Remove(line.id);
+            if(scenes.Count>0)throw new FormatException("Missing scene line "+string.Join(", ",scenes));
+            cues.UnionWith(Session.SceneCues());
             foreach(var line in Switchboard.Load().lines)
             {
                 if(!cues.Contains(line.id))throw new FormatException("Orphan speech cue "+line.id);

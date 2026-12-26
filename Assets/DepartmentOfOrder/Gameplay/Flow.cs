@@ -43,7 +43,7 @@ namespace Veyr
                 case "up":
                     if(state.Local==0){Note("Unregistered badge","Oren Malk has your badge at the check-in counter to the left of the carpet.");break;}
                     destination=4;StartCoroutine(Travel(3));break;
-                case "ride":StartCoroutine(Travel(destination,destination==2));break;
+                case "ride":StartCoroutine(Ride());break;
                 case "vale":
                     if(Current?.id=="brief"||Current?.Report==true)Show(Mode.Card);
                     else if(state.Signed)Show(Mode.Review);
@@ -85,6 +85,7 @@ namespace Veyr
         {
             notice="";
             state=resume?saved:new Shift(seeds[seedChoice]);
+            queued=resume?"recap":"intro";
             if(!resume)Persist("start");
             else if(!File.Exists(file))Persist(state.Position==0?"start":state.Local==0?$"{state.Day}/opening":$"{state.Day}/{book.cards[state.Position-1].id}/{state.Tape[state.Position-1]}");
             StartCoroutine(Travel(state.Signed||state.Local==0?Today.area:state.Local==1?2:4,state.Signed));
@@ -257,6 +258,7 @@ namespace Veyr
                         $"{WalkKeys}   Walk    {KeyLabel(RunIndex)}   Run    Mouse / Arrows   Look    {UseKey}   Use    {KeyLabel(LogIndex)}   Journal    Esc   Pause    {KeyLabel(HintsIndex)}   Hide";
                     if(!prefs.hideHints){ui.Box(161,654,958,42,Base);ui.Type(guide,165,654,950,42,17,Cream,false,true);}
                     break;
+                case Mode.Scene:DrawScene();break;
                 case Mode.Dossier:Dossier();break;
                 case Mode.Bindings:BindingPage();break;
                 case Mode.Options:
@@ -357,7 +359,7 @@ namespace Veyr
                 ui.Box(141,666,998,51,Base);ui.Box(141,666,9,51,Gold);
                 ui.Type(line.speaker.ToUpperInvariant(),167,667,173,49,16,Gold,true);
                 ui.Type(line.text,345,667,668,49,19,Cream,true);
-                ui.Type(pad?"X   Skip":KeyLabel(SkipIndex)+"   Skip",1017,667,108,49,15,Muted,true,true);
+                if(!playing)ui.Type(pad?"X   Skip":KeyLabel(SkipIndex)+"   Skip",1017,667,108,49,15,Muted,true,true);
             }
             if(notice!=""){ui.Box(193,663,894,48,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
         }

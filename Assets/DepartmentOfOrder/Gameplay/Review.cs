@@ -110,8 +110,20 @@ namespace Veyr
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
             yield return null;yield return null;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            float called=Time.realtimeSinceStartup;
+            while(!playing&&Time.realtimeSinceStartup-called<20)yield return null;
+            Require(playing&&beatIndex==0,"Opening scene");
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
+            Require(playing&&beatIndex==1,"Use advances one beat");
+            InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(GamepadButton.East));
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return WaitReady();
-            Require(mode==Mode.Walk,"Keyboard start");
+            Require(mode==Mode.Walk&&!playing,"Keyboard start and skipped scene");
+            Require((eye.transform.localPosition-Vector3.up*1.63f).sqrMagnitude<.0001f,"Eye returned to clerk");
             float initial=walker.transform.position.z;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
             float elapsed=0;
@@ -241,6 +253,19 @@ namespace Veyr
             }
         }
 
+        // One opening, one lift ride and one doorway at the speed a player sees them.
+        IEnumerator FilmRun()
+        {
+            film=true;Press();if(mode==Mode.Confirm)Press(1);
+            float began=Time.realtimeSinceStartup;
+            yield return WaitReady();
+            float length=Time.realtimeSinceStartup-began;
+            Require(length>15&&length<45&&mode==Mode.Walk,"Opening length "+length);
+            while(ui.Veil>0)yield return null;
+            film=false;
+            Back();Press(3);yield return WaitReady();
+        }
+
         IEnumerator ReviewRun()
         {
             evidence=Path.GetFullPath("Evidence-"+Screen.height);
@@ -349,6 +374,9 @@ namespace Veyr
                 Debug.Log($"DOO PASS {tape} {state.Street} {state.Clock} {state.Cases}");
                 Back();Press(3);yield return WaitReady();n++;
             }
+            yield return FilmRun();
+            Press(1);yield return WaitReady();
+            Back();Press(3);yield return WaitReady();
             File.WriteAllText(file,"{damaged");
             var recovered=Records.Load(book,file,out string warning);
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");

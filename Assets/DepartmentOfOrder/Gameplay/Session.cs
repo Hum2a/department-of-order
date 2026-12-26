@@ -25,7 +25,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -157,8 +157,10 @@ namespace Veyr
             bool lift=next==3||area==3;
             if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
+            if(area>0)yield return Fade(1,.16f);
             ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
             ui.Type(next==3?"CIVIC LIFT     /     "+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():"MINISTRY    /    CONTINUITY",320,315,640,90,23,Gold,true,true);
+            ui.Veil=0;
             if(area!=next)
             {
                 if(area!=0)
@@ -182,7 +184,12 @@ namespace Veyr
                 menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);
             settle=lift&&!prefs.calm?1:0;
             eye.fieldOfView=prefs.fov-3*settle;
+            string scene=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
+            queued=null;
+            if(scene!=null)yield return Play(scene);
+            ui.Veil=1;
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
+            StartCoroutine(Fade(0,.32f));
         }
         void Position(Vector3 pos,float direction,float tilt)
         {
@@ -227,7 +234,7 @@ namespace Veyr
             // Lips follow the waveform in the scene and on the picture telephone alike.
             var line=speech?speech.Caption:null;
             float level=line==null?0:speech.Mouth;
-            if(quarter&&!busy)quarter.Speak(line?.speaker,level);
+            if(quarter&&(!busy||playing))quarter.Speak(line?.speaker,level);
             if(booth)booth.Speak(level,prefs.calm);
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
@@ -236,6 +243,8 @@ namespace Veyr
 
         void Update()
         {
+            if(playing||riding)SceneInput();
+            if(playing)audioBus.music=prefs.score*(speech.Active?.57f:1);
             if(busy)return;
             audioBus.music=prefs.score*(speech.Active?.57f:1);
             if(settle>0)

@@ -1,0 +1,195 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using static Veyr.Letterpress;
+
+namespace Veyr
+{
+    // Short staged sequences on the live set. Every beat can be advanced and the whole
+    // sequence left at any point. Reduced motion keeps the framing and drops the moves.
+    public sealed partial class Session
+    {
+        sealed class Beat
+        {
+            public string cue,speaker,line,kicker="",title="";
+            public string[] list;
+            public Vector3 from,to,aim,until;
+            public float seconds=4,lens=50;
+            public bool still;
+        }
+        const string Radio="Veyr Radio";
+        string queued;
+        bool playing,nextBeat,leaveScene,film;
+        Beat beat;
+        int beatIndex;
+        readonly HashSet<string> filmed=new HashSet<string>();
+        static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
+
+        // Content checks use this list to find missing and orphaned scene lines.
+        public static IEnumerable<string> SceneCues()
+        {
+            for(int i=1;i<=4;i++)yield return "scene.intro."+i;
+            for(int d=2;d<=10;d++)yield return "scene.day."+d;
+            foreach(var street in new[]{District.Blackout,District.Jubilee,District.NightLine})yield return "scene.dusk."+street;
+            foreach(Ending ending in Enum.GetValues(typeof(Ending)))
+                if(ending!=Ending.Pending)for(int i=1;i<=3;i++)yield return $"scene.{ending}.{i}";
+        }
+
+        static string Sentence(string headline)
+        {
+            string s=headline.Replace('\n',' ').ToLowerInvariant();
+            return char.ToUpperInvariant(s[0])+s.Substring(1);
+        }
+
+        List<Beat> Script(string name)
+        {
+            var beats=new List<Beat>();
+            var guest=V(-3.54f,1.56f,-4.68f);
+            switch(name)
+            {
+                case "intro":
+                    beats.Add(new Beat {cue="scene.intro.1",kicker="VEYR      /      07:58",title="Rain, as scheduled",
+                        from=V(-3.4f,17,-15.5f),to=V(-1.2f,8.5f,-14.5f),aim=V(0,21,12),until=V(0,12,10),seconds=6.5f,lens=58});
+                    beats.Add(new Beat {cue="scene.intro.2",from=V(-1.35f,1.7f,-6.7f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=5,lens=42});
+                    beats.Add(new Beat {cue="scene.intro.3",from=V(2.2f,1.1f,-8.5f),to=V(.6f,1.5f,-3.5f),aim=V(0,9,9),until=V(0,5.6f,8),seconds=5.5f,lens=60});
+                    beats.Add(new Beat {cue="scene.intro.4",kicker="DEPARTMENT OF ORDER",title="Ten days to the chair",
+                        from=V(0,1.6f,.5f),to=V(0,1.65f,4.4f),aim=V(0,2.6f,8.4f),until=V(0,2.1f,8.4f),seconds=5.5f,lens=52});
+                    break;
+                case "morning":
+                    beats.Add(new Beat {cue="scene.day."+state.Day,kicker=$"DAY   {state.Day:00}      /      {DistrictName.ToUpperInvariant()}",title=Today.title,
+                        from=V(-2.4f,1.1f,-14.4f),to=V(-.6f,2.7f,-12.9f),aim=V(1,7,9),until=V(0,4.6f,9),seconds=5.5f,lens=60});
+                    beats.Add(new Beat {kicker="WAITING IN THE SQUARE",title=Today.visitor,
+                        from=V(-1.5f,1.7f,-6.6f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=2.6f,lens=42});
+                    break;
+                case "dusk":
+                    beats.Add(new Beat {cue="scene.dusk."+state.Street,kicker=$"DAY   {state.Day:00}      /      {state.Clock}",title=ReportName,
+                        from=V(1.2f,3.4f,4.6f),to=V(-.4f,1.8f,2.2f),aim=V(0,3,-12),until=V(0,2.2f,-12),seconds=4.5f,lens=62});
+                    beats.Add(new Beat {speaker=Radio,line="In tonight's bulletin. "+Sentence(book.Headline(state,state.Day))+".",
+                        from=V(2.5f,1.75f,1.9f),to=V(3.15f,1.5f,.45f),aim=V(3.41f,1.4f,-1.22f),until=V(3.41f,1.4f,-1.22f),seconds=3.6f,lens=48});
+                    break;
+                case "final":
+                    string end="scene."+state.Outcome+".";
+                    beats.Add(new Beat {cue=end+"1",kicker="DAY   10      /      "+state.Clock,title=ReportName,
+                        from=V(2.4f,2.9f,4.8f),to=V(0,1.9f,1.3f),aim=V(0,2.4f,-4),until=V(0,2.4f,-3.6f),seconds=5.5f,lens=62});
+                    beats.Add(new Beat {cue=end+"2",from=V(.7f,1.5f,-1.2f),to=V(-.5f,1.65f,-2.1f),aim=V(-1.4f,1.7f,-3.9f),until=V(-1.85f,1.6f,-3.9f),seconds=5,lens=46});
+                    beats.Add(new Beat {cue=end+"3",kicker=state.Outcome.ToString().ToUpperInvariant(),title="Ten days. One chair.",
+                        from=V(0,2.2f,-7),to=V(0,9.5f,-15.4f),aim=V(0,7,9),until=V(0,15,10),seconds=6.5f,lens=60});
+                    break;
+                case "recap":
+                    var recent=new List<string>();
+                    for(int d=Mathf.Max(1,state.Day-3);d<state.Day;d++)recent.Add($"DAY {d:00}      {Sentence(book.Headline(state,d))}");
+                    if(recent.Count==0)break;
+                    beats.Add(new Beat {speaker=Radio,line="Previously in Veyr. "+Sentence(book.Headline(state,state.Day-1))+". It could have been worse. It was then made so.",
+                        kicker="PREVIOUSLY IN VEYR",title="As the record has it",list=recent.ToArray(),still=true,seconds=5});
+                    break;
+            }
+            return beats;
+        }
+
+        void Frame(Beat b,float t)
+        {
+            if(b.still)return;
+            float u=prefs.calm?.7f:Mathf.SmoothStep(0,1,Mathf.Clamp01(t/b.seconds));
+            var at=Vector3.Lerp(b.from,b.to,u);
+            if(!prefs.calm)at+=V(.012f*Mathf.Sin(t*1.3f),.009f*Mathf.Sin(t*1.9f+1),0);
+            eye.transform.SetPositionAndRotation(at,Quaternion.LookRotation(Vector3.Lerp(b.aim,b.until,u)-at));
+            eye.fieldOfView=b.lens;
+        }
+
+        IEnumerator Play(string name)
+        {
+            var beats=Script(name);
+            if(beats.Count==0)yield break;
+            playing=true;leaveScene=false;mode=Mode.Scene;Time.timeScale=1;audioBus.paused=false;
+            float began=Time.realtimeSinceStartup;
+            bool live=!testing||keyTest||film;
+            for(beatIndex=0;beatIndex<beats.Count&&!leaveScene;beatIndex++)
+            {
+                beat=beats[beatIndex];nextBeat=false;
+                string proof=name+"-"+(name=="morning"?state.Day+"-":name=="dusk"?state.Street+"-":name=="final"?state.Outcome+"-":"")+(beatIndex+1);
+                if(!live&&!filmed.Add(proof))continue;
+                Frame(beat,0);
+                if(beat.line!=null)speech.Say(beat.speaker,beat.line);else speech.Cue(beat.cue);
+                Draw();
+                if(!live)
+                {
+                    // Evidence run. Photograph the resting composition once per distinct beat.
+                    Frame(beat,beat.seconds*.8f);ui.Veil=0;
+                    float wait=Time.realtimeSinceStartup;
+                    while(speech.Caption!=null&&speech.Mouth<.3f&&Time.realtimeSinceStartup-wait<1.5f)yield return null;
+                    yield return Shot("20-"+proof);
+                    continue;
+                }
+                float t=0;
+                while(!nextBeat&&!leaveScene&&(t<beat.seconds||(!speech.Finished&&t<beat.seconds+7)))
+                {
+                    t+=Mathf.Min(.1f,Time.unscaledDeltaTime);
+                    Frame(beat,t);
+                    ui.Veil=beatIndex==0?1-t/.6f:0;
+                    yield return null;
+                }
+            }
+            if(live)Debug.Log($"DOO SCENE {name} {beats.Count} beats {Time.realtimeSinceStartup-began:F1} s {(leaveScene?"skipped":"complete")}");
+            speech.Skip();beat=null;playing=false;ui.Veil=1;
+            eye.transform.localPosition=Vector3.up*1.63f;eye.fieldOfView=prefs.fov;Look();
+        }
+
+        void SceneInput()
+        {
+            if(testing&&!keyTest)return;
+            var k=UnityEngine.InputSystem.Keyboard.current;var g=UnityEngine.InputSystem.Gamepad.current;var mouse=UnityEngine.InputSystem.Mouse.current;
+            if(menu.WasPressedThisFrame()||(g!=null&&g.startButton.wasPressedThisFrame)){leaveScene=true;return;}
+            if(act.WasPressedThisFrame()||(k!=null&&(k.enterKey.wasPressedThisFrame||k[prefs.keys[SkipIndex]].wasPressedThisFrame))||
+                (g!=null&&g.buttonWest.wasPressedThisFrame)||(mouse!=null&&mouse.leftButton.wasPressedThisFrame))nextBeat=true;
+        }
+
+        void DrawScene()
+        {
+            ui.Box(-1200,-560,3680,618,"05090c");ui.Box(-1200,646,3680,700,"05090c");
+            ui.Type($"{UseKey}   Next        {CancelKey}   Skip scene",880,16,374,32,16,Muted,false,true);
+            if(beat==null||beat.title=="")return;
+            float x=161,y=beat.list==null?545:398,w=640,h=beat.list==null?88:235;
+            ui.Box(x,y,w,h,Base);ui.Box(x,y,6,h,Gold);
+            ui.Type(beat.kicker,x+27,y+8,w-40,26,16,Gold,true);
+            ui.Type(beat.title,x+27,y+34,w-40,48,34,Cream,true);
+            if(beat.list==null)return;
+            for(int i=0;i<beat.list.Length;i++)ui.Type(beat.list[i],x+27,y+92+i*44,w-40,40,21,i==beat.list.Length-1?Teal:Muted,true);
+        }
+
+        IEnumerator Fade(float target,float seconds)
+        {
+            if(testing&&!film){ui.Veil=target;yield break;}
+            float start=ui.Veil,t=0;
+            while(t<1){t+=Mathf.Min(.05f,Time.unscaledDeltaTime)/seconds;ui.Veil=Mathf.Lerp(start,target,t);yield return null;}
+        }
+
+        // Seven floors with a counter, a sway and one bad landing at six.
+        IEnumerator Ride()
+        {
+            busy=riding=true;nextBeat=leaveScene=false;target=null;Draw();
+            bool up=destination==4;
+            string label=up?"RECORDS":"LOBBY";
+            float length=testing&&!film?(quickRoute?0:.35f):2.6f,t=0;
+            audioBus.Gate();
+            while(t<length&&!nextBeat&&!leaveScene)
+            {
+                t+=Mathf.Min(.05f,Time.unscaledDeltaTime);
+                float u=Mathf.SmoothStep(0,1,t/length);
+                int floor=Mathf.Clamp(Mathf.RoundToInt(up?u*7:7-u*7),0,7);
+                if(quarter.liftFace)quarter.liftFace.text=(floor==0?"G":floor.ToString("00"))+"     /     "+label;
+                if(!prefs.calm)
+                {
+                    // It hesitates at six, exactly as advertised.
+                    float bump=floor==6?Mathf.Sin(t*47)*.012f:0;
+                    eye.transform.localPosition=V(.004f*Mathf.Sin(t*9),1.63f+.005f*Mathf.Sin(t*21)+bump,0);
+                }
+                yield return null;
+            }
+            eye.transform.localPosition=Vector3.up*1.63f;riding=false;
+            audioBus.Ding();
+            yield return Travel(destination,destination==2);
+        }
+        bool riding;
+    }
+}
