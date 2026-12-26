@@ -1,12 +1,20 @@
-# Windows workstation checklist
+# Windows workstation
 
-## Required
-1. Windows 10/11 x64 computer that meets [Unity 6.3 requirements](https://docs.unity.com/en-us/engine/6000.3/manual). Recommended reference: 8-core Ryzen 7 5800H class CPU, RTX 3070 laptop GPU 8GB, ~16GB RAM. 32GB is nice for heavy editor work but not needed for first slice. Leave sufficient disk space for editor, packages, project import/cache and builds; plan roughly 40–60 GB free on the chosen development drive, not a guaranteed installer size.
-2. [Unity Hub](https://unity.com/download), sign in, activate an eligible [Unity Personal](https://unity.com/products/unity-personal) license. Confirm Unity Personal terms and eligibility; no seat sharing/paid license or service purchases. One authorized workstation Editor at a time.
-3. Install a stable **Unity 6.3 LTS** editor, latest appropriate patch within that series as shown in Hub; record exact version in ProjectSettings/ProjectVersion.txt. Windows desktop x64 with default Mono support. Optional Windows Build Support (IL2CPP) only if moving to IL2CPP later; then install Visual Studio C++ Build Tools and compatible Windows SDK per Unity documentation. No Android, iOS, WebGL, Linux/Mac build support or Unity AI package needed for this scope.
-4. Git, GitHub CLI and an editor (VS Code or compatible C# IDE). .NET 8 SDK for separate deterministic core tests. Unity resolves URP, Input System, Test Framework and optional AI Navigation from pinned Packages manifest. No Blender, paid Asset Store assets, Python, node, live API credentials or paid AI generation required.
-5. Clone the repository on a roomy drive, or use the existing clone. For a new Unity project initialize in the existing repo without overwriting docs; pin Unity version and package lock. Don't open unrelated game projects or run competing Unity sessions.
-6. Use the D43 preflight/launch script once implemented. If Unity Hub needs user interaction for sign-in or license activation, request that step rather than circumvent it. Keep license files and secrets out of git, including CI.
+## Playing a local build
 
-## Development / CI
-Public GitHub standard hosted runners are free for compute; storage and special runners can incur charges. See https://docs.github.com/en/actions/concepts/billing-and-usage . Use hosted runner checks for pure C# and schema validation. No private workstation runner on a public repo, no untrusted PR access, and no Unity license on public logs/artifacts. Verify builds locally with licensed Unity Editor, after setup, and run exported Windows x64 games directly. Never leave large caches or build artifacts in git. Public repo != permission to publish executable. For module install instructions follow official Hub docs.
+Use Windows 10/11 x64 and a DirectX-capable discrete GPU. The measured configuration was a Ryzen 7 5800H with an RTX 3070 Laptop GPU, 8018 MB graphics memory and 14188 MB system memory reported by Unity. This is one tested configuration. Minimum supported hardware has not been established. Keep about 250 MB free for the ZIP, extracted runtime and saves. See [play and recovery](PLAY.md).
+
+## Building
+
+This repository pins **6000.7.1f1 (d6f3d73be958)**. The planning target was 6.3 LTS. The already-installed 6.7 Editor successfully imported, tested and produced a working Windows x64 Mono build. No additional Editor or platform download was needed. The standalone target uses URP 17.7.0, Input System 6.7.0, Unity UI 2.7.0 and Unity Test Framework 1.9.0. Keep both package files and ProjectSettings under version control.
+
+1. Have an eligible seat active in Unity Hub. Never commit activation files or include account or license output in public logs. The launcher never signs in, accepts terms or installs an Editor.
+2. Use the normal Hub location under Program Files, or pass the path to Unity.exe with `-EditorPath`. Windows standalone Mono must be present. Git, PowerShell and the .NET 8 SDK are required for the documented source workflow. No backend, Blender or AI runtime is needed.
+3. Leave room for the initial import and caches. The launcher enforces 5 GB free for an existing installation. Reserve more for a new installation. The original preflight had about 55 GiB free.
+4. Follow the commands in [README](../README.md). Check validates the version, installed player, writable output, disk and dependency lock and exercises the pure core. Preflight builds the small verification scene and requires the player to log frame 60. Only a real import and build establish that Unity can run here.
+5. Editor commands run one at a time under a local mutex and refuse an open project lock. Keep projects in disjoint worktrees for any separately authorized parallel work. Assign one owner to the generated scenes. Do not edit the generated YAML by hand. Keep integration changes in a branch. No auto-merge or public distribution.
+6. Inspect private Logs locally. Only the filtered summaries, results and sanitized hardware class belong in a PR. The public action uses a read-only hosted Ubuntu runner, no Unity installation, no uploaded build and no license.
+
+## Troubleshooting
+
+A path or version mismatch fails before launch. Use the pinned patch. If licensing fails, resolve it in Hub using the owner's eligible account. If the player reports a capture failure or unexpectedly blank frame, keep the game window visible while Review runs. Hidden windows did not produce valid rendered evidence. Use a new extraction directory for each package check. Compare SHA-256 before opening.
