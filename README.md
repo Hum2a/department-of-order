@@ -9,11 +9,13 @@ An original first-person **Windows desktop** dystopian villain-management game. 
 - [Art direction](docs/ART-DIRECTION.md)
 - [Implementation roadmap and acceptance criteria](docs/ROADMAP.md)
 - [Agent working agreement](AGENTS.md)
-- [Astra vertical-slice brief](docs/ASTRA-BRIEF.md)
+- [Full single-run Astra implementation prompt](docs/ASTRA-BRIEF.md)
+- [First-attempt quality bar](docs/QUALITY-BAR.md)
+- [Windows workstation setup](docs/WINDOWS-SETUP.md)
 - [Machine-readable backlog](planning/backlog.json)
 
-Canonical backlog: Projects, Department of Order, initially assigned to Dot. GitHub is code/PR source, not a duplicate issue tracker. Local checkout: `C:\Users\Humza\Programming\Games\department-of-order`. Private GitHub repository: https://github.com/Hum2a/department-of-order.
+Canonical backlog: Projects, Department of Order, initially assigned to Dot. GitHub is code/PR source, not a duplicate issue tracker. Local checkout: use your existing clone. Public GitHub repository: https://github.com/Hum2a/department-of-order.
 
-First milestone: a genuine offline Windows executable containing a coherent 10–15 minute shift, from street arrival to an end-of-day review and visibly changed city. Do not expand before that slice is playable and reviewed.
+First milestone: a genuine offline Windows executable containing a coherent 10–15 minute shift, from street arrival to an end-of-day review and visibly changed city. Do not expand before the D44 integrated quality gate passes. The one-pass implementation brief permits continuing without stopping for a mid-run owner review, but not merging, publishing or buying anything.
 
-Copyright: unpublished original project; no third-party assets without recorded permissions. No paid services or assets without explicit owner approval.
+Copyright: public source visibility is not an open-source license or permission to publish a game build. The owner has not selected distribution terms. No third-party assets without recorded permissions; no paid services/assets without explicit owner approval.
