@@ -1,0 +1,435 @@
+[
+  {
+    "id": "D01",
+    "phase": "Foundation",
+    "title": "Pin Unity editor and Windows build environment",
+    "dependencies": [],
+    "priority": "high",
+    "scope": "Confirm existing editor locations or obtain owner approval before installing Unity 6.3 LTS and Windows build support. Choose an exact available editor patch; document Hub activation, packages, disk budget and paths. Establish licensed, free-tier-compatible setup.",
+    "acceptance": "Editor version and activation recorded; blank Windows x64 URP build opens on authorized PC; no bulk downloads or paid license without approval.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D02",
+    "phase": "Foundation",
+    "title": "Bootstrap Unity URP project and Git layout",
+    "dependencies": [
+      "D01"
+    ],
+    "priority": "high",
+    "scope": "Create a minimal URP desktop project with exact Editor version, manifest lock, text serialization, visible meta files, assembly boundaries and directories. Use the repository's root as project root; no sample assets or web build.",
+    "acceptance": "Fresh clone imports and compiles without warnings from own code; Library/Temp/Builds absent from git; launcher scene opens.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D03",
+    "phase": "Foundation",
+    "title": "Create deterministic editor generation and build commands",
+    "dependencies": [
+      "D02"
+    ],
+    "priority": "high",
+    "scope": "Implement editor-only scene/asset generation, validate then build Windows x64 to ignored Builds/ directory. Separate generated from handcrafted content, use stable IDs and re-run safely. Publish launcher scripts and logs.",
+    "acceptance": "Generate twice with same seed yields equivalent scene; no authored content overwritten; batchmode build exits correctly and logs location.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D04",
+    "phase": "Foundation",
+    "title": "Implement pure C# simulation state and deterministic event contracts",
+    "dependencies": [
+      "D02"
+    ],
+    "priority": "high",
+    "scope": "Define state snapshots, day clock, fictional district stats, enums, typed commands, events, seedable RNG and validation. No personal data or real-world targeting inputs; deterministic pure core.",
+    "acceptance": "Fixed seed + command stream reproduces state exactly; clamps/invalid commands and unit conversions verified; Unity-free core separated.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D05",
+    "phase": "Foundation",
+    "title": "Set up agent-safe editing and validation workflow",
+    "dependencies": [
+      "D02",
+      "D03"
+    ],
+    "priority": "high",
+    "scope": "Pin Unity paths and repo conventions; establish separate branch/worktree or cloud checkout per task, scene ownership lock, local editor slot, test/validation commands and checkpoint notes. No paid CI or secrets.",
+    "acceptance": "Two agents can edit disjoint modules; serialize Editor imports and scene merges; fresh clone handoff and PR checklist proven.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D06",
+    "phase": "Vertical slice",
+    "title": "Build first-person player and interaction framework",
+    "dependencies": [
+      "D02"
+    ],
+    "priority": "high",
+    "scope": "Input System actions, collision, movement, camera sensitivity, sprint toggle, focus prompt and generic IInteractable, pause control. A visible prototype character body optional.",
+    "acceptance": "Keyboard/mouse navigating room and interacting reliably; no clipping through doors; rebinding-ready action map.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D07",
+    "phase": "Vertical slice",
+    "title": "Generate industrial capital district modular kit",
+    "dependencies": [
+      "D03"
+    ],
+    "priority": "high",
+    "scope": "Create original brutalist architectural modules, pavement, lamps, stairways, barricade-as-set-dressing, office tower, skyline and tram silhouettes. Deterministic seed and hand-placed focal points.",
+    "acceptance": "One walkable dense block with coherent scale, silhouettes and collision; authored kit can be regenerated without changes to NPC or UI scenes.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D08",
+    "phase": "Vertical slice",
+    "title": "Create ministry lobby, elevator and records office",
+    "dependencies": [
+      "D03"
+    ],
+    "priority": "high",
+    "scope": "Build layered interior scenes with security foyer, elevator transition, desk, windows, dossier shelf and supervisor booth. Add signage and accessible pathways.",
+    "acceptance": "Continuous navigation from street to desk, consistent world scale and lighting, transition preserves state.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D09",
+    "phase": "Vertical slice",
+    "title": "Implement office terminal and fictional case interactions",
+    "dependencies": [
+      "D04",
+      "D06"
+    ],
+    "priority": "high",
+    "scope": "Interact with stylized diegetic terminal, receive fabricated case cards, approve/return/queue abstract orders, reveal conflicting memos and consequence previews in gameplay-only terms.",
+    "acceptance": "Three case types with keyboard navigation, meaningful variation, finite queue, no real citizen records; changes emitted through simulation commands.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D10",
+    "phase": "Vertical slice",
+    "title": "Build day loop, briefing and end-of-shift review",
+    "dependencies": [
+      "D04",
+      "D09"
+    ],
+    "priority": "high",
+    "scope": "Start shift, clock advances during meaningful actions, receive requests, finish via supervisor review with score, consequences, next-shift preview; no repetitive unskippable waits.",
+    "acceptance": "A full 10–15 minute day can be completed, restarted or continued; outcome depends on at least three decisions.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D11",
+    "phase": "Vertical slice",
+    "title": "Implement world-state presentation and visible consequences",
+    "dependencies": [
+      "D04",
+      "D07"
+    ],
+    "priority": "high",
+    "scope": "Map abstract stability/fear/loyalty/resources to reversible aesthetic variants: lighting, NPC density bands, closed storefront props and bulletin headlines. All authored fiction, no real datasets or practical suppression advice.",
+    "acceptance": "At least three qualitatively distinct district states appear in the world after a shift; snapshot sync and reset work.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D12",
+    "phase": "Vertical slice",
+    "title": "Build ambient NPC walkers and contextual encounters",
+    "dependencies": [
+      "D06",
+      "D07",
+      "D08"
+    ],
+    "priority": "medium",
+    "scope": "Create stylized original low-poly characters, simple navigation, timed ambient barks and interactive named fictional characters. Use pooled NPCs and state-dependent reactions.",
+    "acceptance": "NPCs navigate without obstructing player, react to day state, no per-frame allocations beyond budget; authored encounters trigger once.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D13",
+    "phase": "Vertical slice",
+    "title": "Implement authored supervisor and colleague dialogue",
+    "dependencies": [
+      "D09",
+      "D10"
+    ],
+    "priority": "medium",
+    "scope": "Data-driven branching dialogue with competing bureaucratic demands, dry humour and unsettling personal consequences. Distinct character voices expressed in original text; no real groups or actors.",
+    "acceptance": "At least three conversations with meaningful branching and persistent flags; subtitle and skip/log supported.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D14",
+    "phase": "Vertical slice",
+    "title": "Compose lighting, weather and art-directed camera presentation",
+    "dependencies": [
+      "D07",
+      "D08"
+    ],
+    "priority": "high",
+    "scope": "URP lighting, fog, limited palette, rain particles, window reflections, office practical lights, exposure/colour grading and strong focal composition. Use original procedural shaders/textures.",
+    "acceptance": "Day, dusk and storm variants visually distinct; screenshot six perspectives; no neon soup, excess bloom or asset-store dependency.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D15",
+    "phase": "Vertical slice",
+    "title": "Implement menus, settings and accessible typography",
+    "dependencies": [
+      "D06"
+    ],
+    "priority": "medium",
+    "scope": "Title screen, New/Continue, pause, graphics presets, audio sliders, text size, reduced camera motion, remapping, contrast and subtitles. Screen-space UI only inside desktop game.",
+    "acceptance": "Complete menu flow at 720p/1080p, keyboard focus, persisted settings and escape handling.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D16",
+    "phase": "Vertical slice",
+    "title": "Implement local versioned saves and migration",
+    "dependencies": [
+      "D04",
+      "D10"
+    ],
+    "priority": "medium",
+    "scope": "Atomic local JSON save, schema version, seed, shift, decisions and story flags; settings separate. Handle corrupted save with recoverable backup and explicit new game.",
+    "acceptance": "Save/reload matches deterministic state; invalid or old schema cannot crash game; no cloud account/backend.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D17",
+    "phase": "Vertical slice",
+    "title": "Create original sound design and adaptive ambience",
+    "dependencies": [
+      "D08",
+      "D10"
+    ],
+    "priority": "medium",
+    "scope": "Use original sounds or clearly licensed free assets: office hum, footsteps, elevators, wind, distant tram, abstract score. Separate mixer groups and original music only; no paid generation or copied soundtrack.",
+    "acceptance": "Spatial cues work, volumes persist, ambient loop transitions smoothly; asset provenance recorded.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D18",
+    "phase": "Vertical slice",
+    "title": "Integrate playable Day One and Windows demo build",
+    "dependencies": [
+      "D05",
+      "D06",
+      "D08",
+      "D10",
+      "D11",
+      "D12",
+      "D13",
+      "D14",
+      "D15",
+      "D16",
+      "D17"
+    ],
+    "priority": "high",
+    "scope": "Integrate street arrival, elevator/desk, briefing, at least 8 distinct case cards, three branching conversations, consequences in district and shift summary. One coherent playable loop, not disconnected tech demos.",
+    "acceptance": "Windows release build starts offline and completes Day One in 10–15 minutes; save/continue, screenshot reel, frame-time baseline; user review before scope expansion.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D19",
+    "phase": "Campaign",
+    "title": "Implement progression, ranks and office upgrades",
+    "dependencies": [
+      "D18"
+    ],
+    "priority": "medium",
+    "scope": "Three ranks, revised workspace and permissions, promotions determined by fictional performance; competing resource costs and choices, no optimal real-world methods.",
+    "acceptance": "Promotion/demotion affects available fictional options and physical office; no mandatory redemption arc.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D20",
+    "phase": "Campaign",
+    "title": "Create authored rival departments and competing agendas",
+    "dependencies": [
+      "D18"
+    ],
+    "priority": "medium",
+    "scope": "Three invented departments with trust/ambition metrics, branching memo requests and black comedy. Conflicts affect promotion and narrative consequences via abstract stats.",
+    "acceptance": "Multiple viable play styles; conflicting demands produce different endings without real-life target selection.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D21",
+    "phase": "Campaign",
+    "title": "Create fictional resistance/event story system",
+    "dependencies": [
+      "D18"
+    ],
+    "priority": "medium",
+    "scope": "Invent fully fictional factions and event cards; abstract influence and uncertainty, with consequences narrated through headlines and character stories. Represent civic reaction as broad story state, not surveillance or tactical guidance.",
+    "acceptance": "Seeded authored event pool with narrative counterplay, no real groups, names, geodata, tracking, or operational instructions.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D22",
+    "phase": "Campaign",
+    "title": "Implement resource budgeting and policy-card tradeoffs",
+    "dependencies": [
+      "D18",
+      "D19"
+    ],
+    "priority": "medium",
+    "scope": "Fictional credits, influence, public-service capacity, loyalty and integrity stats; choose from invented policies with costs, imperfect information and narrative tradeoffs. Avoid actionable real public suppression procedures.",
+    "acceptance": "No single dominant policy; costs and state deltas consistent; scenario balances demonstrable.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D23",
+    "phase": "Campaign",
+    "title": "Build city expansion and district streaming",
+    "dependencies": [
+      "D07",
+      "D18"
+    ],
+    "priority": "medium",
+    "scope": "Add two contrasting modular districts: apartment market and industrial transit ring. Lightweight additive scenes and seeded variations; keep handmade landmarks and routes.",
+    "acceptance": "Three districts have unique visuals, loading transitions and bounded active objects; benchmark on reference PC.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D24",
+    "phase": "Campaign",
+    "title": "Expand NPC cast, schedules and authored side stories",
+    "dependencies": [
+      "D12",
+      "D20",
+      "D21"
+    ],
+    "priority": "medium",
+    "scope": "Create 8–12 recurring fictional residents/coworkers with readable story arcs, schedules and personal motives. Consequences delivered through dialogue and environmental storytelling rather than targeting systems.",
+    "acceptance": "Characters remain consistent across days; state-driven lines never contradict established flags.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D25",
+    "phase": "Campaign",
+    "title": "Author ten-shift narrative campaign and branching endings",
+    "dependencies": [
+      "D19",
+      "D20",
+      "D21",
+      "D22",
+      "D24"
+    ],
+    "priority": "medium",
+    "scope": "Structure 10 shifts with escalating directives, internal political conflict and tangible changes to city. Player remains government villain; endings include promotion, consolidation, internal betrayal or institutional collapse based on play.",
+    "acceptance": "Playable start-to-finish, at least 3 distinct endings, no compulsory hero switch; narrative continuity verified.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D26",
+    "phase": "Campaign",
+    "title": "Build case/content authoring tools and validators",
+    "dependencies": [
+      "D09",
+      "D13",
+      "D21"
+    ],
+    "priority": "medium",
+    "scope": "ScriptableObject/JSON definitions, stable IDs, editor preview, localization keys, references graph and validation. No live LLM requirement; authored data is inspectable.",
+    "acceptance": "Non-programmer can add a case and dialogue branch without code edits; duplicate IDs, missing links and impossible preconditions caught.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D27",
+    "phase": "Polish",
+    "title": "Add environmental motion and cinematic daily transitions",
+    "dependencies": [
+      "D14",
+      "D23"
+    ],
+    "priority": "medium",
+    "scope": "Elevator movement, swinging signage, puddles, machinery, district transitions, short in-engine intro and end-of-day cutaways. Never require a paid video service.",
+    "acceptance": "Shots are real in-engine sequences; skips and reduced-motion settings respect player preferences.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D28",
+    "phase": "Polish",
+    "title": "Refine controls, animation and visual readability",
+    "dependencies": [
+      "D18",
+      "D27"
+    ],
+    "priority": "medium",
+    "scope": "Adjust movement feel, contextual hands/doors, animation timing, decals, material texture, signage and UI feedback. Apply coherent visual language and avoid excessive postprocessing.",
+    "acceptance": "User-facing before/after playthrough and screenshots; comfortable 15 minute play session.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D29",
+    "phase": "Polish",
+    "title": "Optimize runtime rendering and memory budgets",
+    "dependencies": [
+      "D23",
+      "D27"
+    ],
+    "priority": "medium",
+    "scope": "Profile Windows development/release build at 1080p and 720p low; LODs, culling, pooled NPCs, baked lighting and texture budgets based on measured bottlenecks.",
+    "acceptance": "Target 60fps at 1080p medium on RTX 3070 laptop; report measured FPS and frame time honestly; 720p low fallback; no invented hardware claims.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D30",
+    "phase": "Polish",
+    "title": "Expand accessibility, localization and input support",
+    "dependencies": [
+      "D15",
+      "D25"
+    ],
+    "priority": "medium",
+    "scope": "Add controller UI navigation, rebinds, scalable text, colour-independent cues, subtitle labels, remappable hold/toggle, pause anywhere, locale-ready strings.",
+    "acceptance": "Keyboard-only and controller flows work; UI fits settings; all new text uses stable localization keys.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D31",
+    "phase": "Polish",
+    "title": "Harden save integrity and campaign recovery paths",
+    "dependencies": [
+      "D16",
+      "D25"
+    ],
+    "priority": "medium",
+    "scope": "Save slots, backup recovery, interrupted write behavior, migration fixtures, deterministic replay for bug reports, clear error UIs. No PII or telemetry.",
+    "acceptance": "Fresh install and migrated save can complete campaign; deliberate corruption offers safe recovery.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D32",
+    "phase": "Release",
+    "title": "Package Windows desktop release and build provenance",
+    "dependencies": [
+      "D25",
+      "D28",
+      "D29",
+      "D30",
+      "D31"
+    ],
+    "priority": "medium",
+    "scope": "Versioned self-contained Windows x64 build ZIP with checksums, README, controls, third-party notices, known issues and no external services. Free distribution only until user approves a channel.",
+    "acceptance": "Extract to clean directory and launch offline; version in menu matches git tag/commit; archive contents and checksum verified.",
+    "assignee": "dot"
+  },
+  {
+    "id": "D33",
+    "phase": "Release",
+    "title": "Prepare launch handoff, store materials and release decision",
+    "dependencies": [
+      "D32"
+    ],
+    "priority": "low",
+    "scope": "Provide screenshots, trailer shot list (in-engine capture only unless approved), copy, fictional content note, platform/license review and release checklist. No publishing, purchases or paid distribution without approval.",
+    "acceptance": "All assets have recorded provenance; owner receives tested executable and launch package; no public release until authorized.",
+    "assignee": "dot"
+  }
+]
