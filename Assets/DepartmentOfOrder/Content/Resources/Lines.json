@@ -1,403 +1,375 @@
 {
+  "cast": [
+    {
+      "name": "Oren Malk",
+      "profile": 0,
+      "rate": 2,
+      "pitch": 6,
+      "shape": 1.07,
+      "hz": 150,
+      "tremor": 0.16,
+      "drive": 0.05,
+      "breath": 0.05,
+      "echo": 0
+    },
+    {
+      "name": "Irena Vale",
+      "profile": 1,
+      "rate": 1,
+      "pitch": -5,
+      "shape": 0.95,
+      "hz": 172,
+      "tremor": 0,
+      "drive": 0.12,
+      "breath": 0,
+      "echo": 0
+    },
+    {
+      "name": "Director Sable",
+      "profile": 3,
+      "rate": -1,
+      "pitch": -9,
+      "shape": 0.86,
+      "hz": 82,
+      "tremor": 0.05,
+      "drive": 0.3,
+      "breath": 0.03,
+      "echo": 0
+    },
+    {
+      "name": "Sera Ilk",
+      "profile": 2,
+      "rate": 3,
+      "pitch": 5,
+      "shape": 1.1,
+      "hz": 236,
+      "tremor": 0,
+      "drive": 0.1,
+      "breath": 0,
+      "echo": 0
+    },
+    {
+      "name": "Nima Voss",
+      "profile": 4,
+      "rate": 0,
+      "pitch": -8,
+      "shape": 0.87,
+      "hz": 132,
+      "tremor": 0.04,
+      "drive": 0.5,
+      "breath": 0.06,
+      "echo": 0
+    },
+    {
+      "name": "Lio Quen",
+      "profile": 5,
+      "rate": 4,
+      "pitch": 6,
+      "shape": 1.12,
+      "hz": 186,
+      "tremor": 0,
+      "drive": 0.16,
+      "breath": 0,
+      "echo": 0
+    },
+    {
+      "name": "Pell Avra",
+      "profile": 3,
+      "rate": 0,
+      "pitch": 6,
+      "shape": 1.02,
+      "hz": 128,
+      "tremor": 0.42,
+      "drive": 0.04,
+      "breath": 0.12,
+      "echo": 0
+    },
+    {
+      "name": "Rusk Veil",
+      "profile": 4,
+      "rate": 1,
+      "pitch": 3,
+      "shape": 1.03,
+      "hz": 205,
+      "tremor": 0.02,
+      "drive": 0,
+      "breath": 0.4,
+      "echo": 0
+    },
+    {
+      "name": "Taro Esch",
+      "profile": 5,
+      "rate": -3,
+      "pitch": -8,
+      "shape": 0.84,
+      "hz": 96,
+      "tremor": 0.02,
+      "drive": 0.62,
+      "breath": 0.04,
+      "echo": 0
+    },
+    {
+      "name": "Veyr Radio",
+      "profile": 1,
+      "rate": 1,
+      "pitch": 7,
+      "shape": 1.04,
+      "hz": 220,
+      "tremor": 0.03,
+      "drive": 0.75,
+      "breath": 0,
+      "echo": 0.115
+    }
+  ],
   "lines": [
     {
       "id": "arrival",
       "speaker": "Oren Malk",
-      "profile": 0,
-      "rate": 1,
-      "pitch": 1.065,
       "text": "Careful. That badge is still warm."
     },
     {
       "id": "brief",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "Eight files. One promotion. Do try to look surprised."
     },
     {
       "id": "copy",
       "speaker": "Oren Malk",
-      "profile": 0,
-      "rate": 1,
-      "pitch": 1.065,
       "text": "I made a copy. For your protection. And mine."
     },
     {
       "id": "sable",
       "speaker": "Director Sable",
-      "profile": 0,
-      "rate": -2,
-      "pitch": 0.874,
       "text": "How delightful. Someone willing to sign."
     },
     {
       "id": "report",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "Put your name here. Yes, over his."
     },
     {
       "id": "loaf.0",
       "speaker": "Sera Ilk",
-      "profile": 2,
-      "rate": 2,
-      "pitch": 1.06,
       "text": "Hold the front page. And the butter."
     },
     {
       "id": "loaf.1",
       "speaker": "Oren Malk",
-      "profile": 0,
-      "rate": 1,
-      "pitch": 1.065,
       "text": "A licence to eat the Director. Brave."
     },
     {
       "id": "loaf.2",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "Finance can have the crumbs."
     },
     {
       "id": "power.0",
       "speaker": "Director Sable",
-      "profile": 0,
-      "rate": -2,
-      "pitch": 0.874,
       "text": "Beautiful. I can see my initials from here."
     },
     {
       "id": "power.1",
       "speaker": "Lio Quen",
-      "profile": 0,
-      "rate": 3,
-      "pitch": 1.1,
       "text": "Last tram's running! Who signed for this?"
     },
     {
       "id": "power.2",
       "speaker": "Oren Malk",
-      "profile": 0,
-      "rate": 1,
-      "pitch": 1.065,
       "text": "You sold the current? Even the spare bit?"
     },
     {
       "id": "chair.0",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "Well. You were listening."
     },
     {
       "id": "chair.1",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "Oh, that's clever. Now it's my fault."
     },
     {
       "id": "chair.2",
       "speaker": "Director Sable",
-      "profile": 0,
-      "rate": -2,
-      "pitch": 0.874,
       "text": "A government with wheels. How very portable."
     },
     {
       "id": "open.2",
       "speaker": "Pell Avra",
-      "profile": 1,
-      "rate": 0,
-      "pitch": 0.879,
       "text": "Twelve keys. Thirteen doors. Count them again."
     },
     {
       "id": "call.2",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "Somebody owes me thirteen lunches."
     },
     {
       "id": "open.3",
       "speaker": "Lio Quen",
-      "profile": 0,
-      "rate": 3,
-      "pitch": 1.1,
       "text": "I need another hour. Midnight will do."
     },
     {
       "id": "call.3",
       "speaker": "Rusk Veil",
-      "profile": 1,
-      "rate": 2,
-      "pitch": 1.085,
       "text": "Blank is a perfectly good date."
     },
     {
       "id": "open.4",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "The kitchen would like to eat this year."
     },
     {
       "id": "salt.0",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "That's the first useful thing that wing's ever done."
     },
     {
       "id": "salt.1",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "Tickets, please. No licking the exhibits."
     },
     {
       "id": "salt.2",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "Two ministries. Still no pepper."
     },
     {
       "id": "open.5",
       "speaker": "Sera Ilk",
-      "profile": 2,
-      "rate": 2,
-      "pitch": 1.06,
       "text": "Both signatures are genuine. That's the problem."
     },
     {
       "id": "call.5",
       "speaker": "Rusk Veil",
-      "profile": 1,
-      "rate": 2,
-      "pitch": 1.085,
       "text": "You write on our paper. We collect rent."
     },
     {
       "id": "open.6",
       "speaker": "Taro Esch",
-      "profile": 0,
-      "rate": -1,
-      "pitch": 0.958,
       "text": "Listen. That's supposed to be a bridge."
     },
     {
       "id": "bell.0",
       "speaker": "Taro Esch",
-      "profile": 0,
-      "rate": -1,
-      "pitch": 0.958,
       "text": "Finally. Something I can go home to."
     },
     {
       "id": "bell.1",
       "speaker": "Director Sable",
-      "profile": 0,
-      "rate": -2,
-      "pitch": 0.874,
       "text": "Three minutes. I like the yolk soft."
     },
     {
       "id": "bell.2",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "You took the clapper? Where shall I file it?"
     },
     {
       "id": "open.7",
       "speaker": "Pell Avra",
-      "profile": 1,
-      "rate": 0,
-      "pitch": 0.879,
       "text": "I've inherited a splendid absence."
     },
     {
       "id": "call.7",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "I want a seat. You can keep the napkin."
     },
     {
       "id": "open.8",
       "speaker": "Lio Quen",
-      "profile": 0,
-      "rate": 3,
-      "pitch": 1.1,
       "text": "First class. Mind the missing door."
     },
     {
       "id": "open.9",
       "speaker": "Sera Ilk",
-      "profile": 2,
-      "rate": 2,
-      "pitch": 1.06,
       "text": "The last page is perfectly missing."
     },
     {
       "id": "call.9",
       "speaker": "Rusk Veil",
-      "profile": 1,
-      "rate": 2,
-      "pitch": 1.085,
       "text": "You can't have it. We like it empty."
     },
     {
       "id": "open.10",
       "speaker": "Oren Malk",
-      "profile": 0,
-      "rate": 1,
-      "pitch": 1.065,
       "text": "Here we are again. Look at the badge."
     },
     {
       "id": "call.10",
       "speaker": "Director Sable",
-      "profile": 0,
-      "rate": -2,
-      "pitch": 0.874,
       "text": "I offered you my seat. I didn't offer to stand."
     },
     {
       "id": "close.10",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "One chair. Ten days. What's it worth now?"
     },
     {
       "id": "end.Ascension",
       "speaker": "Director Sable",
-      "profile": 0,
-      "rate": -2,
-      "pitch": 0.874,
       "text": "Good morning, Director. Where do I sign?"
     },
     {
       "id": "end.Consolidation",
       "speaker": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 0.985,
       "text": "Three keys. One lock. Guess who keeps the spare."
     },
     {
       "id": "end.Betrayal",
       "speaker": "Oren Malk",
-      "profile": 0,
-      "rate": 1,
-      "pitch": 1.065,
       "text": "Leave the badge. I'll keep your cup."
     },
     {
       "id": "end.Collapse",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "Hot water! One signature a cup!"
     },
     {
       "id": "visit.1",
       "speaker": "Sera Ilk",
-      "profile": 2,
-      "rate": 2,
-      "pitch": 1.06,
       "text": "Are you going to be news?"
     },
     {
       "id": "visit.2",
       "speaker": "Nima Voss",
-      "profile": 2,
-      "rate": 0,
-      "pitch": 0.94,
       "text": "Count the spoons. Not the customers."
     },
     {
       "id": "visit.3",
       "speaker": "Lio Quen",
-      "profile": 0,
-      "rate": 3,
-      "pitch": 1.1,
       "text": "Right on time. Give or take an hour."
     },
     {
       "id": "visit.4",
       "speaker": "Pell Avra",
-      "profile": 1,
-      "rate": 0,
-      "pitch": 0.879,
       "text": "Don't touch the cuffs."
     },
     {
       "id": "visit.5",
       "speaker": "Sera Ilk",
-      "profile": 2,
-      "rate": 2,
-      "pitch": 1.06,
       "text": "Mind the ink."
     },
     {
       "id": "visit.6",
       "speaker": "Taro Esch",
-      "profile": 0,
-      "rate": -1,
-      "pitch": 0.958,
       "text": "The rails know when I finish."
     },
     {
       "id": "visit.7",
       "speaker": "Rusk Veil",
-      "profile": 1,
-      "rate": 2,
-      "pitch": 1.085,
       "text": "Would you like a sample of the view?"
     },
     {
       "id": "visit.8",
       "speaker": "Lio Quen",
-      "profile": 0,
-      "rate": 3,
-      "pitch": 1.1,
       "text": "My lunch is travelling first class."
     },
     {
       "id": "visit.9",
       "speaker": "Rusk Veil",
-      "profile": 1,
-      "rate": 2,
-      "pitch": 1.085,
       "text": "One of these books is still innocent."
     },
     {
       "id": "visit.10",
       "speaker": "Director Sable",
-      "profile": 0,
-      "rate": -2,
-      "pitch": 0.874,
       "text": "I was just passing. Slowly."
     }
   ]

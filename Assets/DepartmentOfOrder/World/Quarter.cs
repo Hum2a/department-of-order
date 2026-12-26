@@ -158,6 +158,13 @@ namespace Veyr
             if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
         }
 
+        // Anyone in this scene with the speaker's family name moves their mouth with the line.
+        public void Speak(string speaker,float level)
+        {
+            foreach(var person in citizens)
+                person.talk=speaker!=null&&Booth.Same(person.name,speaker)?level:0;
+        }
+
         void Update()
         {
             if(flagsStill||!pageant||!pageant.activeInHierarchy)return;

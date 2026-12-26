@@ -97,6 +97,12 @@ namespace Veyr
             t.resizeTextMaxSize=Mathf.RoundToInt(px*size);t.fontSize=t.resizeTextMaxSize;
             return t.rectTransform;
         }
+        // A live picture in the same retained pool as the type.
+        public RectTransform Picture(Texture image,float x,float y,float w,float h)
+        {
+            var frame=Element<RawImage>(x,y,w,h,"ffffff");
+            frame.texture=image;return frame.rectTransform;
+        }
         public void Logo(float x,float y,float d)
         {
             for(int i=0;i<3;i++)

@@ -178,7 +178,11 @@ namespace DepartmentOfOrder.Editor
             {
                 var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
                 random=new Random(391);spots=new List<Target>();
-                if(name=="Boot") new GameObject("Continuity").AddComponent<Session>();
+                if(name=="Boot")
+                {
+                    var session=new GameObject("Continuity").AddComponent<Session>();
+                    session.cast=people;session.block=block;session.wall=finishes[Blue];session.trim=finishes[Brass];
+                }
                 else
                 {
                     q=new GameObject(name).AddComponent<Quarter>();q.stone=block;q.palette=finishes;q.variants=Array.Empty<GameObject>();

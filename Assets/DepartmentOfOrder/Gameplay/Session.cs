@@ -20,6 +20,11 @@ namespace Veyr
             public int use;
             public Key[] keys;
         }
+        // Assigned by the generator. The picture telephone reuses the same tailored cast.
+        public GameObject[] cast=Array.Empty<GameObject>();
+        public Mesh block;
+        public Material wall,trim;
+        Booth booth;
         enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
@@ -87,6 +92,9 @@ namespace Veyr
             audioBus=walker.gameObject.AddComponent<Foley>();
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();
             speech=gameObject.AddComponent<Switchboard>();
+            booth=new GameObject("Picture telephone").AddComponent<Booth>();
+            booth.Init(cast,block,wall,trim);
+            eye.cullingMask&=~(1<<Booth.Layer);
             if(testing)
             {
                 AudioListener.volume=0;
@@ -216,6 +224,11 @@ namespace Veyr
         // per frame and composite the actual UGUI canvas into its offscreen target.
         void LateUpdate()
         {
+            // Lips follow the waveform in the scene and on the picture telephone alike.
+            var line=speech?speech.Caption:null;
+            float level=line==null?0:speech.Mouth;
+            if(quarter&&!busy)quarter.Speak(line?.speaker,level);
+            if(booth)booth.Speak(level,prefs.calm);
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
             eye.Render();

@@ -41,11 +41,11 @@ namespace Veyr
 
         void Prepare()
         {
-            market=Loop(Sound("Wind in the firepots",8,(t,n)=>{
+            market=Loop(Bed("Wind in the firepots",8,false,(t,n)=>{
                 float swell=Mathf.Pow(.5f+.5f*Tone(.25f,t),5);
                 return .038f*n*(.32f+swell)+.062f*Tone(314,t)*Mathf.Exp(-7*(t%4));
             }));
-            foundry=Loop(Sound("Press seven",6,(t,n)=>{
+            foundry=Loop(Bed("Press seven",6,false,(t,n)=>{
                 float phase=t%1.5f;
                 return .058f*Tone(43,t)+(.25f*Tone(137,t)+.12f*n)*Mathf.Exp(-11*phase)
                     +.037f*n*Mathf.Pow(Mathf.Sin(phase*Mathf.PI/1.5f),8);

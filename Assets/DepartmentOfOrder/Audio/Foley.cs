@@ -26,6 +26,23 @@ namespace Veyr
             }
             var clip=AudioClip.Create(name,n,1,Rate,false);clip.SetData(data,0);return clip;
         }
+        // A continuous bed. The recording runs on past its end and that tail is folded into
+        // the opening, so a loop has no silent notch. Hiss is uncorrelated and needs equal power.
+        AudioClip Bed(string name,float seconds,bool hiss,Func<float,float,float> sample)
+        {
+            var rng=new System.Random(179);
+            int n=(int)(seconds*Rate),fold=Rate/2;
+            var data=new float[n+fold];
+            for(int i=0;i<data.Length;i++)data[i]=sample((float)i/Rate,(float)rng.NextDouble()*2-1);
+            for(int i=0;i<fold;i++)
+            {
+                float u=(float)i/fold;
+                float rise=hiss?Mathf.Sin(u*Mathf.PI/2):u,fall=hiss?Mathf.Cos(u*Mathf.PI/2):1-u;
+                data[i]=data[i]*rise+data[n+i]*fall;
+            }
+            Array.Resize(ref data,n);
+            var clip=AudioClip.Create(name,n,1,Rate,false);clip.SetData(data,0);return clip;
+        }
         static float Tone(float f,float t)=>Mathf.Sin(f*t*Mathf.PI*2);
         AudioSource Loop(AudioClip clip)
         {
@@ -34,11 +51,11 @@ namespace Veyr
         void Awake()
         {
             Prepare();
-            bed=Loop(Sound("Gutter",7,(t,n)=>{
+            bed=Loop(Bed("Gutter",7,true,(t,n)=>{
                 rain=rain*.73f+n*.27f;wind=wind*.989f+n*.011f;
                 return (.12f*rain+.28f*wind+.024f*n)*(.82f+.15f*Tone(1f/7,t));
             }));
-            motor=Loop(Sound("Duct",6,(t,n)=>.069f*Tone(56,t)+.026f*Tone(113,t)+.012f*n+.014f*Tone(169,t)*Tone(.5f,t)));
+            motor=Loop(Bed("Duct",6,false,(t,n)=>.069f*Tone(56,t)+.026f*Tone(113,t)+.012f*n+.014f*Tone(169,t)*Tone(.5f,t)));
             keys=gameObject.AddComponent<AudioSource>();shoes=gameObject.AddComponent<AudioSource>();
             shoes.spatialBlend=.55f;
             click=Sound("Ratchet",.085f,(t,n)=>(n*.34f+Tone(1370,t)*.21f)*Mathf.Exp(-95*t));

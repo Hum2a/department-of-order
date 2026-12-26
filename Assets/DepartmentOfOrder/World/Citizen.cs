@@ -5,19 +5,31 @@ namespace Veyr
     public sealed class Citizen : MonoBehaviour
     {
         public Transform coat, head, left, right, armL, armR, shinL, shinR, footL, footR, handL, handR;
-        public float distance, phase, posture;
+        public Transform maw, lip, lidL, lidR, browL, browR, pupilL, pupilR;
+        public float distance, phase, posture, brow;
         public bool calm;
+        // Set each frame by the exchange while this person is speaking.
+        [System.NonSerialized] public float talk;
+        [System.NonSerialized] public bool onAir;
         Vector3 start;
         Quaternion facing;
         Transform visitor;
-        float clock, attention, greeting, gaze;
+        float clock, attention, greeting, gaze, jaw, speech, blink=1.3f, dart;
+        Vector2 glance;
+        System.Random nerves;
 
         void Awake()
         {
             start=transform.position; facing=transform.rotation; clock=phase;
+            nerves=new System.Random(name.Length*31+(int)(phase*70));
             var lens=Camera.main??FindAnyObjectByType<Camera>();
             if(lens)visitor=lens.transform;
         }
+        public void Sit(Transform lens){visitor=lens;onAir=true;start=transform.position;facing=transform.rotation;}
+        public Vector3 Sole(bool leftFoot)=>(leftFoot?footL:footR).position;
+        public bool Turning {get; private set;}
+        // One planted foot, or neither at a turn. Lets a test measure drift against the pavement.
+        public int Stance {get; private set;}
 
         // During stance each ankle moves back by exactly the distance travelled.
         // For the return stroke use a low arc and solve the two equal bones in the sagittal plane.
@@ -37,13 +49,38 @@ namespace Veyr
             boot.localRotation=Quaternion.Euler(-tilt-bend+arc*12,0,0);
         }
 
+        float Chance(float low,float high)=>low+(high-low)*(float)nerves.NextDouble();
+        void Face(float dt)
+        {
+            if(!maw)return;
+            jaw=Mathf.Lerp(jaw,talk,1-Mathf.Exp(-26*dt));
+            maw.localScale=new Vector3(1-.22f*jaw,.35f+3.9f*jaw,1);
+            lip.localPosition=new Vector3(0,-.004f-.026f*jaw,0);
+            blink-=dt;
+            if(blink<-.13f)blink=nerves.Next(5)==0?.12f:Chance(1.6f,4.6f);
+            float shut=blink<0?Mathf.Sin(Mathf.Clamp01(-blink/.13f)*Mathf.PI):0;
+            float lid=Mathf.Max(shut,.16f-.1f*speech);
+            lidL.localScale=lidR.localScale=new Vector3(1,lid,1);
+            dart-=dt;
+            if(dart<0){dart=Chance(.7f,2.4f);glance=new Vector2(Chance(-1,1),Chance(-1,1))*(attention>.5f||onAir?.0035f:.012f);}
+            var eye=Vector3.Lerp(pupilL.localPosition,new Vector3(glance.x,glance.y*.5f,0),1-Mathf.Exp(-30*dt));
+            pupilL.localPosition=pupilR.localPosition=eye;
+            // Brows ride the loud syllables and lift for a new arrival.
+            float raise=calm?0:.011f*jaw+.012f*Mathf.Sin(greeting*Mathf.PI);
+            float knit=brow+(calm?0:5*speech*Mathf.Sin(clock*1.9f));
+            browL.localPosition=browR.localPosition=new Vector3(0,raise,0);
+            browL.localRotation=Quaternion.Euler(0,0,-knit);browR.localRotation=Quaternion.Euler(0,0,knit);
+        }
+
         void Update()
         {
             float dt=Time.deltaTime;
             if(dt==0)return;
             clock+=dt;
+            speech=Mathf.MoveTowards(speech,talk>.02f?1:0,dt*(talk>.02f?6:1.4f));
             float cycle=0,weight=0,bank=0;
             const float stride=.535f;
+            Stance=-1;Turning=false;
             if(distance>0)
             {
                 float pace=(1.08f+posture*.014f);
@@ -58,12 +95,14 @@ namespace Veyr
                     facing*Quaternion.Euler(0,(back?180:0)+180*turn,0));
                 cycle=along/(2*stride*transform.lossyScale.z);
                 weight=Mathf.Clamp01(Mathf.Min(a,seconds-a)*7);
+                Turning=weight<1;
+                Stance=Mathf.Repeat(cycle,1)<.5f?0:1;
             }
             Plant(left,shinL,footL,cycle,stride,weight);
             Plant(right,shinR,footR,cycle+.5f,stride,weight);
             float swing=Mathf.Cos(cycle*2*Mathf.PI)*weight;
             Vector3 local=visitor?transform.InverseTransformPoint(visitor.position):Vector3.back;
-            bool near=local.z>.1f && local.sqrMagnitude<25 && Mathf.Abs(local.x)<local.z*1.8f;
+            bool near=onAir||local.z>.1f && local.sqrMagnitude<25 && Mathf.Abs(local.x)<local.z*1.8f;
             if(near && attention<.04f)greeting=1;
             attention=Mathf.MoveTowards(attention,near?1:0,dt*3);
             greeting=Mathf.Max(0,greeting-dt*1.05f);
@@ -71,13 +110,17 @@ namespace Veyr
             float face=near?Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-42,42):0;
             gaze=Mathf.LerpAngle(gaze,face,1-Mathf.Exp(-6*dt));
             float breathe=calm?0:Mathf.Sin(clock*2.1f);
+            // Two unrelated rhythms keep a speaker's hands from looping with the sentence.
+            float beat=calm?0:speech*(.5f+.5f*Mathf.Sin(clock*3.7f)),other=calm?0:speech*(.5f+.5f*Mathf.Sin(clock*2.3f+2));
+            float nod=calm?0:speech*(4*Mathf.Sin(clock*4.6f)+5*jaw);
             coat.localPosition=Vector3.up*(.009f*breathe+.026f*(weight-swing*swing));
-            coat.localRotation=Quaternion.Euler(posture+3*weight,4*swing,1.7f*swing+bank*3);
-            head.localRotation=Quaternion.Euler(gesture*11+2*breathe-posture,gaze+(1-attention)*(calm?0:12)*Mathf.Sin(clock*.83f),-2*swing);
-            armL.localRotation=Quaternion.Euler(swing*18+4,0,-7);
-            armR.localRotation=Quaternion.Euler(-swing*18+4-gesture*20,0,7);
-            handL.localRotation=Quaternion.Euler(-13+swing*5,0,0);
-            handR.localRotation=Quaternion.Euler(-14-swing*5-gesture*46,0,0);
+            coat.localRotation=Quaternion.Euler(posture+3*weight,4*swing+3*(beat-other),1.7f*swing+bank*3);
+            head.localRotation=Quaternion.Euler(gesture*11+2*breathe-posture+nod,gaze+(1-attention)*(calm?0:12)*Mathf.Sin(clock*.83f),-2*swing+(calm?0:speech*4*Mathf.Sin(clock*1.7f)));
+            armL.localRotation=Quaternion.Euler(swing*18+4-other*16,0,-7-other*5);
+            armR.localRotation=Quaternion.Euler(-swing*18+4-gesture*20-beat*24,0,7+beat*4);
+            handL.localRotation=Quaternion.Euler(-13+swing*5-other*42,0,0);
+            handR.localRotation=Quaternion.Euler(-14-swing*5-gesture*46-beat*58,0,0);
+            Face(dt);
         }
     }
 }

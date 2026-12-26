@@ -83,7 +83,14 @@ namespace DepartmentOfOrder.Editor
             Part(h,face,0,.051f,0,.138f,.156f,.137f,0,roundMesh);
             Part(h,face,0,0,0,style==1?.93f:1,1,1,0,faceMesh);
             Part(h,face,0,.155f,.118f,.035f,.068f,.046f,0,roundMesh);
-            Part(h,style==1?Red:Ink,0,.107f,.112f,.065f,.009f,.008f);
+            // A dark opening behind two lips. The lower lip and the opening share one signal.
+            c.brow=new[]{-4,9,-7,2,0,-2,5,-9,4,11,-6,13}[style];
+            var mouth=Joint(h,"Mouth",0,.107f,.113f);
+            c.maw=Joint(mouth,"Opening",0,0,0);
+            Part(c.maw,Ink,0,-.003f,0,.062f,.0085f,.008f);
+            Part(mouth,style==1?Red:Rust,0,.006f,.0015f,.07f,.0075f,.01f);
+            c.lip=Joint(mouth,"Lower lip",0,-.004f,0);
+            Part(c.lip,style==1?Red:Rust,0,-.003f,.001f,.056f,.0085f,.01f);
             Part(h,hair,0,.289f,-.019f,.265f,.15f,.26f,style==0?8:0,capMesh);
             Part(h,hair,0,.209f,-.081f,.232f,.185f,.135f,0,roundMesh);
             if(style==1)
@@ -153,8 +160,17 @@ namespace DepartmentOfOrder.Editor
             foreach(int s in new[]{-1,1})
             {
                 Part(h,Paper,.051f*s,.194f,.105f,.043f,.021f,.012f);
-                Part(h,Ink,.049f*s,.194f,.114f,.014f,.019f,.008f);
-                Part(h,hair,.052f*s,.222f,.103f,.06f,.012f,.015f,(style==1?11:4)*s);
+                var socket=Joint(h,"Socket",.049f*s,.194f,.114f);
+                var pupil=Joint(socket,"Pupil",0,0,0);
+                Part(pupil,Ink,0,0,0,.015f,.019f,.008f);
+                // The lid hangs from the top of the eye, so scaling it closes downwards.
+                var lid=Joint(h,"Lid",.051f*s,.2065f,.1165f);
+                Part(lid,face,0,-.0125f,0,.049f,.025f,.0135f);
+                var arch=Joint(h,"Brow",.052f*s,.225f,.107f);
+                var ridge=Joint(arch,"Ridge",0,0,0);
+                Part(ridge,hair,0,0,0,.06f,.013f,.017f);
+                if(s<0){c.pupilL=pupil;c.lidL=lid;c.browL=ridge;}
+                else{c.pupilR=pupil;c.lidR=lid;c.browR=ridge;}
                 Part(h,face,.113f*s,.166f,0,.035f,.069f,.043f,0,roundMesh);
                 if(style==1)Part(h,Brass,.119f*s,.116f,.007f,.021f,.041f,.02f,0,roundMesh);
                 if(style==0)

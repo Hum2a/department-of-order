@@ -24,7 +24,7 @@ namespace Veyr
         }
         IEnumerator Shot(string name,int frames=0)
         {
-            for(int i=0;i<16;i++)yield return null;
+            for(int i=0;i<16&&frames>=0;i++)yield return null;
             if(frames>0)
             {
                 var times=new List<float>();
@@ -247,21 +247,36 @@ namespace Veyr
             Directory.CreateDirectory(evidence);
             Debug.Log($"DOO START {SystemInfo.processorType} {SystemInfo.systemMemorySize} MB {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} low={prefs.low}");
             yield return Shot("00-title");
-            if(speech.Available)
+            speech.Measuring=true;
+            var pitches=new Dictionary<string,List<float>>();
+            float quiet=0,loud=-99;
+            foreach(var line in Switchboard.Load().lines)
             {
-                foreach(var line in Switchboard.Load().lines)
+                int before=speech.Processed;
+                speech.Cue(line.id);Draw();
+                float start=Time.realtimeSinceStartup;
+                while(speech.Processed==before&&Time.realtimeSinceStartup-start<8)yield return null;
+                Require(speech.Processed>before,"Voice timeout");
+                Require(speech.Caption!=null&&speech.Caption.text==line.text&&speech.Caption.speaker==line.speaker,"Missing subtitle");
+                quiet=Mathf.Min(quiet,speech.LastLevel);loud=Mathf.Max(loud,speech.LastLevel);
+                if(!pitches.TryGetValue(line.speaker,out var heard))
                 {
-                    int before=speech.Processed;
-                    speech.Cue(line.id);
-                    float start=Time.realtimeSinceStartup;
-                    while(speech.Available&&speech.Processed==before&&Time.realtimeSinceStartup-start<5)yield return null;
-                    Require(!speech.Available||speech.Processed>before,"Voice timeout");
-                    Require(speech.Caption!=null&&speech.Caption.text==line.text&&speech.Caption.speaker==line.speaker,"Missing subtitle");
-                    speech.Skip();Require(speech.Caption==null,"Skip");
+                    pitches.Add(line.speaker,heard=new List<float>());
+                    // Let the first sentence play into the tube, then photograph it mid-word.
+                    float widest=0,since=Time.realtimeSinceStartup;
+                    while(Time.realtimeSinceStartup-since<1.2f){widest=Mathf.Max(widest,speech.Mouth);yield return null;}
+                    Require(widest>.15f,"Still mouth "+line.speaker);
+                    since=Time.realtimeSinceStartup;
+                    while(speech.Mouth<.35f&&Time.realtimeSinceStartup-since<.8f)yield return null;
+                    yield return Shot("00-call-"+line.speaker,-1);
                 }
-                Debug.Log($"DOO VOICES {speech.Rendered} non-silent renders of {speech.Processed} jobs, profile mask {speech.Profiles}");
+                heard.Add(speech.LastPitch);
+                speech.Skip();Require(speech.Caption==null,"Skip");
             }
-            else Debug.Log("DOO CAPTIONS only");
+            speech.Measuring=false;Draw();
+            foreach(var pair in pitches){pair.Value.Sort();Debug.Log($"DOO VOICE {pair.Key} median {pair.Value[pair.Value.Count/2]:F0} Hz over {pair.Value.Count} lines");}
+            Debug.Log($"DOO VOICES {speech.Rendered} renders of {speech.Processed} jobs, {speech.Spoken} by Windows voices, level {quiet:F1} to {loud:F1} dB");
+            Require(speech.Rendered==speech.Processed&&loud-quiet<2.5f,"Uneven dialogue level");
             speech.Volume=0;speech.Cue("arrival");
             Require(speech.Caption!=null&&!speech.Active,"Mute leaves captions");
             speech.Skip();speech.Volume=prefs.dialogue;

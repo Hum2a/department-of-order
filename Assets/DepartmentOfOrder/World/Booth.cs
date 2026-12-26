@@ -1,0 +1,81 @@
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Veyr
+{
+    // The Ministry's picture telephone. One sitter at a time, in a lit box far below the
+    // city, drawn at a slow frame rate into a small tube.
+    public sealed class Booth : MonoBehaviour
+    {
+        public const int Layer=31;
+        const float Interval=1f/18;
+        Camera lens;
+        GameObject[] sitters;
+        Citizen current;
+        float due;
+        public RenderTexture Tube {get; private set;}
+        public string Sitter {get; private set;}
+
+        static string Family(string name)=>name.Substring(name.LastIndexOf(' ')+1);
+        public static bool Same(string person,string speaker)=>Family(person)==Family(speaker);
+
+        public void Init(GameObject[] people,Mesh block,Material wall,Material trim)
+        {
+            transform.position=new Vector3(0,-60,0);
+            Tube=new RenderTexture(240,288,16,RenderTextureFormat.ARGB32){name="Picture telephone"};
+            lens=new GameObject("Tube",typeof(Camera)).GetComponent<Camera>();
+            lens.transform.SetParent(transform,false);
+            lens.transform.localPosition=new Vector3(.1f,1.69f,1.27f);
+            lens.transform.LookAt(transform.position+new Vector3(0,1.63f,0));
+            lens.enabled=false;lens.targetTexture=Tube;lens.fieldOfView=29;lens.nearClipPlane=.1f;lens.farClipPlane=4;
+            lens.cullingMask=1<<Layer;lens.clearFlags=CameraClearFlags.SolidColor;lens.backgroundColor=new Color(.08f,.13f,.15f);
+            var data=lens.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing=false;data.renderShadows=false;
+            void Slab(Vector3 at,Vector3 size,Material m)
+            {
+                var g=new GameObject("Backing",typeof(MeshFilter),typeof(MeshRenderer));
+                g.transform.SetParent(transform,false);g.transform.localPosition=at;g.transform.localScale=size;
+                g.GetComponent<MeshFilter>().sharedMesh=block;g.GetComponent<MeshRenderer>().sharedMaterial=m;
+            }
+            Slab(new Vector3(0,1.6f,-.75f),new Vector3(2.4f,1.8f,.1f),wall);
+            for(int i=-2;i<=2;i++)Slab(new Vector3(i*.3f,1.6f,-.68f),new Vector3(.03f,1.8f,.05f),trim);
+            void Lamp(Vector3 at,Color tint,float power)
+            {
+                var l=new GameObject("Key").AddComponent<Light>();l.transform.SetParent(transform,false);
+                l.transform.localPosition=at;l.type=LightType.Point;l.range=3;l.intensity=power;l.color=tint;
+            }
+            Lamp(new Vector3(-.7f,2.1f,1),new Color(1,.82f,.62f),2.1f);
+            Lamp(new Vector3(.9f,1.5f,.5f),new Color(.45f,.8f,.84f),1.1f);
+            sitters=people;
+            Tag(transform);
+        }
+        static void Tag(Transform t){t.gameObject.layer=Layer;foreach(Transform child in t)Tag(child);}
+
+        // Returns false for a voice with no face, such as the street loudspeaker.
+        public bool Connect(string speaker)
+        {
+            if(speaker==Sitter)return current;
+            Sitter=speaker;
+            if(current){Destroy(current.gameObject);current=null;}
+            if(sitters==null||string.IsNullOrEmpty(speaker))return false;
+            foreach(var person in sitters)
+            {
+                if(!person||!Same(person.name,speaker))continue;
+                var g=Instantiate(person,transform);
+                g.transform.localPosition=Vector3.zero;g.transform.localRotation=Quaternion.identity;
+                Tag(g.transform);
+                current=g.GetComponent<Citizen>();current.Sit(lens.transform);
+                due=0;return true;
+            }
+            return false;
+        }
+        public void Speak(float level,bool calm){if(current){current.talk=level;current.calm=calm;}}
+        void LateUpdate()
+        {
+            if(!current||Time.unscaledTime<due)return;
+            due=Time.unscaledTime+Interval;
+            lens.Render();
+        }
+        void OnDestroy(){if(Tube){Tube.Release();Destroy(Tube);}}
+    }
+}

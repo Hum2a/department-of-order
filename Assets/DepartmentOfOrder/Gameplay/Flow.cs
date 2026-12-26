@@ -269,7 +269,7 @@ namespace Veyr
                         "Keyboard bindings      /      Use    "+KeyLabel(UseIndex),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
                         "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
                         "Walking guide      /      "+Yes(!prefs.hideHints),"Switch to "+(prefs.leftHand?"WASD":"IJKL")+" defaults",
-                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Available?"":"     /     Text only"),"Save and return");
+                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Bridge?"":"     /     Built-in voices"),"Save and return");
                     break;
                 case Mode.Confirm:
                     ui.Paper("PERSONNEL     /     REPLACEMENT","Replace the active ledger?","A new shift replaces the current checkpoint. Your preferences will be kept.");
@@ -346,8 +346,14 @@ namespace Veyr
                     ui.Paper("ARCHIVE   /   FIELD NOTE",title,body);Choices(186,493,902,59,"Close");break;
             }
             var line=speech.Caption;
+            bool face=booth.Connect(line?.speaker);
             if(line!=null&&notice=="")
             {
+                // The side margin holds a picture of the caller at every supported aspect.
+                ui.Box(7,533,130,184,Gold);ui.Box(10,536,124,154,Base);
+                if(face)ui.Picture(booth.Tube,12,538,120,144);
+                else {ui.Logo(40,568,64);}
+                ui.Type(face?"LINE  OPEN":"TANNOY",10,690,124,26,14,Base,true,true);
                 ui.Box(141,666,998,51,Base);ui.Box(141,666,9,51,Gold);
                 ui.Type(line.speaker.ToUpperInvariant(),167,667,173,49,16,Gold,true);
                 ui.Type(line.text,345,667,668,49,19,Cream,true);
