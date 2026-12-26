@@ -16,6 +16,8 @@ namespace Veyr
         public Mesh stone;
         public Material[] palette;
         public GameObject[] variants;
+        public GameObject[] tiers=System.Array.Empty<GameObject>(), finals=System.Array.Empty<GameObject>();
+        public GameObject carriage;
         public Material rain;
         public Light sun;
         public bool street;
@@ -66,6 +68,9 @@ namespace Veyr
         public void Apply(Shift s, bool calm)
         {
             look=s.Street;
+            if(carriage)carriage.SetActive(s.Signed);
+            for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
+            for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);
             foreach(var person in citizens) person.calm=calm;
             for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
             bool dark=look==District.Blackout;

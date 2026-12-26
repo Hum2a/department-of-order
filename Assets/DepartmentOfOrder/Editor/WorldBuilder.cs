@@ -22,7 +22,7 @@ namespace DepartmentOfOrder.Editor
             Lit=10, Mint=11, Ink=12, Lamp=13, Skin=14, Rust=15, Ochre=16, Blue=17, Green=18, Scarlet=19;
         static readonly string[] Colors={"747c80","b4ad9c","27323a","53636b","244151","b58342","942e26","d6cbb1","77492e","485863",
             "ffcb73","8cd6ca","151d24","fff3cc","bb8061","6f3e2c","ce893b","355066","42675b","ef482e"};
-        static readonly string[] Names={"Boot","District_Archive","Ministry_Lobby","Lift","RecordsOffice"};
+        static readonly string[] Names={"Boot","District_Archive","Ministry_Lobby","Lift","RecordsOffice","District_Lantern","District_Iron"};
         static Quarter q;
         static Material[] finishes;
         static Mesh block;
@@ -186,7 +186,9 @@ namespace DepartmentOfOrder.Editor
                         case "District_Archive": Street();break;
                         case "Ministry_Lobby": Hall(false);break;
                         case "Lift": Cabin();break;
-                        case "RecordsOffice": Hall(true);break;
+                        case "RecordsOffice": Hall(true);Grades();break;
+                        case "District_Lantern": Street(5);break;
+                        case "District_Iron": Street(6);break;
                     }
                     q.points=spots.ToArray();
                     if(spots.Select(p=>p.id).Distinct().Count()!=spots.Count || spots.Count==0) throw new Exception("Duplicate or empty targets");
