@@ -394,16 +394,23 @@ namespace Veyr
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
             // A ledger from the previous version opens in an empty slot and its own file stays as it was.
-            string old=Path.Combine(earlier[n%2],"campaign-3.json");
-            var veteran=Office.Replay(book,391,"0020112000110");
-            Records.Save(old,veteran,"1/report/0");
-            string original=File.ReadAllText(old);
-            int home=slot;SelectSlot(3);
-            Require(saved!=null&&saved.Tape==veteran.Tape&&!File.Exists(file),"Earlier ledger offered");
-            Press(1);yield return WaitReady();
-            Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original,"Earlier ledger copied, not moved");
-            Back();Press(3);yield return WaitReady();SelectSlot(home);Draw();
-            Debug.Log("DOO IMPORT 0.3 ledger copied, original unchanged");
+            // The oldest is tried alone, then the newer one beside it, which has to win.
+            int home=slot;
+            for(int age=earlier.Length-1;age>=0;age--)
+            {
+                string old=Path.Combine(earlier[age],"campaign-3.json");
+                var veteran=Office.Replay(book,391,age==0?"00201120001101":"0020112000110");
+                Records.Save(old,veteran,"1/report/0");
+                string original=File.ReadAllText(old);
+                // The verification ledger only. The run made it a moment ago.
+                foreach(string stale in Directory.GetFiles(Path.GetDirectoryName(file),"campaign-3.json*"))File.Delete(stale);
+                SelectSlot(3);
+                Require(saved!=null&&saved.Tape==veteran.Tape&&!File.Exists(file),"Earlier ledger offered");
+                Press(1);yield return WaitReady();
+                Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original,"Earlier ledger copied, not moved");
+                Back();Press(3);yield return WaitReady();SelectSlot(home);Draw();
+                Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" ledger copied, original unchanged");
+            }
             const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
             const string fall="1021011021010120111002011000200021010001111000210000111100001001100110111000";
             if(Screen.height<900)yield return CampaignRun(fall,Ending.Collapse,true);
