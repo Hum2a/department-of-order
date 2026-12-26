@@ -1,5 +1,5 @@
 # Department of Order
-## Confidential Brief · Windows x64 · 0.3.1
+## Overtime · Windows x64 · 0.4.0
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -35,6 +35,22 @@ Settings also include hold or toggle sprint, sensitivity, field of view, medium 
 4. Read the disposition costs before confirming. Cr are spendable credits. Order represents stability. Loyalty is your standing upstairs. Services measure civic capacity. Heat is tension. Trust is Malk's willingness to back you. The journal keeps the original ruling, the receipt, the credit balance and the day's street story. Open **Read Vale's confidential brief** there to see the cabinet's limits. An exclamation mark beside the scores flags immediate risks if you were to end the campaign now. You have until the last signature to put them right. Read across prior entries with left and right.
 5. File eight cases, respond to the interruptions and sign the report. Turn around and retrace the route through the lift and lobby. Read the bulletin in the square to revisit your report and end the shift. Esc opens a pause menu while walking.
 
+## Scenes
+
+A new campaign opens with a short staged introduction. Each morning, each evening in the square and each ending has its own scene. **Use** moves to the next shot and **Esc** leaves the whole scene. Continue begins with a reminder of recent headlines from day two. Reduced motion keeps the framing and removes the camera moves, the screen shake and the flying paper.
+
+## The tube
+
+Once a shift, partway through the docket, the pneumatic tube empties onto your desk. Send each form to a tray:
+
+| Tray | Seal | Keyboard | Controller |
+| --- | --- | --- | --- |
+| Ceremony | Square | Left or A | D-pad left |
+| Works | Diamond | Down or S | D-pad down |
+| Ledger | Bars | Right or D | D-pad right |
+
+You can click a tray instead. Three standing orders arrive during the run and the newest one that applies wins. If an order has only just landed, the old answer still counts for about a second. When six forms are waiting and another arrives, the tube jams and your run resets. A clean run adds 2 Cr to tomorrow's grant and a useful one adds 1, within the usual morning ceiling of 14. A poor run costs nothing. You can let Malk sort it. **Settings → Tube rush** offers Standard (40 seconds), Relaxed (60 seconds and slower post) and Off.
+
 ## The rest of the week
 
 Read the closing bulletin on the way out, or open the journal in the square and select the last row. Choose Begin day to advance. Each day begins at an entrance in the assigned ward. Visit the check-in counter for the next call. From day two the terminal holds four cases, a conversation and an appraisal. The report previews tomorrow's rank and allocation. Look for a visitor to your left on the approach to the Ministry. Ask again after filing to see how your order landed. The bulletin across the square prints a headline based on a different lead case each day. The journal preserves the story if you missed them. Starting on day two you can take the staff pass at check-in and the staff exit after appraisal. Both shortcuts keep every decision.
@@ -47,13 +63,13 @@ Use left and right on New campaign to pick a seed. Switch ledger cycles three in
 
 ## Saves and recovery
 
-This version keeps its own directory at `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\Briefing`. Day One, 0.2.0 and Switchboard 0.3.0 keep their existing ledgers. To resume a Switchboard run, copy its campaign-N.json and matching backup into unused slots here with the game closed. Keep your originals and avoid overwriting any existing ledgers. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. You can optionally copy a Day One ledger.json into this new folder while the game is closed. Continue offers the copy if slot one is empty. Copied 0.2.0 campaign files already beyond day one retain the old economy, with a morning cap of 22 and no rival envelopes. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
+This version keeps its own directory at `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\Overtime`. Earlier versions keep their own ledgers. If a slot is empty and the same slot has a 0.3.1 campaign in the Briefing folder, Continue offers to copy it here. The original file is only read. To resume a Switchboard 0.3.0 run, copy its campaign-N.json into an unused slot with the game closed. A ledger that contains a tube result cannot be opened by an older version. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. You can optionally copy a Day One ledger.json into this new folder while the game is closed. Continue offers the copy if slot one is empty. Copied 0.2.0 campaign files already beyond day one retain the old economy, with a morning cap of 22 and no rival envelopes. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
 
 If the player will not start, check that you extracted all files and inspect Player.log locally. For a smaller window use DepartmentOfOrder.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720. To uninstall, remove the extracted folder. Keep the LocalLow folder to retain your save.
 
 ## The switchboard
 
-Selected calls, street greetings, reactions and closing lines have short, synthetic English voices through the Windows speech system. The subtitle matches the spoken line. By default Tab or X dismisses the line without choosing anything. Moving on cuts off speech. Silence on a line can mean the relevant system voice is unavailable. Captions and written scenes are always available. You do not need to install anything.
+Calls, greetings, reactions, scenes and closing lines are spoken. When the person calling has a face, the picture telephone at the lower left shows it and the lips follow the sound. Nine recurring people and Veyr Radio each have their own pitch, pace and tone. The game shapes installed Windows English voices for this. Without them it uses its own wordless murmur, and the caption always carries the full line. By default Tab or X dismisses a line without choosing anything. You do not need to install anything.
 
 ## Limits
 

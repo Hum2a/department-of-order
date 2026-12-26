@@ -63,14 +63,17 @@ namespace Veyr
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Briefing",Guid.NewGuid().ToString("N"))
-                : Path.Combine(Application.persistentDataPath,"Briefing");
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Overtime",Guid.NewGuid().ToString("N"))
+                : Path.Combine(Application.persistentDataPath,"Overtime");
+            earlier=testing?Path.Combine(path,"Briefing"):Path.Combine(Application.persistentDataPath,"Briefing");
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();tubes=Records.OpenTubes(book);
             SelectSlot(1);
             state=new Shift(391);
-            try{ if(File.Exists(settings)) JsonUtility.FromJsonOverwrite(File.ReadAllText(settings),prefs); }
+            // Preferences from 0.3 are read once and only ever written to the new folder.
+            string oldSettings=Path.Combine(earlier,"campaign-preferences.json"),known=File.Exists(settings)?settings:oldSettings;
+            try{ if(File.Exists(known)) JsonUtility.FromJsonOverwrite(File.ReadAllText(known),prefs); }
             catch(Exception){prefs=new Preferences();notice="Unreadable preferences. Defaults restored.";}
             prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
             prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);

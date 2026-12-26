@@ -136,7 +136,7 @@ namespace Veyr
                     ui.Type(Trays[i],x+104,322,184,42,24,Base,true);
                     ui.Type(keys[i],x+104,366,184,38,19,Inks[i],true);
                 }
-                ui.Type("A clean run is worth 2 Cr tomorrow morning. A useful one is worth 1. A disaster is only embarrassing.",186,432,904,40,18,Teal);
+                ui.Type(state.Day==book.DayCount?"There is no tomorrow to pay you in. Malk would still like to see it done properly.":"A clean run is worth 2 Cr tomorrow morning. A useful one is worth 1. A disaster is only embarrassing.",186,432,904,40,18,Teal);
                 ui.Choice("Open the tube",focus,186,482,902,55);
                 ui.Choice("Let Malk sort it      /      no bonus",focus,186,543,902,50);
                 return;
@@ -148,7 +148,7 @@ namespace Veyr
                     g==2?"Every form is somewhere it can be denied. The other desks have stopped to stare.":g==1?"The trays are full and only a few of them are arguing. Malk calls it a personal best and doesn't say whose.":
                     "There are forms in the lamp. The Ministry will call this decentralisation.",96);
                 ui.Type($"Sorted   {rush.Right}          Misfiled   {rush.Wrong}          Best run   {rush.Best}          Jams   {rush.Jams}",186,320,904,50,24,Cream,true);
-                ui.Type(g==0?"No bonus. No penalty either.":$"Tomorrow's grant rises by {g} Cr.",186,380,904,42,22,Teal,true);
+                ui.Type(g==0?"No bonus. No penalty either.":state.Day==book.DayCount?"It goes on your record. There is no tomorrow to spend it in.":$"Tomorrow's grant rises by {g} Cr.",186,380,904,42,22,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?"COMMENDED":g==1?"ACCEPTED":"NOTED");
                 ui.Choice("Back to the docket",focus,186,484,902,58);
                 return;
@@ -182,18 +182,6 @@ namespace Veyr
                 ui.Type(rush.Queue[i].Topic,217,y,62,50,14,Base,true,true);
             }
 
-            ui.Type("STANDING ORDERS",842,116,296,28,17,Gold,true);
-            if(rush.Orders==0)ui.Type("None yet. Trust the seal.",842,146,296,40,18,Muted);
-            for(int k=0;k<rush.Orders;k++)
-            {
-                var o=rush.Order(rush.Orders-1-k);
-                bool fresh=k==0&&rush.OrderAge<3;
-                float y=148+k*106;
-                ui.Box(842,y,296,98,fresh?Gold:Dim);ui.Box(842,y,7,98,Inks[o.tray]);
-                ui.Type(k==0?"NEWEST":"STILL IN FORCE",860,y+4,270,22,14,fresh?Base:Gold,true);
-                ui.Type(o.text,860,y+26,270,68,20,fresh?Base:Cream,k==0);
-            }
-
             foreach(var flight in flights)
             {
                 float u=(now-flight.at)/.24f;
@@ -206,8 +194,21 @@ namespace Veyr
                 float u=prefs.calm?1:Mathf.Clamp01((now-formAt)/.13f),ease=1-(1-u)*(1-u);
                 Slip(rush.Queue[0],482,Mathf.Lerp(-40,150,ease),(1-ease)*16+((rush.Right+rush.Wrong)%2==0?1.6f:-1.8f),1);
             }
+            // Drawn above the loose paper, because these are the rules.
+            ui.Type("STANDING ORDERS",842,116,296,28,17,Gold,true);
+            if(rush.Orders==0)ui.Type("None yet. Trust the seal.",842,146,296,40,18,Muted);
+            for(int k=0;k<rush.Orders;k++)
+            {
+                var o=rush.Order(rush.Orders-1-k);
+                bool fresh=k==0&&rush.OrderAge<3;
+                float y=148+k*106;
+                ui.Box(842,y,296,98,fresh?Gold:Dim);ui.Box(842,y,7,98,Inks[o.tray]);
+                ui.Type(k==0?"NEWEST":"STILL IN FORCE",860,y+4,270,22,14,fresh?Base:Gold,true);
+                ui.Type(o.text,860,y+26,270,68,20,fresh?Base:Cream,k==0);
+            }
+
             float shout=now-flashAt;
-            if(shout<.9f)ui.Type(flash,420,396,440,64,34,flashBad?Error:Gold,true,true);
+            if(shout<.9f){ui.Box(420,402,410,54,Base);ui.Type(flash,420,402,410,54,29,flashBad?Error:Gold,true,true);}
 
             string[] use=pad?new[]{"<","v",">"}:new[]{"<    "+KeyLabel(2),"v    "+KeyLabel(1),KeyLabel(3)+"    >"};
             for(int i=0;i<3;i++)

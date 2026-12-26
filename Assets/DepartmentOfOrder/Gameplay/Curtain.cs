@@ -53,7 +53,7 @@ namespace Veyr
                     beats.Add(new Beat {cue="scene.intro.1",kicker="VEYR      /      07:58",title="Rain, as scheduled",
                         from=V(-3.4f,17,-15.5f),to=V(-1.2f,8.5f,-14.5f),aim=V(0,21,12),until=V(0,12,10),seconds=6.5f,lens=58});
                     beats.Add(new Beat {cue="scene.intro.2",from=V(-1.35f,1.7f,-6.7f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=5,lens=42});
-                    beats.Add(new Beat {cue="scene.intro.3",from=V(2.2f,1.1f,-8.5f),to=V(.6f,1.5f,-3.5f),aim=V(0,9,9),until=V(0,5.6f,8),seconds=5.5f,lens=60});
+                    beats.Add(new Beat {cue="scene.intro.3",from=V(2.2f,1.1f,-8.5f),to=V(.5f,2.1f,-6.2f),aim=V(0,9,9),until=V(0,6.4f,8),seconds=5.5f,lens=60});
                     beats.Add(new Beat {cue="scene.intro.4",kicker="DEPARTMENT OF ORDER",title="Ten days to the chair",
                         from=V(0,1.6f,.5f),to=V(0,1.65f,4.4f),aim=V(0,2.6f,8.4f),until=V(0,2.1f,8.4f),seconds=5.5f,lens=52});
                     break;
@@ -65,7 +65,7 @@ namespace Veyr
                     break;
                 case "dusk":
                     beats.Add(new Beat {cue="scene.dusk."+state.Street,kicker=$"DAY   {state.Day:00}      /      {state.Clock}",title=ReportName,
-                        from=V(1.2f,3.4f,4.6f),to=V(-.4f,1.8f,2.2f),aim=V(0,3,-12),until=V(0,2.2f,-12),seconds=4.5f,lens=62});
+                        from=V(1.5f,3.4f,2.2f),to=V(.7f,1.9f,-.6f),aim=V(0,3,-12),until=V(0,2.2f,-12),seconds=4.5f,lens=62});
                     beats.Add(new Beat {speaker=Radio,line="In tonight's bulletin. "+Sentence(book.Headline(state,state.Day))+".",
                         from=V(2.5f,1.75f,1.9f),to=V(3.15f,1.5f,.45f),aim=V(3.41f,1.4f,-1.22f),until=V(3.41f,1.4f,-1.22f),seconds=3.6f,lens=48});
                     break;
@@ -73,7 +73,10 @@ namespace Veyr
                     string end="scene."+state.Outcome+".";
                     beats.Add(new Beat {cue=end+"1",kicker="DAY   10      /      "+state.Clock,title=ReportName,
                         from=V(2.4f,2.9f,4.8f),to=V(0,1.9f,1.3f),aim=V(0,2.4f,-4),until=V(0,2.4f,-3.6f),seconds=5.5f,lens=62});
-                    beats.Add(new Beat {cue=end+"2",from=V(.7f,1.5f,-1.2f),to=V(-.5f,1.65f,-2.1f),aim=V(-1.4f,1.7f,-3.9f),until=V(-1.85f,1.6f,-3.9f),seconds=5,lens=46});
+                    // An acting appointment ends on two banners and nobody between them.
+                    if(state.Outcome==Ending.Betrayal)
+                        beats.Add(new Beat {cue=end+"2",from=V(.3f,1.35f,1.8f),to=V(0,1.5f,.5f),aim=V(0,1.7f,-3.6f),until=V(0,1.6f,-3.6f),seconds=5,lens=52});
+                    else beats.Add(new Beat {cue=end+"2",from=V(.7f,1.5f,-1.2f),to=V(-.5f,1.65f,-2.1f),aim=V(-1.4f,1.7f,-3.9f),until=V(-1.85f,1.6f,-3.9f),seconds=5,lens=46});
                     beats.Add(new Beat {cue=end+"3",kicker=state.Outcome.ToString().ToUpperInvariant(),title="Ten days. One chair.",
                         from=V(0,2.2f,-7),to=V(0,9.5f,-15.4f),aim=V(0,7,9),until=V(0,15,10),seconds=6.5f,lens=60});
                     break;

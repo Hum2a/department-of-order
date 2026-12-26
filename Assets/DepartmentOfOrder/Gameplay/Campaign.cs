@@ -10,6 +10,7 @@ namespace Veyr
         readonly int[] seeds={391,1607,4871,9031};
         int seedChoice;
         bool fromBackup;
+        string earlier;
         void SelectSlot(int n)
         {
             slot=n;
@@ -17,7 +18,12 @@ namespace Veyr
             file=Path.Combine(dir,"campaign-"+slot+".json");
             saved=Records.Load(book,file,out notice);
             fromBackup=saved!=null&&notice!="";
-            if(n!=1 || saved!=null || File.Exists(file)||File.Exists(file+".bak"))return;
+            if(saved!=null || File.Exists(file)||File.Exists(file+".bak"))return;
+            // A 0.3 ledger can be continued. It is copied on the first save and never changed.
+            saved=Records.Load(book,Path.Combine(earlier,"campaign-"+slot+".json"),out notice);
+            if(saved!=null){notice="Continue to copy your 0.3 campaign into slot "+slot+".";return;}
+            notice="";
+            if(n!=1)return;
             // The first slot offers read-only import. Never write to the original ledger.
             saved=Records.Load(book,Path.Combine(dir,"ledger.json"),out notice);
             if(saved!=null)notice="Continue to copy your original Day One into slot 1.";
