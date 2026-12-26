@@ -14,20 +14,23 @@ namespace Veyr
         Vector3 start;
         Quaternion facing;
         Transform visitor;
-        float clock, attention, greeting, gaze, jaw, speech, blink=1.3f, dart;
+        float route, ease=1, clock, attention, greeting, gaze, jaw, speech, blink=1.3f, dart;
         Vector2 glance;
         System.Random nerves;
 
         void Awake()
         {
-            start=transform.position; facing=transform.rotation; clock=phase;
+            start=transform.position; facing=transform.rotation; clock=route=phase;
             nerves=new System.Random(name.Length*31+(int)(phase*70));
             var lens=Camera.main??FindAnyObjectByType<Camera>();
             if(lens)visitor=lens.transform;
         }
+        public void Watch(Transform lens)=>visitor=lens;
         public void Sit(Transform lens){visitor=lens;onAir=true;start=transform.position;facing=transform.rotation;}
         public Vector3 Sole(bool leftFoot)=>(leftFoot?footL:footR).position;
         public bool Turning {get; private set;}
+        // Standing aside for somebody in the lane.
+        public bool Waiting {get; private set;}
         // One planted foot, or neither at a turn. Lets a test measure drift against the pavement.
         public int Stance {get; private set;}
 
@@ -85,9 +88,25 @@ namespace Veyr
             {
                 float pace=(1.08f+posture*.014f);
                 float seconds=distance/pace;
-                float a=clock%((seconds+.85f)*2);
-                bool back=a>=seconds+.85f;
-                if(back)a-=seconds+.85f;
+                float half=seconds+.85f,a=route%(half*2),step=dt;
+                bool back=a>=half;
+                if(back)a-=half;
+                // Give way to whoever is just ahead. Stop only where both soles are down, so
+                // nobody freezes on one leg and no planted foot has to slide.
+                Vector3 ahead=visitor&&!onAir?transform.InverseTransformPoint(visitor.position):Vector3.back;
+                float pitch=stride*transform.lossyScale.z,gone=a*pace,rest=Mathf.Ceil(gone/pitch-.002f)*pitch;
+                bool blocked=a<seconds&&rest<distance&&ahead.z>-.15f&&ahead.z<1.75f&&Mathf.Abs(ahead.x)<.62f;
+                Waiting=false;
+                if(blocked)
+                {
+                    float left=Mathf.Max(0,rest-gone);
+                    step=Mathf.Min(left/pace,dt*Mathf.Clamp(left/.25f,.3f,1)*Mathf.Max(ease,.3f));
+                    Waiting=left<.004f;
+                    if(Waiting)ease=0;
+                }
+                else {ease=Mathf.MoveTowards(ease,1,dt*2.4f);step=dt*Mathf.Max(ease,.12f);}
+                route+=step;a+=step;
+                if(a>=half){a-=half;back=!back;}
                 float along=Mathf.Min(seconds,a)*pace;
                 float turn=Mathf.SmoothStep(0,1,(a-seconds)/.85f);
                 bank=Mathf.Sin(turn*Mathf.PI);

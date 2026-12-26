@@ -66,6 +66,47 @@ namespace Veyr.Tests
             Assert.Less(worst,.03f);
         }
 
+        // Step in front of every walker in turn. They stop short, keep their feet still, and go on.
+        [UnityTest] public IEnumerator WalkersGiveWay()
+        {
+            yield return SceneManager.LoadSceneAsync("District_Archive",LoadSceneMode.Single);
+            var lens=new GameObject("Eye",typeof(Camera)){tag="MainCamera"}.transform;
+            lens.position=Vector3.up*40;
+            foreach(var w in Object.FindObjectsByType<Citizen>(FindObjectsInactive.Exclude))w.Watch(lens);
+            var walkers=System.Array.FindAll(Object.FindObjectsByType<Citizen>(FindObjectsInactive.Exclude),c=>c.distance>0);
+            Assert.Greater(walkers.Length,0);
+            Time.captureDeltaTime=1f/60;
+            float closest=9,drift=0;
+            try
+            {
+                foreach(var w in walkers)
+                {
+                    // Wait for a clear stretch of the route.
+                    int guard=0;Vector3 was=w.transform.position;int moving=0;
+                    while(moving<50&&guard++<1500){yield return null;moving=!w.Turning&&(w.transform.position-was).sqrMagnitude>1e-6f?moving+1:0;was=w.transform.position;}
+                    lens.position=w.transform.position+w.transform.forward*1.7f+Vector3.up*1.63f;
+                    guard=0;
+                    while(!w.Waiting&&guard++<120)yield return null;
+                    if(!w.Waiting){lens.position=Vector3.up*40;Debug.Log("DOO GIVEWAY turned first "+w.name);continue;}
+                    var foot=lens.position;foot.y=w.transform.position.y;
+                    closest=Mathf.Min(closest,Vector3.Distance(foot,w.transform.position));
+                    var body=w.transform.position;Vector3 l=w.Sole(true),r=w.Sole(false);
+                    for(int i=0;i<60;i++)yield return null;
+                    Assert.Less(Vector3.Distance(body,w.transform.position),.01f,"Kept walking "+w.name);
+                    drift=Mathf.Max(drift,Mathf.Max(Vector3.Distance(l,w.Sole(true)),Vector3.Distance(r,w.Sole(false))));
+                    lens.position=Vector3.up*40;
+                    for(int i=0;i<60;i++)yield return null;
+                    Assert.Greater(Vector3.Distance(body,w.transform.position),.5f,"Never set off again "+w.name);
+                    stopped++;
+                }
+            }
+            finally {Time.captureDeltaTime=0;}
+            Debug.Log($"DOO GIVEWAY {stopped} of {walkers.Length} stopped, closest {closest:F2} m, feet moved {drift*1000:F2} mm while waiting");
+            Assert.GreaterOrEqual(stopped,walkers.Length-1);
+            Assert.Greater(closest,.75f);Assert.Less(drift,.01f);
+        }
+        int stopped;
+
         [UnityTest] public IEnumerator SpeakingOpensTheMouth()
         {
             yield return SceneManager.LoadSceneAsync("District_Archive",LoadSceneMode.Single);
