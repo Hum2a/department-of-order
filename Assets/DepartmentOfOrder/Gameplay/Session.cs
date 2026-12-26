@@ -1,0 +1,229 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using static Veyr.Letterpress;
+
+namespace Veyr
+{
+    public sealed partial class Session : MonoBehaviour
+    {
+        [Serializable] sealed class Preferences
+        {
+            public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f;
+            public bool low,calm,contrast,swap,toggle;
+        }
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm}
+        Mode mode,returnTo,optionsFrom,pauseFrom;
+        int area, focus, page, priorFocus, destination;
+        bool busy=true, fast, testing, pad;
+        string revision="LOCAL", file, settings, notice="", title, body, reply, lastEvent;
+        float yaw,pitch,stepDistance,stampTime;
+        Camera eye;
+        CharacterController walker;
+        Quarter quarter;
+        Target target;
+        Letterpress ui;
+        Foley audioBus;
+        Preferences prefs=new Preferences();
+        Book book;
+        Shift state, saved;
+        InputAction move, aim, act, menu, log, run;
+        Card Current=>state.Signed ? null : book.cards[state.Position];
+        string UseKey=>pad?"A":prefs.swap?"F":"E";
+        string CancelKey=>pad?"B":"Esc";
+        public bool Ready=>!busy && quarter;
+        public int Location=>area;
+
+        IEnumerator Start()
+        {
+            string[] args=Environment.GetCommandLineArgs();
+            string manifest=Path.Combine(Application.dataPath,"..","source.txt");
+            if(!Application.isEditor && File.Exists(manifest)) {
+                string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
+            }
+            testing=Array.IndexOf(args,"-veyReview")>=0;
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification",Guid.NewGuid().ToString("N")) : Application.persistentDataPath;
+            file=Path.Combine(path,"ledger.json"); settings=Path.Combine(path,"preferences.json");
+            if(testing) Application.runInBackground=true;
+            book=Records.Open();
+            saved=Records.Load(book,file,out notice);
+            state=new Shift(391);
+            try{ if(File.Exists(settings)) JsonUtility.FromJsonOverwrite(File.ReadAllText(settings),prefs); }
+            catch(Exception){prefs=new Preferences();notice="Unreadable preferences. Defaults restored.";}
+            prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
+            prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
+            if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
+            SetupInput();
+            walker=new GameObject("Clerk",typeof(CharacterController)).GetComponent<CharacterController>();
+            walker.height=1.83f;walker.radius=.31f;walker.center=new Vector3(0,.92f,0);
+            walker.stepOffset=.28f;walker.minMoveDistance=0;
+            eye=new GameObject("Eye",typeof(Camera),typeof(AudioListener)).GetComponent<Camera>();
+            eye.tag="MainCamera";eye.transform.SetParent(walker.transform,false);eye.transform.localPosition=Vector3.up*1.63f;
+            eye.nearClipPlane=.055f;eye.farClipPlane=108;eye.clearFlags=CameraClearFlags.SolidColor;
+            var data=eye.GetUniversalAdditionalCameraData();
+            data.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
+            var vol=gameObject.AddComponent<Volume>();vol.isGlobal=true;vol.priority=9;
+            var bloom=vol.profile.Add<Bloom>();bloom.intensity.Override(.17f);bloom.threshold.Override(.87f);
+            var vignette=vol.profile.Add<Vignette>();vignette.intensity.Override(.19f);
+            var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
+            audioBus=walker.gameObject.AddComponent<Foley>();
+            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();
+            Apply();
+            yield return Travel(1,false,true);
+            if(testing) StartCoroutine(ReviewRun());
+        }
+
+        void Apply()
+        {
+            QualitySettings.vSyncCount=0;Application.targetFrameRate=testing? -1 : 120;
+            var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
+            if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;}
+            eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
+            audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
+            ui.size=prefs.scale;ui.contrast=prefs.contrast;
+            if(quarter) quarter.Apply(state,prefs.calm);
+        }
+        void SetupInput()
+        {
+            move=new InputAction("Walk",InputActionType.Value);
+            move.AddCompositeBinding("2DVector").With("Up","<Keyboard>/w").With("Down","<Keyboard>/s")
+                .With("Left","<Keyboard>/a").With("Right","<Keyboard>/d");
+            move.AddBinding("<Gamepad>/leftStick");
+            aim=new InputAction("Look",InputActionType.Value,"<Gamepad>/rightStick");
+            aim.AddCompositeBinding("2DVector").With("Up","<Keyboard>/upArrow").With("Down","<Keyboard>/downArrow")
+                .With("Left","<Keyboard>/leftArrow").With("Right","<Keyboard>/rightArrow");
+            InputAction Button(string name,string keyboard,string gamepad)
+            {
+                var a=new InputAction(name,InputActionType.Button,"<Keyboard>/"+keyboard);
+                a.AddBinding("<Gamepad>/"+gamepad);a.Enable();return a;
+            }
+            act=Button("Use",prefs.swap?"f":"e","buttonSouth");
+            menu=Button("Back","escape","buttonEast");
+            log=Button("Ledger","j","buttonNorth");
+            run=Button("Sprint","leftShift","leftStickPress");
+            move.Enable();aim.Enable();
+        }
+        void DisposeInput()
+        {
+            foreach(var a in new[]{move,aim,act,menu,log,run})a?.Dispose();
+        }
+        void OnDestroy(){DisposeInput();Time.timeScale=1;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
+
+        IEnumerator Travel(int next,bool reverse=false,bool menuScene=false)
+        {
+            busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
+            ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
+            ui.Type(next==3?"CIVIC LIFT     /     "+(destination==4?"07":"G"):"MINISTRY    /    CONTINUITY",320,315,640,90,23,Gold,true,true);
+            if(area!=next)
+            {
+                if(area!=0)
+                {
+                    SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(0));
+                    yield return SceneManager.UnloadSceneAsync(area);
+                }
+                yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
+                SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
+                area=next;quarter=FindAnyObjectByType<Quarter>();
+            }
+            quarter.Apply(state,prefs.calm);
+            audioBus.street=area==1;audioBus.lift=area==3;audioBus.heat=state.Tension;
+            if(area==3) audioBus.Ding();
+            Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:area==1?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
+                menuScene? -5 : reverse?180:0, menuScene?-13:area==1&&!reverse?-9:0);
+            busy=false;Show(menuScene?Mode.Title:Mode.Walk);
+        }
+        void Position(Vector3 pos,float direction,float tilt)
+        {
+            walker.enabled=false;walker.transform.position=pos;
+            yaw=direction;pitch=tilt;Look();walker.enabled=true;Physics.SyncTransforms();
+        }
+        void Look()
+        {
+            walker.transform.rotation=Quaternion.Euler(0,yaw,0);
+            eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
+        }
+        void Walk(Vector2 input,Vector2 turn,bool sprint)
+        {
+            yaw+=turn.x;pitch=Mathf.Clamp(pitch-turn.y,-76,76);Look();
+            var dir=walker.transform.TransformDirection(new Vector3(input.x,0,input.y));
+            float speed=sprint?5.65f:3.44f;
+            var start=walker.transform.position;
+            walker.Move((Vector3.ClampMagnitude(dir,1)*speed-Vector3.up*3.7f)*Mathf.Min(.05f,Time.deltaTime));
+            stepDistance+=Vector3.ProjectOnPlane(walker.transform.position-start,Vector3.up).magnitude;
+            if(stepDistance>(sprint?1.67f:1.48f)){stepDistance=0;audioBus.Step();}
+            FindTarget();
+        }
+        void FindTarget()
+        {
+            Target best=null;float score=-99;
+            foreach(var t in quarter.points)
+            {
+                Vector3 v=t.transform.position-eye.transform.position;
+                float d=v.magnitude, alignment=Vector3.Dot(eye.transform.forward,v.normalized);
+                if(d>3.28f || alignment<(d<1.5f?.12f:.52f))continue;
+                float priority=alignment-.14f*d;
+                if(priority<=score)continue;
+                score=priority;best=t;
+            }
+            if(target!=best) {target=best;Draw();}
+        }
+
+        void Update()
+        {
+            if(busy)return;
+            if(ui.stamp && !prefs.calm)
+                ui.stamp.localScale=Vector3.one*(1+Mathf.Max(0,.19f-(Time.unscaledTime-stampTime)*1.5f));
+            if(testing&&!keyTest) return;
+            var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
+            bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
+            if(g!=null && (g.leftStick.IsActuated(.25f)||g.buttonSouth.wasPressedThisFrame||g.dpad.IsActuated()))pad=true;
+            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
+            bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
+            if(escape){Back();return;}
+            if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
+            {
+                if(mode==Mode.Journal)Back();
+                else {returnTo=mode;page=Math.Max(0,state.Position-1);Show(Mode.Journal);}
+                return;
+            }
+            bool ok=act.WasPressedThisFrame()||down(Key.Enter)||down(Key.NumpadEnter);
+            if(mode==Mode.Walk)
+            {
+                if(run.WasPressedThisFrame())fast=!fast;
+                var turn=aim.ReadValue<Vector2>()*(112*Time.deltaTime);
+                if(mouse!=null) turn+=mouse.delta.ReadValue()*prefs.sense;
+                Walk(move.ReadValue<Vector2>(),turn,prefs.toggle?fast:run.IsPressed());
+                if(ok || (mouse!=null&&mouse.leftButton.wasPressedThisFrame))Use();
+                return;
+            }
+            bool up=down(Key.W)||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
+            bool dn=down(Key.S)||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
+            bool left=down(Key.LeftArrow)||down(Key.A)||(g!=null&&g.dpad.left.wasPressedThisFrame);
+            bool right=down(Key.RightArrow)||down(Key.D)||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
+            if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
+            if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
+            {
+                int hit=ui.Hit(mouse.position.ReadValue());
+                if(hit>=0 && hit!=focus){focus=hit;Draw();}
+                if(hit>=0 && mouse.leftButton.wasPressedThisFrame)ok=true;
+            }
+            if(up||dn) Select(focus+(dn?1:-1));
+            if(ok)Choose();
+        }
+        void Select(int i)
+        {
+            if(ui.Count==0)return;
+            focus=(i+ui.Count)%ui.Count;notice="";audioBus.Key();Draw();
+        }
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if(!hasFocus && !testing && !busy && mode==Mode.Walk) Back();
+        }
+    }
+}

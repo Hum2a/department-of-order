@@ -1,0 +1,60 @@
+using UnityEngine;
+using System;
+
+namespace Veyr
+{
+    public sealed class Foley : MonoBehaviour
+    {
+        AudioSource bed, motor, keys, shoes;
+        AudioClip click, thump, step, bell;
+        float rain, wind;
+        public float effects=.7f, ambience=.55f;
+        public bool street, lift, paused;
+        public int heat;
+        const int Rate=22050;
+
+        // Short synthetic effects plus continuous rain and ventilation. No sampled recordings.
+        AudioClip Sound(string name, float seconds, Func<float,float,float> sample)
+        {
+            var rng=new System.Random(179);
+            int n=(int)(seconds*Rate);var data=new float[n];
+            for(int i=0;i<n;i++)
+            {
+                float t=(float)i/Rate;
+                float fade=Mathf.Min(1,Mathf.Min(i,n-i)/58f);
+                data[i]=sample(t,(float)rng.NextDouble()*2-1)*fade;
+            }
+            var clip=AudioClip.Create(name,n,1,Rate,false);clip.SetData(data,0);return clip;
+        }
+        static float Tone(float f,float t)=>Mathf.Sin(f*t*Mathf.PI*2);
+        AudioSource Loop(AudioClip clip)
+        {
+            var a=gameObject.AddComponent<AudioSource>();a.clip=clip;a.loop=true;a.volume=0;a.Play();return a;
+        }
+        void Awake()
+        {
+            bed=Loop(Sound("Gutter",7,(t,n)=>{
+                rain=rain*.73f+n*.27f;wind=wind*.989f+n*.011f;
+                return (.12f*rain+.28f*wind+.024f*n)*(.82f+.15f*Tone(1f/7,t));
+            }));
+            motor=Loop(Sound("Duct",6,(t,n)=>.069f*Tone(56,t)+.026f*Tone(113,t)+.012f*n+.014f*Tone(169,t)*Tone(.5f,t)));
+            keys=gameObject.AddComponent<AudioSource>();shoes=gameObject.AddComponent<AudioSource>();
+            shoes.spatialBlend=.55f;
+            click=Sound("Ratchet",.085f,(t,n)=>(n*.34f+Tone(1370,t)*.21f)*Mathf.Exp(-95*t));
+            thump=Sound("Seal",.27f,(t,n)=>(n*.56f+Tone(105,t)*.58f)*Mathf.Exp(-28*t)+
+                (t>.052f?.24f*n*Mathf.Exp(-49*(t-.052f)):0));
+            bell=Sound("Lift",1.1f,(t,n)=>(Tone(718,t)+.35f*Tone(1452,t))*.23f*Mathf.Exp(-4*t));
+            step=Sound("Sole",.21f,(t,n)=>(n*.18f+Tone(87,t)*.23f)*Mathf.Exp(-24*t));
+        }
+        public void Step(){shoes.pitch=UnityEngine.Random.Range(.88f,1.12f);shoes.PlayOneShot(step,effects*.52f);}
+        public void Key(bool stamp=false)=>keys.PlayOneShot(stamp?thump:click,effects*.83f);
+        public void Ding()=>keys.PlayOneShot(bell,effects);
+        void Update()
+        {
+            float v=ambience*(paused?.33f:1);
+            bed.volume=Mathf.Lerp(bed.volume,v*(street?1:.12f),Time.unscaledDeltaTime*4);
+            motor.volume=Mathf.Lerp(motor.volume,v*(lift?.92f:street?.23f:.52f),Time.unscaledDeltaTime*4);
+            motor.pitch=Mathf.Lerp(motor.pitch,(lift?1.45f:1)+heat*.001f,Time.unscaledDeltaTime*3);
+        }
+    }
+}

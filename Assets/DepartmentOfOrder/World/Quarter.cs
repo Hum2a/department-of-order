@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Veyr
+{
+    [System.Serializable] public struct Piece
+    {
+        public Vector3 at, size, angle;
+        public int finish;
+    }
+
+    public sealed class Quarter : MonoBehaviour
+    {
+        public List<Piece> blocks = new List<Piece>();
+        public Mesh stone;
+        public Material[] palette;
+        public GameObject[] variants;
+        public Material rain;
+        public Light sun;
+        public bool street;
+        public Target[] points;
+        public District look;
+        readonly List<Mesh> meshes = new List<Mesh>();
+        ParticleSystem weather;
+
+        void Awake()
+        {
+            // Batch by building cell and finish. Only share input geometry and explicit colliders.
+            var sets = new Dictionary<Vector3Int,List<CombineInstance>>();
+            foreach (var p in blocks)
+            {
+                var key=new Vector3Int(Mathf.FloorToInt(p.at.x/18),p.finish,Mathf.FloorToInt(p.at.z/18));
+                if (!sets.TryGetValue(key,out var bag)) sets.Add(key,bag=new List<CombineInstance>());
+                bag.Add(new CombineInstance {mesh=stone,transform=Matrix4x4.TRS(p.at,Quaternion.Euler(p.angle),p.size)});
+            }
+            foreach(var kv in sets)
+            {
+                var mesh=new Mesh { name="City cell", indexFormat=IndexFormat.UInt32 };
+                mesh.CombineMeshes(kv.Value.ToArray());
+                mesh.UploadMeshData(true);
+                meshes.Add(mesh);
+                var g=new GameObject("Block "+kv.Key,typeof(MeshFilter),typeof(MeshRenderer));
+                g.transform.SetParent(transform,false);
+                g.GetComponent<MeshFilter>().sharedMesh=mesh;
+                g.GetComponent<MeshRenderer>().sharedMaterial=palette[kv.Key.y];
+            }
+            if (!street) return;
+            var go=new GameObject("Rain");
+            go.transform.SetParent(transform,false);
+            go.transform.localPosition=new Vector3(0,12,-3);
+            weather=go.AddComponent<ParticleSystem>();
+            weather.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main=weather.main;
+            main.startSpeed=0; main.startLifetime=1.1f; main.maxParticles=3900;
+            main.startSize=.012f; main.startColor=new Color(.75f,.85f,1,.27f);
+            var shape=weather.shape; shape.shapeType=ParticleSystemShapeType.Box; shape.scale=new Vector3(22,1,23);
+            var velocity=weather.velocityOverLifetime; velocity.enabled=true; velocity.y=-12; velocity.x=-1.5f;
+            var r=go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial=rain;
+            r.renderMode=ParticleSystemRenderMode.Stretch; r.velocityScale=.014f; r.lengthScale=1;
+            weather.Play();
+        }
+
+        public void Apply(Shift s, bool calm)
+        {
+            look=s.Street;
+            for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
+            bool dark=look==District.Blackout;
+            var sky = dark ? new Color(.21f,.27f,.34f) : look == District.Jubilee ? new Color(.81f,.53f,.4f) :
+                look==District.NightLine ? new Color(.32f,.44f,.54f) : new Color(.58f,.68f,.74f);
+            var camera=Camera.main;
+            if (camera) camera.backgroundColor=sky;
+            RenderSettings.skybox=null;
+            RenderSettings.ambientMode=AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor=street ? sky*.94f : new Color(.47f,.46f,.45f);
+            RenderSettings.ambientEquatorColor=street ? sky*.69f : new Color(.42f,.39f,.35f);
+            RenderSettings.ambientGroundColor=street ? sky*.46f : new Color(.30f,.28f,.26f);
+            RenderSettings.fog=street; RenderSettings.fogMode=FogMode.ExponentialSquared;
+            RenderSettings.fogColor=sky; RenderSettings.fogDensity=dark ? .034f : .022f;
+            if(sun) {sun.intensity=dark ? .55f : look==District.Morning ? 1.65f : 1.02f; RenderSettings.sun=sun;}
+            if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
+        }
+
+        void OnDestroy() { foreach(var m in meshes) Destroy(m); }
+    }
+}

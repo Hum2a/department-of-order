@@ -1,0 +1,15 @@
+{
+  "name": "Veyr.Editor",
+  "references": [
+    "Veyr.Core",
+    "Veyr.World",
+    "Veyr.Content",
+    "Veyr.Gameplay",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

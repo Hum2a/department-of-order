@@ -1,0 +1,163 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System;
+using UnityEngine;
+using UnityEngine.Profiling;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace Veyr
+{
+    // Opt-in standalone acceptance run. No network or player ledger access.
+    public sealed partial class Session
+    {
+        string evidence;
+        bool failed, keyTest;
+        void Require(bool condition,string reason)
+        {
+            if(condition)return;
+            failed=true;
+            Debug.LogError("DOO FAIL "+reason+" "+mode+" "+area+" "+walker.transform.position);
+            Application.Quit(9);
+            throw new InvalidOperationException(reason);
+        }
+        IEnumerator Shot(string name,int frames=0)
+        {
+            for(int i=0;i<16;i++)yield return null;
+            if(frames>0)
+            {
+                var times=new List<float>();
+                double start=Time.realtimeSinceStartupAsDouble;
+                for(int i=0;i<frames;i++) {yield return null;times.Add(Time.unscaledDeltaTime*1000);}
+                double elapsed=Time.realtimeSinceStartupAsDouble-start;
+                times.Sort();
+                Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
+            }
+            yield return new WaitForEndOfFrame();
+            var img=ScreenCapture.CaptureScreenshotAsTexture();
+            Require(img!=null,"Capture failed");
+            var bytes=img.EncodeToPNG();
+            Require(bytes.Length>60000,"Unexpectedly blank frame");
+            File.WriteAllBytes(Path.Combine(evidence,name+".png"),bytes);Destroy(img);
+            Debug.Log("DOO SHOT "+name);
+        }
+        IEnumerator Route(float z,string id,float heading=0,float tilt=0)
+        {
+            float start=Time.realtimeSinceStartup;
+            while(busy){Require(Time.realtimeSinceStartup-start<30,"Load timeout");yield return null;}
+            Require(mode==Mode.Walk,"Expected walking");
+            float delta=z-walker.transform.position.z;
+            yaw=delta<0?180:0;pitch=0;Look();
+            while(Mathf.Abs(delta)>.11f)
+            {
+                Require(Time.realtimeSinceStartup-start<20,"Walking blocked before "+id);
+                Walk(Vector2.up*Mathf.Min(1,Mathf.Abs(delta)*3),Vector2.zero,true);
+                delta=z-walker.transform.position.z;
+                yield return null;
+            }
+            yaw=heading;pitch=tilt;Look();FindTarget();
+            Require(target!=null&&target.id==id,"Wanted "+id+", found "+target?.id);
+            Debug.Log("DOO REACHED "+id);
+        }
+        void Press(int i=0){Require(i>=0&&i<ui.Count,"No choice "+i);Select(i);Choose();}
+        IEnumerator WaitReady(){yield return null;while(busy)yield return null;}
+        IEnumerator InputChecks()
+        {
+            // Only feed the local Unity Input System, never the desktop.
+            var keyboard=InputSystem.AddDevice<Keyboard>();
+            var controller=InputSystem.AddDevice<Gamepad>();
+            keyTest=true;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.S));
+            yield return null;yield return null;
+            Require(focus==1,"Keyboard focus");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            yield return null;
+            InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(GamepadButton.DpadUp));
+            yield return null;yield return null;
+            Require(focus==0,"Controller focus");
+            InputSystem.QueueStateEvent(controller,new GamepadState());
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Enter));
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            yield return WaitReady();
+            Require(mode==Mode.Walk,"Keyboard start");
+            float initial=walker.transform.position.z;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
+            float elapsed=0;
+            while(elapsed<.35f){elapsed+=Time.deltaTime;yield return null;}
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            yield return null;
+            Require(walker.transform.position.z>initial+.45f,"Actual walk input");
+            keyTest=false;
+            InputSystem.RemoveDevice(controller);InputSystem.RemoveDevice(keyboard);
+            Debug.Log("DOO INPUT keyboard navigation, gamepad focus and forward movement passed");
+        }
+        IEnumerator ReviewRun()
+        {
+            evidence=Path.GetFullPath("Evidence-"+Screen.height);
+            Directory.CreateDirectory(evidence);
+            Debug.Log($"DOO START {SystemInfo.processorType} {SystemInfo.systemMemorySize} MB {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} low={prefs.low}");
+            yield return Shot("00-title");
+            int n=0;
+            foreach(var tape in new[]{"0000000000000","0000000000020","0000000110221"})
+            {
+                if(n==0)yield return InputChecks();
+                else {Press();if(mode==Mode.Confirm)Press(1);}
+                yield return WaitReady();
+                if(n==0)
+                {
+                    yield return Shot("01-street",180);
+                    Back();Require(mode==Mode.Pause,"Pause");Press(1);Press(6);Press(6);yield return Shot("01-settings");Back();Back();
+                    Require(mode==Mode.Walk && File.Exists(settings),"Resume");
+                }
+                yield return Route(6.1f,"door");Use();yield return WaitReady();
+                if(n==0)yield return Shot("02-lobby",120);
+                yield return Route(-1.62f,"check",-64);Use();Press();Press();
+                yield return Route(5.4f,"up");Use();yield return WaitReady();
+                if(n==0)yield return Shot("03-lift");
+                yield return Route(-.68f,"ride");Use();yield return WaitReady();
+                if(n==0)yield return Shot("04-office",120);
+                yield return Route(-1.5f,"vale",-66);
+                if(n==0)yield return Shot("05-vale");
+                Use();Press();Press();
+                yield return Route(2.1f,"desk",0,6);
+                if(n==0)yield return Shot("06-crt");
+                Use();
+                for(int i=2;i<tape.Length;i++)
+                {
+                    if(n==0 && i==2)yield return Shot("07-terminal",90);
+                    Require(mode==Mode.Card,"Card "+i);
+                    Press(tape[i]-'0');Require(mode==Mode.Stamp,"Stamp "+i);
+                    if(n==0 && i==4)
+                    {
+                        Press(1);Back();Press(3);yield return WaitReady();
+                        saved=Records.Load(book,file,out notice);
+                        Require(saved!=null && saved.Tape==tape.Substring(0,5),"Checkpoint mismatch");
+                        Press(1);yield return WaitReady();
+                        yield return Route(2.1f,"desk",0,6);Use();
+                        Debug.Log("DOO CONTINUE "+state.Tape);
+                    }
+                    else Press();
+                    yield return null;
+                }
+                Require(mode==Mode.Review && state.Signed && state.Tape==tape,"Review mismatch");
+                yield return Shot("08-review-"+state.Street);Press();
+                yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
+                yield return Route(-.68f,"ride");Use();yield return WaitReady();
+                yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
+                Require(area==1 && quarter.look==state.Street,"District mismatch");
+                yield return Shot("09-square-"+state.Street,90);
+                Debug.Log($"DOO PASS {tape} {state.Street} {state.Clock} {state.Cases}");
+                Back();Press(3);yield return WaitReady();n++;
+            }
+            File.WriteAllText(file,"{damaged");
+            var recovered=Records.Load(book,file,out string warning);
+            Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
+            Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
+            Debug.Log("DOO FINISH");
+            Application.Quit(failed?9:0);
+        }
+    }
+}

@@ -1,0 +1,109 @@
+[CmdletBinding()]
+param(
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Package','Check')]
+    [string]$Action = 'Check',
+    [string]$EditorPath,
+    [ValidateSet(720,1080)][int]$Height = 1080
+)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+Set-Location $root
+$pin = (Get-Content ProjectSettings/ProjectVersion.txt -First 1).Split(' ')[1]
+if (!$EditorPath) { $EditorPath = Join-Path $env:ProgramFiles "Unity/Hub/Editor/$pin/Editor/Unity.exe" }
+if (!(Test-Path -LiteralPath $EditorPath)) { throw "Unity $pin is missing. Use Hub or pass -EditorPath." }
+$actual = (Get-Item -LiteralPath $EditorPath).VersionInfo.ProductVersion.Split('_')[0]
+if ($actual -ne $pin) { throw "Expected $pin but found $actual" }
+$module = Join-Path (Split-Path $EditorPath) 'Data/PlaybackEngines/WindowsStandaloneSupport/Variations/win64_player_nondevelopment_mono'
+if (!(Test-Path -LiteralPath $module)) { throw 'Windows x64 Mono support is missing.' }
+$drive = (Get-Item .).PSDrive
+if ($drive.Free -lt 5GB) { throw 'Free at least 5 GB before building. A first import can take considerably more.' }
+foreach ($f in 'Builds','Logs') { [void][IO.Directory]::CreateDirectory((Join-Path $root $f)) }
+$probe = Join-Path $root ("Builds/" + [Guid]::NewGuid())
+[IO.File]::WriteAllText($probe,'probe')
+[IO.File]::Delete($probe)
+$manifest = (Get-Content Packages/manifest.json -Raw | ConvertFrom-Json).dependencies
+$lock = (Get-Content Packages/packages-lock.json -Raw | ConvertFrom-Json).dependencies
+foreach ($id in $manifest.PSObject.Properties.Name) {
+    if ($lock.$id.version -ne $manifest.$id) { throw "Package lock mismatch for $id" }
+}
+Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds and launches to test licensing."
+$output = Join-Path $root 'Builds/Windows'
+function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
+    $player = Join-Path $Directory 'DepartmentOfOrder.exe'
+    $playerLog = Join-Path $root "Logs/$Action-player-$Height.log"
+    $width = if ($Height -eq 720) {1280} else {1920}
+    $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
+    if ($Verify) { $arguments += '-veyReview' }
+    $window = if ($Verify) { "Normal" } else { "Hidden" }
+    $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
+    $peak = 0
+    while (!$process.HasExited) {
+        $process.Refresh()
+        $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
+        if (((Get-Date) - $process.StartTime).TotalMinutes -gt 5) { throw "Player timed out. Inspect process $($process.Id)." }
+        Start-Sleep -Milliseconds 300
+    }
+    $marker = if ($Verify) {'DOO FINISH'} else {'DOO preflight frame 60'}
+    if ($process.ExitCode -or !(Select-String $marker $playerLog -Quiet) -or (Select-String 'Exception:|DOO FAIL' $playerLog -Quiet)) {
+        throw "Inspect the private player log in Logs. Exit $($process.ExitCode)"
+    }
+    (Select-String '^DOO ' $playerLog).Line
+    "Peak working set $([math]::Round($peak/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
+}
+if ($Action -eq 'Check') {
+    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+    dotnet run --project Validation/Verify.csproj
+    if ($LASTEXITCODE) { throw 'Core validation failed' }
+    return
+}
+if ($Action -eq 'Review') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -eq 'Package') {
+    $commit = (Get-Content Builds/source.txt -Raw).Trim()
+    if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
+    $name = "DepartmentOfOrder-0.1.0-$($commit.Substring(0,10))-win64"
+    $zip = Join-Path $root "Builds/$name.zip"
+    $stage = Join-Path $root "Builds/$name"
+    if ((Test-Path $zip) -or (Test-Path $stage)) { throw "Package exists for this revision." }
+    [void][IO.Directory]::CreateDirectory($stage)
+    Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
+        Copy-Item -Destination $stage -Recurse
+    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md,Builds/source.txt -Destination $stage
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
+    Get-FileHash $zip,(Join-Path $stage 'DepartmentOfOrder.exe') | Format-List
+    return
+}
+if (Test-Path Temp/UnityLockfile) { throw 'This project is in use. Close its Editor first.' }
+$guard = [Threading.Mutex]::new($false,'Local\VeyrUnitySlot')
+if (!$guard.WaitOne(0)) { throw 'Another Veyr editor task is running.' }
+try {
+    $log = Join-Path $root "Logs/$Action.log"
+    $arguments = @('-batchmode','-projectPath',('"' + $root + '"'),'-buildTarget','Win64','-logFile',('"' + $log + '"'))
+    if ($Action -in 'EditMode','PlayMode') {
+        $xml = Join-Path $root "Logs/$Action.xml"
+        $arguments += @('-runTests','-testPlatform',$Action,'-testResults',('"' + $xml + '"'))
+    } else {
+        $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank'}[$Action]
+        $arguments += @('-quit','-executeMethod',"DepartmentOfOrder.Editor.$method")
+    }
+    $process = Start-Process -FilePath $EditorPath -ArgumentList $arguments -WindowStyle Hidden -PassThru -Wait
+    (Select-String '^DOO |error CS[0-9]+|warning CS[0-9]+|^Build completed' $log).Line |
+        Where-Object { $_ } | ForEach-Object { $_.Replace($root,'<project>').Replace($root.Replace('\','/'),'<project>') } |
+        Tee-Object -FilePath "$log.summary"
+    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/$Action.log and Hub activation." }
+    if ($xml) {
+        $suite = ([xml](Get-Content $xml -Raw)).'test-run'
+        if ($suite.result -ne 'Passed' -or [int]$suite.passed -lt 1) { throw 'No passing suite.' }
+        Write-Output "$($suite.passed) passed."
+    }
+    if ($Action -eq 'Preflight') { Invoke-VeyrPlayer (Join-Path $root 'Builds/Preflight') $false }
+    if ($Action -eq 'Build') {
+        $revision = git rev-parse HEAD
+        if (git status --porcelain -- Assets Packages ProjectSettings) { $revision += '-dirty' }
+        Set-Content Builds/source.txt $revision
+        Set-Content Builds/Windows/source.txt $revision
+    }
+} finally {
+    $guard.ReleaseMutex()
+    $guard.Dispose()
+}

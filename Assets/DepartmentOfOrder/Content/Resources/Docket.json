@@ -1,0 +1,449 @@
+{
+  "cards": [
+    {
+      "id": "arrival",
+      "speaker": "OR. 01   /   ATTENDANCE",
+      "title": "The vacant chair",
+      "body": "Oren Malk slides a brass badge through the grille. \"This was Venn's. See the warm patch on the back? He turned it in six minutes from now. You can take his place if you can account for the overlap.\"",
+      "options": [
+        {
+          "label": "Sign in as acting clerk",
+          "cost": 0,
+          "stability": 1,
+          "loyalty": 3,
+          "services": 0,
+          "tension": 0,
+          "trust": -2,
+          "reply": "The ink dries over Venn's last initial. Oren puts his spare cup away.",
+          "echo": "Personnel found a use for Venn's locker."
+        },
+        {
+          "label": "Make Oren witness the transfer",
+          "cost": 0,
+          "stability": 0,
+          "loyalty": -2,
+          "services": 0,
+          "tension": 0,
+          "trust": 6,
+          "reply": "\"You'll want a witness here.\" He puts the cup back.",
+          "echo": "Oren kept a carbon of your arrival."
+        }
+      ]
+    },
+    {
+      "id": "brief",
+      "speaker": "IRENA VALE   /   RECORDS",
+      "title": "An office with a window",
+      "body": "\"I have room for one signature on the succession list. Clear eight files before close. Services wants the night tram. Director Sable wants a jubilee. You can afford one good lie. Spend it where I can see it.\"",
+      "options": [
+        {
+          "label": "Promise Vale the jubilee",
+          "cost": 0,
+          "stability": 0,
+          "loyalty": 6,
+          "services": 0,
+          "tension": 2,
+          "trust": -2,
+          "reply": "\"Very good. The Director likes a person who knows which way the chairs face.\"",
+          "echo": "Vale wrote your name on the ceremony folder."
+        },
+        {
+          "label": "Ask for the transit portfolio",
+          "cost": 0,
+          "stability": 0,
+          "loyalty": -2,
+          "services": 3,
+          "tension": -1,
+          "trust": 4,
+          "reply": "\"Ambitious. They still count the passengers over there.\"",
+          "echo": "A route map turned up under your door."
+        }
+      ]
+    },
+    {
+      "id": "loaf",
+      "speaker": "",
+      "title": "01    The ceremonial loaf",
+      "body": "Grain Office has baked the Founder's likeness into tomorrow's bread. Cutting the face is an offence under the Portrait Act. The flour will go hard by dusk. Finance will buy it back as sculpture.",
+      "options": [
+        {
+          "label": "Award the sculpture contract",
+          "cost": 0,
+          "stability": 3,
+          "loyalty": 5,
+          "services": -7,
+          "tension": 5,
+          "trust": 0,
+          "reply": "The bakery changes its brass plaque to MUSEUM. No ticket allows re-entry.",
+          "echo": "The bakery's first exhibit cracked at the jaw."
+        },
+        {
+          "label": "Buy a licence for edible portraits",
+          "cost": 3,
+          "stability": 0,
+          "loyalty": -3,
+          "services": 9,
+          "tension": -4,
+          "trust": 0,
+          "reply": "A junior minister has to eat the first ear on camera. She asks for salt.",
+          "echo": "Veyr took breakfast in the Founder's company."
+        },
+        {
+          "label": "Return it to Finance as collateral",
+          "cost": -3,
+          "stability": -4,
+          "loyalty": 1,
+          "services": -4,
+          "tension": 4,
+          "trust": 0,
+          "reply": "The bank now holds forty thousand small, uninsurable heads.",
+          "echo": "Finance wants to know if mould counts as depreciation."
+        }
+      ]
+    },
+    {
+      "id": "minutes",
+      "speaker": "",
+      "title": "02    A missing minute",
+      "body": "Clockmakers have removed a minute from the noon bell to match last year's efficiency pledge. Tram drivers invoice for it anyway. There is no budget code for time the Ministry denies exists.",
+      "options": [
+        {
+          "label": "Pay in arrears from the clock fund",
+          "cost": 2,
+          "stability": 4,
+          "loyalty": -2,
+          "services": 5,
+          "tension": -2,
+          "trust": 0,
+          "reply": "The bells chime twice at noon. For sixty seconds, everyone earns overtime.",
+          "echo": "Conductors thanked the clockmakers in writing."
+        },
+        {
+          "label": "Certify a shorter working day",
+          "cost": 0,
+          "stability": -2,
+          "loyalty": 6,
+          "services": -4,
+          "tension": 3,
+          "trust": 0,
+          "reply": "The Office of Progress awards itself the missing minute.",
+          "echo": "The last tram now misses the connection by one minute."
+        }
+      ]
+    },
+    {
+      "id": "glass",
+      "speaker": "",
+      "title": "03    Rain from below",
+      "body": "Under the plaza sits a reservoir labelled DRY in permanent ink. Water is climbing the inside of the reading room windows. The custodian has asked for a drain or a change of adjective.",
+      "options": [
+        {
+          "label": "Reclassify the room as a bath",
+          "cost": -2,
+          "stability": -5,
+          "loyalty": 3,
+          "services": -6,
+          "tension": 7,
+          "trust": 0,
+          "reply": "The city gains a public amenity. The custodian is issued a whistle.",
+          "echo": "The books swelled so much the doors stayed open."
+        },
+        {
+          "label": "Lease a pump to the custodian",
+          "cost": 4,
+          "stability": 6,
+          "loyalty": -1,
+          "services": 7,
+          "tension": -4,
+          "trust": 0,
+          "reply": "The first dry item recovered is a refusal to fund the pump.",
+          "echo": "The reading room opened with a shelf of curled atlases."
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "speaker": "OREN MALK   /   INTERNAL LINE",
+      "title": "The extra carbon",
+      "body": "\"Venn kept a third copy of every order. That's why they wanted his desk. There's one here with your name already on it. Shall I file it under your achievements or mine?\"",
+      "options": [
+        {
+          "label": "Put it in my promotion file",
+          "cost": 0,
+          "stability": 1,
+          "loyalty": 7,
+          "services": 0,
+          "tension": 1,
+          "trust": -9,
+          "reply": "\"Of course. I'll leave space for your explanation.\"",
+          "echo": "Your personnel file now weighs more than Vale's."
+        },
+        {
+          "label": "Give Oren a share of the credit",
+          "cost": 0,
+          "stability": 2,
+          "loyalty": -3,
+          "services": 0,
+          "tension": -1,
+          "trust": 9,
+          "reply": "\"Half a career each. That's almost a living.\"",
+          "echo": "Malk's copy came back with a second signature."
+        }
+      ]
+    },
+    {
+      "id": "seats",
+      "speaker": "",
+      "title": "04    Seats of honour",
+      "body": "The jubilee committee has requisitioned every bench on Platform Four. The platform now qualifies as a standing ovation. An invoice arrives for the applause.",
+      "options": [
+        {
+          "label": "Pay the committee in full",
+          "cost": 2,
+          "stability": 2,
+          "loyalty": 8,
+          "services": -3,
+          "tension": 4,
+          "trust": 0,
+          "reply": "A photographer waits for a tram to be late enough to fill the platform.",
+          "echo": "The evening edition called the ovation spontaneous."
+        },
+        {
+          "label": "Return the benches on loan",
+          "cost": 1,
+          "stability": -1,
+          "loyalty": -3,
+          "services": 8,
+          "tension": -3,
+          "trust": 2,
+          "reply": "The passengers are obliged to sit facing the tower.",
+          "echo": "The first row stayed seated through the anthem."
+        },
+        {
+          "label": "Sell naming rights to the platform",
+          "cost": -4,
+          "stability": -4,
+          "loyalty": 0,
+          "services": -3,
+          "tension": 5,
+          "trust": -1,
+          "reply": "Platform Four is now Platform Five. There was already one.",
+          "echo": "Two crews argued over the same brass number."
+        }
+      ]
+    },
+    {
+      "id": "ink",
+      "speaker": "",
+      "title": "05    The colour of approval",
+      "body": "The Ministry has run out of red ink. Blue means provisional, black means deceased and green was never ratified. A printer offers a barrel of expensive crimson left over from Venn's farewell.",
+      "options": [
+        {
+          "label": "Approve the crimson",
+          "cost": 3,
+          "stability": 4,
+          "loyalty": 6,
+          "services": 0,
+          "tension": -1,
+          "trust": -2,
+          "reply": "A passing clerk recognises the smell. \"He was only here a week.\"",
+          "echo": "All morning orders acquired a little red halo."
+        },
+        {
+          "label": "Rule that blue is binding",
+          "cost": 0,
+          "stability": -3,
+          "loyalty": -3,
+          "services": 5,
+          "tension": 0,
+          "trust": 4,
+          "reply": "Three provisional bridges immediately become permanent. So does your appointment.",
+          "echo": "The bridge inspectors demand permanent salaries."
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "speaker": "",
+      "title": "06    A second sun",
+      "body": "The tower's illuminated seal and the night tram share a substation. Engineering promises both will run if nobody boards the tram. The Director's balcony overlooks the seal.",
+      "options": [
+        {
+          "label": "Light the seal for the Director",
+          "cost": 0,
+          "stability": 2,
+          "loyalty": 8,
+          "services": -9,
+          "tension": 6,
+          "trust": -2,
+          "reply": "The electricians varnish the switch in place. The tower glows on the proof sheet.",
+          "echo": "A conductor chalked the last departure on his sleeve."
+        },
+        {
+          "label": "Buy the tram a second circuit",
+          "cost": 5,
+          "stability": 3,
+          "loyalty": -4,
+          "services": 11,
+          "tension": -6,
+          "trust": 2,
+          "reply": "Two coils arrive with a third invoice. The conductor pockets his chalk.",
+          "echo": "The tram carried a wedding party round the line twice."
+        },
+        {
+          "label": "Auction the reserve current",
+          "cost": -4,
+          "stability": -7,
+          "loyalty": -4,
+          "services": -7,
+          "tension": 9,
+          "trust": 0,
+          "reply": "A jeweller wins. In the dark a single watch tells the whole street the time.",
+          "echo": "An illuminated watch was reported visible from orbit."
+        }
+      ]
+    },
+    {
+      "id": "sable",
+      "speaker": "DIRECTOR SABLE   /   PRIORITY",
+      "title": "The wrong side of the glass",
+      "body": "\"I see a name in Venn's chair. Excellent. When the accounts arrive upstairs I expect to see the same name beneath the deficit. Vale has a family. I assume you have prospects.\"",
+      "options": [
+        {
+          "label": "Accept sole authorship",
+          "cost": 0,
+          "stability": -3,
+          "loyalty": 10,
+          "services": 0,
+          "tension": 3,
+          "trust": -6,
+          "reply": "\"At last. Someone to whom I can address the envelope.\"",
+          "echo": "Sable sent a very thin envelope."
+        },
+        {
+          "label": "Enter the Director as co-author",
+          "cost": 0,
+          "stability": 4,
+          "loyalty": -7,
+          "services": 0,
+          "tension": -2,
+          "trust": 8,
+          "reply": "The line goes quiet. Then, almost fondly, \"Do spell it correctly.\"",
+          "echo": "Sable asked for a larger nameplate."
+        }
+      ]
+    },
+    {
+      "id": "ribbon",
+      "speaker": "",
+      "title": "07    The ribbon warehouse",
+      "body": "An entire warehouse of inaugural ribbon has been discovered behind the tram depot. Nothing may open until the ribbon is cut. Scissors are stored inside.",
+      "options": [
+        {
+          "label": "Commission a second entrance",
+          "cost": 3,
+          "stability": 4,
+          "loyalty": 3,
+          "services": 4,
+          "tension": -3,
+          "trust": 0,
+          "reply": "The builders enter through the roof, which has never officially closed.",
+          "echo": "The depot opened, to everyone's private astonishment."
+        },
+        {
+          "label": "Declare it open retrospectively",
+          "cost": 0,
+          "stability": -4,
+          "loyalty": 6,
+          "services": -5,
+          "tension": 5,
+          "trust": 0,
+          "reply": "Seven years of rent fall due on Friday. The landlord buys a hat.",
+          "echo": "The warehouse received its first eviction anniversary card."
+        },
+        {
+          "label": "Issue offcuts as travel vouchers",
+          "cost": 1,
+          "stability": -1,
+          "loyalty": -3,
+          "services": 7,
+          "tension": -3,
+          "trust": 3,
+          "reply": "Veyr fills with small red bows. The committee mistakes them for support.",
+          "echo": "Children can travel on a single knot."
+        }
+      ]
+    },
+    {
+      "id": "chair",
+      "speaker": "",
+      "title": "08    A vacancy upstairs",
+      "body": "Venn's chair has been delivered to the Director's floor. The attached order promotes the chair. It is perfectly valid. A handwritten amendment leaves space for a human occupant.",
+      "options": [
+        {
+          "label": "Substitute my name",
+          "cost": 0,
+          "stability": -4,
+          "loyalty": 8,
+          "services": -3,
+          "tension": 4,
+          "trust": -5,
+          "reply": "The chair is demoted without appeal. A tailor asks for your measurements.",
+          "echo": "Personnel measured the width of your ambitions."
+        },
+        {
+          "label": "Offer the chair to Vale",
+          "cost": 0,
+          "stability": 4,
+          "loyalty": 3,
+          "services": 0,
+          "tension": -1,
+          "trust": 3,
+          "reply": "Vale accepts in writing. Her old desk is suddenly within reach.",
+          "echo": "A porter moved Vale's fern to the window."
+        },
+        {
+          "label": "Endow a travelling office",
+          "cost": 2,
+          "stability": 1,
+          "loyalty": -4,
+          "services": 8,
+          "tension": -4,
+          "trust": 4,
+          "reply": "A clerk with a brass badge will take petitions on the night line. You own the franchise.",
+          "echo": "The first fare paid for your new blotter."
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "speaker": "IRENA VALE   /   CLOSE OF BUSINESS",
+      "title": "A clean pair of cuffs",
+      "body": "\"Eight orders. No corrections. The trick, as Venn discovered, is deciding which sheet to leave on top. Sign here and go down to the square. It is customary to admire one's work.\"",
+      "options": [
+        {
+          "label": "Sign the Ministry copy",
+          "cost": 0,
+          "stability": 2,
+          "loyalty": 4,
+          "services": 0,
+          "tension": 2,
+          "trust": -2,
+          "reply": "Vale locks the ledger. \"Tomorrow the Director will ask which of us gave you this pen.\"",
+          "echo": "The Ministry keeps the original."
+        },
+        {
+          "label": "Lodge a duplicate with Records",
+          "cost": 0,
+          "stability": 3,
+          "loyalty": -3,
+          "services": 0,
+          "tension": -2,
+          "trust": 5,
+          "reply": "\"So you kept a copy. I was beginning to worry you liked me.\"",
+          "echo": "Records has both versions."
+        }
+      ]
+    }
+  ]
+}
