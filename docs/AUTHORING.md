@@ -37,6 +37,10 @@ Edit `Content/Resources/Lines.json`. Each line requires a stable id, a speaker f
 
 Edit `Content/Resources/Tubes.json`. There is one entry per shift with a title, five topics of up to nine letters and three orders. An order has a kind (`topic`, `fee`, `damp`, `urgent` or `seal`), a tray (0 Ceremony, 1 Works, 2 Ledger) and text of up to 64 characters that names the tray. A topic order puts its topic in `value`. A fee order puts its limit in `over`. A seal order puts the seal number (0 square, 1 diamond, 2 bars) in `over`. Run `./tools/Veyr.ps1 Check` afterwards. It plays 3,600 deliveries.
 
+## Carbon sheets
+
+Edit `Content/Resources/Carbons.json`. There is one sheet per day with a scene number in `area` (2 lobby, 3 lift on day one only, 4 Records, or that day's street), a position in metres, a `tilt` of 90 to lay it flat, a `turn` for the direction it faces, a hint of up to 90 characters and text of up to 330. The PlayMode sweep fails if a clerk cannot stand somewhere that sees and reaches the sheet.
+
 ## Live broadcasts
 
 Edit `Content/Resources/Speeches.json`. There is one speech for each of days two to ten, with a title, a `by` phrase that completes "In a moment … goes out to the whole city", a `voice` from the cast list, three parts and three rules. Rule one starts with part one, rule two with part two and so on. A rule has a kind (`word`, `starts` or `long`), a capitalised `value` or a letter count in `over`, and text of up to 64 characters. Each rule must catch at least three words. `{trams|pigeons}` lets the campaign seed choose one, so any choice has to make sense. `./tools/Veyr.ps1 Check` plays 2,880 broadcasts with a prompt, a late, a mashing and an idle hand and prints how long each speech lasts.

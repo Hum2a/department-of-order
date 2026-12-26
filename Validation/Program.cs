@@ -253,3 +253,20 @@ Console.WriteLine($"PASS {speechesRun} broadcasts. Late hand {heard[1,0]}/{heard
 var turns=new[]{391,1607,4871,9031}.Select(seed=>string.Concat(Enumerable.Range(1,10).Select(d=>Office.Replay(book,seed,"").AirOn(d)?'A':'T'))).ToArray();
 Console.WriteLine("Duties by menu seed "+string.Join(" ",turns));
 Require(turns.Distinct().Count()==2&&turns.All(t=>t.StartsWith("TA")));
+
+// The hidden story never changes the week it is found in.
+var carbon=JsonSerializer.Deserialize<CarbonBook>(File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Carbons.json"),new JsonSerializerOptions{IncludeFields=true});
+carbon.Validate(book);
+{
+    var s=Office.Replay(book,391,"");var plain=s;const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+    foreach(char pick in week)
+    {
+        if(s.Signed){s=Office.Advance(book,s,new StartShift(s.Day+1)).State;plain=Office.Advance(book,plain,new StartShift(plain.Day+1)).State;}
+        if(!s.Has(s.Day)){var r=Office.PickUp(s);Require(r.Accepted);s=r.State;Require(!Office.PickUp(s).Accepted);}
+        s=Office.File(book,s,new FileDecision(book.cards[s.Position].id,pick-'0')).State;
+        plain=Office.File(book,plain,new FileDecision(book.cards[plain.Position].id,pick-'0')).State;
+        Require(s.Credits==plain.Credits&&s.Trust==plain.Trust&&s.Outcome==plain.Outcome&&s.Tape==plain.Tape);
+    }
+    Require(s.Sheets==10&&plain.Sheets==0);
+    Console.WriteLine("PASS ten carbon sheets, same week either way");
+}

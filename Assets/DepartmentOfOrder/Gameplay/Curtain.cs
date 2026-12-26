@@ -32,6 +32,7 @@ namespace Veyr
             for(int i=1;i<=4;i++)yield return "scene.intro."+i;
             for(int d=2;d<=10;d++)yield return "scene.day."+d;
             foreach(var note in new[]{"start","jam","streak","0","1","2"}){yield return "rush."+note;yield return "air."+note;}
+            for(int i=1;i<=3;i++)yield return "scene.carbons."+i;
             foreach(var street in new[]{District.Blackout,District.Jubilee,District.NightLine})yield return "scene.dusk."+street;
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))
                 if(ending!=Ending.Pending)for(int i=1;i<=3;i++)yield return $"scene.{ending}.{i}";
@@ -79,6 +80,13 @@ namespace Veyr
                     else beats.Add(new Beat {cue=end+"2",from=V(.7f,1.5f,-1.2f),to=V(-.5f,1.65f,-2.1f),aim=V(-1.4f,1.7f,-3.9f),until=V(-1.85f,1.6f,-3.9f),seconds=5,lens=46});
                     beats.Add(new Beat {cue=end+"3",kicker=state.Outcome.ToString().ToUpperInvariant(),title="Ten days. One chair.",
                         from=V(0,2.2f,-7),to=V(0,9.5f,-15.4f),aim=V(0,7,9),until=V(0,15,10),seconds=6.5f,lens=60});
+                    break;
+                case "carbons":
+                    beats.Add(new Beat {cue="scene.carbons.1",kicker="NIGHT LINE      /      TERMINUS",title="A damp coat",
+                        from=V(3.4f,1.5f,-12.6f),to=V(2.2f,1.45f,-11.4f),aim=V(-1,1.3f,-5),until=V(-.4f,1.5f,-5),seconds=5.5f,lens=50});
+                    beats.Add(new Beat {cue="scene.carbons.2",from=V(-6.4f,1.8f,-9.4f),to=V(-5.6f,2.6f,-10.2f),aim=V(0,9,9),until=V(0,12,9),seconds=5.5f,lens=58});
+                    beats.Add(new Beat {cue="scene.carbons.3",kicker="THE THIRD COPY",title="For the record",
+                        from=V(0,2.4f,-13),to=V(0,7.5f,-15.4f),aim=V(0,5,9),until=V(0,8,9),seconds=8,lens=62});
                     break;
                 case "recap":
                     var recent=new List<string>();

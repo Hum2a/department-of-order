@@ -17,7 +17,7 @@ namespace Veyr
             else if(next==Mode.Review&&!Outside&&state.Outcome!=Ending.Pending)cue="end."+state.Outcome;
             speech.Cue(cue);
             if(next==Mode.Card){if(Current.IsCase)audioBus.Type();else audioBus.Call();}
-            if(next==Mode.Journal||next==Mode.Note||next==Mode.Review)audioBus.Paper();
+            if(next==Mode.Journal||next==Mode.Note||next==Mode.Review||next==Mode.Carbon)audioBus.Paper();
             bool walking=mode==Mode.Walk;
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
@@ -43,6 +43,7 @@ namespace Veyr
                 case "up":
                     if(state.Local==0){Note("Unregistered badge","Oren Malk has your badge at the check-in counter to the left of the carpet.");break;}
                     destination=4;StartCoroutine(Travel(3));break;
+                case "carbon":PickSheet();break;
                 case "ride":StartCoroutine(Ride());break;
                 case "vale":
                     if(Current?.id=="brief"||Current?.Report==true)Show(Mode.Card);
@@ -71,6 +72,7 @@ namespace Veyr
             {
                 case Mode.Title:break;
                 case Mode.Dossier:Show(Mode.Journal,3);break;
+                case Mode.Carbon:if(fromFloor)Show(Mode.Walk);else Show(Mode.Journal,4);break;
                 case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,8);break;
                 case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
@@ -166,7 +168,7 @@ namespace Veyr
                     if(!r.Accepted){notice=r.Message;Draw();break;}
                     lastForecast=state.Preview(Current,focus);ledgerBefore=prefs.calm?null:state;
                     state=r.State;lastEvent=r.Id;reply=r.Message;
-                    Persist(r.Id);audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
+                    Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
                     quarter.Apply(state,prefs.calm,book);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);break;
                 case Mode.Stamp:
@@ -178,15 +180,17 @@ namespace Veyr
                 case Mode.Rush:ChooseRush();break;
                 case Mode.Note:Show(Mode.Walk);break;
                 case Mode.Review:
-                    if(Outside && focus==0){if(state.Day==book.DayCount)Show(Mode.Credits);else NextMorning();}
+                    if(Outside && focus==0){if(state.Day==book.DayCount)Colophon();else NextMorning();}
                     else if(!Outside&&focus==1&&state.Day>1)StartCoroutine(Travel(Today.area,true));
                     else Show(Mode.Walk);
                     break;
                 case Mode.Credits:ReturnTitle();break;
+                case Mode.Carbon:if(focus==2)Back();else TurnSheet(focus==0?-1:1);break;
                 case Mode.Journal:
                     if(focus==2)Back();
                     else if(focus==3)Show(Mode.Dossier);
-                    else if(focus==4)Show(Mode.Review);
+                    else if(focus==4){fromFloor=false;sheet=state.Day-1;Show(Mode.Carbon);}
+                    else if(focus==5)Show(Mode.Review);
                     else Page(focus==0?-1:1);
                     break;
             }
@@ -243,7 +247,8 @@ namespace Veyr
                     ui.Box(-1100,-730,1597,2200,Base);ui.Box(494,-750,5,2200,Gold);
                     ui.Logo(54,63,49);ui.Type("V E Y R      /      M C C      0 4",130,66,333,43,16,Gold,true);
                     ui.Type("Department\nof Order",50,135,425,171,71,Cream,true);
-                    ui.Type("Ten shifts to take the Director's chair.",55,320,397,32,19,Gold,true);
+                    ui.Type("Ten shifts to take the Director's chair.",55,310,397,30,19,Gold,true);
+                    if(prefs.endings!=0||prefs.carbons!=0)ui.Type($"ON RECORD     /     {Bits(prefs.endings)} of 4 endings     /     {Bits(prefs.carbons)} of 10 carbons",55,338,397,26,15,Teal,true);
                     Choices(54,368,385,46,"New campaign    <  "+seeds[seedChoice]+"  >",saved==null?"Continue   /   No file":"Continue   /   Day "+saved.Day+"   "+saved.Clock,"Settings","Switch ledger      /      "+slot+" of 3","Quit");
                     ui.Type("ARCHIVE QUARTER     /     v"+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
                     break;
@@ -328,7 +333,9 @@ namespace Veyr
                     ui.Paper("DEPARTMENT OF ORDER     /     "+state.Outcome.ToString().ToUpperInvariant(),"End of the register",
                         "Veyr, its people and its offices are fictional.\nAn original production for Hum2a, made with Codex and Unity.\nOriginal geometry, writing, sound design and score.");
                     ui.Type("10 shifts     /     44 files     /     "+state.Rank+"     /     Seed "+state.Seed,186,363,904,51,23,Teal);
+                    ui.Type(Afterword(),186,416,904,58,20,Gold);
                     Choices(186,484,902,55,"Return to title");break;
+                case Mode.Carbon:DrawSheet();break;
                 case Mode.Journal:
                     bool fresh=page==state.Position;
                     int day=fresh?state.Day:book.cards[page].Day;
@@ -346,9 +353,9 @@ namespace Veyr
                         ui.Type(reason+"   /   "+prior.Clock+"   /   "+prior.Credits+" Cr   >   "+credits+" Cr",186,277,900,37,17,Gold,true);
                     }
                     string witness=!fresh&&book.cards[page].id==entry.topic?entry.after:book.Encounter(state,day);
-                    ui.Type(entry.visitor+"    /    "+witness,186,315,901,84,20,Teal);
-                    Choices(186,398,902,36,"Previous entry","Next entry","Close ledger","Read Vale's confidential brief");
-                    if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,566,902,36);
+                    ui.Type(entry.visitor+"    /    "+witness,186,313,901,72,20,Teal);
+                    Choices(186,388,902,31,"Previous entry","Next entry","Close ledger","Read Vale's confidential brief",state.Found==0?"Loose papers      /      none yet":$"Venn's carbons      /      {state.Sheets} of {book.DayCount}");
+                    if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,573,902,31);
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;
                 case Mode.Note:
                     ui.Paper("ARCHIVE   /   FIELD NOTE",title,body);Choices(186,493,902,59,"Close");break;

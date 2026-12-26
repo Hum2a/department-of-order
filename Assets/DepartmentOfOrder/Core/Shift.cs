@@ -151,6 +151,11 @@ namespace Veyr
         public string Tape { get; } = "";
         // One digit per finished tube delivery. Empty when the player has never sorted one.
         public string Commend { get; private set; } = "";
+        // One bit per carbon sheet picked up, by the day it was left out. Never affects the week.
+        public int Found { get; private set; }
+        public int Sheets {get{int n=0;for(int f=Found;f!=0;f&=f-1)n++;return n;}}
+        public bool Has(int day)=>(Found>>(day-1)&1)!=0;
+        internal Shift Keep(int found){var s=(Shift)MemberwiseClone();s.Found=found;return s;}
         // Mid-shift duties take turns. The seed decides which kind falls on day three.
         public bool AirOn(int day)=>day==2||(day>2&&(((Variant(613)>>7)+day)&1)==0);
         public bool OnAir=>AirOn(Day);
@@ -189,7 +194,7 @@ namespace Veyr
             else if(Day>=7 && Grade>=1 && prev.Standing>=48 && prev.Loyalty+prev.Trust>=91)Grade=2;
             else if(Day>=3 && prev.Loyalty+prev.Trust+prev.Stability>=112)Grade=Math.Max(1,Grade);
             Credits=Math.Min(Legacy?22:14,prev.Credits+(Legacy?5:1)+Grade+Variant(501+Day)%3+(Legacy?0:prev.Cited(prev.Day)));
-            Commend=prev.Commend;
+            Commend=prev.Commend;Found=prev.Found;
             int Carry(int v,int target)=>Clamp((v*9+target)/10);
             Stability=Carry(prev.Stability,50)-3;Loyalty=Carry(prev.Loyalty,45)-4;
             Services=Carry(prev.Services,50)-4;Tension=Carry(prev.Tension,45)+3;Trust=Carry(prev.Trust,50)-3;
@@ -199,7 +204,7 @@ namespace Veyr
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
-            Tape = prev.Tape + pick;Commend=prev.Commend;
+            Tape = prev.Tape + pick;Commend=prev.Commend;Found=prev.Found;
             Cases = prev.Cases + (c.IsCase ? 1 : 0);
             Signed = c.Report;
             int Favor(int v,int p)=>Clamp(v+(o.patron==0?0:o.patron==p?4:-1));
@@ -273,6 +278,15 @@ namespace Veyr
         {
             if(s.Legacy||s.Signed||s.Local==0||grade<0||grade>2||s.Commend.Length>=s.Day)return new Receipt(s,"No delivery outstanding.");
             return new Receipt(s.Cite(s.Commend.PadRight(s.Day-1,'0')+grade),"",$"{s.Day}/tube/{grade}");
+        }
+
+        // A sheet is only ever out on its own day.
+        public static Receipt PickUp(Shift s)=>s.Has(s.Day)?new Receipt(s,"Nothing left there."):
+            new Receipt(s.Keep(s.Found|1<<(s.Day-1)),"",$"{s.Day}/carbon");
+        public static Shift Restore(Shift s,int found)
+        {
+            if(found<0||found>>s.Day!=0)throw new FormatException("Carbon record is ahead of the shift");
+            return s.Keep(found);
         }
 
         public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="")

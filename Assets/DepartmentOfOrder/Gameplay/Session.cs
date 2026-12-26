@@ -18,6 +18,7 @@ namespace Veyr
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
+            public int endings,carbons;    // What this player has seen, across every campaign.
             public int tube;    // 0 standard, 1 relaxed, 2 off.
             public Key[] keys;
         }
@@ -26,7 +27,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -68,7 +69,7 @@ namespace Veyr
             earlier=testing?Path.Combine(path,"Briefing"):Path.Combine(Application.persistentDataPath,"Briefing");
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);
+            book=Records.Open();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);carbons=Records.OpenCarbons(book);
             SelectSlot(1);
             state=new Shift(391);
             // Preferences from 0.3 are read once and only ever written to the new folder.
@@ -176,7 +177,7 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.Apply(state,prefs.calm,book);
+            quarter.Apply(state,prefs.calm,book);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
@@ -306,6 +307,7 @@ namespace Veyr
                 return;
             }
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
+            if(mode==Mode.Carbon&&(left||right)){TurnSheet(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
             {

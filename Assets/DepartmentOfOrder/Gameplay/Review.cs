@@ -157,6 +157,7 @@ namespace Veyr
                 int day=state.Day;
                 Require(area==Today.area && state.Local==0,"Wake in correct district");
                 Require(!quarter.pageant.activeSelf,"Morning flags block the view");
+                if(complete)yield return SheetCheck();
                 if(complete&&(day==2||day==3)) yield return Shot("10-"+DistrictName,150);
                 if(complete)
                 {
@@ -169,6 +170,7 @@ namespace Veyr
                     Position(origin,0,-9);
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
+                if(complete)yield return SheetCheck();
                 yield return Route(-1.62f,"check",-64);Use();
                 if(complete&&day==2)yield return Shot("11-calendar");
                 Press(tape[state.Position]-'0');
@@ -177,10 +179,12 @@ namespace Veyr
                 if(!express)
                 {
                     yield return Route(5.4f,"up");Use();yield return WaitReady();
+                    if(complete)yield return SheetCheck();
                     yield return Route(-.68f,"ride");Use();yield return WaitReady();
                 }
                 else yield return WaitReady();
                 Require(area==4&&quarter.readout&&quarter.hour,"Office equipment");
+                if(complete)yield return SheetCheck();
                 Require(quarter.tiers.Length==3&&quarter.tiers[state.Grade].activeSelf,"Grade decor");
                 if(day==1){yield return Route(-1.5f,"vale",-66);Use();Press(tape[state.Position]-'0');Press();}
                 yield return Route(2.1f,"desk",0,6);
@@ -243,7 +247,8 @@ namespace Veyr
                     Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
                     File.Copy(file,Path.Combine(evidence,"Replay-"+outcome+".json"),true);
                     yield return Shot("15-"+outcome);
-                    Press();Require(mode==Mode.Credits,"Credits");
+                    Require(complete?state.Sheets==book.DayCount:state.Sheets==0,"Carbon count");
+                    Press();yield return WaitReady();Require(mode==Mode.Credits,"Credits");
                     if(complete)yield return Shot("16-credits");
                     Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
                     Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));
