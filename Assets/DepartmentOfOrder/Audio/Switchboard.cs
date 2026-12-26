@@ -25,6 +25,7 @@ namespace Veyr
         Line pending,working;
         Task<float[]> job;
         public Line Caption {get; private set;}
+        public int Processed {get; private set;}
         public int Rendered {get; private set;}
         public bool Available {get; private set;}
         public int Profiles {get; private set;}
@@ -97,6 +98,7 @@ namespace Veyr
             if(job!=null)
             {
                 if(!job.IsCompleted)return;
+                Processed++;
                 if(job.IsFaulted)
                 {
                     _=job.Exception;

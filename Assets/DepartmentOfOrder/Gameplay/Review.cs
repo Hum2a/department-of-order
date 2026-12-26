@@ -128,6 +128,7 @@ namespace Veyr
             {
                 int day=state.Day;
                 Require(area==Today.area && state.Local==0,"Wake in correct district");
+                Require(!quarter.pageant.activeSelf,"Morning flags block the view");
                 if(complete&&(day==2||day==3)) yield return Shot("10-"+DistrictName,150);
                 if(complete)
                 {
@@ -194,6 +195,7 @@ namespace Veyr
                 else yield return WaitReady();
                 if(complete&&day==3)yield return Shot("13-dusk");
                 Require(area==Today.area&&quarter.look==state.Street,"Return to street");
+                Require(quarter.headline.text==book.Headline(state,state.Day),"Street headline");
                 if(day==10)yield return Shot("14-square-"+outcome);
                 if(complete)
                 {
@@ -231,16 +233,17 @@ namespace Veyr
             yield return Shot("00-title");
             if(speech.Available)
             {
-                foreach(string id in new[]{"arrival","brief","loaf.0"})
+                foreach(var line in Switchboard.Load().lines)
                 {
-                    int before=speech.Rendered;
-                    speech.Cue(id);
+                    int before=speech.Processed;
+                    speech.Cue(line.id);
                     float start=Time.realtimeSinceStartup;
-                    while(speech.Rendered==before&&Time.realtimeSinceStartup-start<5)yield return null;
-                    Require(speech.Caption!=null&&speech.Caption.id==id,"Missing subtitle");
+                    while(speech.Available&&speech.Processed==before&&Time.realtimeSinceStartup-start<5)yield return null;
+                    Require(!speech.Available||speech.Processed>before,"Voice timeout");
+                    Require(speech.Caption!=null&&speech.Caption.text==line.text&&speech.Caption.speaker==line.speaker,"Missing subtitle");
                     speech.Skip();Require(speech.Caption==null,"Skip");
                 }
-                Debug.Log($"DOO VOICES {speech.Rendered} non-silent renders, profile mask {speech.Profiles}");
+                Debug.Log($"DOO VOICES {speech.Rendered} non-silent renders of {speech.Processed} jobs, profile mask {speech.Profiles}");
             }
             else Debug.Log("DOO CAPTIONS only");
             speech.Volume=0;speech.Cue("arrival");

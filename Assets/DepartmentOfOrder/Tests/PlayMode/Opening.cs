@@ -21,7 +21,11 @@ namespace Veyr.Tests
             Assert.Greater(q.blocks.Count,1000);
             Assert.IsTrue(System.Array.Exists(q.points,t=>t.id=="door"));
             Assert.AreEqual(4,q.variants.Length);
-            q.Apply(Office.Replay(Records.Open(),391,"0000000110221"),true);
+            var book=Records.Open();
+            Assert.IsFalse(q.pageant.activeSelf);
+            var night=Office.Replay(book,391,"0000000110221");
+            q.Apply(night,true,book);
+            Assert.AreEqual(book.Headline(night,1),q.headline.text);
             Assert.IsTrue(q.variants[(int)District.NightLine].activeSelf);
             Assert.IsFalse(q.variants[(int)District.Morning].activeSelf);
         }

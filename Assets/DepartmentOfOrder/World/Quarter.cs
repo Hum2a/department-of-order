@@ -21,7 +21,10 @@ namespace Veyr
         public GameObject[] visitors=System.Array.Empty<GameObject>();
         public Material rain;
         public Light sun;
-        public UnityEngine.UI.Text readout,callboard,liftFace;
+        public UnityEngine.UI.Text readout,callboard,liftFace,headline;
+        public GameObject pageant;
+        public Transform[] pennants=System.Array.Empty<Transform>();
+        bool flagsStill;
         public Transform hour,minute;
         public GameObject[] folders=System.Array.Empty<GameObject>();
         public bool street;
@@ -72,9 +75,13 @@ namespace Veyr
             weather.Play();
         }
 
-        public void Apply(Shift s, bool calm)
+        public void Apply(Shift s, bool calm, Book book)
         {
             look=s.Street;
+            if(headline)headline.text=book.Headline(s,s.Day);
+            if(pageant)pageant.SetActive(s.Signed);
+            flagsStill=calm;
+            if(calm)foreach(var hook in pennants)hook.localRotation=Quaternion.identity;
             if(readout)
             {
                 readout.text=s.Signed?"04     /     FILED\n"+s.Clock:
@@ -126,6 +133,16 @@ namespace Veyr
             RenderSettings.fogColor=sky; RenderSettings.fogDensity=dark ? .034f : .022f;
             if(sun) {sun.intensity=dark ? .55f : look==District.Morning ? 1.65f : 1.02f; RenderSettings.sun=sun;}
             if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
+        }
+
+        void Update()
+        {
+            if(flagsStill||!pageant||!pageant.activeInHierarchy)return;
+            for(int i=0;i<pennants.Length;i++)
+            {
+                float pulse=Time.time*1.6f+i*.92f;
+                pennants[i].localRotation=Quaternion.Euler(4+Mathf.Sin(pulse)*3,0,1.7f*Mathf.Sin(pulse*.7f));
+            }
         }
 
         void OnDestroy() { foreach(var m in meshes) Destroy(m); }

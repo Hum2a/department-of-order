@@ -52,6 +52,7 @@ namespace DepartmentOfOrder.Editor
                 EditorGUILayout.LabelField($"#{i}    {o.label}     /     grade {o.rank}",EditorStyles.boldLabel);
                 EditorGUILayout.LabelField(o.Forecast(),EditorStyles.wordWrappedLabel);
                 EditorGUILayout.LabelField(o.reply,EditorStyles.wordWrappedLabel);
+                if(chapter.topic==card.id)EditorGUILayout.HelpBox(chapter.headlines[i],MessageType.None);
                 EditorGUILayout.LabelField("Echo    "+o.echo,EditorStyles.wordWrappedMiniLabel);
             }
             EditorGUILayout.Space();
@@ -75,6 +76,7 @@ namespace DepartmentOfOrder.Editor
                 var a=b.At(d);
                 Add(k+"name",a.title);Add(k+"news",a.news);Add(k+"update",a.update);
                 if(d>1){Add(k+"bid.0",a.offers[0]);Add(k+"bid.1",a.offers[1]);}
+                for(int i=0;i<a.headlines.Length;i++)Add(k+"headline."+i,a.headlines[i]);
                 Add(k+"visitor",a.visitor);Add(k+"opening",a.opening);Add(k+"after",a.after);
                 Add(k+"contact",a.source);Add(k+"aside",a.rumour);
             }
@@ -89,6 +91,20 @@ namespace DepartmentOfOrder.Editor
                     var o=c.options[i];
                     Add(p+"label",o.label);Add(p+"reply",o.reply);Add(p+"echo",o.echo);
                 }
+            }
+            var cues=new HashSet<string>();
+            foreach(var card in b.cards)
+            {
+                cues.Add(card.id);
+                for(int i=0;i<card.options.Length;i++)cues.Add(card.id+"."+i);
+            }
+            for(int d=1;d<=b.DayCount;d++)cues.Add("visit."+d);
+            foreach(Ending ending in Enum.GetValues(typeof(Ending)))if(ending!=Ending.Pending)cues.Add("end."+ending);
+            foreach(var line in Switchboard.Load().lines)
+            {
+                if(!cues.Contains(line.id))throw new FormatException("Orphan speech cue "+line.id);
+                Add("line."+line.id+".speaker",line.speaker);
+                Add("line."+line.id+".caption",line.text);
             }
             Directory.CreateDirectory("Logs");
             File.WriteAllLines("Logs/en.tsv",strings.Select(p=>p.Key+"\t"+p.Value));

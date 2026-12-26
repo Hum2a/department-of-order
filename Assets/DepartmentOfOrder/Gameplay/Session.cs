@@ -112,7 +112,7 @@ namespace Veyr
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
-            if(quarter) quarter.Apply(state,prefs.calm);
+            if(quarter) quarter.Apply(state,prefs.calm,book);
         }
         void SetupInput()
         {
@@ -163,7 +163,7 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.Apply(state,prefs.calm);
+            quarter.Apply(state,prefs.calm,book);
             audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)

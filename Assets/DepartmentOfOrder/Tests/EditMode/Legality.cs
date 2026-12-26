@@ -118,6 +118,9 @@ namespace Veyr.Tests
             var left=Office.Replay(book,391,"000");
             var right=Office.Replay(book,391,"001");
             Assert.AreNotEqual(book.Encounter(left,1),book.Encounter(right,1));
+            Assert.AreNotEqual(book.Headline(left,1),book.Headline(right,1));
+            book.At(1).headlines[0]=book.At(1).headlines[1];
+            Assert.Throws<FormatException>(()=>book.Validate());
             Assert.IsTrue(book.Encounter(left,1).StartsWith(left.Decision(book,2).echo));
             Assert.Throws<ArgumentOutOfRangeException>(()=>book.Encounter(left,2));
         }

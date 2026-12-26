@@ -73,7 +73,17 @@ if ($Action -eq 'Package') {
     Get-FileHash $zip,(Join-Path $stage 'DepartmentOfOrder.exe') | Format-List
     return
 }
-if (Test-Path Temp/UnityLockfile) { throw 'This project is in use. Close its Editor first.' }
+if (Test-Path -LiteralPath Temp/UnityLockfile) {
+    # A failed batch compile can leave an empty marker. Let Unity reclaim it only
+    # when no Editor is running and the file can be opened exclusively.
+    if (Get-Process -Name Unity -ErrorAction SilentlyContinue) { throw 'An Editor is running. Check which project it owns before continuing.' }
+    try {
+        $markerPath = (Resolve-Path -LiteralPath Temp/UnityLockfile).Path
+        $stream = [IO.File]::Open($markerPath, 'Open', 'Read', 'None')
+        try { if ($stream.Length) { throw 'Non-empty marker' } } finally { $stream.Dispose() }
+    } catch { throw 'The project lock is in use or cannot be checked.' }
+    Write-Output 'Empty, unlocked marker found after Editor exit. Unity will check the project lock.'
+}
 $guard = [Threading.Mutex]::new($false,'Local\VeyrUnitySlot')
 if (!$guard.WaitOne(0)) { throw 'Another Veyr editor task is running.' }
 try {

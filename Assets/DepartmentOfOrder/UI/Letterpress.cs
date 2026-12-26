@@ -120,7 +120,7 @@ namespace Veyr
         {
             Box(-1200,-560,3680,1840,"08121970");
             Box(142,49,996,622,Base);Box(142,49,9,622,Gold);
-            Type(kicker,186,68,870,32,18,Gold,true);
+            Type(kicker,186,68,648,32,18,Gold,true);
             Box(186,109,908,2,Line);
             Type(title,184,123,916,61,37,Cream,true);
             Type(body,186,190,902,bodyHeight,24);

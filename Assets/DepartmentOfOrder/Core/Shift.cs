@@ -19,6 +19,13 @@ namespace Veyr
             int i=Array.FindIndex(cards,k=>k.id==c.link);
             return i>=0 && i<s.Position?s.Decision(this,i).echo+"  ":"";
         }
+        public string Headline(Shift s,int day)
+        {
+            if(day<1||day>s.Day)throw new ArgumentOutOfRangeException(nameof(day));
+            var e=At(day);
+            int n=s.Flag(this,e.topic);
+            return n<0?"MORNING\nEDITION":e.headlines[n];
+        }
         public string Encounter(Shift s,int day)
         {
             if(day<1||day>s.Day)throw new ArgumentOutOfRangeException(nameof(day));
@@ -66,9 +73,12 @@ namespace Veyr
                 for(int d=1;d<=DayCount;d++)
                 {
                     var e=At(d);
+                    var lead=Array.Find(cards,c=>c.Day==d&&c.id==e.topic);
                     if((d>1 && (e.offers==null || e.offers.Length!=2 || e.offers.Any(string.IsNullOrWhiteSpace))) ||
                        string.IsNullOrWhiteSpace(e.visitor) || string.IsNullOrWhiteSpace(e.opening) ||
-                       string.IsNullOrWhiteSpace(e.after) || !cards.Any(c=>c.Day==d&&c.id==e.topic))
+                       string.IsNullOrWhiteSpace(e.after) || lead==null || e.headlines==null || e.headlines.Length!=lead.options.Length ||
+                       e.headlines.Distinct().Count()!=e.headlines.Length ||
+                       e.headlines.Any(h=>string.IsNullOrWhiteSpace(h)||h.Split('\n').Length>2||h.Split('\n').Any(line=>line.Length>15)))
                         throw new FormatException("Incomplete encounter on day "+d);
                 }
             if (day!=DayCount+1 || cards.First().id!="arrival" || !cards.Last().Report)
@@ -81,7 +91,7 @@ namespace Veyr
         public int area;
         public string title,source,news,rumour,update;
         public string visitor,topic,opening,after;
-        public string[] offers;
+        public string[] offers,headlines;
     }
 
     [Serializable] public sealed class Card

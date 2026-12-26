@@ -72,10 +72,10 @@ namespace DepartmentOfOrder.Editor
                 {
                     for(int side=-1;side<=1;side+=2)
                     {
-                        B(Brass,4.71f*side,6.19f,k*3.45f,4.96f,.1f,.27f,false,0,24*side);
-                        B(Coal,4.71f*side,6.36f,k*3.45f,4.98f,.3f,.33f,false,0,24*side);
+                        B(Brass,4.71f*side,6.55f,k*3.45f,4.96f,.1f,.27f,false,0,24*side);
+                        B(Coal,4.71f*side,6.72f,k*3.45f,4.98f,.3f,.33f,false,0,24*side);
                     }
-                    B(Brass,0,5.22f,k*3.45f,5.11f,.13f,.32f);
+                    B(Brass,0,5.58f,k*3.45f,5.11f,.13f,.32f);
                 }
                 B(Ink,3.97f,3.64f,.24f,3.66f,1.07f,.29f);
                 foreach(int side in new[]{-1,1})
@@ -224,7 +224,7 @@ namespace DepartmentOfOrder.Editor
         static void RecordsClock()
         {
             // Both hands advance on a signed command, never on wall time.
-            const float x=-3.5f,y=3.32f,z=7.25f;
+            const float x=-1.78f,y=3.32f,z=7.25f;
             B(Brass,x,y,z,1.65f,1.66f,.17f);
             B(Coal,x,y,z-.086f,1.55f,1.56f,.06f);
             for(int i=0;i<12;i++)

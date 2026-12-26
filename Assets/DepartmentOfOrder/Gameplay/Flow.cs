@@ -161,7 +161,7 @@ namespace Veyr
                     lastForecast=state.Preview(Current,focus);
                     state=r.State;lastEvent=r.Id;reply=r.Message;
                     Persist(r.Id);audioBus.Key(true);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
-                    quarter.Apply(state,prefs.calm);stampTime=Time.unscaledTime;
+                    quarter.Apply(state,prefs.calm,book);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
@@ -234,7 +234,7 @@ namespace Veyr
                     ui.Box(-1100,-730,1597,2200,Base);ui.Box(494,-750,5,2200,Gold);
                     ui.Logo(54,63,49);ui.Type("V E Y R      /      M C C      0 4",130,66,333,43,16,Gold,true);
                     ui.Type("Department\nof Order",50,135,425,171,71,Cream,true);
-                    ui.Type("TEN   SHIFTS     /     VEYR",55,322,386,29,18,Gold,true);
+                    ui.Type("Ten shifts to take the Director's chair.",55,320,397,32,19,Gold,true);
                     Choices(54,368,385,46,"New campaign    <  "+seeds[seedChoice]+"  >",saved==null?"Continue   /   No file":"Continue   /   Day "+saved.Day+"   "+saved.Clock,"Settings","Switch ledger      /      "+slot+" of 3","Quit");
                     ui.Type("ARCHIVE QUARTER     /     v"+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
                     break;
@@ -274,7 +274,7 @@ namespace Veyr
                 case Mode.Card:
                     var c=Current;
                     bool offer=state.OfferAt(c);
-                    ui.Paper(c.IsCase?"DESK   04       /       "+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133);
+                    ui.Paper(offer?header:c.IsCase?"DESK   04       /       "+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133);
                     if(offer)
                     {
                         ui.Box(186,282,905,40,Dim);
@@ -329,7 +329,8 @@ namespace Veyr
                         string reason=prior.OfferAt(book.cards[page])?(prior.Bid==pick?"ENVELOPE TAKEN":"ENVELOPE RETURNED"):"FILED";
                         ui.Type(reason+"   /   "+prior.Clock+"   /   "+prior.Credits+" Cr   >   "+credits+" Cr",186,277,900,37,17,Gold,true);
                     }
-                    ui.Type(entry.visitor+"    /    "+book.Encounter(state,day),186,315,901,84,20,Teal);
+                    string witness=!fresh&&book.cards[page].id==entry.topic?entry.after:book.Encounter(state,day);
+                    ui.Type(entry.visitor+"    /    "+witness,186,315,901,84,20,Teal);
                     Choices(186,398,902,43,"Previous entry","Next entry","Close ledger");
                     if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,545,902,43);
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;
