@@ -18,8 +18,15 @@ namespace Veyr
         public GameObject[] variants;
         public GameObject[] tiers=System.Array.Empty<GameObject>(), finals=System.Array.Empty<GameObject>();
         public GameObject carriage;
+        public GameObject[] visitors=System.Array.Empty<GameObject>();
         public Material rain;
         public Light sun;
+        public UnityEngine.UI.Text readout,callboard,liftFace,headline;
+        public GameObject pageant;
+        public Transform[] pennants=System.Array.Empty<Transform>();
+        bool flagsStill;
+        public Transform hour,minute;
+        public GameObject[] folders=System.Array.Empty<GameObject>();
         public bool street;
         public Target[] points;
         public District look;
@@ -68,10 +75,36 @@ namespace Veyr
             weather.Play();
         }
 
-        public void Apply(Shift s, bool calm)
+        public void Apply(Shift s, bool calm, Book book)
         {
             look=s.Street;
+            if(headline)headline.text=book.Headline(s,s.Day);
+            if(pageant)pageant.SetActive(s.Signed);
+            flagsStill=calm;
+            if(calm)foreach(var hook in pennants)hook.localRotation=Quaternion.identity;
+            if(readout)
+            {
+                readout.text=s.Signed?"04     /     FILED\n"+s.Clock:
+                    s.Cases==s.Quota?"04     /     SIGN\n"+s.Clock:
+                    $"DESK   04\n{s.Quota-s.Cases:00}  OPEN\n{s.Credits}  Cr";
+                hour.localRotation=Quaternion.Euler(0,0,-s.Minutes*.5f);
+                minute.localRotation=Quaternion.Euler(0,0,-s.Minutes*6);
+                for(int i=0;i<folders.Length;i++)folders[i].SetActive(i<s.Quota-s.Cases);
+            }
+            if(callboard)
+                callboard.text=s.Signed?(s.Tension>=65?"APPEALS CLOSED":s.Services<36?"POWER RATIONED":"STAFF RELEASED")+"\n"+s.Clock:
+                    s.Local==0?$"DAY  {s.Day:00}     /     {s.Clock}\nNEXT    {s.Rank.ToUpperInvariant()}":"IN ATTENDANCE\n"+s.Clock;
+            if(liftFace)liftFace.text=s.Signed?"G     /     DISCHARGE":"07     /     RECORDS";
             if(carriage)carriage.SetActive(s.Signed);
+            for(int i=0;i<visitors.Length;i++)
+            {
+                var visitor=visitors[i];
+                if(!visitor)continue;
+                visitor.SetActive(i==s.Day-1);
+                if(visitor.activeSelf)
+                    foreach(var spot in points)
+                        if(spot.id=="source")spot.label="Speak to "+visitor.name;
+            }
             for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
             for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);
             foreach(var person in citizens) person.calm=calm;
@@ -89,7 +122,7 @@ namespace Veyr
             }
             var sky = dark ? new Color(.21f,.27f,.34f) : look == District.Jubilee ? new Color(.81f,.53f,.4f) :
                 look==District.NightLine ? new Color(.32f,.44f,.54f) : new Color(.58f,.68f,.74f);
-            var camera=Camera.main;
+            var camera=Camera.main ?? FindAnyObjectByType<Camera>();
             if (camera) camera.backgroundColor=sky;
             RenderSettings.skybox=null;
             RenderSettings.ambientMode=AmbientMode.Trilight;
@@ -100,6 +133,16 @@ namespace Veyr
             RenderSettings.fogColor=sky; RenderSettings.fogDensity=dark ? .034f : .022f;
             if(sun) {sun.intensity=dark ? .55f : look==District.Morning ? 1.65f : 1.02f; RenderSettings.sun=sun;}
             if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
+        }
+
+        void Update()
+        {
+            if(flagsStill||!pageant||!pageant.activeInHierarchy)return;
+            for(int i=0;i<pennants.Length;i++)
+            {
+                float pulse=Time.time*1.6f+i*.92f;
+                pennants[i].localRotation=Quaternion.Euler(4+Mathf.Sin(pulse)*3,0,1.7f*Mathf.Sin(pulse*.7f));
+            }
         }
 
         void OnDestroy() { foreach(var m in meshes) Destroy(m); }

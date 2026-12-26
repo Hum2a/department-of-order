@@ -19,6 +19,20 @@ namespace Veyr
             int i=Array.FindIndex(cards,k=>k.id==c.link);
             return i>=0 && i<s.Position?s.Decision(this,i).echo+"  ":"";
         }
+        public string Headline(Shift s,int day)
+        {
+            if(day<1||day>s.Day)throw new ArgumentOutOfRangeException(nameof(day));
+            var e=At(day);
+            int n=s.Flag(this,e.topic);
+            return n<0?"MORNING\nEDITION":e.headlines[n];
+        }
+        public string Encounter(Shift s,int day)
+        {
+            if(day<1||day>s.Day)throw new ArgumentOutOfRangeException(nameof(day));
+            var e=At(day);
+            int i=Array.FindIndex(cards,c=>c.id==e.topic);
+            return i<s.Position?s.Decision(this,i).echo+"  "+e.after:e.opening;
+        }
         public void Validate()
         {
             var ids = new HashSet<string>();
@@ -55,6 +69,18 @@ namespace Veyr
                     n=0;day++;
                 }
             }
+            if(calendar!=null)
+                for(int d=1;d<=DayCount;d++)
+                {
+                    var e=At(d);
+                    var lead=Array.Find(cards,c=>c.Day==d&&c.id==e.topic);
+                    if((d>1 && (e.offers==null || e.offers.Length!=2 || e.offers.Any(string.IsNullOrWhiteSpace))) ||
+                       string.IsNullOrWhiteSpace(e.visitor) || string.IsNullOrWhiteSpace(e.opening) ||
+                       string.IsNullOrWhiteSpace(e.after) || lead==null || e.headlines==null || e.headlines.Length!=lead.options.Length ||
+                       e.headlines.Distinct().Count()!=e.headlines.Length ||
+                       e.headlines.Any(h=>string.IsNullOrWhiteSpace(h)||h.Split('\n').Length>2||h.Split('\n').Any(line=>line.Length>15)))
+                        throw new FormatException("Incomplete encounter on day "+d);
+                }
             if (day!=DayCount+1 || cards.First().id!="arrival" || !cards.Last().Report)
                 throw new FormatException("Expected check-in, eight cases and a report");
         }
@@ -64,6 +90,8 @@ namespace Veyr
     {
         public int area;
         public string title,source,news,rumour,update;
+        public string visitor,topic,opening,after;
+        public string[] offers,headlines;
     }
 
     [Serializable] public sealed class Card
@@ -81,12 +109,12 @@ namespace Veyr
         public string label, reply, echo;
         public int patron, rank;
         public int cost, stability, loyalty, services, tension, trust;
-        public string Forecast()
+        public string Forecast(int rebate=0,int heat=0,int trustBonus=0)
         {
             var parts = new List<string>();
             void Add(string key, int value) { if (value != 0) parts.Add(key + " " + value.ToString("+0;-0")); }
-            Add("Cr", -cost); Add("Order", stability); Add("Loyalty", loyalty);
-            Add("Services", services); Add("Heat", tension); Add("Trust", trust);
+            Add("Cr", -cost+rebate); Add("Order", stability); Add("Loyalty", loyalty);
+            Add("Services", services); Add("Heat", tension+heat); Add("Trust", trust+trustBonus);
             if(patron!=0)parts.Add(patron==1?"Ceremony +4":patron==2?"Works +4":"Ledger +4");
             return string.Join("    ", parts);
         }
@@ -97,6 +125,7 @@ namespace Veyr
     public sealed class Shift
     {
         public int Seed { get; }
+        public bool Legacy { get; }
         public int Day { get; }=1;
         public int StartIndex { get; }
         public int Local=>Position-StartIndex;
@@ -129,9 +158,22 @@ namespace Veyr
             Services < 36 || Stability < 36 || Tension >= 65 ? District.Blackout :
             Loyalty > Services ? District.Jubilee : District.NightLine;
 
-        public Shift(int seed) { Seed = seed; }
+        public Shift(int seed,bool legacy=false) { Seed = seed; Legacy=legacy; }
+
+        // The first call and the opening reply determine which of two rival envelopes arrives.
+        // This is a rebate after filing. The office must still cover the up-front cost.
+        public int Bid=>Legacy||Day==1||Local==0?-1:(Variant(173+Day)+Tape[StartIndex]-'0')&1;
+        public bool OfferAt(Card card)=>Bid>=0 && card.IsCase && Cases==Quota-1;
+        public string Preview(Card card,int index)
+        {
+            var o=card.options[index];
+            if(!OfferAt(card))return o.Forecast();
+            int grant=index==Bid?3:0;
+            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2);
+            return grant>0?"REBATE    "+impact:impact;
+        }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
-        internal Shift(Shift prev) : this(prev.Seed)
+        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy)
         {
             Day=prev.Day+1; Tape=prev.Tape;StartIndex=prev.Position;Yesterday=prev.Street;
             // A bad week can cost a grade. A new appropriation always leaves a route back.
@@ -139,13 +181,13 @@ namespace Veyr
             if(prev.Stability<32 || prev.Tension>77)Grade=Math.Max(0,Grade-1);
             else if(Day>=7 && Grade>=1 && prev.Standing>=48 && prev.Loyalty+prev.Trust>=91)Grade=2;
             else if(Day>=3 && prev.Loyalty+prev.Trust+prev.Stability>=112)Grade=Math.Max(1,Grade);
-            Credits=Math.Min(22,prev.Credits+5+Grade+Variant(501+Day)%3);
+            Credits=Math.Min(Legacy?22:14,prev.Credits+(Legacy?5:1)+Grade+Variant(501+Day)%3);
             int Carry(int v,int target)=>Clamp((v*9+target)/10);
             Stability=Carry(prev.Stability,50)-3;Loyalty=Carry(prev.Loyalty,45)-4;
             Services=Carry(prev.Services,50)-4;Tension=Carry(prev.Tension,45)+3;Trust=Carry(prev.Trust,50)-3;
             Ceremony=Carry(prev.Ceremony,35);Works=Carry(prev.Works,35);Ledger=Carry(prev.Ledger,35);
         }
-        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed)
+        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy)
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
@@ -154,12 +196,13 @@ namespace Veyr
             Signed = c.Report;
             int Favor(int v,int p)=>Clamp(v+(o.patron==0?0:o.patron==p?4:-1));
             Ceremony=Favor(prev.Ceremony,1); Works=Favor(prev.Works,2);Ledger=Favor(prev.Ledger,3);
-            Credits = Clamp(prev.Credits - o.cost);
+            bool offered=prev.OfferAt(c), paid=offered && prev.Bid==pick;
+            Credits = Clamp(prev.Credits - o.cost+(paid?3:0));
             Stability = Clamp(prev.Stability + o.stability);
             Loyalty = Clamp(prev.Loyalty + o.loyalty);
             Services = Clamp(prev.Services + o.services);
-            Tension = Clamp(prev.Tension + o.tension);
-            Trust = Clamp(prev.Trust + o.trust);
+            Tension = Clamp(prev.Tension + o.tension+(paid?2:0));
+            Trust = Clamp(prev.Trust + o.trust+(offered&&!paid?2:0));
         }
         public Option Decision(Book book, int i) => book.cards[i].options[Tape[i]-'0'];
         public int Flag(Book book, string id)
@@ -211,13 +254,16 @@ namespace Veyr
             var o = c.options[n];
             if (o.rank>s.Grade)return new Receipt(s,"The seal needs a higher rank.");
             if (o.cost > s.Credits) return new Receipt(s,"Insufficient credits. Choose a different disposition.");
-            return new Receipt(new Shift(s,c,n),o.reply,$"{s.Day}/{c.id}/{n}");
+            string note=s.OfferAt(c)?(n==s.Bid?
+                "  The envelope comes back three credits heavier. Someone has counted twice.":
+                "  Malk returns the envelope unopened. For once, he lets you watch."):"";
+            return new Receipt(new Shift(s,c,n),o.reply+note,$"{s.Day}/{c.id}/{n}");
         }
 
-        public static Shift Replay(Book b, int seed, string tape)
+        public static Shift Replay(Book b, int seed, string tape,bool legacy=false)
         {
             if (tape == null || tape.Length > b.cards.Length) throw new FormatException("Invalid ledger length");
-            var s = new Shift(seed);
+            var s = new Shift(seed,legacy);
             foreach (char pick in tape)
             {
                 if(s.Signed)s=Advance(b,s,new StartShift(s.Day+1)).State;

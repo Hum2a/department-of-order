@@ -43,12 +43,12 @@ namespace DepartmentOfOrder.Editor
         }
         static GameObject MakePerson(int style)
         {
-            var g=new GameObject(new[]{"Malk","Vale","Porter","Conductor","Reader"}[style]);
+            var g=new GameObject(new[]{"Malk","Vale","Porter","Conductor","Reader","Ilk","Voss","Quen","Avra","Esch","Veil","Sable"}[style]);
             var c=g.AddComponent<Citizen>();
-            int cloth=new[]{Blue,Red,Ochre,Green,Zinc}[style];
-            int face=style==2||style==1?Rust:Skin;
-            int hair=style==0?Stone:style==4?Wood:Ink;
-            c.posture=new[]{3,-1,1,0,5}[style];
+            int cloth=new[]{Blue,Red,Ochre,Green,Zinc,Ink,Green,Blue,Wood,Rust,Zinc,Coal}[style];
+            int face=style==2||style==1||style==7||style==9?Rust:Skin;
+            int hair=style==0||style==6||style==11?Stone:style==4||style==7||style==8?Wood:Ink;
+            c.posture=new[]{3,-1,1,0,5,4,2,-2,6,1,3,-3}[style];
             Transform Joint(Transform p,string n,float x,float y,float z)=>Child(p,n,new Vector3(x,y,z)).transform;
             Transform Part(Transform p,int m,float x,float y,float z,float w,float h,float d,float rot=0,Mesh shape=null)
             {
@@ -97,7 +97,54 @@ namespace DepartmentOfOrder.Editor
                 Part(h,Brass,0,.188f,.13f,.044f,.009f,.018f);
                 Part(h,Stone,0,.129f,.111f,.087f,.021f,.026f);
             }
-            if(style==3||style==2)
+            if(style==5) // Sera, press visor and striped inkproof sleeves
+            {
+                Part(h,Green,0,.27f,.124f,.29f,.026f,.247f,-5,roundMesh);
+                Part(h,Green,0,.279f,0,.286f,.046f,.27f,0,roundMesh);
+                Part(b,Paper,0,1.315f,.151f,.16f,.064f,.039f,-13);
+            }
+            if(style==6) // Nima, tied kerchief over greying curls and a full apron
+            {
+                Part(h,Ochre,0,.321f,-.03f,.304f,.161f,.311f,6,capMesh);
+                Part(h,Red,-.124f,.281f,-.134f,.152f,.104f,.141f,22,roundMesh);
+                Part(b,Paper,0,.967f,.159f,.381f,.592f,.038f);
+                Part(b,Paper,0,1.292f,.151f,.235f,.245f,.029f);
+                Part(b,Red,0,.917f,.183f,.178f,.103f,.018f);
+                Part(b,Brass,.068f,1.042f,.194f,.019f,.247f,.019f,17);
+            }
+            if(style==7)
+            {
+                Part(b,Ochre,0,1.238f,.169f,.071f,.634f,.046f,37);
+                Part(b,Wood,.193f,.963f,.159f,.261f,.246f,.129f,-11);
+                Part(b,Brass,.192f,.981f,.227f,.057f,.051f,.01f);
+            }
+            if(style==8)
+            {
+                Part(h,Ink,0,.344f,0,.324f,.181f,.302f,0,capMesh);
+                Part(h,Ink,0,.287f,0,.367f,.029f,.356f,0,roundMesh);
+                for(int k=0;k<4;k++)Part(b,Brass,.062f+k*.041f,1.009f,.179f,.017f,.176f-k*.014f,.016f,k*6);
+            }
+            if(style==9)
+            {
+                Part(h,Ochre,0,.363f,0,.31f,.21f,.32f,0,capMesh);
+                Part(h,Ochre,0,.283f,0,.383f,.046f,.382f,0,roundMesh);
+                Part(h,Lamp,0,.343f,.173f,.075f,.065f,.041f);
+                Part(b,Coal,0,1.293f,.149f,.254f,.268f,.036f);
+            }
+            if(style==10)
+            {
+                Part(h,Paper,0,.33f,0,.348f,.121f,.307f,14,capMesh);
+                Part(b,Paper,0,1.461f,0,.34f,.137f,.32f,6,roundMesh);
+                Part(b,Paper,-.12f,1.2f,.172f,.12f,.49f,.046f,7);
+            }
+            if(style==11)
+            {
+                Part(b,Red,0,1.189f,.157f,.095f,.671f,.036f,-35);
+                Part(b,Coal,0,.826f,-.062f,.54f,.501f,.35f,0,roundMesh);
+                for(int k=0;k<3;k++)Part(b,Brass,.071f+k*.049f,1.314f,.164f,.043f,.084f,.014f);
+                Part(h,Stone,0,.132f,.118f,.123f,.019f,.022f);
+            }
+            if(style==3||style==2||style==7)
             {
                 Part(h,cloth,0,.343f,0,.311f,.144f,.299f,style==2?13:0,capMesh);
                 Part(h,Ink,0,.299f,.078f,.284f,.031f,.236f,0,roundMesh);

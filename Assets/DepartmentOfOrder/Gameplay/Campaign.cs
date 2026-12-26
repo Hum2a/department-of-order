@@ -100,6 +100,8 @@ namespace Veyr
                 ui.Choice(final?"Read the colophon":"Begin day "+(state.Day+1),focus,186,477,902,52);
                 ui.Choice("Stay in the square",focus,186,535,902,52);
             }
+            else if(state.Day>1)
+                {ui.Choice("Walk back through the Ministry",focus,186,477,902,52);ui.Choice("Take the staff exit to "+DistrictName,focus,186,535,902,52);}
             else ui.Choice("Walk back to the square",focus,186,507,902,55);
             ui.Foot(Outside?PatronLine:"Read the bulletin across the square to close this shift.");
         }

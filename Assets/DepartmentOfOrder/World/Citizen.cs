@@ -15,7 +15,8 @@ namespace Veyr
         void Awake()
         {
             start=transform.position; facing=transform.rotation; clock=phase;
-            if(Camera.main)visitor=Camera.main.transform;
+            var lens=Camera.main??FindAnyObjectByType<Camera>();
+            if(lens)visitor=lens.transform;
         }
 
         // During stance each ankle moves back by exactly the distance travelled.

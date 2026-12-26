@@ -14,22 +14,25 @@ namespace Veyr
     {
         [Serializable] sealed class Preferences
         {
+            public float dialogue=.8f;
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
         }
         enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits}
         Mode mode,returnTo,optionsFrom,pauseFrom;
-        int area, focus, page, priorFocus, destination;
+        int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
-        string revision="LOCAL", file, settings, notice="", title, body, reply, lastEvent;
-        float yaw,pitch,stepDistance,stampTime;
+        string revision="LOCAL", file, settings, notice="", title, body, reply, lastForecast, lastEvent;
+        float settle,yaw,pitch,stepDistance,stampTime;
         Camera eye;
         CharacterController walker;
         Quarter quarter;
         Target target;
         Letterpress ui;
         Foley audioBus;
+        Switchboard speech;
+        RenderTexture proofSurface;
         Preferences prefs=new Preferences();
         Book book;
         Shift state, saved;
@@ -53,7 +56,8 @@ namespace Veyr
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification",Guid.NewGuid().ToString("N")) : Application.persistentDataPath;
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Switchboard",Guid.NewGuid().ToString("N"))
+                : Path.Combine(Application.persistentDataPath,"Switchboard");
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();
@@ -81,6 +85,19 @@ namespace Veyr
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
             audioBus=walker.gameObject.AddComponent<Foley>();
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();
+            speech=gameObject.AddComponent<Switchboard>();
+            if(testing)
+            {
+                AudioListener.volume=0;
+                if(Application.isBatchMode)
+                {
+                    proofSurface=new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+                    proofSurface.Create();eye.targetTexture=proofSurface;eye.enabled=false;
+                    var canvas=ui.GetComponent<Canvas>();
+                    canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=eye;canvas.planeDistance=.16f;
+                    Debug.Log($"DOO Offscreen camera {proofSurface.width} x {proofSurface.height}");
+                }
+            }
             Apply();
             yield return Travel(1,false,true);
             if(testing) StartCoroutine(ReviewRun());
@@ -92,9 +109,10 @@ namespace Veyr
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
             if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
+            speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
-            if(quarter) quarter.Apply(state,prefs.calm);
+            if(quarter) quarter.Apply(state,prefs.calm,book);
         }
         void SetupInput()
         {
@@ -122,10 +140,14 @@ namespace Veyr
         {
             foreach(var a in new[]{move,aim,act,menu,log,run})a?.Dispose();
         }
-        void OnDestroy(){DisposeInput();Time.timeScale=1;Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
+        void OnDestroy(){DisposeInput();Time.timeScale=1;
+            if(proofSurface){proofSurface.Release();Destroy(proofSurface);}
+            if(!testing){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
 
         IEnumerator Travel(int next,bool reverse=false,bool menuScene=false)
         {
+            speech.Skip();
+            bool lift=next==3||area==3;
             if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
             ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
@@ -141,12 +163,18 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.Apply(state,prefs.calm);
+            quarter.Apply(state,prefs.calm,book);
             audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
-            if(area==3) audioBus.Ding();
+            if(area==3)
+            {
+                audioBus.Ding();
+                if(quarter.liftFace)quarter.liftFace.text=destination==4?"07     /     RECORDS":"G     /     LOBBY";
+            }
             Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
                 menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);
+            settle=lift&&!prefs.calm?1:0;
+            eye.fieldOfView=prefs.fov-3*settle;
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
         }
         void Position(Vector3 pos,float direction,float tilt)
@@ -185,23 +213,38 @@ namespace Veyr
             if(target!=best) {target=best;Draw();}
         }
 
+        // A batch player skips automatic presentation. Drive the same URP camera once
+        // per frame and composite the actual UGUI canvas into its offscreen target.
+        void LateUpdate()
+        {
+            if(!proofSurface)return;
+            Canvas.ForceUpdateCanvases();
+            eye.Render();
+        }
+
         void Update()
         {
             if(busy)return;
-            if(ui.stamp && !prefs.calm)
-                ui.stamp.localScale=Vector3.one*(1+Mathf.Max(0,.19f-(Time.unscaledTime-stampTime)*1.5f));
+            audioBus.music=prefs.score*(speech.Active?.57f:1);
+            if(settle>0)
+            {
+                settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
+                eye.fieldOfView=prefs.fov-3*settle*settle;
+            }
             if(testing&&!keyTest) return;
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
             if(g!=null && (g.leftStick.IsActuated(.25f)||g.buttonSouth.wasPressedThisFrame||g.dpad.IsActuated()))pad=true;
             if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
             if(down(Key.H)&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
+            if(speech.Caption!=null&&(down(Key.Tab)||(g!=null&&g.buttonWest.wasPressedThisFrame)))
+            {speech.Skip();Draw();return;}
             bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
             if(escape){Back();return;}
             if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
             {
                 if(mode==Mode.Journal)Back();
-                else {returnTo=mode;page=Math.Max(0,state.Position-1);Show(Mode.Journal);}
+                else {returnTo=mode;returnFocus=focus;page=LastPage;Show(Mode.Journal);}
                 return;
             }
             bool ok=act.WasPressedThisFrame()||down(Key.Enter)||down(Key.NumpadEnter);

@@ -134,7 +134,7 @@ namespace DepartmentOfOrder.Editor
 
                     B(Ink,x,y,z,1.48f,.034f,.037f,false,0,k*3.9f);
                     B(Brass,x,y-.22f,z,.029f,.45f,.029f);
-                    if(n==2&&Mathf.Abs(k)<4)continue;
+                    if(n>0&&Mathf.Abs(k)<4)continue;
                     B(Red,x,y-.85f,z,.43f,.81f,.43f,false,45);
                     B(k%3==0?Lamp:Lit,x,y-.85f,z,.59f,.59f,.59f,false,45);
                     B(Brass,x,y-1.26f,z,.41f,.096f,.41f);
@@ -142,8 +142,6 @@ namespace DepartmentOfOrder.Editor
                 }
             }
             LightAt(0,3,-8,6,4);
-            Person(1,-3.53f,-8,116);
-            Spot("source","Speak to Nima Voss",-3.54f,1.42f,-8);
 
         }
 
@@ -199,8 +197,23 @@ namespace DepartmentOfOrder.Editor
             }
             B(Mint,0,11.74f,7.34f,.12f,2.76f,.26f);
             B(Mint,-.74f,10.36f,7.34f,1.62f,.15f,.23f);
-            Person(3,-3.43f,-8,135);
-            Spot("source","Speak to Lio Quen",-3.43f,1.46f,-8);
+        }
+
+        static void Visitors(Book book,int area)
+        {
+            q.visitors=new GameObject[book.DayCount];
+            string[] cast={"Sera Ilk","Nima Voss","Lio Quen","Pell Avra","Taro Esch","Rusk Veil","Director Sable"};
+            for(int d=0;d<book.DayCount;d++)
+            {
+                var chapter=book.calendar[d];
+                if(chapter.area!=area)continue;
+                int n=System.Array.IndexOf(cast,chapter.visitor);
+                if(n<0)throw new System.FormatException("Uncast visitor "+chapter.visitor);
+                var guest=q.visitors[d]=Person(5+n,-3.54f,-4.68f,130);
+                guest.name=chapter.visitor;
+                UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(guest);
+            }
+            Spot("source","Talk",-3.54f,1.51f,-4.68f);
         }
 
         static void Grades()

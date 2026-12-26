@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Package','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Package','ExtractReview','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -27,14 +27,14 @@ foreach ($id in $manifest.PSObject.Properties.Name) {
     if ($lock.$id.version -ne $manifest.$id) { throw "Package lock mismatch for $id" }
 }
 Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds and launches to test licensing."
-$output = Join-Path $root 'Builds/Campaign'
+$output = Join-Path $root 'Builds/Switchboard'
 function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $player = Join-Path $Directory 'DepartmentOfOrder.exe'
-    $playerLog = Join-Path $root "Logs/Campaign-$Action-player-$Height.log"
+    $playerLog = Join-Path $root "Logs/Switchboard-$Action-player-$Height.log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
-    if ($Verify) { $arguments += '-veyReview' }
-    $window = if ($Verify) { "Normal" } else { "Hidden" }
+    if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
+    $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     $peak = 0
     while (!$process.HasExited) {
@@ -57,30 +57,62 @@ if ($Action -eq 'Check') {
     return
 }
 if ($Action -eq 'Review') { Invoke-VeyrPlayer $output $true; return }
-if ($Action -eq 'Package') {
-    $commit = (Get-Content Builds/Campaign/source.txt -Raw).Trim()
+if ($Action -in 'Package','ExtractReview') {
+    $commit = (Get-Content Builds/Switchboard/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
-    $name = "DepartmentOfOrder-0.2.0-$($commit.Substring(0,10))-win64"
+    $name = "DepartmentOfOrder-0.3.0-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
+    if ($Action -eq 'ExtractReview') {
+        # Verify every file against the local staging tree before running the extracted player.
+        $clean = Join-Path $root ("Builds/Verify-" + $commit.Substring(0,10) + "-" + [Guid]::NewGuid().ToString('N').Substring(0,8))
+        if ((Test-Path -LiteralPath $clean) -or !(Test-Path -LiteralPath "$stage/source.txt") -or !(Test-Path -LiteralPath $zip)) {
+            throw 'Expected the matching package and staging tree and an unused verification directory.'
+        }
+        if ((Get-Content -LiteralPath "$stage/source.txt" -Raw).Trim() -ne $commit) { throw 'Staging revision mismatch.' }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip,$clean)
+        $expected = @(Get-ChildItem -LiteralPath $stage -File -Recurse -Force)
+        $actual = @(Get-ChildItem -LiteralPath $clean -File -Recurse -Force)
+        if ($actual.Count -ne $expected.Count) { throw 'Unexpected package contents.' }
+        foreach ($file in $expected) {
+            $path = Join-Path $clean $file.FullName.Substring($stage.Length+1)
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $path).Hash) {
+                throw "Package file mismatch for $($file.Name)"
+            }
+        }
+        "Verified $($expected.Count) files by SHA-256 in Builds/$(Split-Path $clean -Leaf)"
+        Invoke-VeyrPlayer $clean $true
+        return
+    }
     if ((Test-Path $zip) -or (Test-Path $stage)) { throw "Package exists for this revision." }
     [void][IO.Directory]::CreateDirectory($stage)
     Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
         Copy-Item -Destination $stage -Recurse
-    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md -Destination $stage
+    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md,docs/NOTICES.md -Destination $stage
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
     Get-FileHash $zip,(Join-Path $stage 'DepartmentOfOrder.exe') | Format-List
     return
 }
-if (Test-Path Temp/UnityLockfile) { throw 'This project is in use. Close its Editor first.' }
+if (Test-Path -LiteralPath Temp/UnityLockfile) {
+    # A failed batch compile can leave an empty marker. Let Unity reclaim it only
+    # when no Editor is running and the file can be opened exclusively.
+    if (Get-Process -Name Unity -ErrorAction SilentlyContinue) { throw 'An Editor is running. Check which project it owns before continuing.' }
+    try {
+        $markerPath = (Resolve-Path -LiteralPath Temp/UnityLockfile).Path
+        $stream = [IO.File]::Open($markerPath, 'Open', 'Read', 'None')
+        try { if ($stream.Length) { throw 'Non-empty marker' } } finally { $stream.Dispose() }
+    } catch { throw 'The project lock is in use or cannot be checked.' }
+    Write-Output 'Empty, unlocked marker found after Editor exit. Unity will check the project lock.'
+}
 $guard = [Threading.Mutex]::new($false,'Local\VeyrUnitySlot')
 if (!$guard.WaitOne(0)) { throw 'Another Veyr editor task is running.' }
 try {
-    $log = Join-Path $root "Logs/Campaign-$Action.log"
+    $log = Join-Path $root "Logs/Switchboard-$Action.log"
     $arguments = @('-batchmode','-projectPath',('"' + $root + '"'),'-buildTarget','Win64','-logFile',('"' + $log + '"'))
     if ($Action -in 'EditMode','PlayMode') {
-        $xml = Join-Path $root "Logs/Campaign-$Action.xml"
+        $xml = Join-Path $root "Logs/Switchboard-$Action.xml"
         $arguments += @('-runTests','-testPlatform',$Action,'-testResults',('"' + $xml + '"'))
     } else {
         $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank'}[$Action]
@@ -90,7 +122,7 @@ try {
     (Select-String '^DOO |error CS[0-9]+|warning CS[0-9]+|^Build completed' $log).Line |
         Where-Object { $_ } | ForEach-Object { $_.Replace($root,'<project>').Replace($root.Replace('\','/'),'<project>') } |
         Tee-Object -FilePath "$log.summary"
-    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/Campaign-$Action.log and Hub activation." }
+    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/Switchboard-$Action.log and Hub activation." }
     if ($xml) {
         $suite = ([xml](Get-Content $xml -Raw)).'test-run'
         if ($suite.result -ne 'Passed' -or [int]$suite.passed -lt 1) { throw 'No passing suite.' }
@@ -98,9 +130,10 @@ try {
     }
     if ($Action -eq 'Preflight') { Invoke-VeyrPlayer (Join-Path $root 'Builds/Preflight') $false }
     if ($Action -eq 'Build') {
+        & (Join-Path $PSScriptRoot 'BuildSpeech.ps1') -OutputFolder $output
         $revision = git rev-parse HEAD
         if (git status --porcelain -- Assets Packages ProjectSettings) { $revision += '-dirty' }
-        Set-Content Builds/Campaign/source.txt $revision
+        Set-Content Builds/Switchboard/source.txt $revision
     }
 } finally {
     $guard.ReleaseMutex()

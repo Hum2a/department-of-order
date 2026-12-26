@@ -10,13 +10,18 @@ namespace Veyr
         void Show(Mode next,int index=0)
         {
             mode=next;focus=index;
+            string cue=null;
+            if(next==Mode.Card)cue=Current.id;
+            else if(next==Mode.Stamp)cue=book.cards[state.Position-1].id+"."+state.Tape[state.Position-1];
+            else if(next==Mode.Note&&title==Today.visitor&&state.Flag(book,Today.topic)<0)cue="visit."+state.Day;
+            else if(next==Mode.Review&&!Outside&&state.Outcome!=Ending.Pending)cue="end."+state.Outcome;
+            speech.Cue(cue);
             if(next==Mode.Card){if(Current.IsCase)audioBus.Type();else audioBus.Call();}
             if(next==Mode.Journal||next==Mode.Note||next==Mode.Review)audioBus.Paper();
             bool walking=mode==Mode.Walk;
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
-            Cursor.lockState=walking&&!testing?CursorLockMode.Locked:CursorLockMode.None;
-            Cursor.visible=!walking&&!testing;
+            if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
             Draw();
         }
         void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
@@ -51,10 +56,7 @@ namespace Veyr
                     break;
                 case "oren":Note("Oren Malk",state.Flag(book,"copy")==1?"Malk clears a space on his shelf. \"For our joint memoirs. The first volume will be a list of corrections.\"":state.Flag(book,"copy")==0?"\"Enjoy the window. Venn said the drafts were murder on the neck.\"":target.note);break;
                 case "source":
-                    Note(target.label.Replace("Speak to ",""),area==5?
-                        (state.Flag(book,"course")==0?"'Mind the pot. It has a higher rank than I do.'":"'I count the spoons before and after the meal. Half the difference is my pension.'"):
-                        (state.Flag(book,"route")==1?"'The market stop smells of onions. For the first time I can find it in the dark.'":"'The last fare buys my breakfast. If we are late enough it buys lunch.'"));
-                    break;
+                    Note(Today.visitor,book.Encounter(state,state.Day));break;
                 case "ticker":
                     if(state.Signed)Show(Mode.Review);
                     else Note(Today.title,Today.news+"\n"+Today.source+"    /    "+CityWire(state.Day));
@@ -68,7 +70,7 @@ namespace Veyr
             switch(mode)
             {
                 case Mode.Title:break;
-                case Mode.Journal:Show(returnTo);break;
+                case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
                 case Mode.Options:SavePrefs();Show(optionsFrom);break;
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
@@ -117,11 +119,13 @@ namespace Veyr
                 case 11:prefs.invert=!prefs.invert;break;
                 case 12:prefs.hideHints=!prefs.hideHints;break;
                 case 13:prefs.leftHand=!prefs.leftHand;DisposeInput();SetupInput();break;
+                case 14:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
                 default:Back();return;
             }
             Apply();Draw();
         }
-        void Page(int delta){page=Mathf.Clamp(page+delta,0,Math.Max(0,state.Position-1));Draw();}
+        int LastPage=>state.Local==0?state.Position:state.Position-1;
+        void Page(int delta){page=Mathf.Clamp(page+delta,0,LastPage);Draw();}
         void Choose()
         {
             audioBus.Key();notice="";
@@ -154,18 +158,21 @@ namespace Veyr
                     if(focus==Current.options.Length){Show(Mode.Walk);break;}
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
                     if(!r.Accepted){notice=r.Message;Draw();break;}
+                    lastForecast=state.Preview(Current,focus);
                     state=r.State;lastEvent=r.Id;reply=r.Message;
                     Persist(r.Id);audioBus.Key(true);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
-                    quarter.Apply(state,prefs.calm);stampTime=Time.unscaledTime;
+                    quarter.Apply(state,prefs.calm,book);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
+                    else if(FirstBrief&&state.Day>1&&focus==1)StartCoroutine(Travel(4));
                     else if(FirstBrief || focus==1)Show(Mode.Walk);
                     else Show(Mode.Card);
                     break;
                 case Mode.Note:Show(Mode.Walk);break;
                 case Mode.Review:
                     if(Outside && focus==0){if(state.Day==book.DayCount)Show(Mode.Credits);else NextMorning();}
+                    else if(!Outside&&focus==1&&state.Day>1)StartCoroutine(Travel(Today.area,true));
                     else Show(Mode.Walk);
                     break;
                 case Mode.Credits:ReturnTitle();break;
@@ -227,7 +234,7 @@ namespace Veyr
                     ui.Box(-1100,-730,1597,2200,Base);ui.Box(494,-750,5,2200,Gold);
                     ui.Logo(54,63,49);ui.Type("V E Y R      /      M C C      0 4",130,66,333,43,16,Gold,true);
                     ui.Type("Department\nof Order",50,135,425,171,71,Cream,true);
-                    ui.Type("TEN   SHIFTS     /     VEYR",55,322,386,29,18,Gold,true);
+                    ui.Type("Ten shifts to take the Director's chair.",55,320,397,32,19,Gold,true);
                     Choices(54,368,385,46,"New campaign    <  "+seeds[seedChoice]+"  >",saved==null?"Continue   /   No file":"Continue   /   Day "+saved.Day+"   "+saved.Clock,"Settings","Switch ledger      /      "+slot+" of 3","Quit");
                     ui.Type("ARCHIVE QUARTER     /     v"+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
                     break;
@@ -249,13 +256,14 @@ namespace Veyr
                 case Mode.Options:
                     ui.Box(227,17,826,686,Base);ui.Type("PREFERENCES   /   LEFT   +   RIGHT",262,35,759,48,23,Gold,true);
                     string Yes(bool v)=>v?"On":"Off";
-                    Choices(262,90,757,33,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
+                    Choices(262,84,757,31,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
                         "Sensitivity      /      "+prefs.sense.ToString("0.00"),"Text size      /      "+prefs.scale.ToString("P0"),
                         "Effects      /      "+prefs.fx.ToString("P0"),"Atmosphere      /      "+prefs.room.ToString("P0"),
                         "Reduced motion      /      "+Yes(prefs.calm),"High contrast      /      "+Yes(prefs.contrast),
                         "Use key      /      "+(prefs.use==2?"Space":prefs.use==1?"F":"E"),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
                         "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
-                        "Walking guide      /      "+Yes(!prefs.hideHints),"Movement      /      "+(prefs.leftHand?"IJKL":"WASD"),"Save and return");
+                        "Walking guide      /      "+Yes(!prefs.hideHints),"Movement      /      "+(prefs.leftHand?"IJKL":"WASD"),
+                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Available?"":"     /     Text only"),"Save and return");
                     break;
                 case Mode.Confirm:
                     ui.Paper("PERSONNEL     /     REPLACEMENT","Replace the active ledger?","A new shift replaces the current checkpoint. Your preferences will be kept.");
@@ -265,24 +273,39 @@ namespace Veyr
                     Choices(186,298,902,51,"Resume","Settings","Return to walking","Title screen","Quit to desktop");ui.Foot(controls);break;
                 case Mode.Card:
                     var c=Current;
-                    ui.Paper(c.IsCase?"DESK   04       /       "+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body);
+                    bool offer=state.OfferAt(c);
+                    ui.Paper(offer?header:c.IsCase?"DESK   04       /       "+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133);
+                    if(offer)
+                    {
+                        ui.Box(186,282,905,40,Dim);
+                        ui.Box(186,282,6,40,Gold);
+                        ui.Type("BID    /    "+Today.offers[state.Bid],205,282,874,40,19,Gold,true);
+                    }
                     ui.Type(scores,187,327,909,32,18,Teal,true);
+                    if(!c.IsCase||offer)
+                    {
+                        ui.Box(849,61,244,42,offer?Red:Dim);
+                        ui.Type(offer?"PRIVATE  /  3 Cr":c.Report?"SIGNATURE":"DIRECT LINE",849,61,244,42,17,Cream,true,true);
+                    }
                     for(int i=0;i<c.options.Length;i++)
                     {
                         var o=c.options[i];bool can=o.cost<=state.Credits && o.rank<=state.Grade;
-                        ui.Choice((o.rank==2?"DIRECTOR     /     ":o.rank==1?"COMMISSIONER     /     ":"")+o.label,focus,186,368+i*63,905,59,(can?"":o.rank>state.Grade?"RANK LOCKED    ":"OVER BUDGET    ")+o.Forecast(),can);
+                        string fee=offer&&state.Bid==i&&o.cost>0?"Pay "+o.cost+" first    ":"";
+                        ui.Choice((o.rank==2?"DIRECTOR     /     ":o.rank==1?"COMMISSIONER     /     ":"")+o.label,focus,186,368+i*63,905,59,(can?"":o.rank>state.Grade?"RANK LOCKED    ":"OVER BUDGET    ")+fee+state.Preview(c,i),can);
                     }
                     ui.Choice(c.IsCase?"Stand up and keep this file open":"Return to the floor",focus,186,368+c.options.Length*63,905,40);
-                    ui.Foot(state.Day>1?PatronLine+"      /      Other offices lose 1":controls+"       "+(pad?"Y":prefs.leftHand?"U":"J")+"   Journal"); break;
+                    ui.Foot(offer?"Net effects shown.    Take rebate   +3 Cr   +2 Heat       /       Refuse   +2 Trust":state.Day>1?PatronLine+"      /      Other offices lose 1":controls+"       "+(pad?"Y":prefs.leftHand?"U":"J")+"   Journal"); break;
                 case Mode.Stamp:
                     var chosen=state.Decision(book,state.Position-1);
                     ui.Paper(header,chosen.label,reply);
-                    ui.Type(chosen.Forecast(),186,337,904,43,22,Teal,true);
+                    ui.Type(lastForecast,186,337,904,43,22,Teal,true);
                     ui.Type(scores,186,390,903,36,18,Muted);
-                    if(state.Position>3) ui.Type("DISPATCH     /     "+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
-                    ui.Box(844,64,239,40,Red);ui.stamp=ui.Type("F I L E D",844,64,239,40,23,Cream,true,true);
-                    ui.stamp.localRotation=Quaternion.Euler(0,0,-6);
-                    if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?"Read appraisal":Goal());
+                    if(!state.Signed&&state.OfferAt(Current))
+                        ui.Type("NEXT FILE    /    "+Today.offers[state.Bid],186,424,907,38,18,Gold,true);
+                    else if(state.Position>3) ui.Type("DISPATCH     /     "+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
+                    ui.Seal(state.Position,stampTime,prefs.calm);
+                    if(FirstBrief&&state.Day>1)Choices(186,470,906,55,Goal(),"Use the staff pass    /    Go straight to Records");
+                    else if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?"Read appraisal":Goal());
                     else Choices(186,470,906,55,Current.IsCase?"Open next case":"Take the call    /    "+Current.speaker,"Stand up");
                     break;
                 case Mode.Review:Appraisal(scores);break;
@@ -292,16 +315,35 @@ namespace Veyr
                     ui.Type("10 shifts     /     44 files     /     "+state.Rank+"     /     Seed "+state.Seed,186,363,904,51,23,Teal);
                     Choices(186,484,902,55,"Return to title");break;
                 case Mode.Journal:
-                    int day=state.Position==0?1:book.cards[page].Day;
+                    bool fresh=page==state.Position;
+                    int day=fresh?state.Day:book.cards[page].Day;
                     var entry=book.At(day);
-                    ui.Paper($"LEDGER   /   DAY {day:00}    /    {entry.title}    /    {state.Seed}",state.Position==0?"No entries":book.cards[page].title,
-                        state.Position==0?Goal():state.Decision(book,page).label+"\n"+state.Decision(book,page).reply);
-                    ui.Type(entry.source+"    /    "+CityWire(day),186,328,901,64,20,Teal);
+                    ui.Paper($"LEDGER   /   DAY {day:00}    /    {entry.title}    /    {state.Seed}",fresh?entry.visitor:book.cards[page].title,
+                        fresh?entry.news:state.Decision(book,page).label+"\n"+state.Decision(book,page).reply,85);
+                    if(!fresh)
+                    {
+                        var prior=Office.Replay(book,state.Seed,state.Tape.Substring(0,page),state.Legacy);
+                        if(prior.Signed)prior=Office.Advance(book,prior,new StartShift(day)).State;
+                        int pick=state.Tape[page]-'0';
+                        int credits=Office.File(book,prior,new FileDecision(book.cards[page].id,pick)).State.Credits;
+                        string reason=prior.OfferAt(book.cards[page])?(prior.Bid==pick?"ENVELOPE TAKEN":"ENVELOPE RETURNED"):"FILED";
+                        ui.Type(reason+"   /   "+prior.Clock+"   /   "+prior.Credits+" Cr   >   "+credits+" Cr",186,277,900,37,17,Gold,true);
+                    }
+                    string witness=!fresh&&book.cards[page].id==entry.topic?entry.after:book.Encounter(state,day);
+                    ui.Type(entry.visitor+"    /    "+witness,186,315,901,84,20,Teal);
                     Choices(186,398,902,43,"Previous entry","Next entry","Close ledger");
                     if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,545,902,43);
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;
                 case Mode.Note:
                     ui.Paper("ARCHIVE   /   FIELD NOTE",title,body);Choices(186,493,902,59,"Close");break;
+            }
+            var line=speech.Caption;
+            if(line!=null&&notice=="")
+            {
+                ui.Box(141,666,998,51,Base);ui.Box(141,666,9,51,Gold);
+                ui.Type(line.speaker.ToUpperInvariant(),167,667,173,49,16,Gold,true);
+                ui.Type(line.text,345,667,668,49,19,Cream,true);
+                ui.Type(pad?"X   Skip":"Tab   Skip",1017,667,108,49,15,Muted,true,true);
             }
             if(notice!=""){ui.Box(193,663,894,48,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
         }

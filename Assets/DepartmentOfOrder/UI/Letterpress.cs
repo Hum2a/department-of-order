@@ -15,7 +15,32 @@ namespace Veyr
         Font font;
         public float size=1;
         public bool contrast;
-        public RectTransform stamp;
+        RectTransform ink, stamp;
+        float filedAt;
+        bool staticStamp;
+        public void Seal(int serial,float time,bool calm)
+        {
+            ink=Box(850,61,241,43,Red);
+            stamp=Type($"FILED    /    {serial:000}",850,61,241,43,21,Cream,true,true);
+            filedAt=time;
+            staticStamp=calm;
+            Impress();
+        }
+        void Impress()
+        {
+            float t=staticStamp?1:Mathf.Clamp01((Time.unscaledTime-filedAt)*6);
+            float compression=1+.26f*Mathf.Pow(1-t,4)-.07f*Mathf.Sin(t*Mathf.PI*2)*(1-t);
+            stamp.localScale=ink.localScale=Vector3.one*compression;
+            stamp.localRotation=ink.localRotation=Quaternion.Euler(0,0,-3-7*(1-t));
+        }
+        void Update()
+        {
+            if(stamp&&!staticStamp)
+            {
+                Impress();
+                if(Time.unscaledTime-filedAt>.17f)staticStamp=true;
+            }
+        }
         public void Init()
         {
             var canvas=gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;
@@ -91,14 +116,14 @@ namespace Veyr
             Type(label,x+64,y,w-72,hint.Length==0?h:h*.56f,21,ink,true);
             if(hint.Length!=0) Type(hint,x+64,y+h*.5f,w-77,h*.43f,17,on?Base:allowed?Teal:Error);
         }
-        public void Paper(string kicker,string title,string body)
+        public void Paper(string kicker,string title,string body,float bodyHeight=143)
         {
             Box(-1200,-560,3680,1840,"08121970");
             Box(142,49,996,622,Base);Box(142,49,9,622,Gold);
-            Type(kicker,186,68,870,32,18,Gold,true);
+            Type(kicker,186,68,648,32,18,Gold,true);
             Box(186,109,908,2,Line);
             Type(title,184,123,916,61,37,Cream,true);
-            Type(body,186,190,902,143,24);
+            Type(body,186,190,902,bodyHeight,24);
         }
         public void Foot(string label) => Type(label,186,607,899,42,17,Muted);
     }

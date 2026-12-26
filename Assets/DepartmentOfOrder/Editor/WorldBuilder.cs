@@ -102,7 +102,7 @@ namespace DepartmentOfOrder.Editor
                 finishes[i]=Keep(m,"Finish"+i+".mat");
             }
             Pattern();
-            people=Enumerable.Range(0,5).Select(MakePerson).ToArray();
+            people=Enumerable.Range(0,12).Select(MakePerson).ToArray();
         }
         static GameObject Child(Transform p,string name,Vector3 at)
         {
@@ -118,7 +118,7 @@ namespace DepartmentOfOrder.Editor
         {
             var g=(GameObject)PrefabUtility.InstantiatePrefab(people[n],parent?parent:q.transform);
             g.transform.localPosition=new Vector3(x,0,z);g.transform.localRotation=Quaternion.Euler(0,yaw,0);
-            g.transform.localScale=Vector3.one*(.96f+.022f*n);
+            g.transform.localScale=Vector3.one*(.96f+.022f*(n%5));
             var c=g.GetComponent<Citizen>();c.distance=walk;c.phase=random.Next(1,100)*.1f;
             PrefabUtility.RecordPrefabInstancePropertyModifications(c);
             PrefabUtility.RecordPrefabInstancePropertyModifications(g.transform);
@@ -130,7 +130,7 @@ namespace DepartmentOfOrder.Editor
             if(!solid) return;
             var col=q.gameObject.AddComponent<BoxCollider>();col.center=new Vector3(x,y,z);col.size=new Vector3(w,h,d);
         }
-        static void Sign(string line,float x,float y,float z,float w,float h,float yaw=0,int m=Lamp,Transform parent=null)
+        static Text Sign(string line,float x,float y,float z,float w,float h,float yaw=0,int m=Lamp,Transform parent=null)
         {
             var g=Child(parent?parent:q.transform,"Letterpress",new Vector3(x,y,z));
             var canvas=g.AddComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
@@ -141,6 +141,7 @@ namespace DepartmentOfOrder.Editor
             t.resizeTextForBestFit=true;t.resizeTextMinSize=6;t.resizeTextMaxSize=160;
             t.rectTransform.sizeDelta=rt.sizeDelta;t.raycastTarget=false;
             ColorUtility.TryParseHtmlString("#"+Colors[m],out var color);t.color=color;
+            return t;
         }
         static void Spot(string id,string label,float x,float y,float z,string text="")
         {
@@ -171,7 +172,7 @@ namespace DepartmentOfOrder.Editor
         {
             if(!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if(!AssetDatabase.IsValidFolder(Root.TrimEnd('/'))) AssetDatabase.CreateFolder("Assets/DepartmentOfOrder","Generated");
-            Records.Open();Kit();
+            var book=Records.Open();Kit();
             var scenes=new List<EditorBuildSettingsScene>();
             foreach(var name in Names)
             {
@@ -190,6 +191,7 @@ namespace DepartmentOfOrder.Editor
                         case "District_Lantern": Street(5);break;
                         case "District_Iron": Street(6);break;
                     }
+                    if(q.street)Visitors(book,scenes.Count);
                     q.points=spots.ToArray();
                     if(spots.Select(p=>p.id).Distinct().Count()!=spots.Count || spots.Count==0) throw new Exception("Duplicate or empty targets");
                     Debug.Log("DOO layout "+name+" "+q.blocks.Count+" "+Hash128.Compute(JsonUtility.ToJson(new Layout {pieces=q.blocks})));

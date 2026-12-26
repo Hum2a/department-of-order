@@ -64,9 +64,9 @@ namespace DepartmentOfOrder.Editor
                     B(Wood,7*s,.85f+j*.14f,2,2,.11f,.09f);
                 }
                 foreach(int i in new[]{-1,1}) B(Coal,7*s+i*.76f,.26f,1.82f,.11f,.52f,.39f,true);
-                if(ward!=6)Person(s==1?2:4,s*4.55f,-5.65f,0,6.9f);
+                if(ward!=6)Person(s==1?2:4,s*4.98f,-5.29f,0,6.9f);
                 if(ward==1)Person(s==1?3:0,s*7,-4.2f,180,10);
-                Person(s==1?4:3,s*2.32f,-5.18f,0,2.36f);
+                if(s>0)Person(4,1.82f,-5.18f,0,2.36f);
             }
             if(ward==1)for(int i=0;i<3;i++)
             {
@@ -135,9 +135,17 @@ namespace DepartmentOfOrder.Editor
             B(Stone,0,4,-19,26,8,4);
             for(int i=-5;i<=5;i++) B(i%3==0?Lit:Pane,i*2,4,-16.97f,1.6f,4,.19f);
             Sign(ward==5?"LANTERN   /   MARKET":ward==6?"RING   /   DEPOT":"ARCHIVE   /   TERMINUS",0,1.68f,-16.8f,9,.56f,180);
-            B(Brass,3.41f,1.44f,-1.385f,1.54f,1.54f,.1f);
-            B(Ink,3.41f,1.44f,-1.307f,1.47f,1.47f,.08f);
-            Sign("BULLETIN\n0 4",3.41f,1.44f,-1.25f,1.33f,.96f,180,Lit);
+            // The pavement edition is set in type as soon as the lead ruling is made.
+            B(Brass,3.41f,1.4f,-1.385f,2,1.91f,.1f);
+            B(Ink,3.41f,1.4f,-1.307f,1.94f,1.84f,.08f);
+            B(Red,3.41f,2.045f,-1.24f,1.93f,.43f,.067f);
+            Sign("B U L L E T I N",3.41f,2.045f,-1.185f,1.77f,.274f,180,Lamp);
+            q.headline=Sign("MORNING\nEDITION",3.41f,1.308f,-1.22f,1.83f,.8f,180,Lit);
+            for(int i=-5;i<=5;i++)
+            {
+                B(i%2==0?Zinc:Brass,3.41f+i*.141f,.67f,-1.218f,.072f,.085f,.063f);
+                B(Ink,3.41f+i*.148f,2.55f,-1.6f,.072f,.07f,.21f);
+            }
             for(int k=-4;k<=4;k++)
             {
                 B(Zinc,k*2.3f,.012f,-4.47f,1.79f,.017f,.44f);
@@ -176,11 +184,17 @@ namespace DepartmentOfOrder.Editor
                 }
                 if(i==1)
                 {
+                    // The truss and its ushers are struck overnight. Keep the amber sky.
+                    v=q.pageant=Child(v.transform,"Evening procession",Vector3.zero);
                     Truss(v.transform);
+                    q.pennants=new Transform[5];
                     for(int j=-2;j<=2;j++)
                     {
-                        Solid(v.transform,"Pennant",new Vector3(j*3.1f,4,-10),new Vector3(1.9f,3.8f,.08f),Red);
-                        Sign("V\nE\nY\nR",j*3.1f,4,-9.94f,1.3f,3,180,Lamp,v.transform);
+                        var hook=q.pennants[j+2]=Child(v.transform,"Flag pivot",new Vector3(j*3.1f,5.94f,-10)).transform;
+                        Solid(hook,"Pennant",new Vector3(0,-1.9f,0),new Vector3(1.9f,3.8f,.08f),Red);
+                        Solid(hook,"Weighted hem",new Vector3(0,-3.76f,0),new Vector3(1.9f,.09f,.103f),Brass);
+                        Sign("V\nE\nY\nR",0,-1.9f,.065f,1.3f,3,180,Lamp,hook);
+                        Sign("V\nE\nY\nR",0,-1.9f,-.065f,1.3f,3,0,Lamp,hook);
                         LightAt(j*3.1f,3,-9,5,5,false,v.transform);
                     }
                     Person(1,1,-4,180,0,v.transform);Person(2,-1,-5,160,0,v.transform);
@@ -209,7 +223,7 @@ namespace DepartmentOfOrder.Editor
                     }
                     Sign("NIGHT LINE    /    04",0,1,-5.81f,4.33f,.36f,180,Lamp,v.transform);
                     var col=v.AddComponent<BoxCollider>();col.center=new Vector3(0,1.58f,-7);col.size=new Vector3(9,3.2f,2.4f);
-                    LightAt(0,2,-5,6,6,false,v.transform);Person(3,-3,-4,40,0,v.transform);
+                    LightAt(0,2,-5,6,6,false,v.transform);Person(3,3.81f,-4.9f,40,0,v.transform);
                 }
             }
         }

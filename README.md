@@ -10,7 +10,7 @@
   <a href="docs/PLAY.md"><img alt="Development status: Campaign prototype" src="https://img.shields.io/badge/STATUS-CAMPAIGN%20PROTOTYPE-d8ae70?style=flat-square&labelColor=162a35"></a>
   <a href="docs/WINDOWS-SETUP.md"><img alt="Unity 6000.7.1f1" src="https://img.shields.io/badge/UNITY-6000.7.1f1-8fcdb5?style=flat-square&labelColor=162a35"></a>
   <a href="docs/PLAY.md"><img alt="Windows x64" src="https://img.shields.io/badge/PLATFORM-WINDOWS%20x64-98aeb6?style=flat-square&labelColor=162a35"></a>
-  <a href="https://github.com/Hum2a/department-of-order/actions/workflows/validate.yml"><img alt="Docket validation workflow" src="https://github.com/Hum2a/department-of-order/actions/workflows/validate.yml/badge.svg?branch=dot%2FD19-ten-shifts"></a>
+  <a href="https://github.com/Hum2a/department-of-order/actions/workflows/validate.yml"><img alt="Docket validation workflow" src="https://github.com/Hum2a/department-of-order/actions/workflows/validate.yml/badge.svg?branch=main"></a>
 </p>
 
 <p align="center">
@@ -43,13 +43,13 @@ Three offices want three incompatible things. Walk the Ministry, read the fine p
 - **Walk to work.** Cross tram tracks, enter the monumental Ministry and make your way to your desk in a stylized 3D city.
 - **File the dilemma.** Allocate scarce fictional credits, juggle rival offices and weigh the cost of approval, revision or delay. Each shift has a finite docket.
 - **Climb the ranks.** Start as a Clerk, earn a Commissioner seal, and compete for the Director's chair. Choices can raise or erode your standing.
-- **See the consequences.** Return to changing district presentations and read the journal, bulletin and appraisals. The campaign can end in four distinct outcomes; the details are yours to discover.
+- **See the consequences.** Return to changing district presentations and read the journal, bulletin and appraisals. Each morning’s lead case can make the evening paper. Your record determines which of four endings you see.
 
-All people, places and institutions are fictional. This is narrative satire expressed through imaginary cases, bounded game variables and authored story events, not a real-world management or surveillance system.
+All people, places and institutions are fictional. The satire plays out through imaginary cases, bounded statistics and authored stories.
 
 ## Inside the Ministry
 
-These are actual non-spoiler screenshots of the local Windows campaign build, not concept mockups.
+These non-spoiler screenshots come from the earlier 0.2.0 Windows build. The current Switchboard build adds a working clock, an in-tray that empties as you file, and a changing newspaper.
 
 | | |
 | :---: | :---: |
@@ -62,7 +62,7 @@ These are actual non-spoiler screenshots of the local Windows campaign build, no
 ## Play locally
 
 > [!NOTE]
-> **Development preview, not a public game release.** The 0.2.0 campaign prototype can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
+> **Private development preview.** The 0.3.0 Switchboard campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
 
 If you have an authorized local ZIP, extract the whole archive to a writable folder and run `DepartmentOfOrder.exe`. Keep the executable and its adjacent data, Mono and runtime libraries together. Choose **New campaign** to begin. If you are working in the source repository, use the build commands below.
 
@@ -73,9 +73,10 @@ If you have an authorized local ZIP, extract the whole archive to a writable fol
 | Sprint | Left Shift | Left stick click |
 | Interact / confirm | E / Enter | A |
 | Journal | J | Y |
+| Skip an intercom line | Tab | X |
 | Pause / back | Esc | B / Start |
 
-The lobby is your first objective: sign in with Malk, take the lift, get your briefing from Vale and follow the carpet to the desk. Complete the day's cases, sign the appraisal and return to the bulletin outside. [Controls, options, first shift, save slots and recovery →](docs/PLAY.md)
+Sign in with Malk in the lobby, take the lift, get your briefing from Vale and follow the carpet to the desk. Complete the day's cases, sign the appraisal and return to the bulletin outside. From day two, take a staff shortcut or walk the usual route. The last case carries an offer from a rival office. Check what you owe before counting on the rebate. [Controls, options, first shift, save slots and recovery →](docs/PLAY.md)
 
 ## Build and check
 
@@ -91,19 +92,20 @@ The Unity project lives at the repository root. Use an existing licensed Editor 
 ./tools/Veyr.ps1 Review -Height 1080
 ./tools/Veyr.ps1 Review -Height 720
 ./tools/Veyr.ps1 Package
+./tools/Veyr.ps1 ExtractReview -Height 720
 ```
 
-Build produces `Builds/Campaign`. The review commands run the actual game in a visible window using isolated verification data, save screenshots to `Evidence-1080` or `Evidence-720`, print measurements and quit. Keep private logs in `Logs`. Package stages a **local-only** archive, excluding captures, backups and symbols; run it once per clean build revision.
+Build produces `Builds/Switchboard`. With the existing Visual C++ x64 toolchain and Windows SDK, it also compiles the optional local speech bridge. Missing tools allow a text-only build into a fresh folder. Review runs the real player privately in batch mode with D3D11, muted audio and a separate verification ledger. The game renders its camera and UI into an offscreen texture, reports timings and saves PNGs and replay ledgers inside Evidence-1080 or Evidence-720. This checks scene rendering and game logic. Window presentation, human pacing, physical devices and listening need a separate review. Keep private logs in Logs. Package stages the local archive only, excluding captures, backups and symbols. Use the package command once per clean build revision. ExtractReview unpacks that archive into an unused local folder, compares every file to the stage and runs the same synthetic route checks from the extracted copy. Keep the staging folder unchanged.
 
 After changing the generator, run `./tools/Veyr.ps1 Generate`, check the six layout hashes and review the diff. Unity may change internal object IDs. Never hand-edit generated scenes. For content changes, use the [docket inspector](docs/AUTHORING.md).
 
 ## Development record
 
-**Implemented in the reference campaign:** authored ten-shift story, walking and interactions, three districts, rank progression, branching docket and four endings, changing city presentations, NPC dialogue and motion, local save slots, settings and original audio synthesis.
+**Switchboard** adds daily street encounters, rival offers, ledger receipts, thirty possible headlines and fifty short intercom cues. The optional bridge uses three English Windows voices when available. Each line has a matching caption and can be muted or skipped. No speech model or recording ships with the game.
 
-**Verified at tested source revision `dbb0c5d`:** automated player recordings completed all four ending routes at 1080p and 720p; a fresh local clone matched all six layout hashes, with 12 EditMode tests and one PlayMode test passing. The public D34 workflow checks deterministic source validation and asset metadata; Unity imports, graphics and Windows builds require separate local evidence.
+**Automated checks** reached all four endings from shift one at 1080p and 720p. A clean extraction matched all 213 packaged files and repeated the four runs at 720p. [Windows measurements and limits](docs/SWITCHBOARD.md) · [Review kit](docs/REVIEW-KIT.md). The public workflow checks deterministic source validation and asset metadata. Unity imports, graphics and Windows builds require separate local checks.
 
-**Still in development:** character detail, environment and narrative polish, physical inputs, fresh-player pacing, listening and disconnected play. There is not yet a verified natural play duration or voiced performance in this reference build. No completed release is claimed.
+**Human review remains open** for physical controls, first impressions, character motion, listening, natural play duration and disconnected play.
 
 The original Day One and [Counterfoil](docs/COUNTERFOIL.md) builds are preserved as independent checkpoints. [Current acceptance evidence →](docs/ACCEPTANCE.md)
 
