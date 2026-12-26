@@ -1,5 +1,5 @@
 # Department of Order
-## Switchboard · Windows x64 · 0.3.0
+## Confidential Brief · Windows x64 · 0.3.1
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -23,14 +23,16 @@ Extract the entire ZIP to a new writable folder. Keep the EXE, its Data director
 | Back / pause | Esc | B or Start |
 | Change a setting | Left / right or Enter | D-pad or A |
 
-Settings include a choice of E, F or Space, hold or toggle sprint, sensitivity, field of view, medium or low rendering, text scale, higher contrast, reduced motion and separate effects, atmosphere, dialogue and score levels. Select Dialogue and turn it down to Muted to keep captions alone. H hides the walking guide. IJKL movement moves the journal to U. Invert look is optional. All dialogue appears as text. Use the D-pad in menus. From a card, choose the last row to leave without filing. To close a paused page directly, choose Return to walking.
+Select **Settings → Keyboard bindings** to change the four walking keys, Use, sprint, journal, speech skip or the walking guide. Pick an action and press a letter, digit, Shift, Tab or Space. Each key can serve one action. Press Esc to cancel capture. Restore WASD or IJKL to reset all nine actions. Arrows, Enter and Esc remain available for menus.
+
+Settings also include hold or toggle sprint, sensitivity, field of view, medium or low rendering, text scale, higher contrast, reduced motion and separate effects, atmosphere, dialogue and score levels. Select Dialogue and turn it down to Muted to keep captions alone. By default H hides the walking guide. The IJKL preset moves the journal to U. Invert look is optional. All dialogue appears as text. Use the D-pad in menus. From a card, choose the last row to leave without filing. To close a paused page directly, choose Return to walking.
 
 ## Your first shift
 
 1. Cross the tram tracks and face the brass handles under the Ministry sign. Use the door once the prompt appears.
 2. Approach the left counter, turn to Malk and sign in. Walk up the carpet and call the lift under the seal. Use the door inside the cabin.
 3. Get your brief from Vale on the left. Follow the carpet to the mint screen beneath 04. You may leave the desk and return between files. The vacancy board, drawer, monument and other objects have additional stories.
-4. Read the disposition costs before confirming. Cr are spendable credits. Order represents stability. Loyalty is your standing upstairs. Services measure civic capacity. Heat is tension. Trust is Malk's willingness to back you. The journal keeps the original ruling, the receipt, the credit balance and the day's street story. Read across prior entries with left and right.
+4. Read the disposition costs before confirming. Cr are spendable credits. Order represents stability. Loyalty is your standing upstairs. Services measure civic capacity. Heat is tension. Trust is Malk's willingness to back you. The journal keeps the original ruling, the receipt, the credit balance and the day's street story. Open **Read Vale's confidential brief** there to see the cabinet's limits. An exclamation mark beside the scores flags immediate risks if you were to end the campaign now. You have until the last signature to put them right. Read across prior entries with left and right.
 5. File eight cases, respond to the interruptions and sign the report. Turn around and retrace the route through the lift and lobby. Read the bulletin in the square to revisit your report and end the shift. Esc opens a pause menu while walking.
 
 ## The rest of the week
@@ -45,14 +47,14 @@ Use left and right on New campaign to pick a seed. Switch ledger cycles three in
 
 ## Saves and recovery
 
-This version keeps its own directory at `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\Switchboard`. The earlier Day One and 0.2.0 files in the parent folder are left alone. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. You can optionally copy a Day One ledger.json into this new folder while the game is closed. Continue offers the copy if slot one is empty. Copied 0.2.0 campaign files already beyond day one retain the old economy, with a morning cap of 22 and no rival envelopes. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
+This version keeps its own directory at `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\Briefing`. Day One, 0.2.0 and Switchboard 0.3.0 keep their existing ledgers. To resume a Switchboard run, copy its campaign-N.json and matching backup into unused slots here with the game closed. Keep your originals and avoid overwriting any existing ledgers. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. You can optionally copy a Day One ledger.json into this new folder while the game is closed. Continue offers the copy if slot one is empty. Copied 0.2.0 campaign files already beyond day one retain the old economy, with a morning cap of 22 and no rival envelopes. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
 
 If the player will not start, check that you extracted all files and inspect Player.log locally. For a smaller window use DepartmentOfOrder.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720. To uninstall, remove the extracted folder. Keep the LocalLow folder to retain your save.
 
-## Switchboard
+## The switchboard
 
-Selected calls, street greetings, reactions and closing lines have short, synthetic English voices through the Windows speech system. The subtitle matches the spoken line. Tab or X dismisses the line without choosing anything. Moving on cuts off speech. Silence on a line can mean the relevant system voice is unavailable. Captions and written scenes are always available. You do not need to install anything.
+Selected calls, street greetings, reactions and closing lines have short, synthetic English voices through the Windows speech system. The subtitle matches the spoken line. By default Tab or X dismisses the line without choosing anything. Moving on cuts off speech. Silence on a line can mean the relevant system voice is unavailable. Captions and written scenes are always available. You do not need to install anything.
 
 ## Limits
 
-The campaign remains under review. The city uses three compact exteriors and the same Ministry interiors. English text only. Keyboard layouts and Use presets are supported. Full individual rebinding is still pending. The music and effects are synthesized in Unity. Individual NPCs use simple joint motion and can be walked through. Automatic checks use a local virtual controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.
+The campaign remains under review. The city uses three compact exteriors and the same Ministry interiors. English text only. The nine primary keyboard actions can be reassigned. Camera arrows, menu safety keys and controller buttons use fixed bindings. The music and effects are synthesized in Unity. Individual NPCs use simple joint motion and can be walked through. Automatic checks use a local virtual controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.
