@@ -86,7 +86,7 @@ namespace Veyr
                         from=V(3.4f,1.5f,-12.6f),to=V(2.2f,1.45f,-11.4f),aim=V(-1,1.3f,-5),until=V(-.4f,1.5f,-5),seconds=5.5f,lens=50});
                     beats.Add(new Beat {cue="scene.carbons.2",from=V(-6.4f,1.8f,-9.4f),to=V(-5.6f,2.6f,-10.2f),aim=V(0,9,9),until=V(0,12,9),seconds=5.5f,lens=58});
                     beats.Add(new Beat {cue="scene.carbons.3",kicker="THE THIRD COPY",title="For the record",
-                        from=V(0,2.4f,-13),to=V(0,7.5f,-15.4f),aim=V(0,5,9),until=V(0,8,9),seconds=8,lens=62});
+                        from=V(0,5.7f,-5.2f),to=V(0,9.6f,-8.9f),aim=V(0,5.5f,9),until=V(0,10.5f,9),seconds=8,lens=62});
                     break;
                 case "recap":
                     var recent=new List<string>();

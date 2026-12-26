@@ -98,6 +98,30 @@ namespace Veyr
             weather.Play();
         }
 
+        // Whether anything solid to look at stands between two points. Most trim has no
+        // collider, so a physics ray alone would see through a bench back or a drape.
+        public bool Hidden(Vector3 from,Vector3 to,Transform except=null)
+        {
+            bool Cuts(Matrix4x4 box)
+            {
+                var into=box.inverse;Vector3 a=into.MultiplyPoint3x4(from),d=into.MultiplyPoint3x4(to)-a;
+                float near=0,far=1;
+                for(int k=0;k<3;k++)
+                {
+                    if(Mathf.Abs(d[k])<1e-7f){if(Mathf.Abs(a[k])>.5f)return false;continue;}
+                    float u=(-.5f-a[k])/d[k],v=(.5f-a[k])/d[k];
+                    near=Mathf.Max(near,Mathf.Min(u,v));far=Mathf.Min(far,Mathf.Max(u,v));
+                    if(near>far)return false;
+                }
+                return true;
+            }
+            foreach(var p in blocks)
+                if(Cuts(transform.localToWorldMatrix*Matrix4x4.TRS(p.at,Quaternion.Euler(p.angle),p.size)))return true;
+            foreach(var part in GetComponentsInChildren<MeshFilter>())
+                if(part.sharedMesh==stone&&(!except||!part.transform.IsChildOf(except))&&Cuts(part.transform.localToWorldMatrix))return true;
+            return false;
+        }
+
         public void Apply(Shift s, bool calm, Book book)
         {
             look=s.Street;

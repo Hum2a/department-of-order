@@ -62,7 +62,7 @@ These non-spoiler screenshots come from the earlier 0.2.0 Windows build. Switchb
 ## Play locally
 
 > [!NOTE]
-> **Private development preview.** The 0.4.0 Overtime campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
+> **Private development preview.** The 0.5.0 Carbon Copy campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
 
 If you have an authorized local ZIP, extract the whole archive to a writable folder and run `DepartmentOfOrder.exe`. Keep the executable and its adjacent data, Mono and runtime libraries together. Choose **New campaign** to begin. If you are working in the source repository, use the build commands below.
 
@@ -91,11 +91,12 @@ The Unity project lives at the repository root. Use an existing licensed Editor 
 ./tools/Veyr.ps1 Build
 ./tools/Veyr.ps1 Review -Height 1080
 ./tools/Veyr.ps1 Review -Height 720
+./tools/Veyr.ps1 Hands -Height 720
 ./tools/Veyr.ps1 Package
 ./tools/Veyr.ps1 ExtractReview -Height 720
 ```
 
-Build produces `Builds/Overtime`. With the existing Visual C++ x64 toolchain and Windows SDK, it also compiles the optional local speech bridge. Missing tools allow a text-only build into a fresh folder. Review runs the real player privately in batch mode with D3D11, muted audio and a separate verification ledger. The game renders its camera and UI into an offscreen texture, reports timings and saves PNGs and replay ledgers inside Evidence-1080 or Evidence-720. This checks scene rendering and game logic. Window presentation, human pacing, physical devices and listening need a separate review. Keep private logs in Logs. Package stages the local archive only, excluding captures, backups and symbols. Use the package command once per clean build revision. ExtractReview unpacks that archive into an unused local folder, compares every file to the stage and runs the same synthetic route checks from the extracted copy. Keep the staging folder unchanged.
+Build produces `Builds/CarbonCopy`. With the existing Visual C++ x64 toolchain and Windows SDK, it also compiles the optional local speech bridge. Missing tools allow a text-only build into a fresh folder. Review runs the real player privately in batch mode with D3D11, muted audio and a separate verification ledger. The game renders its camera and UI into an offscreen texture, reports timings and saves PNGs and replay ledgers inside Evidence-1080 or Evidence-720. This checks scene rendering and game logic. Window presentation, human pacing, physical devices and listening need a separate review. Keep private logs in Logs. Hands plays the first day with only virtual keyboard input, then with only a virtual controller, at the largest text size. Package stages the local archive only, excluding captures, backups and symbols. Use the package command once per clean build revision. ExtractReview unpacks that archive into an unused local folder, compares every file to the stage and runs the same synthetic route checks from the extracted copy. Keep the staging folder unchanged.
 
 After changing the generator, run `./tools/Veyr.ps1 Generate`, check the six layout hashes and review the diff. Unity may change internal object IDs. Never hand-edit generated scenes. For content changes, use the [docket inspector](docs/AUTHORING.md).
 
@@ -106,6 +107,8 @@ After changing the generator, run `./tools/Veyr.ps1 Generate`, check the six lay
 **Confidential Brief** adds nine keyboard bindings, individual warnings about your standing, a journal page with Vale's terms for promotion and a lamp for street interviews. It keeps separate local files so Switchboard stays playable.
 
 **Overtime** gives every speaker a moving face, a picture call and a separate voice, stages the opening, mornings, evenings and endings, and adds a skippable post-sorting rush to each shift. [What was checked and what still needs a person →](docs/OVERTIME.md)
+
+**Carbon Copy** adds a live broadcast to censor, which takes turns with the tube, a hidden story in ten carbon sheets, and pedestrians who give way. [What was checked and what still needs a person →](docs/CARBON-COPY.md)
 
 **Switchboard checks** reached all four endings from shift one at 1080p and 720p. A clean extraction matched all 213 packaged files and repeated the four runs at 720p. [Windows measurements and limits](docs/SWITCHBOARD.md) · [Review kit](docs/REVIEW-KIT.md). The public workflow checks deterministic source validation and asset metadata. Unity imports, graphics and Windows builds require separate local checks.
 

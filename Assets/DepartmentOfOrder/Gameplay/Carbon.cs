@@ -95,6 +95,13 @@ namespace Veyr
             var home=walker.transform.position;float heading=yaw,tilt=pitch;
             Require(loose,"Sheet left out");
             bool stood=false;
+            // Every corner of the page has to be in plain view, not only its middle.
+            bool Unseen(Vector3 from)
+            {
+                foreach(var c in new[]{Vector2.zero,new Vector2(-.09f,-.12f),new Vector2(.09f,-.12f),new Vector2(-.09f,.12f),new Vector2(.09f,.12f)})
+                    if(quarter.Hidden(from,loose.transform.TransformPoint(c.x,c.y,-.02f),loose.transform))return true;
+                return false;
+            }
             for(int i=0;i<96&&!stood;i++)
             {
                 float d=1.1f+.3f*(i/24),a=i*15*Mathf.Deg2Rad;
@@ -103,7 +110,7 @@ namespace Veyr
                 bool clear=!Physics.CheckCapsule(foot+Vector3.up*.4f,foot+Vector3.up*1.5f,.31f)&&Physics.Raycast(foot+Vector3.up,Vector3.down,1.3f);
                 var from=foot+Vector3.up*1.63f;var gap=loose.transform.TransformPoint(0,0,-.03f)-from;
                 bool facing=Vector3.Dot(loose.transform.forward,gap)>.2f*gap.magnitude;
-                if(!clear||!facing||Physics.Raycast(from,gap.normalized,gap.magnitude)){walker.enabled=true;continue;}
+                if(!clear||!facing||Physics.Raycast(from,gap.normalized,gap.magnitude)||Unseen(from)){walker.enabled=true;continue;}
                 var look=Quaternion.LookRotation(gap).eulerAngles;
                 Position(foot,look.y,Mathf.DeltaAngle(0,look.x));FindTarget();
                 stood=target!=null&&target.id=="carbon";

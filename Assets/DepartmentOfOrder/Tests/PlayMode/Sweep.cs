@@ -28,21 +28,21 @@ namespace Veyr.Tests
                 var seen=Flood(start,area);
                 Debug.Log($"DOO SWEEP {SceneManager.GetActiveScene().name} {(state.Signed?"evening":"morning")} {seen.Count} cells, {seen.Count*Cell*Cell:F0} square metres, {q.points.Length} prompts");
                 Assert.Greater(seen.Count,area==3?20:200);
-                foreach(var t in q.points)Assert.IsTrue(InReach(seen,t.transform.position,false),t.id+" out of reach");
+                foreach(var t in q.points)Assert.IsTrue(InReach(seen,t.transform.position,null),t.id+" out of reach");
                 foreach(var s in Records.OpenCarbons(book).sheets)
                     if(s.area==area)
                     {
                         var face=Quaternion.Euler(s.tilt,s.turn,0)*Vector3.back;
-                        Assert.IsTrue(InReach(seen,new Vector3(s.x,s.y,s.z)+face*.03f,true),"Carbon "+s.day+" out of reach");
+                        Assert.IsTrue(InReach(seen,new Vector3(s.x,s.y,s.z)+face*.03f,q),"Carbon "+s.day+" out of reach");
                     }
             }
         }
-        static bool InReach(Dictionary<Vector2Int,Vector3> seen,Vector3 at,bool sight)
+        static bool InReach(Dictionary<Vector2Int,Vector3> seen,Vector3 at,Quarter sight)
         {
             foreach(var foot in seen.Values)
             {
                 var gap=at-(foot+Vector3.up*1.63f);
-                if(gap.magnitude<Reach-.1f&&(!sight||!Physics.Raycast(at-gap,gap.normalized,gap.magnitude)))return true;
+                if(gap.magnitude<Reach-.1f&&(!sight||!Physics.Raycast(at-gap,gap.normalized,gap.magnitude)&&!sight.Hidden(at-gap,at)))return true;
             }
             return false;
         }
