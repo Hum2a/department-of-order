@@ -16,6 +16,8 @@ namespace Veyr
         public Mesh stone;
         public Material[] palette;
         public GameObject[] variants;
+        public GameObject[] tiers=System.Array.Empty<GameObject>(), finals=System.Array.Empty<GameObject>();
+        public GameObject carriage;
         public Material rain;
         public Light sun;
         public bool street;
@@ -23,6 +25,7 @@ namespace Veyr
         public District look;
         readonly List<Mesh> meshes = new List<Mesh>();
         ParticleSystem weather;
+        readonly List<MeshRenderer> grid=new List<MeshRenderer>();
 
         Citizen[] citizens;
         void Awake()
@@ -45,7 +48,9 @@ namespace Veyr
                 var g=new GameObject("Block "+kv.Key,typeof(MeshFilter),typeof(MeshRenderer));
                 g.transform.SetParent(transform,false);
                 g.GetComponent<MeshFilter>().sharedMesh=mesh;
-                g.GetComponent<MeshRenderer>().sharedMaterial=palette[kv.Key.y];
+                var renderer=g.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial=palette[kv.Key.y];
+                if(street && (kv.Key.y==10||kv.Key.y==11))grid.Add(renderer);
             }
             if (!street) return;
             var go=new GameObject("Rain");
@@ -66,9 +71,22 @@ namespace Veyr
         public void Apply(Shift s, bool calm)
         {
             look=s.Street;
+            if(carriage)carriage.SetActive(s.Signed);
+            for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
+            for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);
             foreach(var person in citizens) person.calm=calm;
             for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
             bool dark=look==District.Blackout;
+            if(street)
+            {
+                MaterialPropertyBlock outage=null;
+                if(dark)
+                {
+                    outage=new MaterialPropertyBlock();
+                    outage.SetColor("_BaseColor",s.Outcome==Ending.Betrayal?new Color(.42f,.15f,.075f):new Color(.08f,.12f,.17f));
+                }
+                foreach(var window in grid)window.SetPropertyBlock(outage);
+            }
             var sky = dark ? new Color(.21f,.27f,.34f) : look == District.Jubilee ? new Color(.81f,.53f,.4f) :
                 look==District.NightLine ? new Color(.32f,.44f,.54f) : new Color(.58f,.68f,.74f);
             var camera=Camera.main;

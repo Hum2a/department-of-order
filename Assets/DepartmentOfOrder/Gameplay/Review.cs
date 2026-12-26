@@ -94,6 +94,96 @@ namespace Veyr
             InputSystem.RemoveDevice(controller);InputSystem.RemoveDevice(keyboard);
             Debug.Log("DOO INPUT keyboard navigation, gamepad focus and forward movement passed");
         }
+        IEnumerator CampaignRun(string tape,Ending outcome,bool complete)
+        {
+            if(complete)
+            {
+                Press(3);Require(slot==2 && saved==null,"Separate campaign slot");
+                Press();yield return WaitReady();
+            }
+            else
+            {
+                // Replay a legal checkpoint, then use Continue and complete the last shift in the player.
+                var prev=Office.Replay(book,391,tape.Substring(0,book.Start(10)));
+                var next=Office.Advance(book,prev,new StartShift(10));
+                Require(next.Accepted,"Open final day");
+                Records.Save(file,next.State,next.Id);
+                saved=Records.Load(book,file,out notice);
+                Require(saved!=null&&saved.Day==10,"Restore last morning");
+                Press(1);yield return WaitReady();
+            }
+            while(true)
+            {
+                int day=state.Day;
+                Require(area==Today.area && state.Local==0,"Wake in correct district");
+                if(day==2||day==3)
+                {
+                    yield return Shot("10-"+DistrictName,150);
+                    // Check the contact, walking lanes and an off-axis street view.
+                    var origin=walker.transform.position;
+                    Position(new Vector3(-1.07f,.07f,-9.35f),-60,0);FindTarget();
+                    Require(target!=null&&target.id=="source","Ward contact");
+                    yield return Shot("10-contact-"+day);
+                    Use();Require(mode==Mode.Note,"Resident note");Back();
+                    Position(origin,0,-9);
+                }
+                yield return Route(6.1f,"door");Use();yield return WaitReady();
+                yield return Route(-1.62f,"check",-64);Use();
+                if(day==2)yield return Shot("11-calendar");
+                Press(tape[state.Position]-'0');Press();
+                yield return Route(5.4f,"up");Use();yield return WaitReady();
+                yield return Route(-.68f,"ride");Use();yield return WaitReady();
+                Require(quarter.tiers.Length==3&&quarter.tiers[state.Grade].activeSelf,"Grade decor");
+                if(day==1){yield return Route(-1.5f,"vale",-66);Use();Press(tape[state.Position]-'0');Press();}
+                yield return Route(2.1f,"desk",0,6);
+                if(day==3||day==7)yield return Shot("12-"+day+"-"+state.Rank);
+                Use();
+                while(!state.Signed)
+                {
+                    Require(mode==Mode.Card,"Card for "+state.Position);
+                    if(day==7&&state.Local==1)
+                    {
+                        float former=prefs.scale;
+                        prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();
+                        yield return Shot("13-rank");
+                        prefs.scale=former;prefs.contrast=false;Apply();Draw();
+                    }
+                    if(day==5&&state.Local==3)
+                    {
+                        returnTo=mode;page=state.Position-1;Show(Mode.Journal);
+                        Press(0);yield return Shot("13-journal");Back();
+                    }
+                    Press(tape[state.Position]-'0');
+                    Require(mode==Mode.Stamp,"Unexpected rejection at "+state.Position);
+                    Press();yield return null;
+                }
+                Require(mode==Mode.Review && state.Tape==tape.Substring(0,state.Position),"Appraisal");
+                var read=Records.Load(book,file,out string issue);
+                Require(read!=null && issue=="" && read.Day==day && read.Tape==state.Tape,"Restore day "+day);
+                Debug.Log($"DOO DAY {day} {state.Rank} {state.Cases} {DistrictName} {state.Street} {state.Credits} Cr");
+                Press();
+                yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
+                yield return Route(-.68f,"ride");Use();yield return WaitReady();
+                yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
+                Require(area==Today.area&&quarter.look==state.Street,"Return to street");
+                if(day==10)yield return Shot("14-square-"+outcome);
+                yield return Route(-1.48f,"ticker",90);Use();
+                Require(mode==Mode.Review,"Closing notice");
+                if(day==10)
+                {
+                    Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
+                    yield return Shot("15-"+outcome);
+                    Press();Require(mode==Mode.Credits,"Credits");
+                    if(complete)yield return Shot("16-credits");
+                    Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
+                    Debug.Log("DOO ENDING "+outcome+" "+tape);
+                    break;
+                }
+                Press();yield return WaitReady();
+                Require(state.Day==day+1 && Records.Load(book,file,out _).Day==state.Day,"Next shift");
+            }
+        }
+
         IEnumerator ReviewRun()
         {
             evidence=Path.GetFullPath("Evidence-"+Screen.height);
@@ -173,6 +263,14 @@ namespace Veyr
             var recovered=Records.Load(book,file,out string warning);
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
+            const string rise="0020112110200020110100010101201111120110101111011100101020100011102011110001";
+            const string fall="1021011021010120111002011000200021010001111000210000111110001002100110111000";
+            if(Screen.height<900)yield return CampaignRun(fall,Ending.Collapse,true);
+            else yield return CampaignRun(rise,Ending.Ascension,true);
+            yield return CampaignRun("0020112000110110100012110010210000000111001101011101101111001101100001000211",Ending.Betrayal,false);
+            yield return CampaignRun("0121102011221110101110011111110101111012102000200111010121000111010101101220",Ending.Consolidation,false);
+            if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
+            else yield return CampaignRun(fall,Ending.Collapse,false);
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }

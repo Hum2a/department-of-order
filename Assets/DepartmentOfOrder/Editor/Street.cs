@@ -6,22 +6,25 @@ namespace DepartmentOfOrder.Editor
 {
     public static partial class WorldBuilder
     {
-        static void Street()
+        static void Street(int ward=1)
         {
             q.street=true;
             q.sun=Child(q.transform,"Three o'clock",Vector3.zero).AddComponent<Light>();
             q.sun.type=LightType.Directional;q.sun.color=new Color(1,.86f,.69f);
             q.sun.shadows=LightShadows.Soft;q.sun.transform.rotation=Quaternion.Euler(32,34,0);
+            if(ward!=1) q.rain=UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(Root+"Rain.mat");
+            else {
             var rain=new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
             rain.SetFloat("_Surface",1);rain.SetFloat("_ZWrite",0);rain.SetFloat("_SrcBlend",5);rain.SetFloat("_DstBlend",10);
             rain.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");rain.renderQueue=3000;
             q.rain=Keep(rain,"Rain.mat");
+            }
             B(Tile,0,-.21f,-3,28,.4f,30,true);
             B(Coal,0,1,-17,23,2,.6f,true);
             B(Stone,0,2,10,23,4,1,true);
             // The avenue
             for(int j=-8;j<5;j++) for(int i=-5;i<5;i++)
-                B(random.Next(8)==0?Zinc:Tile,2*i+1,-.063f,2*j,1.986f,.126f,1.986f);
+                B(ward==5?(i%2==0?Stone:Chalk):ward==6?(j%2==0?Zinc:Coal):random.Next(8)==0?Zinc:Tile,2*i+1,-.063f,2*j,1.986f,.126f,1.986f);
             foreach(int s in new[]{-1,1})
             {
                 for(int a=-1;a<=1;a+=2) B(Zinc,s*5.15f,.012f,-7+a*.82f,10.3f,.034f,.085f);
@@ -39,7 +42,8 @@ namespace DepartmentOfOrder.Editor
                     B(Stone,s*random.Next(6,24),h/2,random.Next(28,50),6,h,7);
                 }
                 B(Stone,12*s,5,-3,4,10,31,true);
-                for(int i=0;i<5;i++) Shop(s,-14+i*5.4f,i);
+                if(ward==5)Lantern(s);else if(ward==6)Foundry(s);
+                else for(int i=0;i<5;i++) Shop(s,-14+i*5.4f,i);
                 foreach(int z in new[]{-11,-3,4})
                 {
                     float x=s*5.2f;
@@ -48,7 +52,7 @@ namespace DepartmentOfOrder.Editor
                     B(Coal,x-s*.51f,4.43f,z,1.19f,.14f,.26f);
                     B(Lamp,x-s*.88f,4.34f,z,.5f,.06f,.19f);
                     LightAt(x-s*.9f,4.1f,z,6,5);
-                    B(Red,x+s*.58f,3.12f,z,1.02f,2.33f,.06f);
+                    B(ward==5?Green:ward==6?Rust:Red,x+s*.58f,3.12f,z,1.02f,2.33f,.06f);
                     B(Brass,x+s*.58f,2,z-.04f,1.04f,.095f,.04f);
                     Seal(x+s*.58f,3.62f,z-.068f,.32f,Paper);
                     Sign("V E Y R",x+s*.58f,2.62f,z-.06f,.87f,.2f);
@@ -60,16 +64,18 @@ namespace DepartmentOfOrder.Editor
                     B(Wood,7*s,.85f+j*.14f,2,2,.11f,.09f);
                 }
                 foreach(int i in new[]{-1,1}) B(Coal,7*s+i*.76f,.26f,1.82f,.11f,.52f,.39f,true);
-                Person(s==1?2:4,s*4.75f,-5.65f,0,6.9f);
-                Person(s==1?3:0,s*7,-4.2f,180,10);
+                if(ward!=6)Person(s==1?2:4,s*4.55f,-5.65f,0,6.9f);
+                if(ward==1)Person(s==1?3:0,s*7,-4.2f,180,10);
                 Person(s==1?4:3,s*2.32f,-5.18f,0,2.36f);
             }
-            for(int i=0;i<3;i++)
+            if(ward==1)for(int i=0;i<3;i++)
             {
                 B(Coal,0,5.36f,-7+i*.47f,22,.025f,.025f);
                 B(Coal,0,5.41f,-8+i*8,22,.027f,.027f);
             }
+            if(ward==5)Garlands();else if(ward==6)Gantry();else Finale();
             // Ministry: narrow ribs carry the eye up past a broad, dry portico.
+            if(ward==1){
             B(Stone,0,15,15,14,30,10);
             B(Zinc,0,30.7f,15,12,1.4f,9);
             B(Coal,0,32,15,3,2,2);
@@ -85,9 +91,10 @@ namespace DepartmentOfOrder.Editor
             B(Red,0,12.5f,8.37f,3.52f,11.5f,.15f);
             Seal(0,15.6f,8.23f,1.32f,Lamp);
             for(int i=-1;i<=1;i++)B(Brass,i*.44f,10.46f,8.24f,.09f,5.5f,.09f);
+            }else Annex(ward);
             B(Stone,0,5.69f,8.18f,19.8f,1.55f,5.68f);
             B(Coal,0,5.63f,5.26f,18.8f,1.05f,.21f);
-            Sign("M I N I S T R Y    O F    C I V I C    C O N T I N U I T Y",0,5.62f,5.135f,15,.69f);
+            Sign(ward==5?"L A N T E R N      /      M A R K E T":ward==6?"I R O N    R I N G     /     0 7":"M I N I S T R Y    O F    C I V I C    C O N T I N U I T Y",0,5.62f,5.135f,15,.69f);
             B(Brass,0,5.01f,5.22f,19.67f,.082f,.19f);
             B(Coal,0,2.4f,9.1f,20,4.8f,1,true);
             foreach(int s in new[]{-1,1})
@@ -105,9 +112,11 @@ namespace DepartmentOfOrder.Editor
                 B(Lit,s*2.36f,2.2f,8.21f,.11f,2.6f,.1f);
                 LightAt(s*1.74f,3.94f,7.27f,5,6);
             }
-            Sign("01    /    ENTRANCE",0,3.8f,8.13f,3.9f,.47f);
-            B(Red,0,.019f,6.51f,4,.037f,3.99f);
+            Sign(ward==1?"01    /    ENTRANCE":"MINISTRY    /    ENTRY",0,3.8f,8.13f,3.9f,.47f);
+            B(ward==5?Green:ward==6?Blue:Red,0,.019f,6.51f,4,.037f,3.99f);
             Spot("door","Enter the Ministry",0,1.65f,8.22f);
+            if(ward!=1)DistrictFixture(ward);
+            else {
             // Monument: one incomplete square, apparently held up by a wedge of red granite.
             B(Stone,-3, .36f,.1f,2.2f,.72f,2,true);
             B(Coal,-3,.91f,.1f,1.82f,.4f,1.7f);
@@ -116,18 +125,19 @@ namespace DepartmentOfOrder.Editor
             B(Red,-3,2.21f,-.35f,.56f,.56f,.17f);
             Sign("IN  PERPETUITY",-3,.87f,-.77f,1.6f,.21f);
             Spot("stone","Read the dedication",-3,.95f,-.93f,"To all future administrations, from the last one. The dedication has been unscrewed and turned over. On the reverse someone has pencilled a price per kilo.");
+            Seal(-3,2.21f,.436f,.64f,Brass);
+            Sign("IN  PERPETUITY",-3,.87f,.965f,1.6f,.21f,180);
+            }
             B(Coal,3.41f,1.23f,-1.6f,2.16f,2.46f,.36f,true);
             B(Brass,3.41f,2.48f,-1.6f,2.27f,.11f,.46f);
             Sign("BULLETIN     /     07",3.41f,2.15f,-1.8f,1.95f,.2f);
-            Spot("ticker","Read transit notice",3.41f,1.52f,-1.87f,"The night service is guaranteed by the Office of Guarantees. A guarantee is valid for travel only when accompanied by a train.");
+            Spot("ticker","Read bulletin",2.96f,1.52f,-1.6f,"The night service is guaranteed by the Office of Guarantees. A guarantee is valid for travel only when accompanied by a train.");
             B(Stone,0,4,-19,26,8,4);
             for(int i=-5;i<=5;i++) B(i%3==0?Lit:Pane,i*2,4,-16.97f,1.6f,4,.19f);
-            Sign("ARCHIVE   /   TERMINUS",0,1.68f,-16.8f,9,.56f,180);
+            Sign(ward==5?"LANTERN   /   MARKET":ward==6?"RING   /   DEPOT":"ARCHIVE   /   TERMINUS",0,1.68f,-16.8f,9,.56f,180);
             B(Brass,3.41f,1.44f,-1.385f,1.54f,1.54f,.1f);
             B(Ink,3.41f,1.44f,-1.307f,1.47f,1.47f,.08f);
-            Sign("PLATFORM\n0 4",3.41f,1.44f,-1.25f,1.33f,.96f,180,Lit);
-            Seal(-3,2.21f,.436f,.64f,Brass);
-            Sign("IN  PERPETUITY",-3,.87f,.965f,1.6f,.21f,180);
+            Sign("BULLETIN\n0 4",3.41f,1.44f,-1.25f,1.33f,.96f,180,Lit);
             for(int k=-4;k<=4;k++)
             {
                 B(Zinc,k*2.3f,.012f,-4.47f,1.79f,.017f,.44f);
@@ -177,6 +187,7 @@ namespace DepartmentOfOrder.Editor
                 }
                 if(i==3)
                 {
+                    v=q.carriage=Child(v.transform,"Departure",Vector3.zero);
                     void Tram(int m,float x,float y,float z,float w,float h,float d)
                         =>Solid(v.transform,"Night carriage",new Vector3(x,y,z),new Vector3(w,h,d),m);
                     Tram(Red,0,1.27f,-7,9,1.65f,2.32f);Tram(Coal,0,2.43f,-7,9,1.38f,2.3f);

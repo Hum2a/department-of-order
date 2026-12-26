@@ -8,7 +8,8 @@ namespace Veyr
         AudioClip rustle, clack, ring, door;
         public float music=.45f;
         public int chapter=1;
-        public bool interior;
+        public int ward,ending;
+        AudioSource market,foundry;
         float signal;
 
         // The Fourteenth Bell. An original two-layer miniature rendered once into memory.
@@ -40,6 +41,15 @@ namespace Veyr
 
         void Prepare()
         {
+            market=Loop(Sound("Wind in the firepots",8,(t,n)=>{
+                float swell=Mathf.Pow(.5f+.5f*Tone(.25f,t),5);
+                return .038f*n*(.32f+swell)+.062f*Tone(314,t)*Mathf.Exp(-7*(t%4));
+            }));
+            foundry=Loop(Sound("Press seven",6,(t,n)=>{
+                float phase=t%1.5f;
+                return .058f*Tone(43,t)+(.25f*Tone(137,t)+.12f*n)*Mathf.Exp(-11*phase)
+                    +.037f*n*Mathf.Pow(Mathf.Sin(phase*Mathf.PI/1.5f),8);
+            }));
             score=Loop(Score(false));glass=Loop(Score(true));
             var tone=Sound("Tram winding",2.6f,(t,n)=>.15f*(Tone(240,t)+.46f*Tone(486,t)+.64f*n)*Mathf.Sin(t*1.207f));
             station=new GameObject("Rail resonance").AddComponent<AudioSource>();
@@ -60,7 +70,12 @@ namespace Veyr
         void Mix()
         {
             float dt=Time.unscaledDeltaTime;
+            float outside=street&&!paused?ambience:0;
+            market.volume=Mathf.MoveTowards(market.volume,ward==5?outside:0,dt);
+            foundry.volume=Mathf.MoveTowards(foundry.volume,ward==6?outside:0,dt);
             float gain=music*(paused?.16f:1);
+            float speed=ending==1?1.12f:ending==3?.91f:ending==4?.77f:ending==2?1.03f:1;
+            score.pitch=glass.pitch=Mathf.MoveTowards(score.pitch,speed,dt*.21f);
             score.volume=Mathf.MoveTowards(score.volume,gain*(lift?.48f:.77f),dt);
             glass.volume=Mathf.MoveTowards(glass.volume,gain*Mathf.Clamp01(.27f+heat*.008f+chapter*.02f),dt);
             station.volume=street&&!paused?ambience*.5f:0;

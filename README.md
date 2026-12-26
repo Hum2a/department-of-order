@@ -1,20 +1,19 @@
 # Department of Order
 
-**The Vacant Chair** is a playable Windows x64 first shift set in the Archive Quarter of Veyr. Walk from the tram stop to the Ministry of Civic Continuity, take Venn's vacant desk, rule on eight files and see what your signature bought the city.
+**Ten Shifts in Veyr** is a private Windows x64 Unity campaign prototype. Inherit a stranger's chair, play the three offices against one another, and decide who signs the last page. The campaign contains 44 cases in ten shifts, three district exteriors, three ranks and four endings.
 
-This branch is the internal [Counterfoil 0.1.1 checkpoint](docs/COUNTERFOIL.md). The player builds to Builds/Counterfoil. The campaign, promotion ladder, two additional districts and release work remain gated by [D44](docs/VERIFICATION.md). No public build is provided.
+This is a separate development branch. D44 remains open for physical input, fresh-player pacing, listening and disconnected play. No release or merge is authorized. The original Day One and [Counterfoil](docs/COUNTERFOIL.md) builds have their own checkpoints.
 
 ## Play locally
 
-Open the versioned folder under `Builds` and run `DepartmentOfOrder.exe`, or extract its sibling ZIP first. A standalone copy runs without the Editor. Use WASD to walk, mouse or arrow keys to look, E to use, Enter to confirm, J to read the ledger and Esc to pause. See [controls, saves and recovery](docs/PLAY.md).
+Extract the entire local ZIP and run DepartmentOfOrder.exe. Use WASD to walk, mouse or arrows to look, E to interact, Enter to confirm, J to read the ledger and Esc to pause. Finish your first eight cases, sign the appraisal and walk back to the bulletin outside. The following nine shifts have four cases each. See [controls, slots and recovery](docs/PLAY.md).
 
-## Build locally
+## Build and check
 
-Use the existing licensed Unity 6000.7.1f1 installation, Windows x64 Mono and PowerShell. The repository root is the Unity project. Open `Assets/DepartmentOfOrder/Generated/Boot.unity` in the Editor or run the following commands from the repository root with the Editor closed.
+The Unity project is the repository root. Use the existing licensed Unity 6000.7.1f1 installation with Windows x64 Mono, PowerShell and .NET 8. The generated Boot scene is under Assets/DepartmentOfOrder/Generated. With the Editor closed, run the following from the repository root.
 
 ```powershell
 ./tools/Veyr.ps1 Check
-./tools/Veyr.ps1 Preflight
 ./tools/Veyr.ps1 EditMode
 ./tools/Veyr.ps1 PlayMode
 ./tools/Veyr.ps1 Build
@@ -23,10 +22,12 @@ Use the existing licensed Unity 6000.7.1f1 installation, Windows x64 Mono and Po
 ./tools/Veyr.ps1 Package
 ```
 
-The committed scenes are ready to build. Run `./tools/Veyr.ps1 Generate` after changing the generator. It recreates only the named generated assets. Unity may reserialize scene file IDs. Check the geometry hashes and review the diff before committing. The package command expects a clean source revision and the play and rights notes. A review opens an actual game window, captures the screen from within the player, uses its own verification data and quits.
+Build produces Builds/Campaign. Reviews run the actual game in a visible window using isolated verification data, print measurements, save screenshots inside Evidence-1080 or Evidence-720 and quit. Keep private logs in Logs. Package stages the local archive only, excluding captures, backups and symbols. Use the package command once per clean build revision.
 
-- [Windows setup](docs/WINDOWS-SETUP.md) · [Verified results and open work](docs/VERIFICATION.md) · [Asset origins](docs/ART-LICENSES.md)
-- [Game design](docs/GAME-DESIGN.md) · [Architecture](docs/TECHNICAL-DESIGN.md) · [Art direction](docs/ART-DIRECTION.md) · [Quality criteria](docs/QUALITY-BAR.md)
-- [Roadmap](docs/ROADMAP.md) · [Backlog](planning/backlog.json) · [Projects mapping](planning/projects-ticket-map.json) · [Agent agreement](AGENTS.md) · [Original implementation brief](docs/ASTRA-BRIEF.md)
+After changing the generator run `./tools/Veyr.ps1 Generate`. Unity may assign new internal object IDs. Check the six layout hashes and review the diff. Never hand-edit generated scenes. For writing changes use [the docket inspector](docs/AUTHORING.md).
 
-Projects is canonical. GitHub holds source and review. The owner has not granted distribution rights. No merges, public releases, purchased services or personal CI runners.
+- [Setup](docs/WINDOWS-SETUP.md) · [Day One evidence](docs/VERIFICATION.md) · [Asset origins](docs/ART-LICENSES.md) · [Notice checklist](docs/NOTICES.md)
+- [Design](docs/GAME-DESIGN.md) · [Architecture](docs/TECHNICAL-DESIGN.md) · [Art](docs/ART-DIRECTION.md) · [Quality criteria](docs/QUALITY-BAR.md)
+- [Roadmap](docs/ROADMAP.md) · [Backlog](planning/backlog.json) · [Projects mapping](planning/projects-ticket-map.json) · [Agent agreement](AGENTS.md) · [Implementation brief](docs/ASTRA-BRIEF.md)
+
+Projects is canonical. GitHub holds source and draft review. Keep builds private, use the existing local license, and never use the workstation as a public runner.

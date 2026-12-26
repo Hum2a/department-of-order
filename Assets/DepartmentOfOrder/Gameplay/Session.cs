@@ -18,7 +18,7 @@ namespace Veyr
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
         }
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -34,6 +34,11 @@ namespace Veyr
         Book book;
         Shift state, saved;
         InputAction move, aim, act, menu, log, run;
+        int slot=1;
+        bool Outside=>area==1||area>=5;
+        Chapter Today=>book.At(state.Day);
+        string DistrictName=>Today.area==5?"Lantern Ward":Today.area==6?"Iron Ring":"Archive Quarter";
+        bool FirstBrief=>state.Day==1?state.Position<=2:state.Local==1;
         Card Current=>state.Signed ? null : book.cards[state.Position];
         string UseKey=>pad?"A":prefs.use==2?"Space":prefs.use==1?"F":"E";
         string CancelKey=>pad?"B":"Esc";
@@ -49,10 +54,10 @@ namespace Veyr
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
             string path=testing ? Path.Combine(Application.persistentDataPath,"Verification",Guid.NewGuid().ToString("N")) : Application.persistentDataPath;
-            file=Path.Combine(path,"ledger.json"); settings=Path.Combine(path,"preferences.json");
+            settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();
-            saved=Records.Load(book,file,out notice);
+            SelectSlot(1);
             state=new Shift(391);
             try{ if(File.Exists(settings)) JsonUtility.FromJsonOverwrite(File.ReadAllText(settings),prefs); }
             catch(Exception){prefs=new Preferences();notice="Unreadable preferences. Defaults restored.";}
@@ -124,7 +129,7 @@ namespace Veyr
             if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
             ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
-            ui.Type(next==3?"CIVIC LIFT     /     "+(destination==4?"07":"G"):"MINISTRY    /    CONTINUITY",320,315,640,90,23,Gold,true,true);
+            ui.Type(next==3?"CIVIC LIFT     /     "+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():"MINISTRY    /    CONTINUITY",320,315,640,90,23,Gold,true,true);
             if(area!=next)
             {
                 if(area!=0)
@@ -137,10 +142,11 @@ namespace Veyr
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
             quarter.Apply(state,prefs.calm);
-            audioBus.street=area==1;audioBus.lift=area==3;audioBus.heat=state.Tension;
+            audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
+            audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3) audioBus.Ding();
-            Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:area==1?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
-                menuScene? -5 : reverse?180:0, menuScene?-13:area==1&&!reverse?-9:0);
+            Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
+                menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
         }
         void Position(Vector3 pos,float direction,float tilt)
@@ -209,10 +215,11 @@ namespace Veyr
                 if(ok || (mouse!=null&&mouse.leftButton.wasPressedThisFrame))Use();
                 return;
             }
-            bool up=down(Key.W)||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
-            bool dn=down(Key.S)||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
-            bool left=down(Key.LeftArrow)||down(Key.A)||(g!=null&&g.dpad.left.wasPressedThisFrame);
-            bool right=down(Key.RightArrow)||down(Key.D)||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            bool up=down(prefs.leftHand?Key.I:Key.W)||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
+            bool dn=down(prefs.leftHand?Key.K:Key.S)||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
+            bool left=down(Key.LeftArrow)||down(prefs.leftHand?Key.J:Key.A)||(g!=null&&g.dpad.left.wasPressedThisFrame);
+            bool right=down(Key.RightArrow)||down(prefs.leftHand?Key.L:Key.D)||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            if(mode==Mode.Title&&focus==0&&(left||right)){seedChoice=(seedChoice+(right?1:seeds.Length-1))%seeds.Length;Draw();return;}
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
