@@ -100,6 +100,14 @@ namespace Veyr
             Directory.CreateDirectory(evidence);
             Debug.Log($"DOO START {SystemInfo.processorType} {SystemInfo.systemMemorySize} MB {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} low={prefs.low}");
             yield return Shot("00-title");
+            int scanned=0;
+            foreach(var rend in FindObjectsByType<Renderer>())
+            {
+                if(!rend.enabled)continue;
+                Require(rend.sharedMaterial && rend.sharedMaterial.name!="Default-Material","Unstyled material "+rend.name);
+                scanned++;
+            }
+            Debug.Log("DOO MATERIALS "+scanned+" checked");
             int n=0;
             foreach(var tape in new[]{"0000000000000","0000000000020","0000000110221"})
             {
@@ -120,7 +128,15 @@ namespace Veyr
                 yield return Route(-.68f,"ride");Use();yield return WaitReady();
                 if(n==0)yield return Shot("04-office",120);
                 yield return Route(-1.5f,"vale",-66);
-                if(n==0)yield return Shot("05-vale");
+                if(n==0)
+                {
+                    yield return Shot("05-vale");
+                    Vector3 before=walker.transform.position;
+                    Position(new Vector3(-2.62f,.07f,-1.06f),0,4);
+                    float lens=eye.fieldOfView;
+                    eye.fieldOfView=36;yield return Shot("05-portrait");eye.fieldOfView=lens;
+                    Position(before,-66,0);FindTarget();
+                }
                 Use();Press();Press();
                 yield return Route(2.1f,"desk",0,6);
                 if(n==0)yield return Shot("06-crt");
@@ -130,6 +146,7 @@ namespace Veyr
                     if(n==0 && i==2)yield return Shot("07-terminal",90);
                     Require(mode==Mode.Card,"Card "+i);
                     Press(tape[i]-'0');Require(mode==Mode.Stamp,"Stamp "+i);
+                    if(n==0 && i==2)yield return Shot("07-stamped");
                     if(n==0 && i==4)
                     {
                         Press(1);Back();Press(3);yield return WaitReady();
