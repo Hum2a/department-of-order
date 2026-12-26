@@ -21,6 +21,9 @@ namespace Veyr
         public GameObject[] visitors=System.Array.Empty<GameObject>();
         public Material rain;
         public Light sun;
+        public UnityEngine.UI.Text readout,callboard,liftFace;
+        public Transform hour,minute;
+        public GameObject[] folders=System.Array.Empty<GameObject>();
         public bool street;
         public Target[] points;
         public District look;
@@ -72,6 +75,19 @@ namespace Veyr
         public void Apply(Shift s, bool calm)
         {
             look=s.Street;
+            if(readout)
+            {
+                readout.text=s.Signed?"04     /     FILED\n"+s.Clock:
+                    s.Cases==s.Quota?"04     /     SIGN\n"+s.Clock:
+                    $"DESK   04\n{s.Quota-s.Cases:00}  OPEN\n{s.Credits}  Cr";
+                hour.localRotation=Quaternion.Euler(0,0,-s.Minutes*.5f);
+                minute.localRotation=Quaternion.Euler(0,0,-s.Minutes*6);
+                for(int i=0;i<folders.Length;i++)folders[i].SetActive(i<s.Quota-s.Cases);
+            }
+            if(callboard)
+                callboard.text=s.Signed?(s.Tension>=65?"APPEALS CLOSED":s.Services<36?"POWER RATIONED":"STAFF RELEASED")+"\n"+s.Clock:
+                    s.Local==0?$"DAY  {s.Day:00}     /     {s.Clock}\nNEXT    {s.Rank.ToUpperInvariant()}":"IN ATTENDANCE\n"+s.Clock;
+            if(liftFace)liftFace.text=s.Signed?"G     /     DISCHARGE":"07     /     RECORDS";
             if(carriage)carriage.SetActive(s.Signed);
             for(int i=0;i<visitors.Length;i++)
             {

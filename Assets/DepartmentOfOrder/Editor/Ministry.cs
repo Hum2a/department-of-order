@@ -67,6 +67,29 @@ namespace DepartmentOfOrder.Editor
                 Spot("up","Call lift to Records",0,1.55f,6.74f);
                 LightAt(0,3.74f,5.3f,5,5);
                 Counter(false);
+                // Brass ribs link the queue to the call board. Keep the whole carpet free.
+                for(int k=-2;k<=2;k++)
+                {
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        B(Brass,4.71f*side,6.19f,k*3.45f,4.96f,.1f,.27f,false,0,24*side);
+                        B(Coal,4.71f*side,6.36f,k*3.45f,4.98f,.3f,.33f,false,0,24*side);
+                    }
+                    B(Brass,0,5.22f,k*3.45f,5.11f,.13f,.32f);
+                }
+                B(Ink,3.97f,3.64f,.24f,3.66f,1.07f,.29f);
+                foreach(int side in new[]{-1,1})
+                {
+                    B(Brass,3.97f+side*1.42f,3.01f,.26f,.058f,.65f,.081f);
+                    B(Brass,3.97f,3.64f+.5f*side,.06f,3.66f,.07f,.06f);
+                }
+                q.callboard=Sign("NOW CALLING",3.97f,3.64f,.068f,3.4f,.86f,0,Lit);
+                // A self-inking number press. The red handle and a half-printed ticket.
+                B(Ink,-3.97f,1.19f,-.1f,.54f,.13f,.58f);
+                B(Brass,-3.97f,1.39f,.1f,.39f,.4f,.11f);
+                B(Red,-3.97f,1.55f,-.038f,.44f,.16f,.4f);
+                B(Paper,-3.97f,1.264f,-.38f,.28f,.02f,.41f);
+                B(Rust,-3.97f,1.28f,-.51f,.22f,.02f,.045f);
                 B(Wood,4,1.74f,.28f,2.88f,2.24f,.22f,true);
                 foreach(int a in new[]{-1,1}) B(Coal,4+a, .38f,.28f,.11f,.76f,.16f,true);
                 for(int i=0;i<5;i++) for(int j=0;j<2;j++) B(i==3?Ochre:Paper,3+i*.49f,1.29f+j*.74f,.12f,.43f,.61f,.13f,false,0,i*2-4);
@@ -99,6 +122,23 @@ namespace DepartmentOfOrder.Editor
                 Sign("07    /    RECORDS",3.34f,3.76f,7.35f,4.1f,.34f);
                 Spot("window","Look across the roofs",3,1.53f,7.04f,"Seven floors below, the plaza is the size of a desk blotter. From here the tram rails seem to meet. A great many orders rely on that impression.");
                 Counter(true);
+                RecordsClock();
+                // Brass message tubes. A dispatch lamp and stacked pneumatic canisters.
+                foreach(int side in new[]{-1,1})
+                {
+                    for(int pipe=0;pipe<3;pipe++)
+                    {
+                        float pole=side*(2.44f+.21f*pipe);
+                        B(pipe==1?Zinc:Brass,pole,3.93f,.22f,.11f,.11f,15.7f);
+                        B(pipe==1?Zinc:Brass,pole,2.42f,6.36f,.115f,3.11f,.115f);
+                        for(int n=0;n<8;n++)B(Ink,pole,3.93f,n*2-7,.16f,.16f,.105f);
+                        for(int n=0;n<4;n++)B(Ink,pole,3.85f-n*.81f,6.36f,.155f,.13f,.16f);
+                    }
+                    B(Wood,side*2.65f,.52f,6.36f,.91f,1.04f,.6f,true);
+                    B(Coal,side*2.65f,1.31f,6.36f,.86f,.61f,.41f);
+                    for(int n=-1;n<=1;n++)B(n==side?Lit:Red,side*2.65f+n*.22f,1.47f,6.13f,.13f,.095f,.09f);
+                    Sign(side<0?"IN":"OUT",side*2.65f,1.19f,6.126f,.76f,.23f);
+                }
                 Desk(0,4.3f,true); Desk(4.31f,3.99f,false);Desk(-4.3f,4.29f,false);
                 Desk(4.31f,-1.64f,false);
                 for(int i=0;i<3;i++) Shelves(-4.83f+i*4.83f,-6.82f,i==1);
@@ -154,7 +194,7 @@ namespace DepartmentOfOrder.Editor
             B(Chalk,x,1.38f,z+.14f,1.05f,.84f,.81f);
             B(Ink,x,1.4f,z-.286f,.92f,.69f,.085f);
             B(yours?Mint:Pane,x,1.4f,z-.338f,.8f,.55f,.046f);
-            if(yours)Sign("DESK   04\nINSERT   BADGE",x,1.4f,z-.37f,.72f,.39f,0,Ink);
+            if(yours)q.readout=Sign("DESK   04\nINSERT   BADGE",x,1.4f,z-.37f,.72f,.39f,0,Ink);
             B(Chalk,x,.97f,z-.48f,.88f,.092f,.29f);
             for(int i=-5;i<=5;i++)for(int j=0;j<3;j++) B(Zinc,x+i*.074f,1.032f,z-.57f+j*.074f,.066f,.035f,.059f);
             B(Paper,x-.93f,.95f,z,.58f,.14f,.7f);
@@ -164,9 +204,39 @@ namespace DepartmentOfOrder.Editor
             B(Lamp,x+.93f,1.43f,z,.42f,.066f,.33f);
             LightAt(x+.86f,1.33f,z-.21f,2.62f,1.94f);
             if(!yours)return;
+            q.folders=new GameObject[8];
+            for(int i=0;i<8;i++)
+            {
+                var leaf=q.folders[i]=Child(q.transform,"In tray "+i,new Vector3(x-.93f,1.067f+i*.052f,z));
+                leaf.transform.localRotation=Quaternion.Euler(0,((i*5)%7-3)*2,0);
+                Solid(leaf.transform,"Folio",Vector3.zero,new Vector3(.62f,.044f,.66f),i%3==1?Ochre:Paper);
+                Solid(leaf.transform,"Tab",new Vector3((i%3-1)*.18f,0,-.345f),new Vector3(.14f,.039f,.069f),i%2==0?Red:Green);
+            }
+            B(Ink,x+.94f,.983f,z-.459f,.35f,.17f,.29f);
+            B(Brass,x+.94f,1.1f,z-.459f,.23f,.07f,.19f);
+            B(Red,x+.94f,1.18f,z-.459f,.091f,.138f,.091f);
+            B(Red,x+.94f,1.264f,z-.459f,.21f,.08f,.152f);
+            for(int n=0;n<8;n++)B(Zinc,x+.46f,1.13f+n*.072f,z-.34f,.045f,.023f,.049f);
             Spot("desk","Use terminal 04",x,1.38f,z-.37f);
             B(Coal,x,2.68f,z,.96f,.5f,.15f);Sign("0 4",x,2.68f,z-.097f,.82f,.36f);
             B(Brass,x,3.54f,z,.034f,1.47f,.034f);
+        }
+        static void RecordsClock()
+        {
+            // Both hands advance on a signed command, never on wall time.
+            const float x=-3.5f,y=3.32f,z=7.25f;
+            B(Brass,x,y,z,1.65f,1.66f,.17f);
+            B(Coal,x,y,z-.086f,1.55f,1.56f,.06f);
+            for(int i=0;i<12;i++)
+            {
+                float a=i*Mathf.PI/6;
+                B(i%3==0?Lit:Paper,x+.633f*Mathf.Sin(a),y+.633f*Mathf.Cos(a),z-.131f,.052f,.12f,.035f,false,0,-i*30);
+            }
+            q.hour=Child(q.transform,"Hours",new Vector3(x,y,z-.165f)).transform;
+            q.minute=Child(q.transform,"Minutes",new Vector3(x,y,z-.201f)).transform;
+            Solid(q.hour,"Hour hand",new Vector3(0,.176f,0),new Vector3(.074f,.371f,.038f),Lit);
+            Solid(q.minute,"Minute hand",new Vector3(0,.244f,0),new Vector3(.044f,.526f,.032f),Paper);
+            B(Red,x,y,z-.24f,.111f,.11f,.049f);
         }
         static void Cabin()
         {
@@ -183,7 +253,15 @@ namespace DepartmentOfOrder.Editor
             }
             B(Lamp,0,2.91f,0,1.54f,.11f,1.54f);LightAt(0,2.64f,0,5,5);
             Seal(0,1.69f,1.58f,.43f,Brass);
-            Sign("G    /    07",0,2.53f,1.65f,1.61f,.31f);
+            q.liftFace=Sign("G    /    07",0,2.53f,1.65f,2.33f,.31f);
+            for(int k=-4;k<=4;k++)
+            {
+                B(Brass,k*.274f,2.29f,1.646f,.031f,.071f,.045f);
+                B(Zinc,k*.274f,.66f,1.628f,.069f,.5f,.034f);
+            }
+            B(Wood,0,.178f,1.67f,3.51f,.29f,.097f);
+            B(Brass,0,2.79f,1.67f,3.04f,.06f,.064f);
+            Sign("CAPACITY    6    /    OR ONE CABINET",0,1.055f,1.623f,2.12f,.135f);
             Spot("ride","Open lift doors",0,1.61f,1.56f);
         }
     }

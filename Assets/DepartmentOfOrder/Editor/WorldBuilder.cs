@@ -130,7 +130,7 @@ namespace DepartmentOfOrder.Editor
             if(!solid) return;
             var col=q.gameObject.AddComponent<BoxCollider>();col.center=new Vector3(x,y,z);col.size=new Vector3(w,h,d);
         }
-        static void Sign(string line,float x,float y,float z,float w,float h,float yaw=0,int m=Lamp,Transform parent=null)
+        static Text Sign(string line,float x,float y,float z,float w,float h,float yaw=0,int m=Lamp,Transform parent=null)
         {
             var g=Child(parent?parent:q.transform,"Letterpress",new Vector3(x,y,z));
             var canvas=g.AddComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
@@ -141,6 +141,7 @@ namespace DepartmentOfOrder.Editor
             t.resizeTextForBestFit=true;t.resizeTextMinSize=6;t.resizeTextMaxSize=160;
             t.rectTransform.sizeDelta=rt.sizeDelta;t.raycastTarget=false;
             ColorUtility.TryParseHtmlString("#"+Colors[m],out var color);t.color=color;
+            return t;
         }
         static void Spot(string id,string label,float x,float y,float z,string text="")
         {
