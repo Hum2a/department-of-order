@@ -10,6 +10,8 @@ namespace Veyr
         void Show(Mode next,int index=0)
         {
             mode=next;focus=index;
+            if(next==Mode.Card){if(Current.IsCase)audioBus.Type();else audioBus.Call();}
+            if(next==Mode.Journal||next==Mode.Note||next==Mode.Review)audioBus.Paper();
             bool walking=mode==Mode.Walk;
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
@@ -47,6 +49,7 @@ namespace Veyr
                     else if(state.Position==1)Note("Badge locked","Introduce yourself to Irena Vale at the supervisor's booth.");
                     else Show(Mode.Card);
                     break;
+                case "oren":Note("Oren Malk",state.Flag(book,"copy")==1?"Malk clears a space on his shelf. \"For our joint memoirs. The first volume will be a list of corrections.\"":state.Flag(book,"copy")==0?"\"Enjoy the window. Venn said the drafts were murder on the neck.\"":target.note);break;
                 case "ticker":
                     if(state.Signed)Show(Mode.Review);
                     else Note("Archive bulletin",target.note);
@@ -101,8 +104,12 @@ namespace Veyr
                 case 5:prefs.room=Cycle(prefs.room,0,1,.1f);break;
                 case 6:prefs.calm=!prefs.calm;break;
                 case 7:prefs.contrast=!prefs.contrast;break;
-                case 8:prefs.swap=!prefs.swap;DisposeInput();SetupInput();break;
+                case 8:prefs.use=(prefs.use+d+3)%3;DisposeInput();SetupInput();break;
                 case 9:prefs.toggle=!prefs.toggle;break;
+                case 10:prefs.score=Cycle(prefs.score,0,1,.05f);break;
+                case 11:prefs.invert=!prefs.invert;break;
+                case 12:prefs.hideHints=!prefs.hideHints;break;
+                case 13:prefs.leftHand=!prefs.leftHand;DisposeInput();SetupInput();break;
                 default:Back();return;
             }
             Apply();Draw();
@@ -222,16 +229,19 @@ namespace Veyr
                     }
                     string guide=pad?"Left stick   Walk      Right stick   Look      A   Use      Y   Journal      B   Pause":
                         $"WASD   Walk     Shift   Run     Mouse / Arrows   Look     {UseKey}   Use     J   Journal     Esc   Pause";
-                    ui.Box(181,654,918,42,Base);ui.Type(guide,185,654,910,42,17,Cream,false,true);
+                    if(!pad)guide=guide.Replace("WASD",prefs.leftHand?"IJKL":"WASD").Replace("J   Journal",prefs.leftHand?"U   Journal":"J   Journal")+"     H   Hide";
+                    if(!prefs.hideHints){ui.Box(161,654,958,42,Base);ui.Type(guide,165,654,950,42,17,Cream,false,true);}
                     break;
                 case Mode.Options:
                     ui.Box(227,17,826,686,Base);ui.Type("PREFERENCES   /   LEFT   +   RIGHT",262,35,759,48,23,Gold,true);
                     string Yes(bool v)=>v?"On":"Off";
-                    Choices(262,96,757,46,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
+                    Choices(262,90,757,33,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
                         "Sensitivity      /      "+prefs.sense.ToString("0.00"),"Text size      /      "+prefs.scale.ToString("P0"),
                         "Effects      /      "+prefs.fx.ToString("P0"),"Atmosphere      /      "+prefs.room.ToString("P0"),
                         "Reduced motion      /      "+Yes(prefs.calm),"High contrast      /      "+Yes(prefs.contrast),
-                        "Use key      /      "+(prefs.swap?"F":"E"),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),"Save and return");
+                        "Use key      /      "+(prefs.use==2?"Space":prefs.use==1?"F":"E"),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
+                        "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
+                        "Walking guide      /      "+Yes(!prefs.hideHints),"Movement      /      "+(prefs.leftHand?"IJKL":"WASD"),"Save and return");
                     break;
                 case Mode.Confirm:
                     ui.Paper("PERSONNEL     /     REPLACEMENT","Replace the active ledger?","A new shift replaces the current checkpoint. Your preferences will be kept.");
@@ -249,14 +259,14 @@ namespace Veyr
                         ui.Choice(o.label,focus,186,368+i*63,905,59,(can?"":"OVER BUDGET    ")+o.Forecast(),can);
                     }
                     ui.Choice(c.IsCase?"Stand up and keep this file open":"Return to the floor",focus,186,368+c.options.Length*63,905,40);
-                    ui.Foot(controls+"       J   Journal"); break;
+                    ui.Foot(controls+"       "+(pad?"Y":prefs.leftHand?"U":"J")+"   Journal"); break;
                 case Mode.Stamp:
                     var chosen=state.Decision(book,state.Position-1);
                     ui.Paper(header,chosen.label,reply);
                     ui.Type(chosen.Forecast(),186,337,904,43,22,Teal,true);
                     ui.Type(scores,186,390,903,36,18,Muted);
                     if(state.Position>3) ui.Type("DISPATCH     /     "+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
-                    ui.stamp=ui.Type("F I L E D",817,60,263,56,26,Gold,true,true);
+                    ui.Box(844,64,239,40,Red);ui.stamp=ui.Type("F I L E D",844,64,239,40,23,Cream,true,true);
                     ui.stamp.localRotation=Quaternion.Euler(0,0,-6);
                     if(state.Position<=2||state.Signed)Choices(186,470,906,55,state.Signed?"Read appraisal":Goal());
                     else Choices(186,470,906,55,Current.IsCase?"Open next case":"Take the call    /    "+Current.speaker,"Stand up");
@@ -269,7 +279,7 @@ namespace Veyr
                     ui.Type(future+"  "+(state.Trust>=48?"Malk has left you a spare key.":"Malk has begun clearing the desk.")+
                         "\nTomorrow's docket     /     The vacancy in Lantern Ward.",186,378,901,118,22);
                     if(area==1)Choices(186,480,902,51,"Stay in the square","End shift and return to title");
-                    else Choices(186,533,902,55,"Walk back to the square");ui.Foot("J    /    Read the ledger while walking");break;
+                    else Choices(186,533,902,55,"Walk back to the square");ui.Foot((pad?"Y":prefs.leftHand?"U":"J")+"    /    Read the ledger while walking");break;
                 case Mode.Journal:
                     ui.Paper(header,state.Position==0?"No entries":book.cards[page].title,state.Position==0?Goal():
                         state.Decision(book,page).label+"\n"+state.Decision(book,page).reply);

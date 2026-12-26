@@ -1,5 +1,5 @@
 # Department of Order
-## The Vacant Chair · Windows x64 · 0.1.0
+## The Vacant Chair · Windows x64 · 0.1.1
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -22,7 +22,7 @@ Extract the entire ZIP to a new writable folder. Keep the EXE, its Data director
 | Back / pause | Esc | B or Start |
 | Change a setting | Left / right or Enter | D-pad or A |
 
-Settings include a switch from E to F, hold or toggle sprint, sensitivity, field of view, medium or low rendering, text scale, higher contrast, reduced motion and separate effect and atmosphere levels. All dialogue appears as text. Use the D-pad in menus. From a card, choose the last row to leave without filing. To close a paused page directly, choose Return to walking.
+Settings include a choice of E, F or Space, hold or toggle sprint, sensitivity, field of view, medium or low rendering, text scale, higher contrast, reduced motion and separate effects, atmosphere and score levels. H hides the walking guide. IJKL movement moves the journal to U. Invert look is optional. All dialogue appears as text. Use the D-pad in menus. From a card, choose the last row to leave without filing. To close a paused page directly, choose Return to walking.
 
 ## Your first shift
 
@@ -40,4 +40,4 @@ If the player will not start, check that you extracted all files and inspect Pla
 
 ## Limits
 
-One authored shift and a single slot. The next-day line is a teaser. No voiced performances, full key rebinding or recorded score. Individual NPCs use simple joint motion and can be walked through. Automatic checks use a local virtual controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.
+One authored shift and a single slot. The next-day line is a teaser. No voiced performances, full key rebinding or recorded soundtrack. Individual NPCs use simple joint motion and can be walked through. Automatic checks use a local virtual controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.

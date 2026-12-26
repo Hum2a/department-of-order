@@ -14,8 +14,9 @@ namespace Veyr
     {
         [Serializable] sealed class Preferences
         {
-            public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f;
-            public bool low,calm,contrast,swap,toggle;
+            public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
+            public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
+            public int use;
         }
         enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm}
         Mode mode,returnTo,optionsFrom,pauseFrom;
@@ -34,7 +35,7 @@ namespace Veyr
         Shift state, saved;
         InputAction move, aim, act, menu, log, run;
         Card Current=>state.Signed ? null : book.cards[state.Position];
-        string UseKey=>pad?"A":prefs.swap?"F":"E";
+        string UseKey=>pad?"A":prefs.use==2?"Space":prefs.use==1?"F":"E";
         string CancelKey=>pad?"B":"Esc";
         public bool Ready=>!busy && quarter;
         public int Location=>area;
@@ -58,6 +59,8 @@ namespace Veyr
             prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
             prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
+            if(prefs.swap){prefs.use=1;prefs.swap=false;}
+            prefs.use=Mathf.Clamp(prefs.use,0,2);
             SetupInput();
             walker=new GameObject("Clerk",typeof(CharacterController)).GetComponent<CharacterController>();
             walker.height=1.83f;walker.radius=.31f;walker.center=new Vector3(0,.92f,0);
@@ -84,15 +87,17 @@ namespace Veyr
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
             if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
-            audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
+            audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
             if(quarter) quarter.Apply(state,prefs.calm);
         }
         void SetupInput()
         {
             move=new InputAction("Walk",InputActionType.Value);
-            move.AddCompositeBinding("2DVector").With("Up","<Keyboard>/w").With("Down","<Keyboard>/s")
-                .With("Left","<Keyboard>/a").With("Right","<Keyboard>/d");
+            move.AddCompositeBinding("2DVector").With("Up",prefs.leftHand?"<Keyboard>/i":"<Keyboard>/w")
+                .With("Down",prefs.leftHand?"<Keyboard>/k":"<Keyboard>/s")
+                .With("Left",prefs.leftHand?"<Keyboard>/j":"<Keyboard>/a")
+                .With("Right",prefs.leftHand?"<Keyboard>/l":"<Keyboard>/d");
             move.AddBinding("<Gamepad>/leftStick");
             aim=new InputAction("Look",InputActionType.Value,"<Gamepad>/rightStick");
             aim.AddCompositeBinding("2DVector").With("Up","<Keyboard>/upArrow").With("Down","<Keyboard>/downArrow")
@@ -102,9 +107,9 @@ namespace Veyr
                 var a=new InputAction(name,InputActionType.Button,"<Keyboard>/"+keyboard);
                 a.AddBinding("<Gamepad>/"+gamepad);a.Enable();return a;
             }
-            act=Button("Use",prefs.swap?"f":"e","buttonSouth");
+            act=Button("Use",prefs.use==2?"space":prefs.use==1?"f":"e","buttonSouth");
             menu=Button("Back","escape","buttonEast");
-            log=Button("Ledger","j","buttonNorth");
+            log=Button("Ledger",prefs.leftHand?"u":"j","buttonNorth");
             run=Button("Sprint","leftShift","leftStickPress");
             move.Enable();aim.Enable();
         }
@@ -116,6 +121,7 @@ namespace Veyr
 
         IEnumerator Travel(int next,bool reverse=false,bool menuScene=false)
         {
+            if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
             ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
             ui.Type(next==3?"CIVIC LIFT     /     "+(destination==4?"07":"G"):"MINISTRY    /    CONTINUITY",320,315,640,90,23,Gold,true,true);
@@ -183,6 +189,7 @@ namespace Veyr
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
             if(g!=null && (g.leftStick.IsActuated(.25f)||g.buttonSouth.wasPressedThisFrame||g.dpad.IsActuated()))pad=true;
             if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
+            if(down(Key.H)&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
             bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
             if(escape){Back();return;}
             if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
@@ -197,6 +204,7 @@ namespace Veyr
                 if(run.WasPressedThisFrame())fast=!fast;
                 var turn=aim.ReadValue<Vector2>()*(112*Time.deltaTime);
                 if(mouse!=null) turn+=mouse.delta.ReadValue()*prefs.sense;
+                if(prefs.invert)turn.y=-turn.y;
                 Walk(move.ReadValue<Vector2>(),turn,prefs.toggle?fast:run.IsPressed());
                 if(ok || (mouse!=null&&mouse.leftButton.wasPressedThisFrame))Use();
                 return;

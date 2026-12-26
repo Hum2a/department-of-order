@@ -24,8 +24,10 @@ namespace Veyr
         readonly List<Mesh> meshes = new List<Mesh>();
         ParticleSystem weather;
 
+        Citizen[] citizens;
         void Awake()
         {
+            citizens=GetComponentsInChildren<Citizen>(true);
             // Batch by building cell and finish. Only share input geometry and explicit colliders.
             var sets = new Dictionary<Vector3Int,List<CombineInstance>>();
             foreach (var p in blocks)
@@ -64,6 +66,7 @@ namespace Veyr
         public void Apply(Shift s, bool calm)
         {
             look=s.Street;
+            foreach(var person in citizens) person.calm=calm;
             for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
             bool dark=look==District.Blackout;
             var sky = dark ? new Color(.21f,.27f,.34f) : look == District.Jubilee ? new Color(.81f,.53f,.4f) :

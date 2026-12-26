@@ -3,7 +3,7 @@ using System;
 
 namespace Veyr
 {
-    public sealed class Foley : MonoBehaviour
+    public sealed partial class Foley : MonoBehaviour
     {
         AudioSource bed, motor, keys, shoes;
         AudioClip click, thump, step, bell;
@@ -33,6 +33,7 @@ namespace Veyr
         }
         void Awake()
         {
+            Prepare();
             bed=Loop(Sound("Gutter",7,(t,n)=>{
                 rain=rain*.73f+n*.27f;wind=wind*.989f+n*.011f;
                 return (.12f*rain+.28f*wind+.024f*n)*(.82f+.15f*Tone(1f/7,t));
@@ -46,11 +47,12 @@ namespace Veyr
             bell=Sound("Lift",1.1f,(t,n)=>(Tone(718,t)+.35f*Tone(1452,t))*.23f*Mathf.Exp(-4*t));
             step=Sound("Sole",.21f,(t,n)=>(n*.18f+Tone(87,t)*.23f)*Mathf.Exp(-24*t));
         }
-        public void Step(){shoes.pitch=UnityEngine.Random.Range(.88f,1.12f);shoes.PlayOneShot(step,effects*.52f);}
+        public void Step(){shoes.pitch=UnityEngine.Random.Range(.88f,1.12f)*(street?.84f:lift?1.26f:1);shoes.PlayOneShot(step,effects*.52f);}
         public void Key(bool stamp=false)=>keys.PlayOneShot(stamp?thump:click,effects*.83f);
         public void Ding()=>keys.PlayOneShot(bell,effects);
         void Update()
         {
+            Mix();
             float v=ambience*(paused?.33f:1);
             bed.volume=Mathf.Lerp(bed.volume,v*(street?1:.12f),Time.unscaledDeltaTime*4);
             motor.volume=Mathf.Lerp(motor.volume,v*(lift?.92f:street?.23f:.52f),Time.unscaledDeltaTime*4);
