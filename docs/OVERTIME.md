@@ -29,7 +29,7 @@ Later commits on the branch change documentation only. The copy of PLAY and ART-
 | Command | Result |
 | --- | --- |
 | `./tools/Veyr.ps1 Check` | 52,608 opening paths, 4,096 campaigns, all 175 options, 3,600 tube deliveries. A perfect hand always earned 2 and an idle hand always earned 0. A random hand earned 1 in 5 of 1,200. The bonus changed no ending on the four seeds compared. |
-| `./tools/Veyr.ps1 EditMode` | 21 passed. Run before the last camera, wording and review-harness edits. |
+| `./tools/Veyr.ps1 EditMode` | 21 passed on the final player source. |
 | `./tools/Veyr.ps1 PlayMode` | 3 passed. 5 walkers, 2,402 planted-foot samples over 57.7 m, worst drift 0.002 mm. |
 | `./tools/Veyr.ps1 Generate` | Six layouts, all with the same hashes as the previous generation. Run on the character branch, the only one that changes the generator. |
 | `./tools/Veyr.ps1 Build` | 0 errors, Unity 6000.7.1f1, Windows x64 Mono |
