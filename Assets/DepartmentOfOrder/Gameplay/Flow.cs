@@ -189,7 +189,7 @@ namespace Veyr
                 case Mode.Journal:
                     if(focus==2)Back();
                     else if(focus==3)Show(Mode.Dossier);
-                    else if(focus==4){fromFloor=false;sheet=state.Day-1;Show(Mode.Carbon);}
+                    else if(focus==4){fromFloor=false;sheet=state.Day-1;Show(Mode.Carbon,2);}
                     else if(focus==5)Show(Mode.Review);
                     else Page(focus==0?-1:1);
                     break;

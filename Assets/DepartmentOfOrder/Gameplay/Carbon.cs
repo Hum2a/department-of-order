@@ -48,7 +48,7 @@ namespace Veyr
             state=r.State;Persist(Checkpoint);
             prefs.carbons|=1<<(state.Day-1);SavePrefs();
             LeaveSheet();target=null;
-            fromFloor=true;sheet=state.Day-1;Show(Mode.Carbon);
+            fromFloor=true;sheet=state.Day-1;Show(Mode.Carbon,2);
         }
         void TurnSheet(int d){sheet=Mathf.Clamp(sheet+d,0,book.DayCount-1);audioBus.Paper();Draw();}
         void DrawSheet()
@@ -58,7 +58,6 @@ namespace Veyr
             ui.Paper($"THIRD COPY     /     {state.Sheets} OF {book.DayCount}",$"Sheet {s.day}","",0);
             ui.Box(192,196,898,246,Carbon);ui.Box(186,190,898,246,have?"efe6cf":Dim);
             string text=have?s.text:s.day>state.Day?"This one hasn't been dropped yet.":s.day<state.Day?"Swept up. The sweepers don't read, or say they don't.":s.hint;
-            if(have)for(int i=0;i<5;i++)ui.Box(206,232+i*42,858,1,"24466f30");
             ui.Type(text,210,198,850,230,25,have?Carbon:Cream,true);
             ui.Choice("Previous sheet",focus,186,454,902,44);
             ui.Choice("Next sheet",focus,186,504,902,44);

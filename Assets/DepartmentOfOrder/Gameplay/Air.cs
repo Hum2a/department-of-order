@@ -11,7 +11,7 @@ namespace Veyr
     // phases, saved grade and overnight bonus.
     public sealed partial class Session
     {
-        const float Tape=330;   // Page units per second of speech.
+        const float Tape=390;   // Page units per second of speech.
         AirBook speeches;
         Wire wire;
         Task<float[][]> takes;
@@ -134,7 +134,7 @@ namespace Veyr
             {
                 var w=wire.Words[i];
                 float x=needle+(w.At-wire.Elapsed)*Tape,wide=w.Length*Tape;
-                if(x>1700||x+wide<-460)continue;
+                if(x>1900||x+wide<-660)continue;
                 bool under=wire.Elapsed>=w.At&&wire.Elapsed<w.End;
                 if(w.Cut)
                 {
@@ -144,7 +144,7 @@ namespace Veyr
                 }
                 if(w.Slipped)ui.Box(x+4,top+tall-20,wide-8,7,Red);
                 if(under)ui.Box(x+2,top+8,wide-4,tall-16,"ffffff");
-                ui.Type(w.Text,x,top+4,wide,tall-12,42,w.Slipped?Red:Base,true,true);
+                ui.Type(w.Text,x+9,top+4,wide-18,tall-12,40,w.Slipped?Red:Base,true,true);
             }
             if(wire.Standby>0)
             {
