@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Veyr
+{
+    public sealed class Letterpress : MonoBehaviour
+    {
+        public const string Base="101d23f9", Dim="233237", Gold="e8ac57", Cream="f6e9cd",
+            Teal="8fd7c4", Error="ff9f84", Muted="aec2bd", Line="485954", Red="a73d29";
+        readonly List<Graphic> pool=new List<Graphic>();
+        readonly List<Rect> hits=new List<Rect>();
+        int active;
+        RectTransform root;
+        Font font;
+        public float size=1;
+        public bool contrast;
+        public RectTransform stamp;
+        public void Init()
+        {
+            var canvas=gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            var scaler=gameObject.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1280,720);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
+            root=(RectTransform)transform;
+            font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+        public int Count=>hits.Count;
+        public int Hit(Vector2 pos)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pos,null,out var local);
+            var pixel=new Vector2(640+local.x,360-local.y);
+            return hits.FindIndex(r=>r.Contains(pixel));
+        }
+        public void ResetPage()
+        {
+            for(int i=0;i<active;i++)pool[i].gameObject.SetActive(false);
+            hits.Clear();active=0;stamp=null;
+        }
+        T Element<T>(float x,float y,float w,float h,string tint) where T:Graphic
+        {
+            T graphic=null;
+            for(int j=active;j<pool.Count;j++)
+            {
+                if(!(pool[j] is T match))continue;
+                graphic=match;pool[j]=pool[active];pool[active]=match;break;
+            }
+            if(!graphic)
+            {
+                var go=new GameObject(typeof(T).Name,typeof(RectTransform));go.transform.SetParent(root,false);
+                graphic=go.AddComponent<T>();pool.Insert(active,graphic);
+            }
+            active++;
+            graphic.gameObject.SetActive(true);graphic.transform.SetAsLastSibling();
+            graphic.raycastTarget=false;
+            var r=graphic.rectTransform;
+            r.localRotation=Quaternion.identity;r.localScale=Vector3.one;
+            r.pivot=new Vector2(.5f,.5f);r.anchorMin=r.anchorMax=new Vector2(.5f,.5f);
+            r.sizeDelta=new Vector2(w,h);r.anchoredPosition=new Vector2(x+w/2-640,360-y-h/2);
+            if(contrast && (tint==Base||tint==Dim))tint="03090b";
+            if(contrast && tint==Muted)tint="ffffff";
+            ColorUtility.TryParseHtmlString("#"+tint,out var c);graphic.color=c;return graphic;
+        }
+        public RectTransform Box(float x,float y,float w,float h,string c)
+            => Element<Image>(x,y,w,h,c).rectTransform;
+        public RectTransform Type(string line,float x,float y,float w,float h,int px,string c=Cream,bool bold=false,bool center=false)
+        {
+            var t=Element<Text>(x,y,w,h,c);
+            t.font=font;t.fontStyle=bold ? FontStyle.Bold : FontStyle.Normal;
+            t.text=line;t.supportRichText=false;t.alignment=center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit=true;t.resizeTextMinSize=10;
+            t.resizeTextMaxSize=Mathf.RoundToInt(px*size);t.fontSize=t.resizeTextMaxSize;
+            return t.rectTransform;
+        }
+        public void Logo(float x,float y,float d)
+        {
+            for(int i=0;i<3;i++)
+            {
+                Box(x,y,d,d,Gold);Box(x+3,y+3,d-6,d-6,Base);
+                x+=6;y+=6;d-=12;
+            }
+        }
+        public void Choice(string label,int focus,float x,float y,float w,float h,string hint="",bool allowed=true)
+        {
+            int n=hits.Count;hits.Add(new Rect(x,y,w,h));
+            bool on=focus==n;
+            string ink=on?Base:allowed?Cream:Error;
+            Box(x,y,w,h,on?Gold:Dim);
+            Box(x,y,5,h,on?Cream:Line);
+            Type(on?">":(n+1).ToString("00"),x+11,y,43,h,18,on?Base:Muted,true,true);
+            Type(label,x+64,y,w-72,hint.Length==0?h:h*.56f,21,ink,true);
+            if(hint.Length!=0) Type(hint,x+64,y+h*.5f,w-77,h*.43f,17,on?Base:allowed?Teal:Error);
+        }
+        public void Paper(string kicker,string title,string body)
+        {
+            Box(-1200,-560,3680,1840,"08121970");
+            Box(142,49,996,622,Base);Box(142,49,9,622,Gold);
+            Type(kicker,186,68,870,32,18,Gold,true);
+            Box(186,109,908,2,Line);
+            Type(title,184,123,916,61,37,Cream,true);
+            Type(body,186,190,902,143,24);
+        }
+        public void Foot(string label) => Type(label,186,607,899,42,17,Muted);
+    }
+}

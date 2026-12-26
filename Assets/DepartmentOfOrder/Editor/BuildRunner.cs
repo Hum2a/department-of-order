@@ -19,6 +19,15 @@ namespace DepartmentOfOrder.Editor
             Export(new[] {path}, "Preflight");
         }
 
+        [MenuItem("Veyr/Build Windows")]
+        public static void BuildWindows()
+        {
+            Veyr.Records.Open();
+            var paths=System.Array.ConvertAll(EditorBuildSettings.scenes,s=>s.path);
+            if(paths.Length!=5) throw new Exception("Generate the districts first");
+            Export(paths,"Windows");
+        }
+
         static void Export(string[] paths, string folder)
         {
             if (!GraphicsSettings.currentRenderPipeline) throw new Exception("Missing URP");

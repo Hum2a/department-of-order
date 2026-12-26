@@ -1,0 +1,284 @@
+using System;
+using System.IO;
+using UnityEngine;
+using static Veyr.Letterpress;
+
+namespace Veyr
+{
+    public sealed partial class Session
+    {
+        void Show(Mode next,int index=0)
+        {
+            mode=next;focus=index;
+            bool walking=mode==Mode.Walk;
+            bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm;
+            audioBus.paused=stopped;Time.timeScale=stopped?0:1;
+            Cursor.lockState=walking&&!testing?CursorLockMode.Locked:CursorLockMode.None;
+            Cursor.visible=!walking&&!testing;
+            Draw();
+        }
+        void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
+        void Use()
+        {
+            if(!target)return;
+            audioBus.Key();
+            switch(target.id)
+            {
+                case "door":StartCoroutine(Travel(2));break;
+                case "check":
+                    if(state.Position==0) Show(Mode.Card);
+                    else Note("Attendance registered",state.Signed?"Oren looks at your cuffs. 'Looks like they let you keep the pen.'":"Oren nods at the lift. 'Seventh floor. If it says six, wait for the extra bump.'");
+                    break;
+                case "back":
+                    if(area==4){destination=2;StartCoroutine(Travel(3));}
+                    else StartCoroutine(Travel(1,true));
+                    break;
+                case "up":
+                    if(state.Position==0){Note("Unregistered badge","Oren Malk has your badge at the check-in counter to the left of the carpet.");break;}
+                    destination=4;StartCoroutine(Travel(3));break;
+                case "ride":StartCoroutine(Travel(destination,destination==2));break;
+                case "vale":
+                    if(Current?.id=="brief"||Current?.id=="report")Show(Mode.Card);
+                    else if(state.Signed)Show(Mode.Review);
+                    else Note("Irena Vale","'Desk four. Straight down the carpet. If you have a question, the answer is on the other side of the page.'");
+                    break;
+                case "desk":
+                    if(state.Signed)Show(Mode.Review);
+                    else if(state.Position==1)Note("Badge locked","Introduce yourself to Irena Vale at the supervisor's booth.");
+                    else Show(Mode.Card);
+                    break;
+                case "ticker":
+                    if(state.Signed)Show(Mode.Review);
+                    else Note("Archive bulletin",target.note);
+                    break;
+                default:Note(target.label,target.note);break;
+            }
+        }
+        void Back()
+        {
+            notice="";
+            switch(mode)
+            {
+                case Mode.Title:break;
+                case Mode.Journal:Show(returnTo);break;
+                case Mode.Confirm:Show(Mode.Title);break;
+                case Mode.Options:SavePrefs();Show(optionsFrom);break;
+                case Mode.Pause:Show(pauseFrom,priorFocus);break;
+                case Mode.Note:case Mode.Review:Show(Mode.Walk);break;
+                default:pauseFrom=mode;priorFocus=focus;Show(Mode.Pause);break;
+            }
+        }
+        void Begin(bool resume)
+        {
+            notice="";
+            state=resume?saved:new Shift(391);
+            if(!resume)Persist("start");
+            StartCoroutine(Travel(state.Signed||state.Position==0?1:state.Position==1?2:4,state.Signed));
+        }
+        void Persist(string eventId)
+        {
+            try{Records.Save(file,state,eventId);saved=state;}
+            catch(Exception){notice="Could not save. Check local disk space and permissions.";}
+        }
+        void SavePrefs()
+        {
+            try{Records.Write(settings,JsonUtility.ToJson(prefs));}
+            catch(Exception){notice="Settings could not be written.";}
+        }
+        void Adjust(int d)
+        {
+            float Cycle(float v,float min,float max,float step)
+            {
+                v+=d*step;return v>max+.001f?min:v<min-.001f?max:v;
+            }
+            switch(focus)
+            {
+                case 0:prefs.low=!prefs.low;break;
+                case 1:prefs.fov=Cycle(prefs.fov,55,90,5);break;
+                case 2:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
+                case 3:prefs.scale=Cycle(prefs.scale,.9f,1.2f,.1f);break;
+                case 4:prefs.fx=Cycle(prefs.fx,0,1,.1f);break;
+                case 5:prefs.room=Cycle(prefs.room,0,1,.1f);break;
+                case 6:prefs.calm=!prefs.calm;break;
+                case 7:prefs.contrast=!prefs.contrast;break;
+                case 8:prefs.swap=!prefs.swap;DisposeInput();SetupInput();break;
+                case 9:prefs.toggle=!prefs.toggle;break;
+                default:Back();return;
+            }
+            Apply();Draw();
+        }
+        void Page(int delta){page=Mathf.Clamp(page+delta,0,Math.Max(0,state.Position-1));Draw();}
+        void Choose()
+        {
+            audioBus.Key();notice="";
+            switch(mode)
+            {
+                case Mode.Title:
+                    if(focus==0)
+                    {
+                        if(saved!=null||File.Exists(file)||File.Exists(file+".bak")) Show(Mode.Confirm);
+                        else Begin(false);
+                    }
+                    if(focus==1 && mode==Mode.Title && !busy)
+                    {
+                        if(saved==null){notice="No valid local ledger.";Draw();} else Begin(true);
+                    }
+                    if(focus==2){optionsFrom=mode;Show(Mode.Options);}
+                    if(focus==3)Application.Quit();
+                    break;
+                case Mode.Confirm:if(focus==0)Back();else Begin(false);break;
+                case Mode.Pause:
+                    if(focus==0)Back();
+                    else if(focus==1){optionsFrom=mode;Show(Mode.Options);}
+                    else if(focus==2)Show(Mode.Walk);
+                    else if(focus==3){state=new Shift(391);StartCoroutine(Travel(1,false,true));}
+                    else Application.Quit();
+                    break;
+                case Mode.Options:Adjust(1);break;
+                case Mode.Card:
+                    if(focus==Current.options.Length){Show(Mode.Walk);break;}
+                    var r=Office.File(book,state,new FileDecision(Current.id,focus));
+                    if(!r.Accepted){notice=r.Message;Draw();break;}
+                    state=r.State;lastEvent=r.Id;reply=r.Message;
+                    Persist(r.Id);audioBus.Key(true);audioBus.heat=state.Tension;
+                    quarter.Apply(state,prefs.calm);stampTime=Time.unscaledTime;
+                    Show(Mode.Stamp);break;
+                case Mode.Stamp:
+                    if(state.Signed)Show(Mode.Review);
+                    else if(state.Position<=2 || focus==1)Show(Mode.Walk);
+                    else Show(Mode.Card);
+                    break;
+                case Mode.Note:Show(Mode.Walk);break;
+                case Mode.Review:
+                    if(area==1 && focus==1){state=new Shift(391);StartCoroutine(Travel(1,false,true));}
+                    else Show(Mode.Walk);
+                    break;
+                case Mode.Journal:if(focus==2)Back();else Page(focus==0?-1:1);break;
+            }
+        }
+
+        string Goal()
+        {
+            if(area==3) return destination==4?"07    /    Open onto Records":"G    /    Return to the lobby";
+            if(state.Signed) return area==1?"Shift filed   /   Inspect the square and bulletin   /   Esc for title":
+                area==4?"Leave by the lift behind you":"Follow EXIT to the square";
+            if(area==1)return "Enter the Ministry across the square";
+            if(state.Position==0)return "Check in at counter 01 on the left";
+            if(area==2)return "Take the lift beneath the gold seal";
+            if(state.Position==1)return "Report to Irena Vale on the left";
+            return Current.id=="report"?"Sign with Vale or at desk 04":"Clear the docket at desk 04";
+        }
+        string Result()
+        {
+            switch(state.Street)
+            {
+                case District.Blackout:return "The tower goes dark. So do the shops. Your orders left the grid with no margin. The Director's office has sent down a candle and an invoice.";
+                case District.Jubilee:return "The square wears Ministry red. Your standing upstairs bought a jubilee. Passengers who came for the night tram are staying for the speeches.";
+                default:return "The night line has a current and a crew. The transit office puts your initials on the carriage manifest. Tonight every fare is a small vote for your promotion.";
+            }
+        }
+        string Briefing()
+        {
+            switch(Current.id)
+            {
+                case "copy":return state.Flag(book,"arrival")==1?"Malk taps his carbon of your transfer.  ":"Malk takes Venn's cup back out.  ";
+                case "sable":return state.Flag(book,"power")==0?"The Director's seal crackles over the line.  ":"Somewhere upstairs a fuse clicks out.  ";
+                case "report":return state.Trust>=48?"Oren has already countersigned.  ":"Oren's signature is missing.  ";
+                case "loaf":return state.Flag(book,"brief")==0?"Vale has pencilled a little crown in the margin.  ":"Transit has attached a claim for breakfast rations.  ";
+                case "glass":return state.Flag(book,"minutes")==0?"The second bell shakes water out of the ceiling.  ":"At eleven fifty-nine the floor starts to ripple.  ";
+                case "ink":return state.Flag(book,"copy")==1?"Malk sends a note on your shared stationery.  ":"Venn's promotion form is still wet.  ";
+                case "chair":return state.Flag(book,"sable")==0?"The Director encloses a tailor's card.  ":"The Director has underlined his name twice.  ";
+                default:return "";
+            }
+        }
+
+        void Draw()
+        {
+            ui.ResetPage();
+            void Choices(float x,float y,float w,float h,params string[] labels)
+            {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
+            string header=$"DAY   01      /      {state.Clock}      /      {state.Rank.ToUpperInvariant()}       +       {state.Cases}  OF  8   FILED";
+            string scores=$"Cr   {state.Credits}       Order   {state.Stability}       Loyalty   {state.Loyalty}       Services   {state.Services}       Heat   {state.Tension}       Trust   {state.Trust}";
+            string controls=pad?"D-pad   Select       A   Confirm       B   Back":"W / S   Select       Enter   Confirm       Esc   Back";
+            switch(mode)
+            {
+                case Mode.Title:
+                    ui.Box(-1100,-730,1597,2200,Base);ui.Box(494,-750,5,2200,Gold);
+                    ui.Logo(54,63,49);ui.Type("V E Y R      /      M C C      0 4",130,66,333,43,16,Gold,true);
+                    ui.Type("Department\nof Order",50,135,425,171,71,Cream,true);
+                    ui.Type("I     /     THE   VACANT   CHAIR",55,322,386,29,18,Gold,true);
+                    Choices(54,388,385,51,"New shift",saved==null?"Continue   /   No file":"Continue   /   "+saved.Clock,"Settings","Quit");
+                    ui.Type("ARCHIVE QUARTER     /     v"+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
+                    break;
+                case Mode.Walk:
+                    ui.Box(26,25,528,81,Base);ui.Box(26,25,5,81,Gold);
+                    ui.Type(header,48,33,488,26,15,Gold,true);
+                    ui.Type(Goal(),48,60,488,37,20,Cream,true);
+                    ui.Box(637,357,6,6,Cream);
+                    if(target)
+                    {
+                        ui.Box(424,509,432,54,Base);
+                        ui.Type("[ "+UseKey+" ]    "+target.Prompt,428,509,424,54,21,Gold,true,true);
+                    }
+                    string guide=pad?"Left stick   Walk      Right stick   Look      A   Use      Y   Journal      B   Pause":
+                        $"WASD   Walk     Shift   Run     Mouse / Arrows   Look     {UseKey}   Use     J   Journal     Esc   Pause";
+                    ui.Box(181,654,918,42,Base);ui.Type(guide,185,654,910,42,17,Cream,false,true);
+                    break;
+                case Mode.Options:
+                    ui.Box(227,17,826,686,Base);ui.Type("PREFERENCES   /   LEFT   +   RIGHT",262,35,759,48,23,Gold,true);
+                    string Yes(bool v)=>v?"On":"Off";
+                    Choices(262,96,757,46,"Graphics      /      "+(prefs.low?"Low":"Medium"),"Field of view      /      "+prefs.fov,
+                        "Sensitivity      /      "+prefs.sense.ToString("0.00"),"Text size      /      "+prefs.scale.ToString("P0"),
+                        "Effects      /      "+prefs.fx.ToString("P0"),"Atmosphere      /      "+prefs.room.ToString("P0"),
+                        "Reduced motion      /      "+Yes(prefs.calm),"High contrast      /      "+Yes(prefs.contrast),
+                        "Use key      /      "+(prefs.swap?"F":"E"),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),"Save and return");
+                    break;
+                case Mode.Confirm:
+                    ui.Paper("PERSONNEL     /     REPLACEMENT","Replace the active ledger?","A new shift replaces the current checkpoint. Your preferences will be kept.");
+                    Choices(186,369,902,60,"Keep current ledger","Replace and start");break;
+                case Mode.Pause:
+                    ui.Paper(header,"On recess",Goal());
+                    Choices(186,298,902,51,"Resume","Settings","Return to walking","Title screen","Quit to desktop");ui.Foot(controls);break;
+                case Mode.Card:
+                    var c=Current;
+                    ui.Paper(c.IsCase?"DESK   04       /       "+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body);
+                    ui.Type(scores,187,327,909,32,18,Teal,true);
+                    for(int i=0;i<c.options.Length;i++)
+                    {
+                        var o=c.options[i];bool can=o.cost<=state.Credits;
+                        ui.Choice(o.label,focus,186,368+i*63,905,59,(can?"":"OVER BUDGET    ")+o.Forecast(),can);
+                    }
+                    ui.Choice(c.IsCase?"Stand up and keep this file open":"Return to the floor",focus,186,368+c.options.Length*63,905,40);
+                    ui.Foot(controls+"       J   Journal"); break;
+                case Mode.Stamp:
+                    var chosen=state.Decision(book,state.Position-1);
+                    ui.Paper(header,chosen.label,reply);
+                    ui.Type(chosen.Forecast(),186,337,904,43,22,Teal,true);
+                    ui.Type(scores,186,390,903,36,18,Muted);
+                    if(state.Position>3) ui.Type("DISPATCH     /     "+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
+                    ui.stamp=ui.Type("F I L E D",817,60,263,56,26,Gold,true,true);
+                    ui.stamp.localRotation=Quaternion.Euler(0,0,-6);
+                    if(state.Position<=2||state.Signed)Choices(186,470,906,55,state.Signed?"Read appraisal":Goal());
+                    else Choices(186,470,906,55,Current.IsCase?"Open next case":"Take the call    /    "+Current.speaker,"Stand up");
+                    break;
+                case Mode.Review:
+                    ui.Paper("VALE     /     PERSONNEL REVIEW      +      "+state.Clock,
+                        state.Street==District.Blackout?"Under investigation":state.Street==District.Jubilee?"Shortlisted by Sable":"A seat on Transit",Result());
+                    ui.Type(scores,186,327,910,38,18,Teal,true);
+                    string future=state.Flag(book,"sable")==0?"Sable has your signature. He only needs a mistake.":"The Director is on the paperwork with you.";
+                    ui.Type(future+"  "+(state.Trust>=48?"Malk has left you a spare key.":"Malk has begun clearing the desk.")+
+                        "\nTomorrow's docket     /     The vacancy in Lantern Ward.",186,378,901,118,22);
+                    if(area==1)Choices(186,480,902,51,"Stay in the square","End shift and return to title");
+                    else Choices(186,533,902,55,"Walk back to the square");ui.Foot("J    /    Read the ledger while walking");break;
+                case Mode.Journal:
+                    ui.Paper(header,state.Position==0?"No entries":book.cards[page].title,state.Position==0?Goal():
+                        state.Decision(book,page).label+"\n"+state.Decision(book,page).reply);
+                    if(state.Position>0)ui.Type(state.Decision(book,page).echo,186,333,901,80,22,Teal);
+                    Choices(186,424,902,48,"Previous entry","Next entry","Close ledger");ui.Foot("Left / Right    Browse       "+CancelKey+"    Close");break;
+                case Mode.Note:
+                    ui.Paper("ARCHIVE   /   FIELD NOTE",title,body);Choices(186,493,902,59,"Close");break;
+            }
+            if(notice!=""){ui.Box(193,663,894,48,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
+        }
+    }
+}
