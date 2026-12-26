@@ -32,3 +32,15 @@
 *.pfx
 .DS_Store
 Thumbs.db
+
+# Private Unity and verification outputs
+*.ulf
+*.lic
+*.pem
+*.p12
+*.key
+.vsconfig
+/Validation/bin/
+/Validation/obj/
+!/Validation/Verify.csproj
+ProjectSettings/PackageManager.policy
