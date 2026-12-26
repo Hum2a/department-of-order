@@ -172,8 +172,9 @@ namespace DepartmentOfOrder.Editor
                 if(i==0) continue;
                 if(i==2)
                 {
-                    Solid(v.transform,"Emergency plate",new Vector3(0,4.38f,-16.76f),new Vector3(8.4f,2.91f,.16f),Ink);
-                    Sign(line,0,4.38f,-16.65f,8,2.8f,180,Scarlet,v.transform);
+                    // Clear of the stone ribs, whose faces stand at -16.42.
+                    Solid(v.transform,"Emergency plate",new Vector3(0,4.38f,-16.3f),new Vector3(8.4f,2.91f,.16f),Ink);
+                    Sign(line,0,4.38f,-16.19f,8,2.8f,180,Scarlet,v.transform);
                 }
                 if(i==2)
                 {
