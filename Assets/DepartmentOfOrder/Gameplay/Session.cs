@@ -92,7 +92,7 @@ namespace Veyr
                 if(Application.isBatchMode)
                 {
                     proofSurface=new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
-                    proofSurface.Create();eye.targetTexture=proofSurface;
+                    proofSurface.Create();eye.targetTexture=proofSurface;eye.enabled=false;
                     var canvas=ui.GetComponent<Canvas>();
                     canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=eye;canvas.planeDistance=.16f;
                     Debug.Log($"DOO Offscreen camera {proofSurface.width} x {proofSurface.height}");
@@ -204,6 +204,15 @@ namespace Veyr
                 score=priority;best=t;
             }
             if(target!=best) {target=best;Draw();}
+        }
+
+        // A batch player skips automatic presentation. Drive the same URP camera once
+        // per frame and composite the actual UGUI canvas into its offscreen target.
+        void LateUpdate()
+        {
+            if(!proofSurface)return;
+            Canvas.ForceUpdateCanvases();
+            eye.Render();
         }
 
         void Update()

@@ -48,9 +48,10 @@ namespace Veyr
             else img=ScreenCapture.CaptureScreenshotAsTexture();
             Require(img!=null,"Capture failed");
             var bytes=img.EncodeToPNG();
-            Require(bytes.Length>60000,"Unexpectedly blank frame");
+
             File.WriteAllBytes(Path.Combine(evidence,name+".png"),bytes);Destroy(img);
-            Debug.Log("DOO SHOT "+name);
+            Debug.Log("DOO SHOT "+name+" bytes="+bytes.Length);
+            Require(bytes.Length>60000,"Unexpectedly blank frame");
         }
         IEnumerator Route(float z,string id,float heading=0,float tilt=0)
         {
