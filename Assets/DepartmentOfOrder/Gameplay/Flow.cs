@@ -51,10 +51,7 @@ namespace Veyr
                     break;
                 case "oren":Note("Oren Malk",state.Flag(book,"copy")==1?"Malk clears a space on his shelf. \"For our joint memoirs. The first volume will be a list of corrections.\"":state.Flag(book,"copy")==0?"\"Enjoy the window. Venn said the drafts were murder on the neck.\"":target.note);break;
                 case "source":
-                    Note(target.label.Replace("Speak to ",""),area==5?
-                        (state.Flag(book,"course")==0?"'Mind the pot. It has a higher rank than I do.'":"'I count the spoons before and after the meal. Half the difference is my pension.'"):
-                        (state.Flag(book,"route")==1?"'The market stop smells of onions. For the first time I can find it in the dark.'":"'The last fare buys my breakfast. If we are late enough it buys lunch.'"));
-                    break;
+                    Note(Today.visitor,book.Encounter(state,state.Day));break;
                 case "ticker":
                     if(state.Signed)Show(Mode.Review);
                     else Note(Today.title,Today.news+"\n"+Today.source+"    /    "+CityWire(state.Day));
@@ -121,7 +118,8 @@ namespace Veyr
             }
             Apply();Draw();
         }
-        void Page(int delta){page=Mathf.Clamp(page+delta,0,Math.Max(0,state.Position-1));Draw();}
+        int LastPage=>state.Local==0?state.Position:state.Position-1;
+        void Page(int delta){page=Mathf.Clamp(page+delta,0,LastPage);Draw();}
         void Choose()
         {
             audioBus.Key();notice="";
@@ -292,11 +290,12 @@ namespace Veyr
                     ui.Type("10 shifts     /     44 files     /     "+state.Rank+"     /     Seed "+state.Seed,186,363,904,51,23,Teal);
                     Choices(186,484,902,55,"Return to title");break;
                 case Mode.Journal:
-                    int day=state.Position==0?1:book.cards[page].Day;
+                    bool fresh=page==state.Position;
+                    int day=fresh?state.Day:book.cards[page].Day;
                     var entry=book.At(day);
-                    ui.Paper($"LEDGER   /   DAY {day:00}    /    {entry.title}    /    {state.Seed}",state.Position==0?"No entries":book.cards[page].title,
-                        state.Position==0?Goal():state.Decision(book,page).label+"\n"+state.Decision(book,page).reply);
-                    ui.Type(entry.source+"    /    "+CityWire(day),186,328,901,64,20,Teal);
+                    ui.Paper($"LEDGER   /   DAY {day:00}    /    {entry.title}    /    {state.Seed}",fresh?entry.visitor:book.cards[page].title,
+                        fresh?entry.news:state.Decision(book,page).label+"\n"+state.Decision(book,page).reply);
+                    ui.Type(entry.visitor+"    /    "+book.Encounter(state,day),186,315,901,84,20,Teal);
                     Choices(186,398,902,43,"Previous entry","Next entry","Close ledger");
                     if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,545,902,43);
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;

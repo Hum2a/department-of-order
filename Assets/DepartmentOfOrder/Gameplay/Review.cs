@@ -116,15 +116,15 @@ namespace Veyr
             {
                 int day=state.Day;
                 Require(area==Today.area && state.Local==0,"Wake in correct district");
-                if(day==2||day==3)
+                if(day==2||day==3) yield return Shot("10-"+DistrictName,150);
+                if(complete)
                 {
-                    yield return Shot("10-"+DistrictName,150);
                     // Check the contact, walking lanes and an off-axis street view.
                     var origin=walker.transform.position;
-                    Position(new Vector3(-1.07f,.07f,-9.35f),-60,0);FindTarget();
+                    Position(new Vector3(-1.07f,.07f,-5.96f),-60,0);FindTarget();
                     Require(target!=null&&target.id=="source","Ward contact");
                     yield return Shot("10-contact-"+day);
-                    Use();Require(mode==Mode.Note,"Resident note");Back();
+                    Use();Require(mode==Mode.Note&&title==Today.visitor&&body==Today.opening,"Resident note");Back();
                     Position(origin,0,-9);
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
@@ -167,6 +167,16 @@ namespace Veyr
                 yield return Route(-5.5f,"back",180);Use();yield return WaitReady();
                 Require(area==Today.area&&quarter.look==state.Street,"Return to street");
                 if(day==10)yield return Shot("14-square-"+outcome);
+                if(complete)
+                {
+                    var origin=walker.transform.position;
+                    Position(new Vector3(-1.07f,.07f,-5.96f),-60,0);FindTarget();
+                    Require(target!=null&&target.id=="source","Evening contact");
+                    Use();Require(mode==Mode.Note&&body==book.Encounter(state,day)&&body.EndsWith(Today.after),"Evening reaction");
+                    if(day==4||day==9)yield return Shot("14-visitor-"+day);
+                    Back();Position(origin,180,0);
+                    Debug.Log("DOO VISITOR "+day+" "+Today.visitor+" "+Today.topic+" "+state.Flag(book,Today.topic));
+                }
                 yield return Route(-1.48f,"ticker",90);Use();
                 Require(mode==Mode.Review,"Closing notice");
                 if(day==10)

@@ -18,6 +18,7 @@ namespace Veyr
         public GameObject[] variants;
         public GameObject[] tiers=System.Array.Empty<GameObject>(), finals=System.Array.Empty<GameObject>();
         public GameObject carriage;
+        public GameObject[] visitors=System.Array.Empty<GameObject>();
         public Material rain;
         public Light sun;
         public bool street;
@@ -72,6 +73,15 @@ namespace Veyr
         {
             look=s.Street;
             if(carriage)carriage.SetActive(s.Signed);
+            for(int i=0;i<visitors.Length;i++)
+            {
+                var visitor=visitors[i];
+                if(!visitor)continue;
+                visitor.SetActive(i==s.Day-1);
+                if(visitor.activeSelf)
+                    foreach(var spot in points)
+                        if(spot.id=="source")spot.label="Speak to "+visitor.name;
+            }
             for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
             for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);
             foreach(var person in citizens) person.calm=calm;

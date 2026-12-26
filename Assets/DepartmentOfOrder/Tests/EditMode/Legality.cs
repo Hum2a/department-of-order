@@ -77,6 +77,16 @@ namespace Veyr.Tests
             foreach(var o in b.cards[1].options)o.cost=1;
             Assert.Throws<FormatException>(()=>b.Validate());
         }
+        [Test] public void StreetTestimonyDependsOnActualDecision()
+        {
+            var book=Records.Open();
+            Assert.AreEqual(book.At(1).opening,book.Encounter(new Shift(391),1));
+            var left=Office.Replay(book,391,"000");
+            var right=Office.Replay(book,391,"001");
+            Assert.AreNotEqual(book.Encounter(left,1),book.Encounter(right,1));
+            Assert.IsTrue(book.Encounter(left,1).StartsWith(left.Decision(book,2).echo));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>book.Encounter(left,2));
+        }
         [Test] public void RejectTampering()
         {
             var b=Records.Open();

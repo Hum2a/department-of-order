@@ -42,6 +42,7 @@ namespace DepartmentOfOrder.Editor
             var chapter=book.At(card.Day);
             EditorGUILayout.LabelField(chapter.title,EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(chapter.news,MessageType.Info);
+            EditorGUILayout.HelpBox(chapter.visitor+"   /   "+chapter.topic+"\n"+chapter.opening+"\n"+chapter.after,MessageType.None);
             EditorGUILayout.LabelField(card.IsCase?"Desk 04":card.speaker,EditorStyles.boldLabel);
             EditorGUILayout.LabelField(card.body,EditorStyles.wordWrappedLabel);
             for(int i=0;i<card.options.Length;i++)
@@ -73,6 +74,7 @@ namespace DepartmentOfOrder.Editor
                 string k="day."+d+".";
                 var a=b.At(d);
                 Add(k+"name",a.title);Add(k+"news",a.news);Add(k+"update",a.update);
+                Add(k+"visitor",a.visitor);Add(k+"opening",a.opening);Add(k+"after",a.after);
                 Add(k+"contact",a.source);Add(k+"aside",a.rumour);
             }
             foreach(var c in b.cards)

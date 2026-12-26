@@ -53,7 +53,8 @@ namespace Veyr
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification",Guid.NewGuid().ToString("N")) : Application.persistentDataPath;
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Switchboard",Guid.NewGuid().ToString("N"))
+                : Path.Combine(Application.persistentDataPath,"Switchboard");
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();
@@ -201,7 +202,7 @@ namespace Veyr
             if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
             {
                 if(mode==Mode.Journal)Back();
-                else {returnTo=mode;page=Math.Max(0,state.Position-1);Show(Mode.Journal);}
+                else {returnTo=mode;page=LastPage;Show(Mode.Journal);}
                 return;
             }
             bool ok=act.WasPressedThisFrame()||down(Key.Enter)||down(Key.NumpadEnter);

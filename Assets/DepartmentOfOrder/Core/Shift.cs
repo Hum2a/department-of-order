@@ -19,6 +19,13 @@ namespace Veyr
             int i=Array.FindIndex(cards,k=>k.id==c.link);
             return i>=0 && i<s.Position?s.Decision(this,i).echo+"  ":"";
         }
+        public string Encounter(Shift s,int day)
+        {
+            if(day<1||day>s.Day)throw new ArgumentOutOfRangeException(nameof(day));
+            var e=At(day);
+            int i=Array.FindIndex(cards,c=>c.id==e.topic);
+            return i<s.Position?s.Decision(this,i).echo+"  "+e.after:e.opening;
+        }
         public void Validate()
         {
             var ids = new HashSet<string>();
@@ -55,6 +62,14 @@ namespace Veyr
                     n=0;day++;
                 }
             }
+            if(calendar!=null)
+                for(int d=1;d<=DayCount;d++)
+                {
+                    var e=At(d);
+                    if(string.IsNullOrWhiteSpace(e.visitor) || string.IsNullOrWhiteSpace(e.opening) ||
+                       string.IsNullOrWhiteSpace(e.after) || !cards.Any(c=>c.Day==d&&c.id==e.topic))
+                        throw new FormatException("Incomplete encounter on day "+d);
+                }
             if (day!=DayCount+1 || cards.First().id!="arrival" || !cards.Last().Report)
                 throw new FormatException("Expected check-in, eight cases and a report");
         }
@@ -64,6 +79,7 @@ namespace Veyr
     {
         public int area;
         public string title,source,news,rumour,update;
+        public string visitor,topic,opening,after;
     }
 
     [Serializable] public sealed class Card
