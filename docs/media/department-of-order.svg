@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" role="img" aria-labelledby="title description">
+  <title id="title">Department of Order — Ten Shifts in Veyr</title>
+  <desc id="description">An original typographic poster with warm brass lettering, an austere city skyline, mint status lines, and a geometric Ministry seal.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#102029"/>
+      <stop offset="1" stop-color="#0b141b"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" x2="1">
+      <stop stop-color="#2b4550"/>
+      <stop offset="1" stop-color="#152c36"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#59717a" stroke-opacity=".13"/>
+    </pattern>
+    <pattern id="windows" width="44" height="34" patternUnits="userSpaceOnUse">
+      <path d="M8 8h26v17H8Z" fill="#e1b36e" opacity=".52"/>
+      <path d="M20 8v17" stroke="#152c36" stroke-width="3"/>
+    </pattern>
+    <clipPath id="right"><path d="M930 32h636v456H930Z"/></clipPath>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1600v520H0z"/>
+  <path fill="url(#grid)" d="M0 0h1600v520H0z"/>
+  <path d="M24 24H1576V496H24Z" fill="none" stroke="#d8ae70" stroke-width="2" opacity=".7"/>
+  <path d="M40 40H1560V480H40Z" fill="none" stroke="#48626c" stroke-width="1"/>
+  <g clip-path="url(#right)">
+    <circle cx="1320" cy="260" r="214" fill="#1d3640"/>
+    <circle cx="1320" cy="260" r="214" fill="none" stroke="#d8ae70" stroke-opacity=".27" stroke-width="2"/>
+    <circle cx="1320" cy="260" r="198" fill="none" stroke="#8fcdb5" stroke-opacity=".25" stroke-width="1" stroke-dasharray="3 10"/>
+    <path d="M930 480V270h89v-98h104v308M1444 480V174h72v-78h50v384" fill="#233d47"/>
+    <path d="M946 285h62v195h-62zM1031 184h78v296h-78zM1457 186h48v294h-48zM1524 110h42v370h-42z" fill="url(#windows)" opacity=".78"/>
+    <path d="M1116 480V190l67-50V98h274v42l66 50v290" fill="url(#tower)" stroke="#73919a" stroke-width="2"/>
+    <path d="M1203 140h233v340h-233z" fill="#233d47"/>
+    <path d="M1130 207h54v257h-54zM1456 207h53v257h-53z" fill="url(#windows)"/>
+    <path d="M1209 168h222v157h-222z" fill="#14242e" stroke="#829697" stroke-width="2"/>
+    <path d="M1230 183h180v128h-180z" fill="#713f32" stroke="#e3b36f" stroke-width="2"/>
+    <g transform="translate(1320 247)" fill="none" stroke="#e5bd7a" stroke-width="6">
+      <path d="M-48-48H48V48H-48Z"/>
+      <path d="M-31-31H31V31H-31Z"/>
+      <path d="M-12-18H12V18H-12Z"/>
+      <path d="M0-48V-32M0 32V48M-48 0h16M32 0h16"/>
+    </g>
+    <path d="M1246 480V367h148v113" fill="#0c1821" stroke="#d8ae70" stroke-width="4"/>
+    <path d="M1262 480V385h58v95M1320 385h58v95" stroke="#75928e" stroke-width="2" fill="#1a303b"/>
+    <path d="M1108 341h422v16h-422zM1093 464h453v16h-453z" fill="#d8ae70" opacity=".6"/>
+    <path d="M920 470h650v50H920Z" fill="#0b141b"/>
+    <path d="M1105 470L1010 520M1220 470l-29 50M1429 470l53 50" stroke="#70908e" stroke-opacity=".36" stroke-width="2"/>
+  </g>
+  <g font-family="DejaVu Sans Mono, monospace" fill="#8fcdb5">
+    <text x="66" y="80" font-size="23" letter-spacing="4">MINISTRY OF CIVIC CONTINUITY</text>
+    <text x="66" y="450" font-size="22" letter-spacing="3">VEYR / CASE FILE 001-044</text>
+  </g>
+  <path d="M66 102H884" stroke="#8fcdb5" stroke-width="2" opacity=".7"/>
+  <path d="M66 406H884" stroke="#8fcdb5" stroke-width="2" opacity=".7"/>
+  <g fill="#f0d2a0" font-family="DejaVu Sans, sans-serif" font-weight="800">
+    <text x="60" y="218" font-size="108" letter-spacing="-5">DEPARTMENT</text>
+    <text x="60" y="325" font-size="119" letter-spacing="-7">OF ORDER</text>
+  </g>
+  <text x="66" y="374" fill="#dae6df" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="600" letter-spacing="5">TEN SHIFTS IN VEYR</text>
+  <path d="M900 40v440" stroke="#59717a" stroke-width="1"/>
+  <path d="M1550 44h10v10M1550 476h10v-10M40 44h10M40 476h10" stroke="#d8ae70" stroke-width="3" fill="none"/>
+</svg>
