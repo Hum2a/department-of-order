@@ -19,7 +19,7 @@ namespace Veyr
             if(next==Mode.Card){if(Current.IsCase)audioBus.Type();else audioBus.Call();}
             if(next==Mode.Journal||next==Mode.Note||next==Mode.Review)audioBus.Paper();
             bool walking=mode==Mode.Walk;
-            bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm;
+            bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
             if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
             Draw();
@@ -70,6 +70,8 @@ namespace Veyr
             switch(mode)
             {
                 case Mode.Title:break;
+                case Mode.Dossier:Show(Mode.Journal,3);break;
+                case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,8);break;
                 case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
                 case Mode.Options:SavePrefs();Show(optionsFrom);break;
@@ -113,12 +115,12 @@ namespace Veyr
                 case 5:prefs.room=Cycle(prefs.room,0,1,.1f);break;
                 case 6:prefs.calm=!prefs.calm;break;
                 case 7:prefs.contrast=!prefs.contrast;break;
-                case 8:prefs.use=(prefs.use+d+3)%3;DisposeInput();SetupInput();break;
+                case 8:Show(Mode.Bindings);return;
                 case 9:prefs.toggle=!prefs.toggle;break;
                 case 10:prefs.score=Cycle(prefs.score,0,1,.05f);break;
                 case 11:prefs.invert=!prefs.invert;break;
                 case 12:prefs.hideHints=!prefs.hideHints;break;
-                case 13:prefs.leftHand=!prefs.leftHand;DisposeInput();SetupInput();break;
+                case 13:RestoreLayout(!prefs.leftHand);break;
                 case 14:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
                 default:Back();return;
             }
@@ -153,6 +155,8 @@ namespace Veyr
                     else if(focus==3)ReturnTitle();
                     else Application.Quit();
                     break;
+                case Mode.Dossier:Back();break;
+                case Mode.Bindings:Bind();break;
                 case Mode.Options:Adjust(1);break;
                 case Mode.Card:
                     if(focus==Current.options.Length){Show(Mode.Walk);break;}
@@ -178,7 +182,8 @@ namespace Veyr
                 case Mode.Credits:ReturnTitle();break;
                 case Mode.Journal:
                     if(focus==2)Back();
-                    else if(focus==3)Show(Mode.Review);
+                    else if(focus==3)Show(Mode.Dossier);
+                    else if(focus==4)Show(Mode.Review);
                     else Page(focus==0?-1:1);
                     break;
             }
@@ -249,10 +254,11 @@ namespace Veyr
                         ui.Type("[ "+UseKey+" ]    "+target.Prompt,428,509,424,54,21,Gold,true,true);
                     }
                     string guide=pad?"Left stick   Walk      Right stick   Look      A   Use      Y   Journal      B   Pause":
-                        $"WASD   Walk     Shift   Run     Mouse / Arrows   Look     {UseKey}   Use     J   Journal     Esc   Pause";
-                    if(!pad)guide=guide.Replace("WASD",prefs.leftHand?"IJKL":"WASD").Replace("J   Journal",prefs.leftHand?"U   Journal":"J   Journal")+"     H   Hide";
+                        $"{WalkKeys}   Walk    {KeyLabel(RunIndex)}   Run    Mouse / Arrows   Look    {UseKey}   Use    {KeyLabel(LogIndex)}   Journal    Esc   Pause    {KeyLabel(HintsIndex)}   Hide";
                     if(!prefs.hideHints){ui.Box(161,654,958,42,Base);ui.Type(guide,165,654,950,42,17,Cream,false,true);}
                     break;
+                case Mode.Dossier:Dossier();break;
+                case Mode.Bindings:BindingPage();break;
                 case Mode.Options:
                     ui.Box(227,17,826,686,Base);ui.Type("PREFERENCES   /   LEFT   +   RIGHT",262,35,759,48,23,Gold,true);
                     string Yes(bool v)=>v?"On":"Off";
@@ -260,9 +266,9 @@ namespace Veyr
                         "Sensitivity      /      "+prefs.sense.ToString("0.00"),"Text size      /      "+prefs.scale.ToString("P0"),
                         "Effects      /      "+prefs.fx.ToString("P0"),"Atmosphere      /      "+prefs.room.ToString("P0"),
                         "Reduced motion      /      "+Yes(prefs.calm),"High contrast      /      "+Yes(prefs.contrast),
-                        "Use key      /      "+(prefs.use==2?"Space":prefs.use==1?"F":"E"),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
+                        "Keyboard bindings      /      Use    "+KeyLabel(UseIndex),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
                         "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
-                        "Walking guide      /      "+Yes(!prefs.hideHints),"Movement      /      "+(prefs.leftHand?"IJKL":"WASD"),
+                        "Walking guide      /      "+Yes(!prefs.hideHints),"Switch to "+(prefs.leftHand?"WASD":"IJKL")+" defaults",
                         "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Available?"":"     /     Text only"),"Save and return");
                     break;
                 case Mode.Confirm:
@@ -281,7 +287,8 @@ namespace Veyr
                         ui.Box(186,282,6,40,Gold);
                         ui.Type("BID    /    "+Today.offers[state.Bid],205,282,874,40,19,Gold,true);
                     }
-                    ui.Type(scores,187,327,909,32,18,Teal,true);
+                    ui.Type(scores,187,327,740,32,18,Teal,true);
+                    ui.Type(Watch,939,326,153,34,16,Alarm?Error:Gold,true,true);
                     if(!c.IsCase||offer)
                     {
                         ui.Box(849,61,244,42,offer?Red:Dim);
@@ -294,7 +301,7 @@ namespace Veyr
                         ui.Choice((o.rank==2?"DIRECTOR     /     ":o.rank==1?"COMMISSIONER     /     ":"")+o.label,focus,186,368+i*63,905,59,(can?"":o.rank>state.Grade?"RANK LOCKED    ":"OVER BUDGET    ")+fee+state.Preview(c,i),can);
                     }
                     ui.Choice(c.IsCase?"Stand up and keep this file open":"Return to the floor",focus,186,368+c.options.Length*63,905,40);
-                    ui.Foot(offer?"Net effects shown.    Take rebate   +3 Cr   +2 Heat       /       Refuse   +2 Trust":state.Day>1?PatronLine+"      /      Other offices lose 1":controls+"       "+(pad?"Y":prefs.leftHand?"U":"J")+"   Journal"); break;
+                    ui.Foot(offer?"Net effects shown.    Take rebate   +3 Cr   +2 Heat       /       Refuse   +2 Trust":state.Day>1?PatronLine+"      /      Other offices lose 1":controls+"       "+(pad?"Y":KeyLabel(LogIndex))+"   Journal"); break;
                 case Mode.Stamp:
                     var chosen=state.Decision(book,state.Position-1);
                     ui.Paper(header,chosen.label,reply);
@@ -302,6 +309,7 @@ namespace Veyr
                     ui.Type(scores,186,390,903,36,18,Muted);
                     if(!state.Signed&&state.OfferAt(Current))
                         ui.Type("NEXT FILE    /    "+Today.offers[state.Bid],186,424,907,38,18,Gold,true);
+                    else if(Alarm&&!state.Signed)ui.Type(Liability,186,424,907,38,18,Error,true);
                     else if(state.Position>3) ui.Type("DISPATCH     /     "+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
                     ui.Seal(state.Position,stampTime,prefs.calm);
                     if(FirstBrief&&state.Day>1)Choices(186,470,906,55,Goal(),"Use the staff pass    /    Go straight to Records");
@@ -331,8 +339,8 @@ namespace Veyr
                     }
                     string witness=!fresh&&book.cards[page].id==entry.topic?entry.after:book.Encounter(state,day);
                     ui.Type(entry.visitor+"    /    "+witness,186,315,901,84,20,Teal);
-                    Choices(186,398,902,43,"Previous entry","Next entry","Close ledger");
-                    if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,545,902,43);
+                    Choices(186,398,902,36,"Previous entry","Next entry","Close ledger","Read Vale's confidential brief");
+                    if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,566,902,36);
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;
                 case Mode.Note:
                     ui.Paper("ARCHIVE   /   FIELD NOTE",title,body);Choices(186,493,902,59,"Close");break;
@@ -343,7 +351,7 @@ namespace Veyr
                 ui.Box(141,666,998,51,Base);ui.Box(141,666,9,51,Gold);
                 ui.Type(line.speaker.ToUpperInvariant(),167,667,173,49,16,Gold,true);
                 ui.Type(line.text,345,667,668,49,19,Cream,true);
-                ui.Type(pad?"X   Skip":"Tab   Skip",1017,667,108,49,15,Muted,true,true);
+                ui.Type(pad?"X   Skip":KeyLabel(SkipIndex)+"   Skip",1017,667,108,49,15,Muted,true,true);
             }
             if(notice!=""){ui.Box(193,663,894,48,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
         }

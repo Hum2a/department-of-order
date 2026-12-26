@@ -18,8 +18,9 @@ namespace Veyr
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
+            public Key[] keys;
         }
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -43,7 +44,7 @@ namespace Veyr
         string DistrictName=>Today.area==5?"Lantern Ward":Today.area==6?"Iron Ring":"Archive Quarter";
         bool FirstBrief=>state.Day==1?state.Position<=2:state.Local==1;
         Card Current=>state.Signed ? null : book.cards[state.Position];
-        string UseKey=>pad?"A":prefs.use==2?"Space":prefs.use==1?"F":"E";
+        string UseKey=>pad?"A":KeyLabel(UseIndex);
         string CancelKey=>pad?"B":"Esc";
         public bool Ready=>!busy && quarter;
         public int Location=>area;
@@ -56,8 +57,8 @@ namespace Veyr
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Switchboard",Guid.NewGuid().ToString("N"))
-                : Path.Combine(Application.persistentDataPath,"Switchboard");
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Briefing",Guid.NewGuid().ToString("N"))
+                : Path.Combine(Application.persistentDataPath,"Briefing");
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();
@@ -70,7 +71,7 @@ namespace Veyr
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
             if(prefs.swap){prefs.use=1;prefs.swap=false;}
             prefs.use=Mathf.Clamp(prefs.use,0,2);
-            SetupInput();
+            ValidateBindings();SetupInput();
             walker=new GameObject("Clerk",typeof(CharacterController)).GetComponent<CharacterController>();
             walker.height=1.83f;walker.radius=.31f;walker.center=new Vector3(0,.92f,0);
             walker.stepOffset=.28f;walker.minMoveDistance=0;
@@ -117,23 +118,21 @@ namespace Veyr
         void SetupInput()
         {
             move=new InputAction("Walk",InputActionType.Value);
-            move.AddCompositeBinding("2DVector").With("Up",prefs.leftHand?"<Keyboard>/i":"<Keyboard>/w")
-                .With("Down",prefs.leftHand?"<Keyboard>/k":"<Keyboard>/s")
-                .With("Left",prefs.leftHand?"<Keyboard>/j":"<Keyboard>/a")
-                .With("Right",prefs.leftHand?"<Keyboard>/l":"<Keyboard>/d");
+            move.AddCompositeBinding("2DVector").With("Up",KeyboardPath(0))
+                .With("Down",KeyboardPath(1)).With("Left",KeyboardPath(2)).With("Right",KeyboardPath(3));
             move.AddBinding("<Gamepad>/leftStick");
             aim=new InputAction("Look",InputActionType.Value,"<Gamepad>/rightStick");
             aim.AddCompositeBinding("2DVector").With("Up","<Keyboard>/upArrow").With("Down","<Keyboard>/downArrow")
                 .With("Left","<Keyboard>/leftArrow").With("Right","<Keyboard>/rightArrow");
             InputAction Button(string name,string keyboard,string gamepad)
             {
-                var a=new InputAction(name,InputActionType.Button,"<Keyboard>/"+keyboard);
+                var a=new InputAction(name,InputActionType.Button,keyboard);
                 a.AddBinding("<Gamepad>/"+gamepad);a.Enable();return a;
             }
-            act=Button("Use",prefs.use==2?"space":prefs.use==1?"f":"e","buttonSouth");
-            menu=Button("Back","escape","buttonEast");
-            log=Button("Ledger",prefs.leftHand?"u":"j","buttonNorth");
-            run=Button("Sprint","leftShift","leftStickPress");
+            act=Button("Use",KeyboardPath(UseIndex),"buttonSouth");
+            menu=Button("Back","<Keyboard>/escape","buttonEast");
+            log=Button("Ledger",KeyboardPath(LogIndex),"buttonNorth");
+            run=Button("Sprint",KeyboardPath(RunIndex),"leftStickPress");
             move.Enable();aim.Enable();
         }
         void DisposeInput()
@@ -233,11 +232,12 @@ namespace Veyr
             }
             if(testing&&!keyTest) return;
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
+            if(mode==Mode.Bindings&&listening>=0){Capture(k,g);return;}
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
             if(g!=null && (g.leftStick.IsActuated(.25f)||g.buttonSouth.wasPressedThisFrame||g.dpad.IsActuated()))pad=true;
             if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
-            if(down(Key.H)&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
-            if(speech.Caption!=null&&(down(Key.Tab)||(g!=null&&g.buttonWest.wasPressedThisFrame)))
+            if(down(prefs.keys[HintsIndex])&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
+            if(speech.Caption!=null&&(down(prefs.keys[SkipIndex])||(g!=null&&g.buttonWest.wasPressedThisFrame)))
             {speech.Skip();Draw();return;}
             bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
             if(escape){Back();return;}
@@ -258,10 +258,10 @@ namespace Veyr
                 if(ok || (mouse!=null&&mouse.leftButton.wasPressedThisFrame))Use();
                 return;
             }
-            bool up=down(prefs.leftHand?Key.I:Key.W)||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
-            bool dn=down(prefs.leftHand?Key.K:Key.S)||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
-            bool left=down(Key.LeftArrow)||down(prefs.leftHand?Key.J:Key.A)||(g!=null&&g.dpad.left.wasPressedThisFrame);
-            bool right=down(Key.RightArrow)||down(prefs.leftHand?Key.L:Key.D)||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            bool up=down(prefs.keys[0])||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
+            bool dn=down(prefs.keys[1])||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
+            bool left=down(Key.LeftArrow)||down(prefs.keys[2])||(g!=null&&g.dpad.left.wasPressedThisFrame);
+            bool right=down(Key.RightArrow)||down(prefs.keys[3])||(g!=null&&g.dpad.right.wasPressedThisFrame);
             if(mode==Mode.Title&&focus==0&&(left||right)){seedChoice=(seedChoice+(right?1:seeds.Length-1))%seeds.Length;Draw();return;}
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}

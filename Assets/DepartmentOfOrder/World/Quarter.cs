@@ -60,6 +60,29 @@ namespace Veyr
                 if(street && (kv.Key.y==10||kv.Key.y==11))grid.Add(renderer);
             }
             if (!street) return;
+            // A practical over the interview mark. It keeps the eye line readable
+            // during an outage without raising ambient light across the whole ward.
+            var booth=new GameObject("Press light");
+            booth.transform.SetParent(transform,false);
+            void Rail(string label,Vector3 pos,Vector3 size,int finish)
+            {
+                var part=new GameObject(label,typeof(MeshFilter),typeof(MeshRenderer));
+                part.transform.SetParent(booth.transform,false);
+                part.transform.localPosition=pos;part.transform.localScale=size;
+                part.GetComponent<MeshFilter>().sharedMesh=stone;
+                part.GetComponent<MeshRenderer>().sharedMaterial=palette[finish];
+            }
+            Rail("Conduit",new Vector3(-5.2f,3.05f,-4.2f),new Vector3(.065f,.075f,2.46f),2);
+            Rail("Arm",new Vector3(-3.96f,3.05f,-5.42f),new Vector3(2.55f,.075f,.075f),5);
+            Rail("Drop",new Vector3(-2.73f,2.78f,-5.42f),new Vector3(.05f,.57f,.05f),5);
+            Rail("Shade",new Vector3(-2.73f,2.55f,-5.42f),new Vector3(.4f,.19f,.36f),18);
+            Rail("Diffuser",new Vector3(-2.73f,2.43f,-5.42f),new Vector3(.3f,.075f,.26f),13);
+            var lamp=new GameObject("Press bulb");
+            lamp.transform.SetParent(booth.transform,false);
+            var keyLight=lamp.AddComponent<Light>();
+            keyLight.type=LightType.Point;keyLight.range=3.48f;keyLight.intensity=5.1f;
+            keyLight.color=new Color(1,.81f,.61f);
+            lamp.transform.localPosition=new Vector3(-2.73f,2.3f,-5.42f);
             var go=new GameObject("Rain");
             go.transform.SetParent(transform,false);
             go.transform.localPosition=new Vector3(0,12,-3);

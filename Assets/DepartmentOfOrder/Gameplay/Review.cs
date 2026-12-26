@@ -93,7 +93,21 @@ namespace Veyr
             Require(focus==0,"Controller focus");
             InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return null;
-            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Enter));
+            Press(2);Press(8);Press(UseIndex);
+            Require(mode==Mode.Bindings&&listening==UseIndex,"Start rebind");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
+            yield return null;yield return null;
+            Require(listening==UseIndex&&notice.Length>0,"Reject duplicate binding");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
+            Require(listening<0&&prefs.keys[UseIndex]==Key.F,"Map Use to F");
+            Require(JsonUtility.FromJson<Preferences>(File.ReadAllText(settings)).keys[UseIndex]==Key.F,"Persist Use key");
+            yield return Shot("00-keyboard");
+            Back();Back();
+            Require(mode==Mode.Title,"Leave key settings");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
             yield return null;yield return null;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
             yield return WaitReady();
@@ -110,12 +124,14 @@ namespace Veyr
             Require(mode==Mode.Journal,"Gamepad journal");
             InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return null;
+            Press(3);Require(mode==Mode.Dossier,"Read confidential brief");
+            yield return Shot("01-briefing");Back();
             InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(GamepadButton.East));
             yield return null;yield return null;
             Require(mode==Mode.Walk,"Gamepad dismiss");
-            keyTest=false;
+            RestoreLayout(false);keyTest=false;
             InputSystem.RemoveDevice(controller);InputSystem.RemoveDevice(keyboard);
-            Debug.Log("DOO INPUT keyboard navigation, gamepad focus and forward movement passed");
+            Debug.Log("DOO INPUT key remap and persistence, duplicate rejection, gamepad journal, briefing and forward walk passed");
         }
         IEnumerator CampaignRun(string tape,Ending outcome,bool complete)
         {
