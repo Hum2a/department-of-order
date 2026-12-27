@@ -3,6 +3,7 @@ using Veyr;
 var json = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Docket.json");
 var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { IncludeFields = true });
 book.Validate();
+EchoChecks.Run(book);
 BiscuitChecks.Run(book);
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);
