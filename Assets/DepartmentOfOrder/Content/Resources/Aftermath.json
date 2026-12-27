@@ -1,10 +1,11 @@
 {
   "limits": {
-    "text": 120,
+    "text": 180,
     "spot": 64,
     "label": 40,
     "labelWords": 8,
-    "stageLook": 120
+    "stageLook": 160,
+    "rankLabel": 12
   },
   "consequences": [
     {
@@ -12,31 +13,50 @@
       "card": "glass",
       "option": 0,
       "ward": 5,
-      "spot": "left post of Nima's firepot",
-      "label": "CIVIC BATH",
-      "x": -4.47,
-      "y": 1.25,
-      "z": -0.10,
+      "spot": "the soup queue space left of Nima's firepot",
+      "label": "PUBLIC BATH",
+      "suffers": "Soup customers lose their queue place; the soup counter is screened off and goes cold.",
+      "effect": "queue",
+      "loss": "",
+      "x": -4.70,
+      "y": 1.35,
+      "z": 0.75,
       "yaw": 0,
+      "height": 2.6,
+      "crowd": 3,
       "stages": [
-        { "after": 1, "look": "A zinc tub, brass tap and enamel sign sit on the left post of Nima's firepot." },
-        { "after": 3, "look": "A second tub joins it; a towel hook and a coin slot are screwed to the post." },
-        { "after": 6, "look": "Rope runs around both tubs and a queue mat; a small card reads BATH FULL." }
+        { "after": 1, "look": "A 2.6 m striped bath screen, copper boiler and two zinc tubs take the soup queue's place beside Nima's firepot; three bathers queue with towels." },
+        { "after": 3, "look": "The boiler grows taller, a third tub appears and the towel queue reaches the left bench; soup customers detour around the screen." },
+        { "after": 6, "look": "A canvas bath-house roof and extra steam pipe tower over Nima's firepot; three bathers queue past the lamp post while the soup pot stands cold." }
       ]
     },
     {
       "id": "carbon",
       "card": "copy",
-      "option": 0,
+      "option": -1,
       "ward": 5,
-      "spot": "left post of the Lantern improvement board",
-      "label": "CARBON COPY",
-      "x": 2.42,
-      "y": 1.25,
-      "z": -8.72,
+      "spot": "front of the Lantern improvement board",
+      "label": "",
+      "suffers": "People cannot read the Lantern decree; they detour around wet pink duplicates.",
+      "effect": "detour",
+      "loss": "",
+      "x": 3.35,
+      "y": 1.35,
+      "z": -8.52,
       "yaw": 0,
-      "stages": [
-        { "after": 1, "look": "A small pink carbon copy of the improvement notice is clipped below the board." }
+      "height": 2.3,
+      "crowd": 2,
+      "variants": [
+        {
+          "option": 0,
+          "label": "PROMOTION COPY",
+          "look": "A 2.3 m pink carbon-folder hoarding covers the improvement board, pages fanning across the kerb; two readers detour around it."
+        },
+        {
+          "option": 1,
+          "label": "CARBON COPY / O. MALK",
+          "look": "Two matching 2.2 m pink notice sheets hide the improvement board side by side, fanning down the right kerb; two readers detour around them."
+        }
       ]
     },
     {
@@ -46,12 +66,18 @@
       "ward": 6,
       "spot": "left-hand shutter-2 in Iron Ring",
       "label": "LONGER RULER",
-      "x": -7.40,
-      "y": 1.12,
+      "suffers": "Foundry workers loading shutter-2 must detour around the giant ruler and start their shift late.",
+      "effect": "detour",
+      "loss": "",
+      "x": -7.45,
+      "y": 1.60,
       "z": -9.73,
       "yaw": 90,
+      "height": 3.2,
+      "crowd": 2,
       "stages": [
-        { "after": 1, "look": "An over-long cream survey ruler leans on shutter-2, marked 1 M + 20 CM." }
+        { "after": 1, "look": "A 3.2 m cream survey ruler leans across the left shutter-2 bay with huge black ticks; one worker detours along the kerb." },
+        { "after": 4, "look": "A second giant ruler crosses the first as a barricade; two workers detour around it and shutter-2 stays blocked." }
       ]
     },
     {
@@ -59,16 +85,20 @@
       "card": "sleep",
       "option": 1,
       "ward": 5,
-      "spot": "left-hand lamp post at Lantern market",
+      "spot": "left-hand lamp post at the Lantern market end",
       "label": "TRAVELLING DESK 07",
-      "x": -5.08,
-      "y": 1.18,
+      "suffers": "People queue at the lamp post to use a desk that has no room; the pavement is now an office.",
+      "effect": "queue",
+      "loss": "",
+      "x": -5.80,
+      "y": 1.25,
       "z": -11.0,
       "yaw": 90,
+      "height": 2.4,
+      "crowd": 3,
       "stages": [
-        { "after": 1, "look": "A small desk shelf hangs on brass hooks from the lamp post, inkwell included." },
-        { "after": 3, "look": "A folding stool is padlocked under the shelf; a second inkwell is chained beside it." },
-        { "after": 4, "look": "The shelf now holds a permanent OUT TO LUNCH card and a tiny waiting queue of one." }
+        { "after": 1, "look": "A 2.4 m wheeled office booth with desk, giant inkpot and canopy stands at the left lamp post; three people queue behind it." },
+        { "after": 4, "look": "The booth grows a lit roof, a second filing shelf and a roped queue; three waiting people spill past the lamp post." }
       ]
     },
     {
@@ -78,12 +108,17 @@
       "ward": 1,
       "spot": "seat of the right-hand Archive bench",
       "label": "RESERVED FOR PORTRAIT",
-      "x": 7.15,
-      "y": 0.78,
+      "suffers": "A regular bench-sitter has to stand; the seat is roped off under a giant empty portrait.",
+      "effect": "standing",
+      "loss": "",
+      "x": 7.0,
+      "y": 1.45,
       "z": 1.78,
       "yaw": 0,
+      "height": 2.8,
+      "crowd": 1,
       "stages": [
-        { "after": 1, "look": "A small gold frame stands on the right bench facing the aisle; card reads RESERVED FOR PORTRAIT." }
+        { "after": 1, "look": "A 2.8 m gilded empty portrait frame stands on the roped-off right bench; one regular sitter waits beside it, standing." }
       ]
     },
     {
@@ -91,49 +126,79 @@
       "card": "bill",
       "option": 0,
       "ward": 1,
-      "spot": "right post of the Archive improvement board",
+      "spot": "right of the Archive improvement board",
       "label": "AUTOGRAPH SPACE / PER INCH",
-      "x": 4.28,
-      "y": 1.28,
-      "z": -8.72,
+      "suffers": "Citizens queue in the rain for a square inch of blank paper; the right pavement is blocked.",
+      "effect": "queue",
+      "loss": "",
+      "x": 4.90,
+      "y": 1.30,
+      "z": -8.0,
       "yaw": 0,
+      "height": 2.5,
+      "crowd": 2,
       "stages": [
-        { "after": 1, "look": "A brass frame on the board's right post displays a blank card priced per inch." },
-        { "after": 4, "look": "The frame grows a measuring rail and a little ticket roll; the blank card stays blank." },
-        { "after": 6, "look": "A SOLD placard hangs below the rail; the blank card is now behind glass." }
+        { "after": 1, "look": "A 2.5 m gilded auction rostrum with a 2 m blank autograph card and giant quill stands beside the improvement board; two citizens queue." },
+        { "after": 5, "look": "Measuring rails and a huge price-per-inch banner unfold across the rostrum; the queue reaches the lamp post." },
+        { "after": 6, "look": "A SOLD banner and glass case clamp over the blank card; the queue still waits for the ink." }
       ]
     },
     {
       "id": "seal",
       "card": "seals",
-      "option": 0,
+      "option": -1,
       "ward": 6,
-      "spot": "right shoulder of the Foundry 7 bell plinth",
-      "label": "SEAL OF OFFICE",
-      "x": -2.45,
-      "y": 1.35,
-      "z": -0.25,
+      "spot": "Foundry 7 bell plinth",
+      "label": "",
+      "suffers": "Foundry workers cannot ring the shift bell; they queue at the sealed pavilion and guess the hour.",
+      "effect": "queue",
+      "loss": "moved",
+      "x": -3.28,
+      "y": 1.50,
+      "z": 0.0,
       "yaw": 0,
-      "stages": [
-        { "after": 1, "look": "A glass case on Foundry 7's right shoulder holds a brass seal, plate SEAL OF OFFICE." },
-        { "after": 2, "look": "A red velvet rope is added, with a coin slot and a viewing-times card." },
-        { "after": 3, "look": "A second tiny case beside it holds a card reading SEAL'S DAY OFF." }
+      "height": 3.0,
+      "crowd": 2,
+      "variants": [
+        {
+          "option": 0,
+          "label": "SEAL OF OFFICE",
+          "look": "A 3 m glass pavilion with a giant brass seal encloses Foundry 7's bell; two workers queue outside, unable to reach it."
+        },
+        {
+          "option": 1,
+          "label": "SEAL IN CUSTODY",
+          "look": "A 3 m chained brass pavilion clamps Foundry 7's bell shut under a giant pawn tag; two workers queue at the padlock."
+        }
       ]
     },
     {
       "id": "edition",
       "card": "proof",
-      "option": 1,
+      "option": -1,
       "ward": 6,
-      "spot": "seat of the left-hand Iron Ring bench",
-      "label": "MORNING EDITION",
+      "spot": "left-hand Iron Ring bench",
+      "label": "",
+      "suffers": "There is no bench left to sit on; readers and porters stand around the giant paper pile.",
+      "effect": "standing",
+      "loss": "missing",
       "x": -7.0,
-      "y": 0.68,
+      "y": 1.20,
       "z": 1.78,
       "yaw": 0,
-      "stages": [
-        { "after": 1, "look": "A tied bundle of unsold morning editions is stacked on the left Iron bench." },
-        { "after": 3, "look": "Two more bundles join it under a sign reading STILL WARM; the string is newer." }
+      "height": 2.4,
+      "crowd": 2,
+      "variants": [
+        {
+          "option": 0,
+          "label": "THE ONLY COPY",
+          "look": "A 2.4 m chained newspaper hoarding stands on the left bench, one giant front page behind brass bars; two readers stand because the seat is gone."
+        },
+        {
+          "option": 1,
+          "label": "MORNING EDITION",
+          "look": "A 2.4 m mountain of tied morning editions buries the left Iron bench; two readers stand in the spill because the seat is gone."
+        }
       ]
     },
     {
@@ -141,44 +206,77 @@
       "card": "span",
       "option": 0,
       "ward": 5,
-      "spot": "front post of the right-hand lantern-tea stall",
+      "spot": "right-hand lantern-tea stall front",
       "label": "SHARES IN THE GAP",
-      "x": 5.72,
-      "y": 1.38,
-      "z": 0.26,
+      "suffers": "Tea drinkers find the stall shut and turned into a share exchange; three people queue on the pavement.",
+      "effect": "queue",
+      "loss": "shut",
+      "x": 6.33,
+      "y": 1.40,
+      "z": 2.2,
       "yaw": 0,
+      "height": 2.8,
+      "crowd": 3,
       "stages": [
-        { "after": 1, "look": "A small certificate box hangs on the front post of the right lantern-tea stall." }
+        { "after": 1, "look": "A 2.8 m brass share-ticker tower covers the shuttered tea stall; three citizens queue with certificates beneath the paper tape." }
       ]
     },
     {
       "id": "hollow",
       "card": "casting",
-      "option": 0,
+      "option": -1,
       "ward": 5,
-      "spot": "seat of the left-hand Lantern bench",
-      "label": "DEDICATED HOLLOW",
+      "spot": "left-hand Lantern bench",
+      "label": "",
+      "suffers": "The left bench is gone under a bronze plinth; one passer-by steps into the kerb to get round it.",
+      "effect": "detour",
+      "loss": "missing",
       "x": -7.15,
-      "y": 0.82,
-      "z": 1.80,
+      "y": 1.50,
+      "z": 1.8,
       "yaw": 0,
-      "stages": [
-        { "after": 1, "look": "A small empty bronze frame stands on the left bench under the label DEDICATED HOLLOW." }
+      "height": 3.0,
+      "crowd": 1,
+      "variants": [
+        {
+          "option": 0,
+          "label": "DEDICATED HOLLOW",
+          "look": "A 3 m empty bronze arch stands on a plinth over the left Lantern bench, hollow as a doorway; one citizen steps into the kerb to pass."
+        },
+        {
+          "option": 1,
+          "label": "BRONZE FITTINGS",
+          "look": "A 3 m heap of bronze pipes and fittings buries the left Lantern bench, spilling over the kerb; one citizen steps around it."
+        }
       ]
     },
     {
       "id": "jar",
       "card": "jar",
-      "option": 1,
+      "option": -1,
       "ward": 6,
-      "spot": "sill of right-hand shutter-4 in Iron Ring",
-      "label": "EMPTY VIEWS DEPOSIT",
+      "spot": "right-hand shutter-4 in Iron Ring",
+      "label": "",
+      "suffers": "The right foundry shutter is shut; workers lose their loading bay and queue behind bottle collectors.",
+      "effect": "queue",
+      "loss": "shut",
       "x": 7.35,
-      "y": 0.50,
+      "y": 1.35,
       "z": -1.19,
       "yaw": 270,
-      "stages": [
-        { "after": 1, "look": "A zinc crate of empty glass jars sits at shutter-4 with a sign EMPTY VIEWS DEPOSIT." }
+      "height": 2.7,
+      "crowd": 3,
+      "variants": [
+        {
+          "option": 0,
+          "label": "MEDAL FOR CLARITY",
+          "look": "A 2.7 m glass obelisk holding a giant gold clarity medal fills right shutter-4 and seals it; three people queue to look."
+        },
+        {
+          "option": 1,
+          "label": "EMPTY VIEWS DEPOSIT",
+          "look": "A 2.7 m fence of giant empty glass jars blocks right shutter-4 and closes it; three citizens queue with empties."
+        }
       ]
     },
     {
@@ -186,15 +284,20 @@
       "card": "glass8",
       "option": 1,
       "ward": 1,
-      "spot": "outer face of the left-hand Ministry pier",
+      "spot": "left-hand Ministry pier and steps",
       "label": "PAINTED SUNRISE",
+      "suffers": "The left side of the Ministry steps is closed by scaffolding; people squeeze right past a giant painted sky.",
+      "effect": "detour",
+      "loss": "",
       "x": -6.11,
-      "y": 1.85,
-      "z": 5.99,
+      "y": 1.75,
+      "z": 5.9,
       "yaw": 0,
+      "height": 3.2,
+      "crowd": 2,
       "stages": [
-        { "after": 1, "look": "A framed painted sunrise is bolted to the left Ministry pier at eye height." },
-        { "after": 2, "look": "A second identical frame hangs above it, and a little price tag turns in the rain." }
+        { "after": 1, "look": "A 3.2 m framed painted sunrise covers the left Ministry pier, with scaffold poles on the steps and two painters standing guard." },
+        { "after": 2, "look": "A second 3.2 m sunrise panel unfolds above it, scaffolding widens across the left steps and the two painters move the barrier out." }
       ]
     },
     {
@@ -202,14 +305,19 @@
       "card": "press",
       "option": 1,
       "ward": 1,
-      "spot": "outer face of the right-hand Ministry pier",
-      "label": "CLERK",
+      "spot": "right-hand Ministry pier",
+      "label": "{rank}",
+      "suffers": "The right pier is hidden under the rank banner; one passer-by steps around its weighted base.",
+      "effect": "detour",
+      "loss": "",
       "x": 6.11,
-      "y": 1.90,
-      "z": 5.99,
+      "y": 1.70,
+      "z": 5.9,
       "yaw": 0,
+      "height": 3.4,
+      "crowd": 1,
       "stages": [
-        { "after": 1, "look": "Giant black cut letters spelling CLERK are pasted across the right Ministry pier." }
+        { "after": 1, "look": "A 3.4 m banner prints {rank} in giant cut capitals across the right Ministry pier, its spotlight and weight narrowing the pavement." }
       ]
     },
     {
@@ -217,14 +325,19 @@
       "card": "call.9",
       "option": 1,
       "ward": 1,
-      "spot": "plinth left of the Incomplete Monument",
+      "spot": "left of the Incomplete Monument",
       "label": "FACSIMILE / ORIGINAL PENDING",
-      "x": -4.35,
-      "y": 0.38,
-      "z": 0.15,
+      "suffers": "The left side of the square is walled by a copy of the monument; two visitors detour onto the kerb.",
+      "effect": "detour",
+      "loss": "",
+      "x": -5.10,
+      "y": 1.80,
+      "z": 0.2,
       "yaw": 0,
+      "height": 3.5,
+      "crowd": 2,
       "stages": [
-        { "after": 1, "look": "A knee-high copy of the Incomplete Monument sits on its own plinth left of the original." }
+        { "after": 1, "look": "A 3.5 m stone-and-brass copy of the Incomplete Monument stands on its own plinth left of the original; two visitors step onto the kerb to pass." }
       ]
     },
     {
@@ -232,14 +345,19 @@
       "card": "seal10",
       "option": 1,
       "ward": 1,
-      "spot": "top-right corner of the Archive bulletin board",
+      "spot": "Archive public-improvement board",
       "label": "SEALED / NO APPEAL",
-      "x": 4.30,
-      "y": 2.26,
-      "z": -1.30,
-      "yaw": 180,
+      "suffers": "Nobody can read the day's public improvement notice; the board is bolted behind an iron shutter.",
+      "effect": "",
+      "loss": "shut",
+      "x": 3.35,
+      "y": 1.50,
+      "z": -8.6,
+      "yaw": 0,
+      "height": 3.0,
+      "crowd": 0,
       "stages": [
-        { "after": 1, "look": "A large brass seal bolt clamps the bulletin board corner; plate reads SEALED / NO APPEAL." }
+        { "after": 1, "look": "A 3 m iron shutter with a giant brass seal bolt closes over the Archive improvement board, its frame fixed to the pavement." }
       ]
     }
   ],
@@ -248,31 +366,31 @@
       "id": "bath-carbon",
       "a": "bath",
       "b": "carbon",
-      "look": "The pink carbon copy of the bath notice is pasted behind the first; both say NO REFUNDS."
-    },
-    {
-      "id": "desk-shares",
-      "a": "desk",
-      "b": "shares",
-      "look": "The travelling desk becomes the share registrar; blank gap certificates fill its drawer."
+      "look": "The bath's giant pink carbon copies become its tariff and queue tickets; bathers read NO REFUNDS under the steam."
     },
     {
       "id": "ruler-seal",
       "a": "ruler",
       "b": "seal",
-      "look": "The over-long survey ruler is now the seal's barrier, marked KEEP OFF: 1.2 M."
+      "look": "The over-long survey ruler props the seal pavilion queue barrier, marked KEEP OFF: 1.2 M."
+    },
+    {
+      "id": "desk-shares",
+      "a": "desk",
+      "b": "shares",
+      "look": "The travelling desk becomes the share registrar; its queue merges with the tea-stall queue and the inkwell holds certificates."
     },
     {
       "id": "portrait-facsimile",
       "a": "portrait",
       "b": "facsimile",
-      "look": "The reserved bench frame now holds a small portrait of the facsimile monument."
+      "look": "The empty giant portrait frame now holds a huge painted likeness of the facsimile monument."
     },
     {
       "id": "autograph-sunrise",
       "a": "autograph",
       "b": "sunrise",
-      "look": "The painted sunrise hangs in the autograph frame; its blank signature line is priced by the inch."
+      "look": "The painted sunrise is mounted in the giant autograph frame; the queue signs the bottom corner by the inch."
     }
   ]
 }
