@@ -13,6 +13,23 @@ const lum = h => {
 };
 const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
 
+const args = process.argv.slice(2);
+const argVal = (flag, fallback) => {
+  const i = args.indexOf(flag);
+  return i >= 0 && args[i + 1] ? args[i + 1].replace('#', '') : fallback;
+};
+const strictCvd = args.includes('--strict-cvd');
+const redHex = argVal('--red', 'c4291c');
+const fgHex = argVal('--fg', 'f6ecd4');
+
+const rgb = h => { h = h.replace('#', '').slice(0, 6); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+const toHex = ([r, g, b]) => [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const cvd = {
+  protan: ([r, g, b]) => [0.567 * r + 0.433 * g, 0.558 * r + 0.442 * g, 0.242 * g + 0.758 * b],
+  deutan: ([r, g, b]) => [0.625 * r + 0.375 * g, 0.7 * r + 0.3 * g, 0.3 * g + 0.7 * b],
+  tritan: ([r, g, b]) => [0.95 * r + 0.05 * g, 0.433 * g + 0.567 * b, 0.475 * g + 0.525 * b],
+};
+
 let errs = 0;
 const checkPair = (name, fg, bg, min = 4.5) => {
   const r = ratio(fg, bg);
@@ -20,10 +37,16 @@ const checkPair = (name, fg, bg, min = 4.5) => {
   else console.log(`OK   contrast ${name}: ${r.toFixed(2)}:1`);
 };
 
-checkPair('Cream on Base', 'f6ecd4', '0d0f12');
-checkPair('Base on Cream', '0d0f12', 'f6ecd4');
-checkPair('Cream on Red', 'f6ecd4', 'c4291c');
-checkPair('DarkGreen on Cream (Honours locked)', '17594d', 'f6ecd4');
+checkPair('Cream on Base', fgHex, '0d0f12');
+checkPair('Base on Cream', '0d0f12', fgHex);
+checkPair('Cream on Red', fgHex, redHex);
+for (const k of ['protan', 'deutan', 'tritan']) {
+  const r = ratio(toHex(cvd[k](rgb(fgHex))), toHex(cvd[k](rgb(redHex))));
+  const ok = r >= 4.5;
+  if (!ok && strictCvd) { console.error(`FAIL CVD (${k}) ${fgHex} on ${redHex}: ${r.toFixed(2)}:1 (< 4.5:1)`); errs++; }
+  else console.log(`${ok ? 'OK  ' : 'WARN'} CVD (${k}) ${fgHex} on ${redHex}: ${r.toFixed(2)}:1`);
+}
+checkPair('DarkGreen on Cream (Honours locked)', '17594d', fgHex);
 checkPair('Muted on 3a3f46 (Honours ?)', 'b4bbb8', '3a3f46');
 checkPair('Base on Gold (Grille Stamp one!)', '0d0f12', 'e8ac57');
 checkPair('Teal on Base', '8fd7c4', '0d0f12');
