@@ -277,3 +277,130 @@ carbon.Validate(book);
     Require(s.Sheets==10&&plain.Sheets==0);
     Console.WriteLine("PASS ten carbon sheets, same week either way");
 }
+
+// D28. Solve from the visible words, before the window reveals its answer.
+CheckComplaints();
+void CheckComplaints()
+{
+    var raw = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Grievances.json");
+    var content = JsonSerializer.Deserialize<GrievanceBook>(raw, new JsonSerializerOptions { IncludeFields = true });
+    content.Validate(book.DayCount);
+    const int seeds = 128;
+    string[] hands = { "careful", "slow", "mash", "left", "middle", "right", "idle", "cycle", "double", "four" };
+    int[,] scores = new int[hands.Length, 3];
+    var layouts = new HashSet<string>();
+    var slow = new int[2, 3];
+    var words = new System.Text.RegularExpressions.Regex(@"[^\p{L}\p{Nd}]+");
+    foreach (var day in content.days)
+    for (int seed = 0; seed < seeds; seed++)
+    foreach (bool relaxed in new[] { false, true })
+    {
+        var seen = new HashSet<string>();
+        var answer = new int[Grievance.Count];
+        var display = new string[Grievance.Count];
+        for (int hand = 0; hand < hands.Length; hand++)
+        {
+            var g = new Grievance(day, seed, relaxed);
+            Require(g.Length == (relaxed ? 60 : 40) && g.Index == 0);
+            int taps = 0;
+            for (int i = 0; i < Grievance.Count; i++)
+            {
+                Require(g.Index == i && !g.Ready && g.Selected == -1 && g.Grade == 0 && g.Reveal == -1);
+                var choices = new[] { g.Refusal(0), g.Refusal(1), g.Refusal(2) };
+                string view = g.Complaint + "|" + string.Join("|", choices);
+                if (hand == 0)
+                {
+                    Require(seen.Add(g.Complaint) && choices.Distinct().Count() == 3);
+                    var slip = day.slips.Single(s => s.complaint == g.Complaint);
+                    answer[i] = Enumerable.Range(0, 3).Single(k => words.Split(choices[k]).Contains(slip.topic, StringComparer.OrdinalIgnoreCase));
+                    Require(choices[answer[i]] == slip.refusal);
+                    display[i] = view;
+                }
+                Require(display[i] == view);
+                int key = answer[i];
+                switch (hands[hand])
+                {
+                    case "mash":
+                        while (g.Index == i) { g.Stamp(taps++ % 3); g.Tick(.12f); }
+                        Require(g.ResultAt(i) == StampResult.Smudged);
+                        continue;
+                    case "idle": break;
+                    case "slow":
+                        float read = 3.3f + .08f * g.Complaint.Length;
+                        if (read >= g.TurnLength) break; // This reader starts over when the paper moves.
+                        g.Tick(read);
+                        Require(g.Stamp(key) == StampResult.Refused);
+                        break;
+                    case "careful":
+                        g.Tick(4.5f);
+                        Require(g.Ready && g.Stamp(key) == StampResult.Refused && g.Reveal == key);
+                        break;
+                    case "cycle": g.Tick(3); g.Stamp(i % 3); break;
+                    case "double":
+                        g.Tick(3);
+                        Require(g.Stamp(key) == StampResult.Refused && g.Stamp(key) == StampResult.Smudged);
+                        break;
+                    case "four":
+                        // Keep one of each key plus one more, deliberately mismatching the last two repeats.
+                        g.Tick(3);
+                        bool keep = !answer.Take(i).Contains(key) || key == answer[0];
+                        g.Stamp(keep ? key : (key + 1) % 3);
+                        break;
+                    case "left": g.Tick(3); g.Stamp(0); break;
+                    case "middle": g.Tick(3); g.Stamp(1); break;
+                    case "right": g.Tick(3); g.Stamp(2); break;
+                    default: throw new InvalidOperationException(hands[hand]);
+                }
+                Require(g.Tick(g.TurnLeft) && g.Index == i + 1);
+            }
+            var inTime = Enumerable.Range(0, Grievance.Count).Where(i => g.ResultAt(i) == StampResult.Refused).ToArray();
+            Require(g.Right == inTime.Length);
+            int expected = hands[hand] switch
+            {
+                "careful" => 2,
+                "slow" when relaxed || g.Right >= 5 => 2,
+                "slow" when g.Right == 4 && inTime.Select(i => answer[i]).Distinct().Count() == 3 => 1,
+                "four" => 1,
+                _ => 0
+            };
+            if (hands[hand] == "slow") slow[relaxed ? 1 : 0, g.Grade]++;
+            Require(g.Over && g.Left == 0 && !g.Tick(100) && g.Grade == expected);
+            if (hands[hand] is "left" or "middle" or "right") Require(g.Right == 2);
+            if (hands[hand] == "idle") Require(Enumerable.Range(0, 6).All(i => g.ResultAt(i) == StampResult.Missed));
+            int before = g.Right;
+            g.Stamp(0);
+            Require(g.Right == before && g.Grade == expected);
+            scores[hand, g.Grade]++;
+        }
+        Require(Enumerable.Range(0, 3).All(i => answer[i] != answer[i + 3]));
+        layouts.Add(string.Concat(answer));
+    }
+    Require(layouts.Count > 1 && slow[1, 2] == seeds * content.days.Length);
+    Console.WriteLine($"Slow standard {slow[0,0]}/{slow[0,1]}/{slow[0,2]}, relaxed {slow[1,0]}/{slow[1,1]}/{slow[1,2]}");
+    for (int i = 0; i < hands.Length; i++)
+        Console.WriteLine($"Window {hands[i]} grades 0/1/2: {scores[i,0]}/{scores[i,1]}/{scores[i,2]}");
+
+    var edge = new Grievance(content.For(1), int.MinValue);
+    Require(!edge.Tick(float.NaN) && !edge.Tick(float.PositiveInfinity) && !edge.Tick(-1) && edge.Elapsed == 0);
+    Require(edge.Stamp(-1) == StampResult.Waiting && edge.Stamp(3) == StampResult.Waiting);
+    Require(edge.Stamp(0) == StampResult.TooSoon && edge.Tick(25) && edge.Index == 3);
+    Require(edge.ResultAt(1) == StampResult.Missed && edge.Tick(100) && edge.Over);
+    var ticks = new Grievance(content.For(10), int.MaxValue);
+    for (int i = 0; i < 2000; i++) ticks.Tick(.02f);
+    Require(ticks.Over && ticks.Grade == 0);
+    // Reject ambiguous matches and length violations without changing the checked-in resource.
+    var sample = content.For(1).slips[0];
+    void Reject(Action change)
+    {
+        string oldText = sample.complaint, oldReason = sample.refusal;
+        change();
+        try { content.Validate(book.DayCount); throw new Exception("Invalid grievance was accepted"); }
+        catch (FormatException) { }
+        finally { sample.complaint = oldText; sample.refusal = oldReason; }
+    }
+    Reject(() => sample.complaint = sample.complaint.PadRight(91));
+    Reject(() => sample.refusal = sample.refusal.PadRight(65));
+    Reject(() => sample.refusal += " " + content.For(1).slips[1].topic);
+    Reject(() => sample.complaint = "No matching noun here.");
+    Console.WriteLine($"PASS {seeds * content.days.Length * 2 * hands.Length} complaints windows, {layouts.Count} answer layouts");
+}
