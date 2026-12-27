@@ -65,6 +65,8 @@ namespace Veyr
         }
         void AirFrame(float dt)
         {
+            // The first word waits until there is a voice to say it.
+            if(wire.Elapsed<=0&&prefs.dialogue>0&&!takes.IsCompleted)return;
             bool flooded=wire.Tick(dt);
             for(int i=spoken+1;i<wire.Words.Count&&wire.Words[i].At<=wire.Elapsed;i++)
             {spoken=i;if(!wire.Words[i].Cut)Mumble(i);}
@@ -230,6 +232,7 @@ namespace Veyr
             Require(wire.Right==1&&wire.Wrong==0,"Cut key");
             float left=wire.Left;
             Back();Require(mode==Mode.Pause,"Pause the broadcast");
+            Require(!announcer||!announcer.isPlaying,"The announcer talks through the pause");
             for(int i=0;i<20;i++)yield return null;
             Back();Require(mode==Mode.Rush&&rushPhase==1&&Mathf.Abs(wire.Left-left)<.001f,"Speech stops on pause");
             keyTest=false;InputSystem.RemoveDevice(keyboard);

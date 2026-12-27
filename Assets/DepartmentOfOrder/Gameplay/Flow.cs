@@ -23,6 +23,7 @@ namespace Veyr
             bool walking=mode==Mode.Walk;
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
+            if(announcer){if(stopped)announcer.Pause();else if(mode==Mode.Rush)announcer.UnPause();else Hush();}
             if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
             Draw();LogScreen();
         }

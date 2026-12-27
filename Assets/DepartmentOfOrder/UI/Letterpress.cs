@@ -309,10 +309,11 @@ namespace Veyr
         public int Count=>hits.Count;
         Camera Lens{get{var c=GetComponent<Canvas>();return c.renderMode==RenderMode.ScreenSpaceOverlay?null:c.worldCamera;}}
         // Where on the screen to point for a row or tray.
-        public Vector2 Spot(int i)=>RectTransformUtility.WorldToScreenPoint(Lens,root.TransformPoint(hits[i].center.x-640,360-hits[i].center.y,0));
+        public Vector2 Spot(int i)=>RectTransformUtility.WorldToScreenPoint(Lens,page.TransformPoint(hits[i].center.x-640,360-hits[i].center.y,0));
         public int Hit(Vector2 pos)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pos,Lens,out var local);
+            // Rows are pressed where they are seen, even while the page is still arriving.
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(page,pos,Lens,out var local);
             var pixel=new Vector2(640+local.x,360-local.y);
             return hits.FindIndex(r=>r.Contains(pixel));
         }
