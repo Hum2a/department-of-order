@@ -182,6 +182,7 @@ namespace Veyr
                 ui.Type(T("tube.sorted-misfiled-best",rush.Right,rush.Wrong,rush.Best,rush.Jams),186,320,904,50,ScaleBody,Cream,true);
                 ui.Type(g==0?T("tube.no-bonus-no"):state.Day==book.DayCount?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
+                ui.Slab(186,432,904,10,g==2?Teal:g==1?Gold:Red,4);
                 ui.Choice(T("tube.back-to-the"),focus,186,484,902,58);
                 return;
             }
@@ -200,9 +201,14 @@ namespace Veyr
             if(rush.Streak>1){ui.Slab(766,30,164,44,Teal,7,2);ui.Headline(T("tube.run",rush.Streak),776,36,144,32,26,Cream,0,true);}
             Clock(rush.Left,hurry);
 
-            // The waiting tube. Height, count and colour all carry the pressure.
-            bool crowded=rush.Queue.Count>=Rush.Capacity-1;
+            // The waiting tube. Brass flange, pressure gauge, height, count and colour all carry the pressure.
+            bool crowded=rush.Queue.Count>=Rush.Capacity-1,worn=state.Day>=5;
+            ui.Slab(146,118,158,356,worn?Gold:Line,6);
             ui.Slab(150,122,150,348,crowded?Red:Cream,5);ui.Slab(156,128,138,336,Base,5);
+            for(int r=0;r<4;r++)ui.Box(152,156+r*84,146,3,worn?Gold:Dim);
+            float fill=Mathf.Clamp01((float)rush.Queue.Count/Mathf.Max(1,Rush.Capacity));
+            ui.Box(132,128,10,336,Dim);
+            ui.Box(132,128+336*(1-fill),10,336*fill,crowded?Error:fill>.5f?Gold:Teal);
             ui.Type(crowded?T("tube.tube-full"):T("tube.tube"),156,130,138,30,ScaleLabel,crowded?Error:Gold,true,true);
             for(int i=1;i<rush.Queue.Count;i++)
             {
@@ -246,6 +252,7 @@ namespace Veyr
                 ui.Zone(x,490,322,132);
                 ui.Slab(x,490,322,132,landed?(bad?Error:Teal):Inks[i],9);ui.Slab(x+6,496,310,120,Base,9);
                 ui.Box(x+18,510,80,80,Cream);SealMark(i,x+30,522,56,Inks[i],Vector2.zero,0);
+                if(landed){ui.Box(x+278,498,34,34,bad?Error:Teal);ui.Type(bad?"X":"OK",x+278,498,34,34,ScaleCaption,Base,true,true);}
                 ui.Headline(Trays[i],x+112,510,190,42,28,Cream);
                 ui.Type(use[i],x+112,556,196,46,ScaleBody,Gold,true);
             }

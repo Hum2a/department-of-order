@@ -111,6 +111,7 @@ namespace Veyr
                 ui.Type(T("air.cut-got-out",wire.Right,wire.Slips,wire.Wrong,wire.Best),186,362,904,42,ScaleBody,Cream,true);
                 ui.Type(g==0?T("air.no-bonus-no"):last?T("air.it-goes-on"):T("air.up-to-cr",g),186,408,904,38,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("air.commended"):g==1?T("air.accepted"):T("air.noted"));
+                ui.Slab(186,454,904,10,g==2?Teal:g==1?Gold:Red,4);
                 ui.Choice(T("air.back-to-the"),focus,186,484,902,58);
                 return;
             }
@@ -123,9 +124,12 @@ namespace Veyr
             ui.Slab(884,34,132,36,blink?Red:Dim,7,2);ui.Type(T("air.on-air"),884,36,136,34,ScaleNumber,Cream,true,true);
             Clock(wire.Left,hurry);
 
-            // The tape. Anything still to the right of the needle can be stopped.
+            // The tape with brass booth rails, sprocket holes, and quiet VU level bars.
             const float needle=560,top=158,tall=112;
-            ui.Box(-1200,top-12,3680,tall+24,Red);ui.Box(-1200,top-6,3680,tall+12,Cream);
+            bool worn=state.Day>=6;
+            ui.Box(-1200,top-12,3680,tall+24,worn?Gold:Red);ui.Box(-1200,top-6,3680,tall+12,Cream);
+            for(int s=-1;s<18;s++){float sx=s*84-(prefs.calm?0:Mathf.Repeat(wire.Elapsed*Tape,84));ui.Box(sx,top-10,14,4,Base);ui.Box(sx,top+tall+6,14,4,Base);}
+            for(int v=0;v<10;v++){float vh=prefs.calm?14:10+Mathf.Abs(Mathf.Sin(now*7.4f+v*1.3f))*22;ui.Box(152+v*14,top-16-vh,9,vh,hurry?Error:Red);}
             for(int i=0;i<wire.Words.Count;i++)
             {
                 var w=wire.Words[i];

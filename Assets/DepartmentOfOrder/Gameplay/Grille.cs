@@ -89,6 +89,7 @@ namespace Veyr
                 ui.Type(T("window.refused-spoiled-ignored",grille.Right,spoiled,missed),186,320,904,50,ScaleBody,Cream,true);
                 ui.Type(g==0?T("tube.no-bonus-no"):last?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
+                ui.Slab(186,432,904,10,g==2?Teal:g==1?Gold:Red,4);
                 ui.Choice(T("tube.back-to-the"),focus,186,484,902,58);
                 return;
             }
@@ -104,8 +105,11 @@ namespace Veyr
                 ui.Type(r==StampResult.Refused?T("window.no"):r==StampResult.Waiting?"":"X",x,38,32,32,r==StampResult.Refused?ScaleCaption:ScaleChoice,i==grille.Index?Base:r==StampResult.Refused?Teal:Error,true,true);
             }
 
-            // The person at the glass.
-            ui.Slab(152,122,984,190,Red,12,4);ui.Slab(144,114,988,190,Cream,12,4);
+            // The person at the glass, framed behind iron grille bars.
+            bool worn=state.Day>=7;
+            ui.Slab(152,122,984,190,worn?Gold:Red,12,4);ui.Slab(144,114,988,190,Cream,12,4);
+            for(int b=0;b<5;b++)ui.Box(186+b*220,114,4,190,worn?"b8985555":"0d0f1224");
+            if(open)ui.Box(144,300,988*Mathf.Clamp01(grille.TurnLeft/grille.TurnLength),4,hurry?Error:Red);
             ui.Type(T("window.at-the-window",grille.Index+1,Grievance.Count),172,124,560,30,ScaleLabel,"4d5b5c",true);
             ui.Type("\""+grille.Complaint+"\"",172,154,936,138,ScaleDisplay,Base,true);
 
@@ -125,6 +129,7 @@ namespace Veyr
                 ui.Slab(x,380,322,232,answer?Teal:mine&&bad?Red:Inks[i],7);ui.Slab(x+6,386,310,220,Cream,7);
                 ui.Type(grille.Refusal(i),x+20,392,284,152,ScaleBody,Base,true);
                 ui.Slab(x+2,554,312,52,answer?Teal:mine&&bad?Red:Base,3);
+                if(answer||mine&&bad){ui.Box(x+278,392,32,32,answer?Teal:Red);ui.Type(answer?"OK":"X",x+278,392,32,32,ScaleCaption,answer?Base:Cream,true,true);}
                 ui.Type(answer?T("window.this-one"):mine&&bad?T("window.your-stamp"):keys[i],x+12,554,298,52,ScaleChoice,answer?Base:Cream,true,true);
             }
             if(open)Blurt(420,94,440,54);
