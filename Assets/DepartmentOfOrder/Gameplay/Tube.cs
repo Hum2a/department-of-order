@@ -98,7 +98,7 @@ namespace Veyr
             {
                 rushPhase=2;focus=0;flights.Clear();
                 EndRush(rush.Grade);
-                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);
+                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(rush.Grade==2?T("tube.commended"):rush.Grade==1?T("tube.accepted"):T("tube.noted"));
                 speech.Cue("rush."+rush.Grade);
             }
             Draw();
@@ -127,6 +127,30 @@ namespace Veyr
             if(f.Urgent){Set(ui.Box(x+168*scale,y+166*scale,128*scale,40*scale,Red));Set(ui.Type(T("tube.urgent"),x+168*scale,y+166*scale,128*scale,40*scale,22,Cream,true,true));}
         }
 
+        // The three desk games share a dark room, a header and a way of being told off.
+        void RushRoom(string name,bool hurry,float left)
+        {
+            ui.Box(-1200,-560,3680,1840,"0d0f12c8");
+            ui.Poly("c4291c4c",-1200,690,2480,-200,2480,190,-1200,920);
+            ui.Slip(142,24,996,56,hurry?Error:Red);
+            ui.Headline(name,166,32,370,40,28,Cream);
+            ui.Slab(142,85,996,9,Dim,2);ui.Slab(142,85,996*Mathf.Clamp01(left),9,hurry?Error:Red,2);
+        }
+        void Clock(float left,bool hurry)
+        {
+            ui.Slab(1036,12,98,84,hurry?Red:Cream,9,3);
+            ui.Headline(Mathf.CeilToInt(left).ToString("00"),1042,24,86,60,52,Cream,0,true,3);
+        }
+        void Blurt(float x,float y,float w,float h)
+        {
+            float age=Time.unscaledTime-flashAt;
+            if(age>=.9f)return;
+            var pop=Vector3.one*(prefs.calm?1:1+.25f*Mathf.Pow(1-Mathf.Clamp01(age/.12f),2));
+            ui.Slab(x+6,y+7,w,h,flashBad?Base:Red,12,4).localScale=pop;
+            ui.Slab(x,y,w,h,flashBad?Red:Cream,12,4).localScale=pop;
+            ui.Headline(flash,x+16,y+6,w-32,h-12,h*.62f,Cream,.7f,true,2).localScale=pop;
+        }
+
         void DrawRush()
         {
             if(wire!=null){DrawAir();return;}
@@ -139,9 +163,9 @@ namespace Veyr
                 for(int i=0;i<3;i++)
                 {
                     float x=186+i*303;
-                    ui.Box(x,312,296,112,Cream);
+                    ui.Slip(x+3,310,290,112,Inks[i],"fffaf0");
                     SealMark(i,x+16,330,70,Inks[i],Vector2.zero,0);
-                    ui.Type(Trays[i],x+104,322,184,42,24,Base,true);
+                    ui.Headline(Trays[i],x+104,322,180,42,24,Base);
                     ui.Type(keys[i],x+104,366,184,38,19,Inks[i],true);
                 }
                 ui.Type(state.Day==book.DayCount?T("tube.there-is-no"):T("tube.a-clean-run"),186,432,904,40,18,Teal);
@@ -154,7 +178,7 @@ namespace Veyr
                 int g=rush.Grade;
                 ui.Paper(T("tube.pneumatic-post-return"),g==2?T("tube.post-cleared"):g==1?T("tube.post-mostly-cleared"):T("tube.post-distributed"),
                     g==2?T("tube.every-form-is"):g==1?T("tube.the-trays-are"):
-                    T("tube.there-are-forms"),96);
+                    T("tube.there-are-forms"),96,true);
                 ui.Type(T("tube.sorted-misfiled-best",rush.Right,rush.Wrong,rush.Best,rush.Jams),186,320,904,50,24,Cream,true);
                 ui.Type(g==0?T("tube.no-bonus-no"):state.Day==book.DayCount?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,22,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
@@ -162,7 +186,8 @@ namespace Veyr
                 return;
             }
             float now=Time.unscaledTime;
-            ui.Box(-1200,-560,3680,1840,"081219c4");
+            bool hurry=rush.Left<9;
+            RushRoom(rush.Title,hurry,rush.Left/rush.Length);
             // Loose sheets thicken with the streak. Reduced motion leaves the air clear.
             if(!prefs.calm)
                 for(int i=0;i<6+Mathf.Min(26,rush.Streak*2+rush.Jams*4);i++)
@@ -171,17 +196,13 @@ namespace Veyr
                     var leaf=ui.Box(x,y,30,40,i%5==0?"d6cbb16e":"f6e9cd3c");
                     leaf.localRotation=Quaternion.Euler(0,0,now*(40+i*13%70)+i*40);
                 }
-            bool hurry=rush.Left<9;
-            ui.Box(142,24,996,58,Base);ui.Box(142,24,9,58,hurry?Red:Gold);
-            ui.Type(rush.Title.ToUpperInvariant(),168,28,330,50,22,Gold,true);
-            ui.Type(T("tube.sorted",rush.Right),512,28,190,50,22,Cream,true);
-            ui.Type(rush.Streak>1?T("tube.run",rush.Streak):"",706,28,150,50,24,Teal,true);
-            ui.Type($"{Mathf.CeilToInt(rush.Left):00}",1040,28,84,50,34,hurry?Error:Cream,true,true);
-            ui.Box(142,84,996,8,Dim);ui.Box(142,84,996*rush.Left/rush.Length,8,hurry?Error:Gold);
+            ui.Type(T("tube.sorted",rush.Right),560,28,190,50,22,Cream,true);
+            if(rush.Streak>1){ui.Slab(766,30,164,44,Teal,7,2);ui.Headline(T("tube.run",rush.Streak),776,36,144,32,26,Cream,0,true);}
+            Clock(rush.Left,hurry);
 
             // The waiting tube. Height, count and colour all carry the pressure.
             bool crowded=rush.Queue.Count>=Rush.Capacity-1;
-            ui.Box(150,122,150,348,crowded?Red:Gold);ui.Box(156,128,138,336,Base);
+            ui.Slab(150,122,150,348,crowded?Red:Cream,5);ui.Slab(156,128,138,336,Base,5);
             ui.Type(crowded?T("tube.tube-full"):T("tube.tube"),156,130,138,30,17,crowded?Error:Gold,true,true);
             for(int i=1;i<rush.Queue.Count;i++)
             {
@@ -203,20 +224,19 @@ namespace Veyr
                 Slip(rush.Queue[0],482,Mathf.Lerp(-40,150,ease),(1-ease)*16+((rush.Right+rush.Wrong)%2==0?1.6f:-1.8f),1);
             }
             // Drawn above the loose paper, because these are the rules.
-            ui.Type(T("tube.standing-orders"),842,116,296,28,17,Gold,true);
+            ui.Slab(836,112,300,30,Red,6,2);ui.Type(T("tube.standing-orders"),852,112,280,30,17,Cream,true);
             if(rush.Orders==0)ui.Type(T("tube.none-yet-trust"),842,146,296,40,18,Muted);
             for(int k=0;k<rush.Orders;k++)
             {
                 var o=rush.Order(rush.Orders-1-k);
                 bool fresh=k==0&&rush.OrderAge<3;
                 float y=148+k*106;
-                ui.Box(842,y,296,98,fresh?Gold:Dim);ui.Box(842,y,7,98,Inks[o.tray]);
+                ui.Slab(842,y,296,98,fresh?Cream:Dim,6);ui.Slab(842,y,9,98,Inks[o.tray],6);
                 ui.Type(k==0?T("tube.newest"):T("tube.still-in-force"),860,y+4,270,22,14,fresh?Base:Gold,true);
                 ui.Type(o.text,860,y+26,270,68,20,fresh?Base:Cream,k==0);
             }
 
-            float shout=now-flashAt;
-            if(shout<.9f){ui.Box(420,402,410,54,Base);ui.Type(flash,420,402,410,54,29,flashBad?Error:Gold,true,true);}
+            Blurt(420,396,410,64);
 
             string[] use=pad?new[]{"<","v",">"}:new[]{"<    "+KeyLabel(2),"v    "+KeyLabel(1),KeyLabel(3)+"    >"};
             for(int i=0;i<3;i++)
@@ -224,9 +244,9 @@ namespace Veyr
                 float x=150+i*333;bool landed=false,bad=false;
                 foreach(var f in flights)if(f.tray==i&&now-f.at<.3f){landed=true;bad=!f.ok;}
                 ui.Zone(x,490,322,132);
-                ui.Box(x,490,322,132,landed?(bad?Error:Teal):Inks[i]);ui.Box(x+6,496,310,120,Base);
+                ui.Slab(x,490,322,132,landed?(bad?Error:Teal):Inks[i],9);ui.Slab(x+6,496,310,120,Base,9);
                 ui.Box(x+18,510,80,80,Cream);SealMark(i,x+30,522,56,Inks[i],Vector2.zero,0);
-                ui.Type(Trays[i],x+112,506,196,48,28,Cream,true);
+                ui.Headline(Trays[i],x+112,510,190,42,28,Cream);
                 ui.Type(use[i],x+112,556,196,46,24,Gold,true);
             }
         }

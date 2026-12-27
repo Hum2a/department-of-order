@@ -100,7 +100,7 @@ namespace Veyr
         {
             bool final=state.Day==book.DayCount;
             ui.Paper(T("campaign.vale-personnel-review")+state.Clock,ReportName,Closing());
-            ui.Type(scores,186,326,910,36,18,Teal,true);
+            ui.Slab(182,327,906,34,Base,5);ui.Type(scores,198,327,878,34,18,Cream,true);
             string news;
             if(final)news=Today.update+"     /     "+RankName(state.Grade)+"     /     "+T("campaign.leads",T(state.SponsorId));
             else

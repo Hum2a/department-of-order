@@ -1,5 +1,5 @@
 # Department of Order
-## Public Hours · Windows x64 · 0.7.1
+## Public Hours · Windows x64 · 0.8.0
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -37,7 +37,7 @@ Settings also include hold or toggle sprint, sensitivity, field of view, medium 
 
 ## Scenes
 
-A new campaign opens with a short staged introduction. Each morning, each evening in the square and each ending has its own scene. **Use** moves to the next shot and **Esc** leaves the whole scene. Continue begins with a reminder of recent headlines from day two. Reduced motion keeps the framing and removes the camera moves, the screen shake and the flying paper.
+A new campaign opens with a short staged introduction. Each morning, each evening in the square and each ending has its own scene. **Use** moves to the next shot and **Esc** leaves the whole scene. Continue begins with a reminder of recent headlines from day two. Reduced motion keeps the framing and removes the camera moves, the screen shake, the flying paper, the sliding pages and the band that shouts a verdict.
 
 ## Public improvements
 

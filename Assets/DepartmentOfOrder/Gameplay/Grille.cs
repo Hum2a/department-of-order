@@ -51,7 +51,7 @@ namespace Veyr
             if(grille.Over)
             {
                 rushPhase=2;focus=0;EndRush(grille.Grade);
-                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);speech.Cue("window."+grille.Grade);
+                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(grille.Grade==2?T("tube.commended"):grille.Grade==1?T("tube.accepted"):T("tube.noted"));speech.Cue("window."+grille.Grade);
             }
             Draw();
         }
@@ -68,8 +68,8 @@ namespace Veyr
                 for(int i=0;i<3;i++)
                 {
                     float x=186+i*303;
-                    ui.Box(x,312,296,112,Cream);ui.Box(x,312,296,8,Inks[i]);
-                    ui.Type((i+1).ToString(),x+12,326,46,90,44,Inks[i],true,true);
+                    ui.Slip(x+3,310,290,112,Inks[i],"fffaf0");
+                    ui.Headline((i+1).ToString(),x+12,336,46,60,54,Inks[i],0,true,4);
                     ui.Type(rules[i],x+66,326,222,90,21,Base,true);
                 }
                 ui.Type(last?T("tube.there-is-no"):T("tube.a-clean-run"),186,432,904,40,18,Teal);
@@ -86,7 +86,7 @@ namespace Veyr
                     else if(grille.ResultAt(i)!=StampResult.Refused)spoiled++;
                 }
                 ui.Paper(T("window.complaints-window-return"),grille.Right==Grievance.Count?T("window.nobody-was-helped"):g==2?T("window.almost-nobody-was"):g==1?T("window.few-were-helped"):T("window.somebody-may-have"),
-                    g==2?T("window.the-queue-has"):g==1?T("window.some-people-left"):T("window.the-queue-went"),96);
+                    g==2?T("window.the-queue-has"):g==1?T("window.some-people-left"):T("window.the-queue-went"),96,true);
                 ui.Type(T("window.refused-spoiled-ignored",grille.Right,spoiled,missed),186,320,904,50,24,Cream,true);
                 ui.Type(g==0?T("tube.no-bonus-no"):last?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,22,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
@@ -95,9 +95,7 @@ namespace Veyr
             }
             var result=grille.Result;
             bool open=result==StampResult.Waiting,hurry=open&&grille.TurnLeft<2;
-            ui.Box(-1200,-560,3680,1840,"081219c4");
-            ui.Box(142,24,996,58,Base);ui.Box(142,24,9,58,hurry?Red:Gold);
-            ui.Type(grille.Title.ToUpperInvariant(),168,28,440,50,22,Gold,true);
+            RushRoom(grille.Title,hurry,grille.TurnLeft/grille.TurnLength);
             ui.Type(T("window.refused",grille.Right),620,28,220,50,22,Cream,true);
             // One mark for each person in the queue. The shape carries the result as well as the colour.
             for(int i=0;i<Grievance.Count;i++)
@@ -106,10 +104,9 @@ namespace Veyr
                 ui.Box(x,38,32,32,i==grille.Index?Gold:Line);if(i!=grille.Index)ui.Box(x+2,40,28,28,Base);
                 ui.Type(r==StampResult.Refused?T("window.no"):r==StampResult.Waiting?"":"X",x,38,32,32,r==StampResult.Refused?16:22,i==grille.Index?Base:r==StampResult.Refused?Teal:Error,true,true);
             }
-            ui.Box(142,84,996,8,Dim);ui.Box(142,84,996*grille.TurnLeft/grille.TurnLength,8,hurry?Error:Gold);
 
             // The person at the glass.
-            ui.Box(142,112,996,196,Gold);ui.Box(148,118,984,184,Cream);
+            ui.Slab(152,122,984,190,Red,12,4);ui.Slab(144,114,988,190,Cream,12,4);
             ui.Type(T("window.at-the-window",grille.Index+1,Grievance.Count),172,124,560,30,17,"4d5b5c",true);
             ui.Type("\""+grille.Complaint+"\"",172,154,936,138,36,Base,true);
 
@@ -117,22 +114,21 @@ namespace Veyr
                 result==StampResult.TooSoon?T("window.too-soon"):result==StampResult.Smudged?T("window.stamped-twice"):
                 grille.Ready?T("window.stamp-one"):T("window.stamp-rising");
             bool good=result==StampResult.Refused,bad=!open&&!good;
-            ui.Box(142,320,996,46,bad?Red:good?Teal:grille.Ready?Gold:Dim);
+            ui.Slab(142,320,996,46,bad?Red:good?Teal:grille.Ready?Gold:Dim,8);
             if(open&&!grille.Ready)ui.Box(142,358,996*Mathf.Clamp01(grille.Age/grille.ReadTime),8,Gold);
-            ui.Type(verdict,142,320,996,open&&!grille.Ready?38:46,24,open&&!grille.Ready||bad?Cream:Base,true,true);
+            ui.Headline(verdict,162,open&&!grille.Ready?323:327,956,open&&!grille.Ready?32:33,27,Cream,bad||good?.6f:0,true);
 
             for(int i=0;i<Grievance.Lanes;i++)
             {
                 float x=142+i*337;
                 bool answer=grille.Reveal==i,mine=grille.Selected==i;
                 ui.Zone(x,380,322,232);
-                ui.Box(x,380,322,232,answer?Teal:mine&&bad?Red:Inks[i]);ui.Box(x+6,386,310,220,Cream);
+                ui.Slab(x,380,322,232,answer?Teal:mine&&bad?Red:Inks[i],7);ui.Slab(x+6,386,310,220,Cream,7);
                 ui.Type(grille.Refusal(i),x+20,392,284,152,25,Base,true);
-                ui.Box(x+6,554,310,52,answer?Teal:mine&&bad?Red:Base);
+                ui.Slab(x+2,554,312,52,answer?Teal:mine&&bad?Red:Base,3);
                 ui.Type(answer?T("window.this-one"):mine&&bad?T("window.your-stamp"):keys[i],x+12,554,298,52,20,answer?Base:Cream,true,true);
             }
-            float shout=Time.unscaledTime-flashAt;
-            if(shout<.9f&&open){ui.Box(420,96,440,50,Base);ui.Type(flash,420,96,440,50,26,flashBad?Error:Gold,true,true);}
+            if(open)Blurt(420,94,440,54);
         }
 
         // Harness. The careful clerk reads for the shared word. The careless one always stamps the middle.

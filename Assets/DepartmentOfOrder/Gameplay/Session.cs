@@ -169,8 +169,8 @@ namespace Veyr
             if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
             if(area>0)yield return Fade(1,.16f);
-            ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
-            ui.Type(next==3?T("session.civic-lift")+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():T("session.ministry-continuity"),320,315,640,90,23,Gold,true,true);
+            ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);ui.Poly(Red,-1200,560,2480,130,2480,480,-1200,820);ui.Dots(860,-60,420,330,19,"c4291c90");ui.Slab(150,268,980,176,Base,22,14);
+            ui.Headline(next==3?T("session.civic-lift")+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():T("session.ministry-continuity"),200,286,880,140,58,Cream,1,true,3,Red);
             ui.Veil=0;
             if(area!=next)
             {

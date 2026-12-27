@@ -82,7 +82,7 @@ namespace Veyr
             if(wire.Over)
             {
                 rushPhase=2;focus=0;EndRush(wire.Grade);
-                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);speech.Cue("air."+wire.Grade);
+                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(wire.Grade==2?T("air.commended"):wire.Grade==1?T("air.accepted"):T("air.noted"));speech.Cue("air."+wire.Grade);
             }
             Draw();
         }
@@ -95,10 +95,10 @@ namespace Veyr
             {
                 ui.Paper(T("air.live-broadcast-day",state.Day,prefs.tube==1?T("air.relaxed"):T("air.standard")),wire.Title,
                     T("air.in-a-moment",wire.By),112);
-                ui.Box(186,312,902,112,Cream);ui.Box(186,312,9,112,Red);
+                ui.Slip(188,310,900,112,Red,"fffaf0");
                 ui.Type(T("air.first-on-the"),212,318,500,28,16,Red,true);
                 ui.Type(wire.Rule(0).text,212,346,560,70,28,Base,true);
-                ui.Box(804,328,262,80,Red);ui.Type(cut+T("air.cut"),804,328,262,80,34,Cream,true,true);
+                ui.Slab(804,326,262,80,Red,12,4);ui.Headline(cut+T("air.cut"),816,336,238,60,40,Cream,.6f,true,2);
                 ui.Type(last?T("air.there-is-no"):T("air.a-clean-broadcast"),186,432,904,40,18,Teal);
                 ui.Choice(T("air.go-live"),focus,186,482,902,55);
                 ui.Choice(T("air.let-malk-mind"),focus,186,543,902,50);
@@ -109,8 +109,8 @@ namespace Veyr
                 int g=wire.Grade;
                 ui.Paper(T("air.live-broadcast-as"),g==2?T("air.nothing-was-said"):g==1?T("air.little-was-said"):T("air.everything-was-said"),
                     g==2?T("air.the-speech-has"):g==1?T("air.a-few-words"):
-                    T("air.the-city-has"),62);
-                ui.Box(186,258,904,92,Cream);ui.Box(186,258,9,92,Red);
+                    T("air.the-city-has"),62,true);
+                ui.Slip(188,256,900,92,Red,"fffaf0");
                 ui.Type("\""+wire.Quote()+"\"",212,262,864,84,25,Base,true);
                 ui.Type(T("air.cut-got-out",wire.Right,wire.Slips,wire.Wrong,wire.Best),186,362,904,42,24,Cream,true);
                 ui.Type(g==0?T("air.no-bonus-no"):last?T("air.it-goes-on"):T("air.up-to-cr",g),186,408,904,38,22,Teal,true);
@@ -120,19 +120,16 @@ namespace Veyr
             }
             float now=Time.unscaledTime;
             bool hurry=wire.Left<8;
-            ui.Box(-1200,-560,3680,1840,"081219c4");
-            ui.Box(142,24,996,58,Base);ui.Box(142,24,9,58,hurry?Red:Gold);
-            ui.Type(wire.Title.ToUpperInvariant(),168,28,390,50,22,Gold,true);
+            RushRoom(wire.Title,hurry,wire.Left/wire.Length);
             ui.Type(T("air.cut-2",wire.Right),572,28,140,50,22,Cream,true);
-            ui.Type(wire.Streak>1?T("air.run",wire.Streak):"",716,28,140,50,24,Teal,true);
+            if(wire.Streak>1){ui.Slab(716,30,146,44,Teal,7,2);ui.Headline(T("air.run",wire.Streak),726,36,126,32,26,Cream,0,true);}
             bool blink=prefs.calm||Mathf.Repeat(now,1)<.72f;
-            ui.Box(884,36,136,34,blink?Red:Dim);ui.Type(T("air.on-air"),884,36,136,34,19,Cream,true,true);
-            ui.Type($"{Mathf.CeilToInt(wire.Left):00}",1040,28,84,50,34,hurry?Error:Cream,true,true);
-            ui.Box(142,84,996,8,Dim);ui.Box(142,84,996*wire.Left/wire.Length,8,hurry?Error:Gold);
+            ui.Slab(884,34,132,36,blink?Red:Dim,7,2);ui.Type(T("air.on-air"),884,36,136,34,19,Cream,true,true);
+            Clock(wire.Left,hurry);
 
             // The tape. Anything still to the right of the needle can be stopped.
             const float needle=560,top=158,tall=112;
-            ui.Box(-1200,top-12,3680,tall+24,Gold);ui.Box(-1200,top-6,3680,tall+12,"efe2c4");
+            ui.Box(-1200,top-12,3680,tall+24,Red);ui.Box(-1200,top-6,3680,tall+12,Cream);
             for(int i=0;i<wire.Words.Count;i++)
             {
                 var w=wire.Words[i];
@@ -158,15 +155,15 @@ namespace Veyr
             ui.Type(T("air.needle"),needle+22,top-42,120,24,14,Gold,true);
 
             // The list on the left, and on the right the public.
-            ui.Type(T("air.cut-these"),150,326,300,28,17,Gold,true);
+            ui.Slab(144,322,300,30,Red,6,2);ui.Type(T("air.cut-these"),160,322,280,30,17,Cream,true);
             for(int k=0;k<wire.Rules;k++)
             {
                 bool fresh=k==wire.Rules-1&&wire.RuleAge<3.4f;
                 float y=356+k*50;
-                ui.Box(150,y,600,45,fresh?Gold:Dim);ui.Box(150,y,7,45,Red);
+                ui.Slab(150,y,600,45,fresh?Cream:Dim,6);ui.Slab(150,y,9,45,Red,6);
                 ui.Type(wire.Rule(k).text,170,y,574,45,22,fresh?Base:Cream,true);
             }
-            ui.Type(T("air.complaints"),790,326,300,28,17,Gold,true);
+            ui.Slab(784,322,300,30,Red,6,2);ui.Type(T("air.complaints"),800,322,280,30,17,Cream,true);
             for(int i=0;i<Wire.Lines;i++)
             {
                 bool lit=wire.Standby>0||i<wire.Slips%Wire.Lines;
@@ -175,12 +172,12 @@ namespace Veyr
                 ui.Box(x+16+shake,378,48,13,lit?Cream:Line);ui.Box(x+12+shake,384,14,15,lit?Cream:Line);ui.Box(x+54+shake,384,14,15,lit?Cream:Line);
                 ui.Box(x+20,402,40,28,lit?Cream:Line);ui.Box(x+33,409,14,14,lit?Red:Dim);
             }
-            ui.Type(T("air.four-lit-lines"),790,455,350,30,16,Muted);
-            float shout=now-flashAt;
-            if(shout<.9f){ui.Box(420,100,430,46,Base);ui.Type(flash,420,100,430,46,27,flashBad?Error:Gold,true,true);}
+            ui.Slab(788,456,346,30,Base,5);ui.Type(T("air.four-lit-lines"),802,456,322,30,16,Cream);
+            Blurt(420,96,430,50);
             ui.Zone(150,528,988,92);
-            ui.Box(150,528,988,92,Red);ui.Box(156,534,976,80,Base);
-            ui.Type(cut+T("air.cut-the-word"),156,534,976,80,30,Cream,true,true);
+            ui.Slab(156,534,988,92,Cream,14);ui.Slab(150,528,988,92,Red,14);
+            ui.Slab(172,540,96,68,Cream,10,2);ui.Headline(cut,180,550,80,48,44,Red,0,true);
+            ui.Headline(T("air.cut-the-word"),290,540,824,68,46,Cream,.5f,true);
         }
 
         // Harness. The careful hand cuts what the list says. The careless one leans on the button.

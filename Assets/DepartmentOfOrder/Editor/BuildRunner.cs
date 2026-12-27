@@ -36,7 +36,7 @@ namespace DepartmentOfOrder.Editor
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
-            PlayerSettings.bundleVersion = "0.7.1";
+            PlayerSettings.bundleVersion = "0.8.0";
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = paths, target = BuildTarget.StandaloneWindows64,

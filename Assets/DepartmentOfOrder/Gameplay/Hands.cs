@@ -291,6 +291,32 @@ namespace Veyr
             times.Sort();
             Debug.Log($"DOO PATROL {name} {times.Count} frames {sum/times.Count:F2} ms mean {times[(int)(.95f*times.Count)]:F2} p95 {times[(int)(.99f*times.Count)]:F2} p99 {times[times.Count-1]:F1} worst {slow} over 16.7 ms");
         }
+        // The page in motion. Everything else in these runs is drawn at rest.
+        IEnumerator Motion()
+        {
+            var desk=state;prefs.scale=1;prefs.contrast=false;Apply();speech.Skip();
+            state=Office.Replay(book,391,week.Substring(0,1));
+            foreach(bool calm in new[]{false,true})
+            {
+                prefs.calm=calm;lively=true;string tag=calm?"calm":"lively";
+                mode=Mode.Walk;Draw();yield return null;
+                focus=0;mode=Mode.Card;Draw();Require(ui.Moving==!calm,"Page entry "+tag);
+                int rows=ui.Count;
+                for(float t=0;t<.07f;t+=Time.unscaledDeltaTime)yield return null;
+                yield return Shot("32-turn-"+tag,-1);
+                for(float t=0;t<.6f;t+=Time.unscaledDeltaTime)yield return null;
+                Require(!ui.Moving&&ui.Count==rows,"Page settled "+tag);
+                Select(1);Require(ui.Moving==!calm,"Focus "+tag);
+                for(float t=0;t<.3f;t+=Time.unscaledDeltaTime)yield return null;
+                Require(!ui.Moving,"Focus settled "+tag);
+                ui.Shout(Outcry(2));Require(ui.Shouting==!calm,"Shout "+tag);
+                for(float t=0;t<.2f;t+=Time.unscaledDeltaTime)yield return null;
+                yield return Shot("32-shout-"+tag,-1);
+                for(float t=0;t<.6f;t+=Time.unscaledDeltaTime)yield return null;
+                Require(!ui.Shouting,"Shout gone "+tag);
+            }
+            prefs.calm=false;lively=false;state=desk;
+        }
         IEnumerator HandsRun()
         {
             evidence=Path.GetFullPath("Evidence-Hands-"+Screen.height);
@@ -309,6 +335,7 @@ namespace Veyr
             yield return HandsDay("pad");
             InputSystem.RemoveDevice(padOnly);keyTest=false;
             yield return LargeType();
+            yield return Motion();
             yield return Patrol();
             Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
             Debug.Log("DOO FINISH");

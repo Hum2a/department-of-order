@@ -181,7 +181,7 @@ namespace Veyr
                     state=r.State;lastEvent=r.Id;reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
                     Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
                     quarter.Apply(state,prefs.calm,book,words);stampTime=Time.unscaledTime;
-                    Show(Mode.Stamp);break;
+                    Show(Mode.Stamp);ui.Shout(Outcry(state.Position));break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
                     else if(FirstBrief&&state.Day>1&&focus==1)StartCoroutine(Travel(4));
@@ -243,9 +243,25 @@ namespace Veyr
             }
         }
 
+        // What the Ministry says out loud while the stamp is still coming down.
+        string Outcry(int n)
+        {
+            switch(n%6)
+            {
+                case 0:return T("flow.shout-no-refunds");
+                case 1:return T("flow.shout-so-ordered");
+                case 2:return T("flow.shout-worse-but-tidy");
+                case 3:return T("flow.shout-rules-are-rules");
+                case 4:return T("flow.shout-not-our-fault");
+                default:return T("flow.shout-tough-luck");
+            }
+        }
+
         void Draw()
         {
+            ui.still=prefs.calm||(testing&&!lively);
             ui.ResetPage();
+            ui.Enter((int)mode*1000003+(mode==Mode.Rush?rushPhase:0)*7919+state.Position*131+page*17+sheet);
             void Choices(float x,float y,float w,float h,params string[] labels)
             {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
             string header=T("flow.day-of-filed",state.Day,state.Clock,RankName(state.Grade).ToUpperInvariant(),state.Cases,state.Quota);
@@ -255,34 +271,43 @@ namespace Veyr
             switch(mode)
             {
                 case Mode.Title:
-                    ui.Box(-1100,-730,1597,2200,Base);ui.Box(494,-750,5,2200,Gold);
-                    ui.Logo(54,63,49);ui.Type("V E Y R      /      M C C      0 4",130,66,333,43,16,Gold,true);
-                    ui.Type(T("flow.department-of-order"),50,135,425,171,71,Cream,true);
-                    ui.Type(T("flow.make-the-city"),55,310,397,30,19,Gold,true);
-                    if(prefs.endings!=0||prefs.carbons!=0)ui.Type(T("flow.on-record-of",Bits(prefs.endings),Bits(prefs.carbons)),55,338,397,26,15,Teal,true);
+                    ui.Poly(Cream,-1200,-600,826,-600,298,1400,-1200,1400);
+                    ui.Poly(Red,-1200,-600,816,-600,288,1400,-1200,1400);
+                    ui.Poly(Base,-1200,-600,782,-600,254,1400,-1200,1400);
+                    ui.Dots(-170,-60,620,330,19,"c4291c66");
+                    ui.Logo(54,40,54,Red,Base);ui.Type("V E Y R      /      M C C      0 4",130,46,333,43,16,Cream,true);
+                    ui.Poly(Red,-1200,262,604,166,592,212,-1200,322);
+                    ui.Headline(T("flow.department-of-order"),50,116,516,176,74,Cream,1,false,3,Red);
+                    ui.Slab(40,304,452,32,Cream,6,2);
+                    ui.Type(T("flow.make-the-city"),58,304,420,32,19,Base,true);
+                    if(prefs.endings!=0||prefs.carbons!=0)ui.Type(T("flow.on-record-of",Bits(prefs.endings),Bits(prefs.carbons)),58,339,397,26,15,Teal,true);
                     Choices(54,368,385,46,T("flow.new-campaign")+seeds[seedChoice]+"  >",saved==null?T("flow.continue-no-file"):T("flow.continue-day")+saved.Day+"   "+saved.Clock,T("flow.settings"),T("flow.switch-ledger")+slot+T("flow.of-3"),T("flow.quit"));
                     ui.Type(T("flow.archive-quarter-v")+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
                     break;
                 case Mode.Walk:
-                    ui.Box(26,25,528,81,Base);ui.Box(26,25,5,81,Gold);
-                    ui.Type(header,48,33,488,26,15,Gold,true);
-                    ui.Type(Goal(),48,60,488,37,20,Cream,true);
-                    ui.Box(637,357,6,6,Cream);
+                    ui.Slip(30,40,532,60);
+                    ui.Slab(38,18,474,30,Red,6,1);
+                    ui.Type(header,54,18,448,30,15,Cream,true);
+                    ui.Type(Goal(),54,51,494,46,20,Cream,true);
+                    ui.Box(637,357,6,6,Cream).localRotation=Quaternion.Euler(0,0,45);
                     if(target)
                     {
-                        ui.Box(424,509,432,54,Base);
-                        ui.Type("[ "+UseKey+" ]    "+target.Prompt,428,509,424,54,21,Gold,true,true);
+                        ui.Slip(404,509,472,54);
+                        ui.Slab(396,502,62,60,Cream,7,2);
+                        ui.Headline(UseKey,402,514,50,36,30,Red,0,true);
+                        ui.Type(target.Prompt,476,509,388,54,21,Cream,true);
                     }
                     string guide=pad?T("flow.left-stick-walk"):
                         T("flow.walk-run-mouse",WalkKeys,KeyLabel(RunIndex),UseKey,KeyLabel(LogIndex),KeyLabel(HintsIndex));
-                    if(!prefs.hideHints){ui.Box(161,654,958,42,Base);ui.Type(guide,165,654,950,42,17,Cream,false,true);}
+                    if(!prefs.hideHints){ui.Slip(161,654,958,42);ui.Type(guide,165,654,950,42,17,Cream,false,true);}
                     break;
                 case Mode.Scene:DrawScene();break;
                 case Mode.Rush:DrawRush();break;
                 case Mode.Dossier:Dossier();break;
                 case Mode.Bindings:BindingPage();break;
                 case Mode.Options:
-                    ui.Box(227,17,826,686,Base);ui.Type(T("flow.preferences-left-right"),262,35,759,48,23,Gold,true);
+                    ui.Backdrop();ui.Slab(233,20,826,690,Red,14);ui.Slab(227,14,826,690,Base,14);
+                    ui.Headline(T("flow.preferences-left-right"),262,30,759,40,30,Cream,.6f);
                     string Yes(bool v)=>v?T("flow.on"):T("flow.off");
                     Choices(262,82,757,29,T("flow.graphics")+(prefs.low?T("flow.low"):T("flow.medium")),T("flow.field-of-view")+prefs.fov,
                         T("flow.sensitivity")+prefs.sense.ToString("0.00"),T("flow.text-size")+prefs.scale.ToString("P0"),
@@ -306,15 +331,16 @@ namespace Veyr
                     ui.Paper(offer?header:c.IsCase?T("flow.desk-04")+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133);
                     if(offer)
                     {
-                        ui.Box(186,282,905,40,Dim);
-                        ui.Box(186,282,6,40,Gold);
+                        ui.Slab(182,282,906,40,Base,6);
+                        ui.Slab(182,282,8,40,Gold,6);
                         ui.Type(T("flow.bid")+Today.offers[state.Bid],205,282,874,40,19,Gold,true);
                     }
-                    ui.Type(scores,187,327,740,32,18,Teal,true);
-                    ui.Type(Watch,939,326,153,34,16,Alarm?Error:Gold,true,true);
+                    ui.Slab(182,327,744,32,Base,5);
+                    ui.Type(scores,198,327,718,32,18,Cream,true);
+                    if(Watch!=""){ui.Slab(938,325,152,36,Alarm?Red:Gold,6,2);ui.Type(Watch,942,325,144,36,16,Cream,true,true);}
                     if(!c.IsCase||offer)
                     {
-                        ui.Box(849,61,244,42,offer?Red:Dim);
+                        ui.Slab(849,61,244,42,offer?Red:Base,8,2);
                         ui.Type(offer?T("flow.private-3-cr"):c.Report?T("flow.signature"):T("flow.direct-line"),849,61,244,42,17,Cream,true,true);
                     }
                     for(int i=0;i<c.options.Length;i++)
@@ -327,9 +353,9 @@ namespace Veyr
                     ui.Foot(offer?T("flow.net-effects-shown"):state.Day>1?PatronLine+T("flow.other-offices-lose"):controls+"       "+(pad?"Y":KeyLabel(LogIndex))+T("flow.journal")); break;
                 case Mode.Stamp:
                     var chosen=state.Decision(book,state.Position-1);
-                    ui.Paper(header,chosen.label,reply);
+                    ui.Paper(header,chosen.label,reply,143,true);
                     ui.Type(lastForecast,186,337,904,43,22,Teal,true);
-                    ui.Type(scores,186,390,903,36,18,Muted);
+                    ui.Slab(182,386,906,34,Base,5);ui.Type(scores,198,386,878,34,18,Cream,true);
                     if(!state.Signed&&state.OfferAt(Current))
                         ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,424,907,38,18,Gold,true);
                     else if(Alarm&&!state.Signed)ui.Type(Liability,186,424,907,38,18,Error,true);
@@ -376,16 +402,17 @@ namespace Veyr
             if(line!=null&&notice=="")
             {
                 // The side margin holds a picture of the caller at every supported aspect.
-                ui.Box(7,533,130,184,Gold);ui.Box(10,536,124,154,Base);
+                ui.Slab(4,529,138,190,Red,5,3);ui.Box(10,536,124,154,Base);
                 if(face)ui.Picture(booth.Tube,12,538,120,144);
-                else {ui.Logo(40,568,64);}
-                ui.Type(face?T("flow.line-open"):T("flow.tannoy"),10,690,124,26,14,Base,true,true);
-                ui.Box(141,666,998,51,Base);ui.Box(141,666,9,51,Gold);
-                ui.Type(line.speaker.ToUpperInvariant(),167,667,173,49,16,Gold,true);
-                ui.Type(line.text,345,667,668,49,19,Cream,true);
+                else ui.Logo(40,568,64,Red,Base);
+                ui.Type(face?T("flow.line-open"):T("flow.tannoy"),10,690,124,26,14,Cream,true,true);
+                ui.Slab(156,661,986,55,Cream,8);ui.Slab(152,664,986,51,Base,8);
+                ui.Slab(148,658,186,46,Red,8,2);
+                ui.Headline(line.speaker,164,664,156,34,20,Cream,0,true);
+                ui.Type(line.text,350,665,663,49,19,Cream,true);
                 if(!playing)ui.Type(pad?T("flow.x-skip"):KeyLabel(SkipIndex)+T("flow.skip"),1017,667,108,49,15,Muted,true,true);
             }
-            if(notice!=""){ui.Box(193,663,894,48,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
+            if(notice!=""){ui.Slip(193,663,894,48,Cream,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
         }
     }
 }
