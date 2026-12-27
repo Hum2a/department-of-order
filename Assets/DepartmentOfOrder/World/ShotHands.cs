@@ -31,6 +31,7 @@ namespace Veyr
             // Held in front of the sleeve, or the sleeve is all anybody reads.
             new Grasp(Bet, 3, "Sable", false, "Sable folded name strip", 15.9f, 17.2f, new Vector3(0, -.11f, -.15f)),
             new Grasp(Bet, 4, "Malk", true, "Warm badge", 22.3f, 25.6f, new Vector3(0, .03f, -.05f)),
+            new Grasp(Bet, 4, "NewClerk", false, "Warm badge", 25.5f, 27.2f, new Vector3(0, .03f, -.05f)),
             new Grasp(Bet, 4, "Malk", false, Cup, 22, 30, new Vector3(0, .02f, -.07f)),
             new Grasp(Bet, 5, "Malk", false, Cup, 30, 38, new Vector3(0, .02f, -.07f)),
             new Grasp(Bet, 5, "Malk", true, "Your warm badge", 37.1f, 38, new Vector3(0, .03f, -.05f)),
@@ -74,7 +75,7 @@ namespace Veyr
                         x = who.thing.x, y = 1.2f, z = who.thing.z - .3f, radius = .07f, w = .14f, h = .16f, d = .14f, text = "", rememberedKey = "", role = "" }, number);
                     s.props.Add(p);
                 }
-                p.holder = who.body; p.grasp = g;
+                p.held.Add((who.body, g));
                 // Nobody in the queue has a hand in the plan, so theirs goes to whatever they are taking.
                 if (!who.body.scored) who.reaches.Add(new Reach { hand = p.thing, left = g.left, opens = g.from - .5f, shuts = g.to + 1 });
             }
@@ -101,18 +102,23 @@ namespace Veyr
         {
             foreach (var p in s.props)
             {
-                if (p.holder == null || !p.root.gameObject.activeSelf || !p.holder.go.activeSelf) continue;
-                var g = p.grasp;
+            if (p.held.Count == 0) continue;
+            var planned = Where(p.thing, t);
+            var here = planned;
+            foreach (var (holder, g) in p.held) // in order: a thing handed over goes from one to the next
+            {
+                if (!p.root.gameObject.activeSelf || !holder.go.activeSelf) continue;
                 float hold = Mathf.Min(g.from <= s.plan.start + .01f ? 1 : Mathf.Clamp01((t - g.from) / .3f), g.to >= s.plan.end - .01f ? 1 : Mathf.Clamp01((g.to - t) / .2f));
                 if (hold <= 0) continue;
-                var planned = Where(p.thing, t);
                 Vector3 off = g.at ?? Vector3.zero;
                 if (g.at == null)
                     foreach (var part in s.parts)
-                        if (part.body == p.holder)
+                        if (part.body == holder)
                             foreach (var r in part.reaches) if (t >= r.opens && t <= r.shuts) off = planned - Where(r.hand, t);
-                var at = transform.InverseTransformPoint(Fingers(p.holder, g.left)) + off;
-                p.root.localPosition = Vector3.Lerp(planned, at, Shots.Smooth(hold));
+                var at = transform.InverseTransformPoint(Fingers(holder, g.left)) + off;
+                here = Vector3.Lerp(here, at, Shots.Smooth(hold));
+                p.root.localPosition = here;
+            }
             }
         }
     }

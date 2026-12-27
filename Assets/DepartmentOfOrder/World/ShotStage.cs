@@ -15,8 +15,7 @@ namespace Veyr
 
         sealed class Prop
         {
-            public Body holder;
-            public Grasp grasp;
+            public readonly List<(Body who, Grasp grasp)> held = new List<(Body, Grasp)>();
             public ShotThing thing;
             public Transform root, body, label;
             public Vector3 made;
@@ -306,7 +305,7 @@ namespace Veyr
         // ---- the company ----
         static readonly Dictionary<string, string> Players = new Dictionary<string, string>
         {
-            {"Sable","Sable"},{"Malk","Malk"},{"Vale","Vale"},{"Nima","Voss"},{"NewClerk","Reader"},{"WorkerL","Porter"},{"WorkerR","Conductor"},
+            {"Sable","Sable"},{"Malk","Malk"},{"Vale","Vale"},{"Nima","Voss"},{"NewClerk","NewClerk"},{"WorkerL","WorkerL"},{"WorkerR","WorkerR"},
             {"Passer","Quen"},{"Minister","Veil"},{"QueueA","Porter"},{"QueueB","Avra"},{"QueueC","Ilk"},{"QueueD","Quen"},{"QueueE","Conductor"}
         };
 
@@ -316,6 +315,8 @@ namespace Veyr
             if (!company.TryGetValue(key, out var body))
             {
                 string want = Players.TryGetValue(th.cast, out var named) ? named : th.cast;
+                // Only the two people at the front are close enough to be somebody in particular.
+                if (th.name == "Queue 1" || th.name == "Queue 2") want = th.cast;
                 GameObject prefab = null;
                 foreach (var g in prefabs) if (g && g.name == want) prefab = g;
                 if (!prefab) throw new InvalidOperationException("Nobody plays " + th.cast);
@@ -330,7 +331,7 @@ namespace Veyr
                 body.left = Measure(body.go.transform, c.armL, c.handL); body.right = Measure(body.go.transform, c.armR, c.handR);
                 body.scored = Enum.TryParse(th.cast, out body.role) && Enum.IsDefined(typeof(CastEndingPlan.Actor), body.role);
                 // The far end of a long queue only has to stand there.
-                body.still = th.z > 6.5f;
+                body.still = th.z > 6.5f && !th.cast.StartsWith("Worker", StringComparison.Ordinal);
                 if (body.still) c.enabled = false;
                 company.Add(key, body);
             }

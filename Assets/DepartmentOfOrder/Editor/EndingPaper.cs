@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEditor;
 using Veyr;
@@ -12,7 +13,13 @@ namespace DepartmentOfOrder.Editor
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new System.InvalidOperationException("Leave play mode first.");
             for(int style=12;style<=16;style++)MakeRestPerson(style);
             AssetDatabase.SaveAssets();
+            // The game only packs people it is told about.
+            var boot=UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Root+"Boot.unity",UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var session=Object.FindAnyObjectByType<Session>();
+            session.cast=session.cast.Take(12).Concat(EndingExtras()).ToArray();
+            EditorUtility.SetDirty(session);UnityEditor.SceneManagement.EditorSceneManager.SaveScene(boot);
         }
+        static GameObject[] EndingExtras()=>Enumerable.Range(12,5).Select(i=>AssetDatabase.LoadAssetAtPath<GameObject>(Root+CastDesign.Of(i).Name+".prefab")).Where(g=>g).ToArray();
         sealed partial class CutPaper
         {
             // D90: the new clerk earns the same cutting pattern and features as
