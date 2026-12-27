@@ -28,7 +28,8 @@ namespace Veyr
         void NextFile()
         {
             if(!RushDue){Show(Mode.Card);return;}
-            wire=null;
+            wire=null;grille=null;
+            if(state.AtWindow){OpenGrille();return;}
             if(state.OnAir){OpenAir();return;}
             rush=new Rush(tubes.days[state.Day-1],state.Variant(907+state.Day),prefs.tube==1);
             rushPhase=0;ordersSeen=0;praised=false;flights.Clear();flashAt=-9;
@@ -78,6 +79,7 @@ namespace Veyr
         void RushFrame(float dt)
         {
             if(wire!=null){AirFrame(dt);return;}
+            if(grille!=null){GrilleFrame(dt);return;}
             int before=rush.Queue.Count;
             bool jam=rush.Tick(dt);
             if(jam)
@@ -128,6 +130,7 @@ namespace Veyr
         void DrawRush()
         {
             if(wire!=null){DrawAir();return;}
+            if(grille!=null){DrawGrille();return;}
             if(rushPhase==0)
             {
                 ui.Paper(T("tube.pneumatic-post-day",state.Day,rush.Length<50?T("tube.standard"):T("tube.relaxed")),rush.Title,
@@ -232,6 +235,7 @@ namespace Veyr
         IEnumerator RushRun(bool careful)
         {
             if(wire!=null){yield return AirRun(careful);yield break;}
+            if(grille!=null){yield return GrilleRun(careful);yield break;}
             Require(rushPhase==0&&rush!=null,"Tube briefing");
             string own=$"{state.Day}-{(careful?"clean":"careless")}";
             bool first=filmed.Add("rush-"+(careful?"clean":"careless"));

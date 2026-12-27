@@ -34,6 +34,13 @@ namespace Veyr
             return air;
         }
 
+        public static GrievanceBook OpenGrievances(Book book)
+        {
+            var window=JsonUtility.FromJson<GrievanceBook>(Resources.Load<TextAsset>("Grievances").text);
+            window.Validate(book.DayCount);
+            return window;
+        }
+
         public static CarbonBook OpenCarbons(Book book)
         {
             var carbons=JsonUtility.FromJson<CarbonBook>(Resources.Load<TextAsset>("Carbons").text);

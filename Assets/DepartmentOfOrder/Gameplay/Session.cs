@@ -73,7 +73,7 @@ namespace Veyr
             earlier=new[]{Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);carbons=Records.OpenCarbons(book);
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
@@ -305,6 +305,16 @@ namespace Veyr
                 {
                     // One job, one button. Any of them will do.
                     if(ok||left||dn||right||(mouse!=null&&mouse.leftButton.wasPressedThisFrame))AirCut();
+                    return;
+                }
+                if(grille!=null)
+                {
+                    // Every separate press counts, so leaning on the desk spoils the paper.
+                    if(left)GrilleStamp(0);
+                    if(dn)GrilleStamp(1);
+                    if(right)GrilleStamp(2);
+                    if(mouse!=null&&mouse.leftButton.wasPressedThisFrame)
+                    {int lane=ui.Hit(mouse.position.ReadValue());if(lane>=0)GrilleStamp(lane);}
                     return;
                 }
                 if(left)RushSort(0);else if(dn)RushSort(1);else if(right)RushSort(2);

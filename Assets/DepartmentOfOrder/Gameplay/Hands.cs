@@ -176,6 +176,21 @@ namespace Veyr
         // Later screens that a first day never shows, at the same large size.
         IEnumerator LargeType()
         {
+            var desk=state;
+            for(int d=1;d<=book.DayCount;d++)
+                for(int turn=0;turn<Grievance.Count;turn++)
+                {
+                    wire=null;grille=new Grievance(complaints.For(d),391);focus=0;mode=Mode.Rush;
+                    if(turn==0)
+                    {
+                        rushPhase=0;Draw();yield return null;string over=ui.Clipped(out float tiny);smallest=Mathf.Min(smallest,tiny);Require(over==null,"Clipped window brief "+over);
+                        rushPhase=2;Draw();yield return null;over=ui.Clipped(out tiny);smallest=Mathf.Min(smallest,tiny);Require(over==null,"Clipped window return "+over);
+                    }
+                    rushPhase=1;grille.Tick(turn*grille.TurnLength+2);Draw();
+                    if(d==1&&turn==0)yield return Shot("31-window");
+                    else {yield return null;string over=ui.Clipped(out float tiny);smallest=Mathf.Min(smallest,tiny);Require(over==null,"Clipped complaint "+over);}
+                }
+            grille=null;state=desk;
             foreach(var speech in speeches.speeches)
                 foreach(int phase in new[]{0,1,2})
                 {

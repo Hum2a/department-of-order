@@ -164,7 +164,9 @@ namespace Veyr
         internal Shift Keep(int found){var s=(Shift)MemberwiseClone();s.Found=found;return s;}
         // Mid-shift duties take turns. The seed decides which kind falls on day three.
         public bool AirOn(int day)=>day==2||(day>2&&(((Variant(613)>>7)+day)&1)==0);
-        public bool OnAir=>AirOn(Day);
+        // The complaints window opens every third day and takes that day's turn.
+        public bool AtWindow=>Day%3==0;
+        public bool OnAir=>AirOn(Day)&&!AtWindow;
         int Cited(int day)=>day<=Commend.Length?Commend[day-1]-'0':0;
         internal Shift Cite(string record){var s=(Shift)MemberwiseClone();s.Commend=record;return s;}
         public int Position => Tape.Length;

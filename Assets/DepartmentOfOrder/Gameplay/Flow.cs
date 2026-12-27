@@ -299,7 +299,7 @@ namespace Veyr
                     Choices(186,369,902,60,T("flow.keep-current-ledger"),T("flow.replace-and-start"));break;
                 case Mode.Pause:
                     ui.Paper(header,T("flow.on-recess"),Goal());
-                    Choices(186,298,902,51,T("flow.resume"),T("flow.settings"),pauseFrom==Mode.Rush&&rushPhase==1?T("flow.return-to-walking")+(wire!=null?T("flow.the-broadcast"):T("flow.the-delivery"))+T("flow.starts-again"):T("flow.return-to-walking-2"),T("flow.title-screen"),T("flow.quit-to-desktop"));ui.Foot(controls);break;
+                    Choices(186,298,902,51,T("flow.resume"),T("flow.settings"),pauseFrom==Mode.Rush&&rushPhase==1?T("flow.return-to-walking")+(wire!=null?T("flow.the-broadcast"):grille!=null?T("flow.the-window"):T("flow.the-delivery"))+T("flow.starts-again"):T("flow.return-to-walking-2"),T("flow.title-screen"),T("flow.quit-to-desktop"));ui.Foot(controls);break;
                 case Mode.Card:
                     var c=Current;
                     bool offer=state.OfferAt(c);

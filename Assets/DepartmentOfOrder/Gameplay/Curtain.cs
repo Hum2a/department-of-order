@@ -42,6 +42,7 @@ namespace Veyr
             for(int i=1;i<=4;i++)yield return "scene.intro."+i;
             for(int d=2;d<=10;d++){yield return "scene.day."+d;yield return "scene.decree."+d;}
             foreach(var note in new[]{"start","jam","streak","0","1","2"}){yield return "rush."+note;yield return "air."+note;}
+            foreach(var note in new[]{"start","0","1","2"})yield return "window."+note;
             for(int i=1;i<=3;i++)yield return "scene.carbons."+i;
             foreach(var street in new[]{District.Blackout,District.Jubilee,District.NightLine})yield return "scene.dusk."+street;
             yield return "scene.dusk.Borrowed";
