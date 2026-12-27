@@ -166,3 +166,16 @@ Perfect play: old 1.5/1.9 **9,000 rounds, 0 failures**; new 3.3/3.3 **9,000 roun
 - The lead-in/gap search is on a 0.1 s grid with lead-in ≤ gap; the shortest qualifying pair on that grid is 3.3/3.3 s. Shorter fractional values or lead-in > gap were not tested; lead-in > gap would show the next rule while the previous part is still being spoken.
 - The refined model changes the D47 before numbers slightly from the earlier report (e.g. day-10 Average grade ≥1 rises because the one-letter-word artefact is removed). Both columns in this report use the same refined model.
 - No Unity editor/build/player was run; no `Speeches.json` or pacing document was edited. The `D47-PACING.md` estimates should be refreshed for +2.8 s standard / +4.2 s relaxed per broadcast.
+
+## Windows check
+
+Full check on commit 128eda6, Unity 6000.7.1f1, 27 December 2026. Everything passed: EditMode 65, PlayMode 19, Build, Hands, Review and Soak at 720 and 1080, Package and the extracted review.
+
+| Run | 720 | 1080 |
+|---|---|---|
+| Hands, slowest frame | 11.4 ms | 9.9 ms |
+| Soak, slowest frame | 14.1 ms | 16.3 ms |
+| Soak, frames over 16.7 ms | 0 of 20,963 | 0 of 20,994 |
+| Review peak memory, working set / private | 378 / 707 MiB | 589 / 1,041 MiB |
+
+Package executable SHA-256: 01575A907FE777A17AB07BB4403CD90720405B7CB839AD0B1FBD5854E83D88B5. These are automatic runs. No person has judged the new timing yet.
