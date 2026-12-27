@@ -5,6 +5,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Veyr;
 
 namespace DepartmentOfOrder.Editor
 {
@@ -23,15 +25,13 @@ namespace DepartmentOfOrder.Editor
             public string subjectName;
         }
 
-        // Exact sloped safe-area bounds matching Curtain.DrawScene()'s red/black bars
-        // (reference 1280x720: top bar y=13..113, bottom bar y=606..686).
-        static bool InSafeArea(Vector2 vp, bool hasBottomSubtitle)
+        // The slashed bars from Curtain.DrawScene, on the 1280 x 720 page the interface keeps centred.
+        static bool Clear(Vector3 seen,float aspect)
         {
-            float topBar = Mathf.Lerp(13f / 720f, 113f / 720f, vp.x) + 0.015f;
-            float botBar = Mathf.Lerp(686f / 720f, 606f / 720f, vp.x) - (hasBottomSubtitle ? 0.08f : 0.015f);
-            float minY = 1f - botBar;
-            float maxY = 1f - topBar;
-            return vp.x >= 0.02f && vp.x <= 0.98f && vp.y >= minY && vp.y <= maxY;
+            float wide=Mathf.Max(1280,720*aspect),tall=wide/aspect;
+            float x=(seen.x-.5f)*wide+640,y=(.5f-seen.y)*tall+360,along=(x+1200)/3680;
+            // The subtitle takes the 58 units above the lower bar.
+            return seen.z>0&&seen.x>.02f&&seen.x<.98f&&y>13+100*along+8&&y<686-80*along-58;
         }
 
         public static readonly (string name, float aspect)[] Aspects = {
@@ -43,99 +43,99 @@ namespace DepartmentOfOrder.Editor
         // Mirrors Curtain.cs beats for automated checking before and after reframing.
         public static List<ShotSpec> Shots() => new List<ShotSpec>
         {
-            new ShotSpec { id="intro-1", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="intro-1", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(-3.4f,17,-15.5f), to=new Vector3(-1.2f,8.5f,-14.5f), aim=new Vector3(0,21,12), until=new Vector3(0,12,10), lens=58 },
-            new ShotSpec { id="intro-2", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="intro-2", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(-1.25f,1.72f,-6.95f), to=new Vector3(-2.05f,1.65f,-6.05f), aim=new Vector3(-3.54f,1.56f,-4.68f), until=new Vector3(-3.54f,1.56f,-4.68f), lens=46 },
-            new ShotSpec { id="intro-3", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="intro-3", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(2.4f,1.4f,-9.4f), to=new Vector3(0.4f,2.3f,-7.2f), aim=new Vector3(0,8.2f,9), until=new Vector3(0,6.2f,8), lens=62 },
-            new ShotSpec { id="intro-4", scenePath="Assets/DepartmentOfOrder/Scenes/MinistryLobby.unity",
+            new ShotSpec { id="intro-4", scenePath="Assets/DepartmentOfOrder/Generated/Ministry_Lobby.unity",
                 from=new Vector3(0,1.75f,-0.8f), to=new Vector3(0,1.72f,2.2f), aim=new Vector3(0,2.5f,8.4f), until=new Vector3(0,2.15f,8.4f), lens=56 },
-            new ShotSpec { id="morning-0", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="morning-0", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(-2.6f,1.25f,-14.8f), to=new Vector3(-0.5f,2.6f,-13.1f), aim=new Vector3(0.6f,6.4f,9), until=new Vector3(0,4.6f,9), lens=62 },
-            new ShotSpec { id="morning-1", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="morning-1", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(2.2f,2.1f,-15.2f), to=new Vector3(0.4f,2.4f,-12.8f), aim=new Vector3(-0.5f,5.6f,9), until=new Vector3(0,4.6f,9), lens=62 },
-            new ShotSpec { id="morning-2", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="morning-2", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(-0.8f,3.1f,-15.6f), to=new Vector3(0.3f,2,-12.5f), aim=new Vector3(0,5.2f,9), until=new Vector3(0,4.6f,9), lens=62 },
-            new ShotSpec { id="morning-decree", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="morning-decree", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(1.9f,1.52f,-12.6f), to=new Vector3(2.75f,1.48f,-11.35f), aim=new Vector3(3.35f,1.42f,-8.6f), until=new Vector3(3.35f,1.4f,-8.6f), lens=50, subjectName="PUBLIC IMPROVEMENT" },
-            new ShotSpec { id="dusk-1", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="dusk-1", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(1.6f,3.6f,3.1f), to=new Vector3(0.8f,2.2f,0.6f), aim=new Vector3(0,2.8f,-12), until=new Vector3(0,2.3f,-12), lens=62 },
-            new ShotSpec { id="dusk-2", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="dusk-2", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(2.15f,1.82f,3.05f), to=new Vector3(2.75f,1.62f,1.65f), aim=new Vector3(3.41f,1.46f,-1.22f), until=new Vector3(3.41f,1.46f,-1.22f), lens=54, subjectName="BULLETIN" },
             // Out of scope (restaged in D57): check and report only.
-            new ShotSpec { id="final-Betrayal-2", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="final-Betrayal-2", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(0.3f,1.35f,1.8f), to=new Vector3(0,1.5f,0.5f), aim=new Vector3(0,1.7f,-3.6f), until=new Vector3(0,1.6f,-3.6f), lens=52, outOfScopeD57=true, subjectName="POSITION VACANT" },
-            new ShotSpec { id="carbons-1", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+            new ShotSpec { id="carbons-1", scenePath="Assets/DepartmentOfOrder/Generated/District_Archive.unity",
                 from=new Vector3(3.4f,1.5f,-12.6f), to=new Vector3(2.2f,1.45f,-11.4f), aim=new Vector3(-1,1.3f,-5), until=new Vector3(-0.4f,1.5f,-5), lens=50, outOfScopeD57=true }
         };
 
+        // A named subject has to be whole and in plain view. Other signs count once they are big enough to read.
         [MenuItem("Veyr/Framing check")]
         public static void Run()
         {
-            var sb = new StringBuilder();
-            int fails = 0, d57 = 0;
-            var prev = SceneManager.GetActiveScene().path;
+            var report=new StringBuilder();
+            int faults=0,later=0,measured=0;
+            string before=SceneManager.GetActiveScene().path,loaded="";
             // Kept out of the scene, or opening the first one would delete it.
-            var go = new GameObject("FramingCheckCam") { hideFlags = HideFlags.HideAndDontSave };
-            var cam = go.AddComponent<Camera>();
+            var cam=new GameObject("Framing check"){hideFlags=HideFlags.HideAndDontSave}.AddComponent<Camera>();
+            var words=Records.OpenPhrases();
             try
             {
-                string loaded = "";
-                foreach (var s in Shots())
+                Placard[] signs=null;
+                foreach(var s in Shots())
                 {
-                    if (loaded != s.scenePath)
+                    if(loaded!=s.scenePath)
                     {
-                        EditorSceneManager.OpenScene(s.scenePath, OpenSceneMode.Single);
-                        loaded = s.scenePath;
+                        EditorSceneManager.OpenScene(s.scenePath,OpenSceneMode.Single);loaded=s.scenePath;
+                        signs=UnityEngine.Object.FindObjectsByType<Placard>();
+                        Physics.SyncTransforms();
+                        if(signs.Length==0)throw new Exception("No signs in "+s.scenePath);
                     }
-                    var meshes = UnityEngine.Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None);
-                    foreach (var (name, aspect) in Aspects)
-                    {
-                        cam.aspect = aspect;
-                        cam.fieldOfView = s.lens;
-                        foreach (float u in new[] { 0f, 0.5f, 1f })
+                    bool found=false;
+                    foreach(var (name,aspect) in Aspects)
+                        foreach(float u in new[]{0f,.5f,1f})
                         {
-                            var at = Vector3.Lerp(s.from, s.to, u);
-                            var target = Vector3.Lerp(s.aim, s.until, u);
-                            cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(target - at));
-                            foreach (var tm in meshes)
+                            cam.aspect=aspect;cam.fieldOfView=s.lens;
+                            var at=Vector3.Lerp(s.from,s.to,u);
+                            cam.transform.SetPositionAndRotation(at,Quaternion.LookRotation(Vector3.Lerp(s.aim,s.until,u)-at));
+                            foreach(var sign in signs)
                             {
-                                if (string.IsNullOrWhiteSpace(tm.text)) continue;
-                                if (!string.IsNullOrEmpty(s.subjectName) && !tm.text.ToUpperInvariant().Contains(s.subjectName)) continue;
-                                var r = tm.GetComponent<Renderer>();
-                                if (!r || !r.enabled) continue;
-                                var b = r.bounds;
-                                int inside = 0;
-                                for (int c = 0; c < 8; c++)
+                                string text=words.Get(sign.id).Replace('\n',' ');
+                                bool subject=!string.IsNullOrEmpty(s.subjectName)&&Placard.Close(text).ToUpperInvariant().Contains(s.subjectName);
+                                var type=sign.GetComponent<Text>();var box=type.rectTransform;
+                                var centre=box.TransformPoint(box.rect.center);
+                                if(Vector3.Dot(box.forward,centre-at)<=0)continue;
+                                var corners=new Vector3[4];
+                                var half=new Vector2(Mathf.Min(box.rect.width,type.preferredWidth),Mathf.Min(box.rect.height,type.preferredHeight))/2;
+                                float low=9,high=-9;int clear=0;
+                                for(int c=0;c<4;c++)
                                 {
-                                    var corner = new Vector3((c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y, (c & 4) == 0 ? b.min.z : b.max.z);
-                                    var vp = cam.WorldToViewportPoint(corner);
-                                    if (vp.z > 0 && InSafeArea(new Vector2(vp.x, vp.y), true)) inside++;
+                                    corners[c]=cam.WorldToViewportPoint(box.TransformPoint((Vector3)box.rect.center+new Vector3(c%2==0?-half.x:half.x,c<2?-half.y:half.y)));
+                                    low=Mathf.Min(low,corners[c].y);high=Mathf.Max(high,corners[c].y);
+                                    if(Clear(corners[c],aspect))clear++;
                                 }
-                                if (inside < 8 && (inside > 0 || !string.IsNullOrEmpty(s.subjectName)))
-                                {
-                                    string tag = s.outOfScopeD57 ? "D57-REPORT" : "FAIL";
-                                    sb.AppendLine($"[{tag}] {s.id} ({name}, t={u:0.0}): '{tm.text.Replace('\n', ' ')}' partially clipped ({inside}/8 corners in safe area)");
-                                    if (s.outOfScopeD57) d57++; else fails++;
-                                }
-                                else if (inside == 8 && Physics.Linecast(at, b.center, out var hit) && hit.transform != tm.transform && !hit.transform.IsChildOf(tm.transform))
-                                {
-                                    string tag = s.outOfScopeD57 ? "D57-REPORT" : "BLOCKED";
-                                    sb.AppendLine($"[{tag}] {s.id} ({name}, t={u:0.0}): '{tm.text.Replace('\n', ' ')}' blocked by '{hit.transform.name}'");
-                                    if (s.outOfScopeD57) d57++; else fails++;
-                                }
+                                var middle=cam.WorldToViewportPoint(centre);
+                                bool seen=middle.z>0&&middle.x>0&&middle.x<1&&middle.y>0&&middle.y<1;
+                                if(!subject&&(!seen||high-low<.05f))continue;
+                                found|=subject;measured++;
+                                string fault=clear<4?"cut off, "+clear+" of 4 corners clear":"";
+                                if(fault==""&&Physics.Linecast(at,Vector3.MoveTowards(centre,at,.12f),out var hit))fault="hidden behind "+hit.transform.name;
+                                if(fault=="")continue;
+                                report.AppendLine($"[{(s.outOfScopeD57?"D57-REPORT":"FAIL")}] {s.id} ({name}, t={u:0.0}): '{text}' {(subject?"SUBJECT ":"")}{fault}");
+                                if(s.outOfScopeD57)later++;else faults++;
                             }
                         }
-                    }
+                    if(!string.IsNullOrEmpty(s.subjectName)&&!found){report.AppendLine($"[FAIL] {s.id}: no sign says {s.subjectName}");faults++;}
                 }
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(go);
-                if (!string.IsNullOrEmpty(prev)) EditorSceneManager.OpenScene(prev, OpenSceneMode.Single);
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+                if(!string.IsNullOrEmpty(before))EditorSceneManager.OpenScene(before,OpenSceneMode.Single);
             }
-            Debug.Log($"DOO FRAMING CHECK: {fails} in-scope fault(s), {d57} D57 report item(s).\n{sb}");
+            if(measured==0)throw new Exception("The framing check measured nothing");
+            Debug.Log($"DOO FRAMING {measured} sign views, {faults} faults, {later} for the endings\n{report}");
         }
     }
 }
