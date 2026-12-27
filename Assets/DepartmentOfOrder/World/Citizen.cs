@@ -39,7 +39,7 @@ namespace Veyr
 
         // During stance each ankle moves back by exactly the distance travelled.
         // For the return stroke use a low arc and solve the two equal bones in the sagittal plane.
-        static void Plant(Transform thigh,Transform knee,Transform boot,float cycle,float stride,float weight)
+        static void Plant(Transform thigh,Transform knee,Transform boot,float cycle,float stride,float weight,bool tailored)
         {
             float u=Mathf.Repeat(cycle,1f);
             bool swing=u>=.5f;
@@ -47,7 +47,10 @@ namespace Veyr
             float arc=swing?Mathf.Sin(t*Mathf.PI)*weight:0;
             float z=(swing?Mathf.SmoothStep(-.5f,.5f,t):.5f-t)*stride*weight;
             const float bone=.413f;
-            float drop=.762f-.128f*arc;
+            // Malk's hips sit low and back. Solve to exactly the same pavement
+            // targets as the upright gait, even at a sudden stop.
+            if(tailored)z-=thigh.localPosition.z;
+            float drop=(tailored?thigh.localPosition.y-.079f:.762f)-.128f*arc;
             float tilt=-Mathf.Atan2(z,drop)*Mathf.Rad2Deg;
             float bend=Mathf.Acos(Mathf.Clamp01(Mathf.Sqrt(z*z+drop*drop)/(2*bone)))*Mathf.Rad2Deg;
             thigh.localRotation=Quaternion.Euler(tilt-bend,0,0);
@@ -127,8 +130,15 @@ namespace Veyr
                 weight*=1-hold;
                 Stance=Mathf.Repeat(cycle,1)<.5f?0:1;
             }
-            Plant(left,shinL,footL,cycle,stride,weight);
-            Plant(right,shinR,footR,cycle+.5f,stride,weight);
+            // Vale stands to attention. Ease back into the standard stride height
+            // when walking so the solver always has room to reach the planted foot.
+            if(performer&&performer.supervisor){
+                float height=Mathf.Lerp(.897f,.841f,weight);
+                left.localPosition=new Vector3(left.localPosition.x,height,0);
+                right.localPosition=new Vector3(right.localPosition.x,height,0);
+            }
+            Plant(left,shinL,footL,cycle,stride,weight,performer);
+            Plant(right,shinR,footR,cycle+.5f,stride,weight,performer);
             float swing=Mathf.Cos(cycle*2*Mathf.PI)*weight;
             Vector3 local=visitor?transform.InverseTransformPoint(visitor.position):Vector3.back;
             bool near=onAir||local.z>.1f && local.sqrMagnitude<25 && Mathf.Abs(local.x)<local.z*1.8f;

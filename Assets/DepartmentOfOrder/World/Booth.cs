@@ -10,6 +10,7 @@ namespace Veyr
         public const int Layer=31;
         const float Interval=1f/18;
         Camera lens;
+        Light key,rim;
         GameObject[] sitters;
         Citizen current;
         float due;
@@ -39,14 +40,18 @@ namespace Veyr
             }
             Slab(new Vector3(0,1.6f,-.75f),new Vector3(2.4f,1.8f,.1f),wall);
             for(int i=-2;i<=2;i++)Slab(new Vector3(i*.3f,1.6f,-.68f),new Vector3(.03f,1.8f,.05f),trim);
-            void Lamp(string job,Vector3 at,Color tint,float power)
+            Light Lamp(string job,Vector3 at,Color tint,float power)
             {
                 var l=new GameObject(job).AddComponent<Light>();l.transform.SetParent(transform,false);
-                l.transform.localPosition=at;l.type=LightType.Point;l.range=3;l.intensity=power;l.color=tint;
+                l.transform.localPosition=at;l.type=LightType.Point;l.range=3;l.intensity=power;l.color=tint;return l;
             }
-            Lamp("Key",new Vector3(-.68f,2.14f,1.05f),new Color(1,.86f,.7f),1.86f);
+            key=Lamp("Key",new Vector3(-.68f,2.14f,1.05f),new Color(1,.86f,.7f),1.86f);
             Lamp("Bounce",new Vector3(.9f,1.5f,.5f),new Color(.45f,.8f,.84f),1.1f);
-            Lamp("Rim",new Vector3(-.44f,2.07f,-.48f),new Color(.56f,.82f,1),2.2f);
+            rim=Lamp("Rim",new Vector3(-.44f,2.07f,-.48f),new Color(.56f,.82f,1),2.2f);
+            // A barn door keeps the rim off the wall behind the pen.
+            rim.type=LightType.Spot;rim.spotAngle=83;rim.innerSpotAngle=54;
+            rim.transform.localRotation=Quaternion.LookRotation(new Vector3(.44f,-.45f,.56f));
+            rim.enabled=false;
             sitters=people;
             Tag(transform);
         }
@@ -67,10 +72,15 @@ namespace Veyr
                 Tag(g.transform);
                 current=g.GetComponent<Citizen>();current.Sit(lens.transform);
                 var act=g.GetComponent<CounterAct>();
-                float y=act?(act.supervisor?1.706f:1.50f):1.63f;
-                lens.transform.localPosition=act?new Vector3(.095f,y+.046f,1.37f):new Vector3(.1f,1.69f,1.27f);
-                lens.transform.LookAt(transform.position+Vector3.up*y);
-                lens.fieldOfView=act?(act.supervisor?27:26):29;
+                rim.enabled=act;
+                key.transform.localPosition=act?new Vector3(-.68f,2.14f,1.05f):new Vector3(-.7f,2.1f,1);
+                key.color=act?new Color(1,.86f,.7f):new Color(1,.82f,.62f);
+                key.intensity=act?1.72f:2.1f;
+                float y=act?(act.supervisor?1.735f:1.49f):1.63f;
+                lens.transform.localPosition=act?new Vector3(.055f,y+.046f,act.supervisor?1.37f:1.54f):new Vector3(.1f,1.69f,1.27f);
+                // Give the pen its own space on the right of the tube.
+                lens.transform.LookAt(transform.position+new Vector3(act&&act.supervisor?-.033f:0,y,0));
+                lens.fieldOfView=act?(act.supervisor?31:27):29;
                 // Drawn at once, or the last caller's face answers for this one.
                 lens.Render();due=Time.unscaledTime+Interval;return true;
             }

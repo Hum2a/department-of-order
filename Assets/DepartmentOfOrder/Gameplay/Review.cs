@@ -271,6 +271,26 @@ namespace Veyr
                 Require(area==Today.area&&quarter.look==state.Street,"Return to street");
                 Require(quarter.headline.text==book.Headline(state,state.Day),"Street headline");
                 if(day==10)yield return Shot("14-square-"+outcome);
+                if(day==10&&outcome==Ending.Ascension)
+                {
+                    // The existing proclamation brings both signatories onto the square.
+                    // Only the review camera moves. Keep their actual poses and lighting.
+                    var here=walker.transform.position;
+                    float oldYaw=yaw,oldPitch=pitch,fov=eye.fieldOfView;
+                    foreach(var person in quarter.finals[(int)outcome].GetComponentsInChildren<Citizen>()){
+                        var actor=person.GetComponent<CounterAct>();
+                        if(!actor)continue;
+                        var focusPoint=person.transform.position+Vector3.up*(actor.supervisor?1f:.88f);
+                        var offset=actor.supervisor?new Vector3(.50f,.07f,2.55f):new Vector3(-1.72f,.07f,1.79f);
+                        var spot=person.transform.position+offset;
+                        var look=Quaternion.LookRotation(focusPoint-(spot+Vector3.up*1.63f)).eulerAngles;
+                        Position(spot,look.y,look.x);FindTarget();
+                        eye.fieldOfView=actor.supervisor?47:44;
+                        yield return Shot("14-standing-"+person.name);
+                    }
+                    eye.fieldOfView=fov;
+                    Position(here,oldYaw,oldPitch);FindTarget();
+                }
                 if(complete)
                 {
                     var origin=walker.transform.position;

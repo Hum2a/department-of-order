@@ -60,6 +60,15 @@ namespace Veyr.Tests
                     most=Mathf.Max(most,count);
                     lens.Render();lens.Render();
                     Save(booth.Tube,name+"-"+mood);
+                    if(actor.supervisor){
+                        float edge=1;
+                        foreach(var vertex in c.head.GetComponent<MeshFilter>().sharedMesh.vertices){
+                            var p=lens.WorldToViewportPoint(c.head.TransformPoint(vertex));
+                            edge=Mathf.Min(edge,Mathf.Min(p.x,1-p.x),Mathf.Min(p.y,1-p.y));
+                        }
+                        Debug.Log($"DOO PEN {mood} nearest head edge {edge:P1}");
+                        Assert.Greater(edge,.015f,"Hair or pen clipped in "+mood);
+                    }
                 }
                 Assert.GreaterOrEqual(states.Count,6,"Mouth corners must travel.");
                 Debug.Log($"DOO CAST {name} {most} max triangles, seven expressions at {booth.Tube.width} x {booth.Tube.height}");
@@ -72,7 +81,7 @@ namespace Veyr.Tests
                 var full=new RenderTexture(432,864,24,RenderTextureFormat.ARGB32);
                 try{
                     lens.targetTexture=full;
-                    lens.transform.localPosition=new Vector3(0,1,3.25f);
+                    lens.transform.localPosition=new Vector3(0,actor.supervisor?1:.88f,actor.supervisor?3.25f:3f);
                     lens.farClipPlane=6;
                     lens.transform.localRotation=Quaternion.Euler(0,180,0);
                     lens.fieldOfView=38;

@@ -16,7 +16,6 @@ namespace DepartmentOfOrder.Editor
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Leave play mode first.");
             Debug.Log("DOO active pipeline "+UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline);
             CutPair();
-            AssetDatabase.SaveAssets();
         }
 
         // An indexed strip of enamel chips. One shared Lit material, no skin instances.
@@ -34,13 +33,20 @@ namespace DepartmentOfOrder.Editor
             }
             atlas.Apply();
             atlas=Keep(atlas,"CounterInk.asset");
+            AssetDatabase.SaveAssetIfDirty(atlas);
             var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
             mat.SetTexture("_BaseMap",atlas);mat.SetFloat("_Smoothness",.15f);
             mat.SetFloat("_SpecularHighlights",0);mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
             mat.SetTexture("_EmissionMap",atlas);mat.EnableKeyword("_EMISSION");
-            mat.SetColor("_EmissionColor",new Color(.46f,.44f,.47f));
-            mat.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;
+            mat.SetColor("_EmissionColor",new Color(.31f,.29f,.34f));
+            // Unity 6.7 revalidates Lit materials on entering PlayMode. Keep the
+            // direct ink light, including after the editor saves a second time.
+            mat.globalIlluminationFlags=MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
+            mat.SetTexture("_MainTex",atlas);
+            mat.SetOverrideTag("RenderType","Opaque");
+            mat.SetShaderPassEnabled("MotionVectors",false);
             mat=Keep(mat,"CounterInk.mat");
+            AssetDatabase.SaveAssetIfDirty(mat);
             return new[]{new CutPaper(false,mat).Save(),new CutPaper(true,mat).Save()};
         }
 
@@ -87,6 +93,14 @@ namespace DepartmentOfOrder.Editor
                     T(a,b,b+n);T(a,b+n,a+n);
                 }
                 int last=v.Count-n;
+                // A wide cut across the coat gets a hard edge. Otherwise its cap fan
+                // pulls the front normal down and paints a dark wedge below the belt.
+                if(rings[0].w>100 || rings[rings.Length-1].w>100){
+                    int bottom=v.Count;
+                    for(int j=0;j<n;j++){v.Add(v[start+j]);uv.Add(uv[start+j]);}
+                    for(int j=0;j<n;j++){v.Add(v[last+j]);uv.Add(uv[last+j]);}
+                    start=bottom;last=bottom+n;
+                }
                 for(int j=1;j<n-1;j++){T(start,start+j+1,start+j);T(last,last+j,last+j+1);}
             }
             void Oval(int color,float x,float y,float z,float w,float h,float d,float tilt=0,int segments=10)
@@ -122,6 +136,7 @@ namespace DepartmentOfOrder.Editor
             MeshFilter Fit(Transform t,Mesh mesh)
             {
                 mesh=Keep(mesh,name+t.name+".asset");
+                AssetDatabase.SaveAssetIfDirty(mesh);
                 total+=mesh.triangles.Length/3;
                 var filter=t.gameObject.AddComponent<MeshFilter>();
                 filter.sharedMesh=mesh;
@@ -139,7 +154,7 @@ namespace DepartmentOfOrder.Editor
             {
                 try {
                     c.coat=Joint(c.transform,"Breath");
-                    c.head=Joint(c.coat,"Gaze",0,vale?1710:1530,vale?12:123);
+                    c.head=Joint(c.coat,"Gaze",0,vale?1710:1513,vale?12:267);
                     c.maw=Joint(c.head,"Opening");
                     var player=c.gameObject.AddComponent<CounterAct>();
                     player.supervisor=vale;

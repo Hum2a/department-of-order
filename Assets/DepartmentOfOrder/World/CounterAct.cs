@@ -33,7 +33,7 @@ namespace Veyr
             fill.transform.SetParent(transform,false);
             fill.transform.localPosition=new Vector3(.36f,supervisor?1.77f:1.59f,.81f);
             fill.type=LightType.Point;fill.range=1.34f;
-            fill.color=new Color(.65f,.86f,1f);fill.intensity=.64f;
+            fill.color=new Color(.65f,.86f,1f);fill.intensity=supervisor?.64f:.41f;
         }
         void OnDestroy(){if(liveMesh)Destroy(liveMesh);}
 
@@ -142,13 +142,13 @@ namespace Veyr
                 float flinch=Max(shock?1:0,recoil);
                 pitch=3*weight+idle*4+second*3-flinch*6;
                 roll=bank*4+swing*3-3;
-                c.head.localRotation=Quaternion.Euler(tip+2+idle*7-flinch*6+first*4+breath-bounce*13,
+                c.head.localRotation=Quaternion.Euler(tip+5+idle*7-flinch*6+first*4+breath-bounce*13,
                     focus-bodyYaw+idle*10,lean+6+flinch*6-second*8);
                 if(desk){
-                    c.armL.localRotation=Quaternion.Euler(-6-27*second,8,-20-flinch*12);
-                    c.armR.localRotation=Quaternion.Euler(-8-22*first,-5,21+flinch*15);
-                    c.handL.localRotation=Quaternion.Euler(-129+12*second-4*salute,10,10);
-                    c.handR.localRotation=Quaternion.Euler(-128+14*first-idle*3,-6,-10);
+                    c.armL.localRotation=Quaternion.Euler(-1-27*second,8,-20-flinch*12);
+                    c.armR.localRotation=Quaternion.Euler(-3-22*first,-5,21+flinch*15);
+                    c.handL.localRotation=Quaternion.Euler(-134+12*second-4*salute,10,10);
+                    c.handR.localRotation=Quaternion.Euler(-133+14*first-idle*3,-6,-10);
                 }else{
                     c.armL.localRotation=Quaternion.Euler(stride-5-23*second,14,-15-flinch*15);
                     c.armR.localRotation=Quaternion.Euler(-stride-8-first*32,-9,18+flinch*17);
