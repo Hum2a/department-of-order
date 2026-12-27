@@ -9,6 +9,13 @@ namespace Veyr
         // Two inks and one paper. Ochre and green are only used where red already means something else.
         public const string Base="0d0f12", Dim="24282d", Gold="e8ac57", Cream="f6ecd4",
             Teal="8fd7c4", Error="ff9f84", Muted="b4bbb8", Line="4a5055", Red="c4291c", Shade="000000d8";
+        // One shared reading scale (1280x720 reference pixels before user scale).
+        public const int ScaleCaption=15, ScaleLabel=17, ScaleNumber=18, ScaleChoice=21, ScaleBody=23;
+        public readonly struct StatChip
+        {
+            public readonly string text;public readonly bool gain,big,warn;
+            public StatChip(string text,bool gain,bool big=false,bool warn=false){this.text=text;this.gain=gain;this.big=big;this.warn=warn;}
+        }
         List<Graphic> pool=new List<Graphic>();
         readonly List<Rect> hits=new List<Rect>();
         int active;
@@ -568,6 +575,106 @@ namespace Veyr
             Shape(x-13,y+13,w,h,Base,Trim(0));
             Shape(x,y,w,h,c,Trim(0));
         }
+        // Crisp stat chips under a choice: shape (▲/▼) + sign + colour so size and direction read at a glance.
+        public void ChoiceChips(string label,int focus,float x,float y,float w,float h,IList<StatChip> chips,string note="",bool allowed=true)
+        {
+            int n=hits.Count,first=active;hits.Add(new Rect(x,y,w,h));
+            bool on=focus==n,pale=Pale(x+w/2,y+h/2);
+            float lean=Mathf.Min(9,h*.17f),skew=Mathf.Min(2.4f,h*.05f)*(n%2==0?1:-1);
+            float now=Lettering.Now;
+            if(focus!=lastFocus)
+            {
+                if(lastFocus>=0)
+                {
+                    cursorFrom=cursor.position+cursorFrom*(now<focusAt+FocusTime?Ease((now-focusAt)/FocusTime):0);
+                    focusAt=now;priorFocus=lastFocus;travelled=true;
+                }
+                lastFocus=focus;lastLabel=null;
+            }
+            void Plain()
+            {
+                Slab(x,y,w,h,pale?Base:Dim,lean,skew);
+                Slab(x+3,y+h*.1f,5,h*.8f,allowed?Red:Line,lean*.8f);
+                Headline((n+1).ToString("00"),x+14,y+h*.22f,36,h*.42f,Mathf.Min(15,h*.38f),Muted,0,true);
+            }
+            if(on&&!still&&now<focusAt+FocusTime&&now>=turnedAt+.25f+.022f*n){Plain();first=active;}
+            if(on)
+            {
+                Slab(x-7,y+5,w+9,h,pale?Base:Cream,lean,-skew);
+                Slab(x-4,y-1,w+10,h+1,Red,lean,skew*1.5f);
+                Slab(x+4,y+h*.1f,46,h*.8f,Cream,lean*.8f);
+                arrow=Headline(">",x+12,y+h*.22f,30,h*.46f,h*.44f,Red,0,true);arrowHome=arrow.anchoredPosition;
+            }
+            else Plain();
+            int words=active;
+            string tone=on||allowed?Cream:Error;
+            Type(label,x+64,y+2,w-78,h*.46f,ScaleChoice,tone,true);
+            float cx=x+64,cy=y+h*.52f,ch=Mathf.Max(22,h*.4f);
+            if(note.Length>0)
+            {
+                float nw=Mathf.Clamp(note.Length*8.8f*size+20,88,240);
+                Slab(cx,cy,nw,ch,on?Cream:Error,4);
+                Type(note,cx+8,cy,nw-16,ch,ScaleCaption,Base,true,true);
+                cx+=nw+8;
+            }
+            for(int i=0;i<chips.Count;i++)
+            {
+                var chp=chips[i];
+                string prefix=chp.warn?"! ":chp.gain?"▲ ":"▼ ";
+                string txt=prefix+chp.text;
+                float cw=Mathf.Clamp(txt.Length*8.6f*Mathf.Lerp(1,size,.65f)+18,74,176);
+                if(cx+cw>x+w-10)break;
+                string bg=chp.warn?Gold:on?(chp.big?Base:Cream):(chp.big?(chp.gain?"17594d":Red):Dim);
+                string fg=chp.warn?Base:on?(chp.big?(chp.gain?Teal:Error):Base):(chp.big?Cream:(chp.gain?Teal:Error));
+                if(chp.big)Slab(cx-1,cy-2,cw+2,ch+3,on?Base:(chp.gain?Teal:Red),4);
+                Slab(cx,cy,cw,ch,bg,4);
+                Type(txt,cx+6,cy,cw-12,ch,chp.big?ScaleNumber:ScaleLabel,fg,true,true);
+                cx+=cw+7;
+            }
+            rows.Add((first,words,active));
+            if(on)
+            {
+                chosen=n;
+                if(travelled){cursorFrom-=new Vector2(x,y);travelled=false;}
+                cursor=new Rect(x,y,w,h);
+                if(lastLabel!=null&&lastLabel!=label)changedAt=now;
+                lastLabel=label;
+            }
+            float due=turnedAt+.05f+.022f*n;
+            if(now<due+.2f){Move(first,-190-n*38,0,due,.2f);if(on)Hop(words,active,due,.5f);}
+            else if(on&&now<focusAt+FocusTime)
+            {
+                Move(first,words,cursorFrom.x,cursorFrom.y,focusAt,FocusTime);
+                Move(words,active,-30,0,focusAt,FocusTime);Hop(words,active,focusAt,.42f);raise=!still;
+            }
+            else if(on&&now<Mathf.Max(changedAt,pressedAt)+.14f)
+            {
+                float at=Mathf.Max(changedAt,pressedAt);
+                Move(first,active,at==pressedAt?22:9,0,at,.14f);Hop(words,active,at,.42f);
+            }
+            else if(n==priorFocus)Move(first,24,0,focusAt,FocusTime);
+        }
+        // Short notes become a slip or memo sized to their words instead of an empty full sheet.
+        public float Memo(string kicker,string title,string body)
+        {
+            Backdrop();
+            int len=body.Length;
+            bool slip=len<=160,mid=len<=320;
+            float w=slip?760:mid?880:996;
+            float bh=slip?118:mid?186:265;
+            float h=194+bh+78;
+            float x=(1280-w)/2f,y=(720-h)/2f;
+            Sheet(x,y,w,h);
+            Logo(x+w-88,y+h-84,60,"d9ccae","f6ecd4");
+            Slab(x+28,y+18,Mathf.Min(460,w-120),30,Red,7,1);
+            Type(kicker,x+44,y+19,Mathf.Min(428,w-152),28,ScaleCaption,Cream,true);
+            int first=active;
+            Slab(x-22,y+64,w-16,66,Red,10,4);Slab(x-16,y+58,w-16,66,Base,10,4);
+            Headline(title,x+36,y+64,w-116,54,slip?38:42,Cream,1,false,.5f,Red);
+            Move(first,-360,0,turnedAt+.03f,.19f);Hop(active-1,active,turnedAt+.06f,.55f);
+            if(body.Length>0)Type(body,x+38,y+138,w-82,bh,ScaleBody);
+            return y+148+bh;
+        }
         public void Paper(string kicker,string title,string body,float bodyHeight=143,bool stamped=false)
         {
             Backdrop();
@@ -575,15 +682,15 @@ namespace Veyr
             Sheet(142,45,996,638);
             Logo(1046,585,72,"d9ccae","f6ecd4");
             Slab(176,64,644,34,Red,7,1);
-            Type(kicker,192,65,612,32,17,Cream,true);
+            Type(kicker,192,65,612,32,ScaleLabel,Cream,true);
             first=active;
             Slab(113,113,992,76,Red,12,5);Slab(120,107,992,76,Base,12,5);
             // A stamp lands on the right of the title, so the words make room for it.
             Headline(title,186,114,stamped?640:890,62,46,Cream,1,false,.55f,Red);
             Move(first,-420,0,turnedAt+.03f,.19f);Hop(active-1,active,turnedAt+.06f,.55f);
-            if(body.Length>0)Type(body,186,192,902,bodyHeight,24);
+            if(body.Length>0)Type(body,186,192,902,bodyHeight,ScaleBody);
         }
-        public void Foot(string label) => Type(label,186,609,850,42,17,Muted);
+        public void Foot(string label) => Type(label,186,609,850,42,ScaleLabel,Muted);
         // A dark slip with a red edge, for a line that has to be read over the room.
         public void Slip(float x,float y,float w,float h,string edge=Red,string fill=Base)
         {
