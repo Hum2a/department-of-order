@@ -128,7 +128,7 @@ namespace Veyr
             RushRoom(wire.Title,hurry,wire.Left/wire.Length);
             // Dark acoustic studio wall slats + glowing overhead red lamp cone.
             for(int a=0;a<16;a++)ui.Box(152+a*62,100,26,208,"1b1e24");
-            bool lampLit=!hurry||prefs.calm||Mathf.Repeat(now,.4f)<.25f;
+            bool lampLit=!hurry||prefs.calm||Mathf.Repeat(now,.6f)<.4f;
             ui.Poly(lampLit?"c4291c22":"24282d22",560,96,360,308,760,308);
             if(visit>=1)ui.Box(162,102,48,14,Gold);
             if(visit>=2){ui.Box(1070,104,54,18,Red);ui.Box(1070,126,54,18,Gold);}
