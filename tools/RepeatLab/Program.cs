@@ -261,7 +261,7 @@ static class Program
         Console.WriteLine($"== {label} ==");
         Console.WriteLine($"Campaigns: {s.Campaigns}; campaigns with a repeated non-journal reaction sentence: {s.WithRepeat} ({Pct(s.WithRepeat, s.Campaigns)}%)");
         Console.WriteLine($"Repeated sentence extra occurrences: {s.TotalRepeatedSentenceOccurrences}; distinct sentences repeated: {s.DistinctRepeatedSentences}");
-        Console.WriteLine($"Classification: reply/echo overlap occurrences {s.RepeatReplyEcho}; same echo shown twice+ occurrences {s.RepeatSameEcho}; other {s.RepeatOther}");
+        Console.WriteLine($"Classification (repeated sentence-campaign cases): reply/echo overlap {s.RepeatReplyEcho}; same echo shown twice+ {s.RepeatSameEcho}; other {s.RepeatOther}");
         Console.WriteLine($"Edited option choices touched by these {s.Campaigns} campaigns: {s.TouchedEchoes.Count} of {edits.Count}");
         Console.WriteLine("Top repeated sentences:");
         foreach (var pair in s.Repeated.OrderByDescending(p => p.Value.Extra).ThenBy(p => p.Key).Take(12))
