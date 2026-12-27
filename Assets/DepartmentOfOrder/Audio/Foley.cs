@@ -64,6 +64,23 @@ namespace Veyr
             bell=Sound("Lift",1.1f,(t,n)=>(Tone(718,t)+.35f*Tone(1452,t))*.23f*Mathf.Exp(-4*t));
             step=Sound("Sole",.21f,(t,n)=>(n*.18f+Tone(87,t)*.23f)*Mathf.Exp(-24*t));
         }
+        void OnDestroy()
+        {
+            Clear();
+            ReleaseResonance();
+            ReleaseConductor();
+            ReleaseFoley();
+        }
+        void ReleaseFoley()
+        {
+            var sources=new[]{bed,motor,keys,shoes,toy,desk};
+            var clips=new AudioClip[]{bed?bed.clip:null,motor?motor.clip:null,click,thump,bell,step,flick,slap,sweep,pop,buzz,klaxon,slam,bleep,complaint};
+            foreach(var a in sources)if(a)a.Stop();
+            foreach(var a in sources)if(a)a.clip=null;
+            foreach(var c in clips)if(c)Destroy(c);
+            bed=motor=keys=shoes=toy=desk=null;
+            click=thump=bell=step=flick=slap=sweep=pop=buzz=klaxon=slam=bleep=complaint=null;
+        }
         public void Step(){shoes.pitch=UnityEngine.Random.Range(.88f,1.12f)*(street?.84f:lift?1.26f:1);shoes.PlayOneShot(step,effects*.52f);}
         public void Key(bool stamp=false)=>keys.PlayOneShot(stamp?thump:click,effects*.83f);
         public void Ding()=>keys.PlayOneShot(bell,effects);

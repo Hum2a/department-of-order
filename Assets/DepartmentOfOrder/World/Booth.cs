@@ -17,8 +17,14 @@ namespace Veyr
         public RenderTexture Tube {get; private set;}
         public string Sitter {get; private set;}
 
-        static string Family(string name)=>name.Substring(name.LastIndexOf(' ')+1);
-        public static bool Same(string person,string speaker)=>Family(person)==Family(speaker);
+        static bool FamilyMatches(string person,string speaker)
+        {
+            if(person==null||speaker==null)return false;
+            int a=person.LastIndexOf(' ')+1,b=speaker.LastIndexOf(' ')+1;
+            int length=person.Length-a;
+            return length==speaker.Length-b && string.CompareOrdinal(person,a,speaker,b,length)==0;
+        }
+        public static bool Same(string person,string speaker)=>FamilyMatches(person,speaker);
 
         public void Init(GameObject[] people,Mesh block,Material wall,Material trim)
         {

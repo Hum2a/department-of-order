@@ -13,6 +13,7 @@ MoodChecks.Run();
 CrowdChecks.Run();
 RankCrowdChecks.Run();
 PlayerHandsChecks.Run();
+D92Checks.Run();
 EndingActChecks.Run();
 EndingGripChecks.Run();
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
