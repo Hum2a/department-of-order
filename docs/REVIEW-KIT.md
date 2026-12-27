@@ -44,7 +44,7 @@ For first-time player sessions use the D63 playtest kit instead of the old six-p
 - [Observation sheet](playtest/OBSERVATION-SHEET.md) - timed laughs, confusion, sighs, skipped text, questions and host help.
 - [Ten-question interview](playtest/INTERVIEW.md) - open questions first, no leading questions.
 - [Consent note](playtest/CONSENT.md) - what is noted, stopping, ages, no names and optional recording rules.
-- [Local play log design](playtest/PLAY-LOG-DESIGN.md) - design only, not in the game yet; off by default, plain local file, no personal data.
+- [Play log](playtest/PLAY-LOG.md): off by default, a plain local file, no personal data.
 - [Open on another PC](playtest/ANOTHER-PC.md) - exact extraction, offline and unsigned-build steps.
 
 The older sheet's checks are folded into the host guide and interview: first-minute orientation, first appraisal and bulletin, journal and envelope consequences, total active time and dull stretches, mouse/keyboard/controller comfort, captions, sound and a fresh offline extraction. Record the build revision, preset, resolution, input device and elapsed minutes on every sheet; keep personal identifiers and system logs out of the repository. Playtest notes use Player A-E only, and no answer is ever made up or inferred by an agent.

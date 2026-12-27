@@ -27,7 +27,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -74,7 +74,7 @@ namespace Veyr
             earlier=new[]{Path.Combine(shelf,"CarbonCopy"),Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
@@ -159,7 +159,7 @@ namespace Veyr
         {
             foreach(var a in new[]{move,aim,act,menu,log,run})a?.Dispose();
         }
-        void OnDestroy(){DisposeInput();Time.timeScale=1;
+        void OnDestroy(){CloseDiary("quit");DisposeInput();Time.timeScale=1;
             if(proofSurface){proofSurface.Release();Destroy(proofSurface);}
             if(!testing){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
 
@@ -182,7 +182,7 @@ namespace Veyr
                 }
                 yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
-                area=next;quarter=FindAnyObjectByType<Quarter>();
+                area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
             }
             quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
@@ -300,7 +300,7 @@ namespace Veyr
             Device(k,g,mouse);
             if(down(prefs.keys[HintsIndex])&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
             if(speech.Caption!=null&&(down(prefs.keys[SkipIndex])||(g!=null&&g.buttonWest.wasPressedThisFrame)))
-            {speech.Skip();Draw();return;}
+            {Log("voice-skipped",state.Day);speech.Skip();Draw();return;}
             bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
             if(escape){Back();return;}
             if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
@@ -366,6 +366,7 @@ namespace Veyr
             }
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
             if(mode==Mode.Carbon&&(left||right)){TurnSheet(right?1:-1);return;}
+            if(mode==Mode.Form&&(left||right)){TurnForm(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
             {

@@ -59,7 +59,7 @@ namespace DepartmentOfOrder.Editor
                     ShapeCoat();
                     Stitch(c.coat);
                     if(p.Style==7)ShapeTails(performance);
-                    OtherLimbs(-1);OtherLimbs(1);
+                    OtherLimbs(-1,performance);OtherLimbs(1,performance);
                     performance.Rest(c);
                     const int budget=12000;
                     // Leave room for the largest speaking expression.
