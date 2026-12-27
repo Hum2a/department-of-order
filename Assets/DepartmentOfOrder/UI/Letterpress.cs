@@ -496,8 +496,8 @@ namespace Veyr
                 Slab(x+3,y+h*.1f,5,h*.8f,allowed?Red:Line,lean*.8f);
                 Headline((n+1).ToString("00"),x+14,y+h*.26f,36,h*.48f,Mathf.Min(15,h*.42f),Muted,0,true);
             }
-            // The line keeps its place until the bar gets there.
-            if(on&&!still&&now<focusAt+FocusTime&&now>=turnedAt+.25f+.022f*n){Plain();Words(false);first=active;}
+            // The line keeps its plate until the bar gets there. Its words are already on the move.
+            if(on&&!still&&now<focusAt+FocusTime&&now>=turnedAt+.25f+.022f*n){Plain();first=active;}
             if(on)
             {
                 Slab(x-7,y+5,w+9,h,pale?Base:Cream,lean,-skew);
