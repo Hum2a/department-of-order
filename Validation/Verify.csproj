@@ -7,5 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Assets/DepartmentOfOrder/Core/*.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastLifePlaces.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastLifePlan.cs" />
   </ItemGroup>
 </Project>
