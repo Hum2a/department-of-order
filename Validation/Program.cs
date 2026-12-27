@@ -9,6 +9,7 @@ PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 MoodChecks.Run();
 CrowdChecks.Run();
+RankCrowdChecks.Run();
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);
 Require(!Office.File(book, fresh, new FileDecision("report",0)).Accepted);

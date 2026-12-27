@@ -8,5 +8,7 @@
   <ItemGroup>
     <Compile Include="../Assets/DepartmentOfOrder/Core/*.cs" />
     <Compile Include="../Assets/DepartmentOfOrder/World/CastCrowdPlan.cs" Link="CastCrowdPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastRankPlan.cs" Link="CastRankPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastRankPose.cs" Link="CastRankPose.cs" />
   </ItemGroup>
 </Project>

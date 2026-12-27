@@ -111,7 +111,7 @@ namespace Veyr
                 // nobody freezes on one leg and no planted foot has to slide.
                 Vector3 ahead=visitor&&!onAir?transform.InverseTransformPoint(visitor.position):Vector3.back;
                 float pitch=stride*transform.lossyScale.z,gone=a*pace,rest=Mathf.Ceil(gone/pitch-.002f)*pitch;
-                bool blocked=a<seconds&&rest<distance&&ahead.z>-.15f&&ahead.z<1.75f&&Mathf.Abs(ahead.x)<.62f;
+                bool blocked=a<seconds&&rest<distance&&ahead.z>-.15f&&ahead.z<(crowd?crowd.GiveWayDistance:1.75f)&&Mathf.Abs(ahead.x)<.62f;
                 // Somebody who steps in closer than the next full stride, or into the last short one
                 // before the turn, gets an abrupt halt. The feet come together on the spot.
                 float scale=transform.lossyScale.z,room=Mathf.Min(rest,distance)-gone;
@@ -166,7 +166,7 @@ namespace Veyr
                 return;
             }
             if(cast){cast.Act(this,dt,clock,face,near,weight,swing,bank);return;}
-            if(crowd){crowd.Act(this,clock,face,weight,swing,bank);return;}
+            if(crowd){crowd.RankStep(dt,local,visitor&&!onAir);crowd.Act(this,clock,face,weight,swing,bank);return;}
             gaze=Mathf.LerpAngle(gaze,face,1-Mathf.Exp(-6*dt));
             float breathe=calm?0:Mathf.Sin(clock*2.1f);
             // Two unrelated rhythms keep a speaker's hands from looping with the sentence.

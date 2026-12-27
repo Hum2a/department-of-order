@@ -9,6 +9,18 @@ namespace Veyr
         public CastCrowdRig[] cuts;
         Citizen citizen;
         bool assigned;
+        readonly CastRankPlan.Encounter rankEncounter=new();
+        bool rankConfigured,rankActive,dissenter;
+        int rank,rankSeed,rankWard,rankDay;
+        float rankAge;
+        CastRankPlan.Mood mood;
+        CastRankPlan.Reaction reaction;
+        public CastRankPlan.Reaction CurrentReaction=>reaction;
+        public CastRankPlan.Mood RankMood=>mood;
+        public int ReactionCount=>rankEncounter.Count;
+        public bool Dissenter=>dissenter;
+        // Early courtesy uses the EXISTING full-stride stop. No new route, collision or teleport.
+        internal float GiveWayDistance=>CastRankPlan.GiveWayDistance(rank,rankConfigured,dissenter);
         public int Variant=>rig?rig.id:family*4;
         public float Stride=>CastCrowdPlan.Of(Variant).Stride;
         public void Init(Citizen c)
@@ -41,6 +53,7 @@ namespace Veyr
             assigned=true;
             int id=CastCrowdPlan.Choose(campaignSeed,family,familyOrdinal);
             Replace(id);
+            if(rankConfigured)reaction=CastRankPlan.Choose(rank,mood,family,Variant,dissenter);
         }
         // Existing root, route, distance, phase and scene references never move.
         void Replace(int id)
@@ -62,6 +75,52 @@ namespace Veyr
             Rest(citizen);
         }
         static void CarryChildren(Transform from,Transform to){while(from.childCount>0)from.GetChild(0).SetParent(to,false);}
+        // Same stable active authored order as the ward, plus its consequence figures. Call once
+        // after saved state and all active visitors are joined; no named/phone/stage actors.
+        public static void ConfigureRankOrdered(int seed,int ward,int day,int grade,int heat,int trust,int services,
+            System.Collections.Generic.IEnumerable<Citizen> stableOrder,bool beginVisit=false)
+        {
+            if(ward!=1&&ward!=5&&ward!=6)return;
+            var all=new System.Collections.Generic.List<CastCrowdAct>();
+            foreach(var c in stableOrder){
+                if(!c||!c.gameObject.activeInHierarchy||c.onAir)continue;
+                var a=c.GetComponent<CastCrowdAct>();
+                if(a&&!all.Contains(a))all.Add(a);
+            }
+            int rare=CastRankPlan.Dissenter(seed,ward,all.Count);
+            // A new consequence figure on the same visit must not replace an already present refusal.
+            if(!beginVisit)for(int i=0;i<all.Count;i++){
+                var a=all[i];if(a.rankConfigured&&a.dissenter&&a.rankSeed==seed&&a.rankWard==ward&&a.rankDay==day){rare=i;break;}
+            }
+            for(int i=0;i<all.Count;i++)all[i].ConfigureRank(seed,ward,day,grade,heat,trust,services,i==rare,beginVisit);
+        }
+        // Placement helper only. Call before activating/awakening a new walker, after the
+        // WHOLE swept route has certified spare clearance. Never apply this to an active actor.
+        public static Vector3 CertifiedStart(Vector3 authored,float spare,int grade,int heat,int trust,int services,bool rare)
+            =>authored+Vector3.right*CastRankPlan.RouteOffset(authored.x,spare,grade,CastRankPlan.MoodOf(heat,trust,services),rare);
+        public void ConfigureRank(int seed,int ward,int day,int grade,int heat,int trust,int services,bool rare,bool beginVisit=false)
+        {
+            if(grade<0||grade>2)throw new System.ArgumentOutOfRangeException(nameof(grade));
+            bool reset=!rankConfigured||beginVisit||seed!=rankSeed||ward!=rankWard||day!=rankDay;
+            if(reset){rankEncounter.Reset();rankAge=0;rankActive=false;}
+            rankConfigured=true;rankSeed=seed;rankWard=ward;rankDay=day;
+            rank=grade;mood=CastRankPlan.MoodOf(heat,trust,services);dissenter=rare;
+            reaction=CastRankPlan.Choose(rank,mood,family,Variant,dissenter);
+        }
+        // Title/finale copies keep the D64 habits but do not salute the camera.
+        public void ClearRank()
+        {
+            rankConfigured=rankActive=dissenter=false;rankAge=0;rankEncounter.Reset();
+            reaction=CastRankPlan.Reaction.Ignore;
+        }
+        internal void RankStep(float dt,Vector3 local,bool eligible)
+        {
+            if(!rankConfigured)return;
+            float distance=local.magnitude*transform.lossyScale.z;
+            bool inView=local.z>.1f&&Mathf.Abs(local.x)<local.z*1.8f;
+            rankActive=rankEncounter.Update(dt,distance,inView,eligible&&reaction!=CastRankPlan.Reaction.Ignore);
+            rankAge=rankActive?rankAge+dt:0;
+        }
         public void Plant(float cycle,float weight,Citizen c)
         {
             var p=CastCrowdPlan.Of(Variant);
@@ -82,38 +141,24 @@ namespace Veyr
             float phase=Mathf.Repeat(clock+Variant*1.17f,6.7f+Variant*.17f);
             float habit=c.calm?0:Mathf.Sin(Mathf.Clamp01((phase-3.1f)/.92f)*Mathf.PI);
             float blink=c.calm?0:Mathf.Sin(Mathf.Clamp01(Mathf.Repeat(clock+Variant*.47f,3.9f+Variant*.13f)/.16f)*Mathf.PI);
-            if(rig.eyes)rig.eyes.localScale=new Vector3(1,Mathf.Max(.04f,1-blink),1);
-            Pose(c,face,weight,swing,bank,habit,c.calm?0:Mathf.Sin(clock*1.4f+Variant));
+            Pose(c,face,weight,swing,bank,habit,c.calm?0:Mathf.Sin(clock*1.4f+Variant),blink);
         }
-        void Pose(Citizen c,float face,float walk,float swing,float bank,float habit,float breath)
+        static Quaternion Turn(CastRankPose.Angles a)=>Quaternion.Euler(a.X,a.Y,a.Z);
+        void Pose(Citizen c,float face,float walk,float swing,float bank,float habit,float breath,float blink=0)
         {
             var p=CastCrowdPlan.Of(Variant);
-            float roll=bank*2+swing*1.4f,pitch=p.Posture+walk*2;
-            float l=swing*18-3,r=-swing*18-3,lr=-9,rr=9,el=-18,er=-18;
-            float hx=4,hy=face*.45f;
-            if(family==0){
-                // Roof height is regulated; check the clearance, not the rain.
-                // Holding arm stays fixed against the canopy's handle.
-                r=0;rr=0;er=-90;l=swing*13-5;el=-22;
-                hx=5-12*habit;hy+=7*habit;roll+=habit*3;
-            }else if(family==1){
-                // An already-valid permit must be checked yet again.
-                r=-36-habit*30;rr=14;er=-51-habit*17;
-                l=swing*12-4;el=-24;hx=10+habit*16;
-            }else{
-                // The form for a yawn interrupts the very rest it describes.
-                l=-32;lr=-14;el=-55-habit*9;
-                r=-swing*9-7-habit*33;rr=10;er=-18-quietBend(habit);
-                hx=8+habit*7;
-            }
-            Quaternion tilt=Quaternion.Euler(pitch,0,roll);
+            float weight=rankConfigured&&rankActive?(c.calm?1:rankEncounter.Weight):0;
+            // Do not stack the ordinary habit's raised prop over a rank gesture.
+            habit*=1-weight;
+            var pose=CastRankPose.Build(p,face,walk,swing,bank,habit,blink,rankConfigured,rank,mood,reaction,weight,rankAge,c.calm,dissenter);
+            Quaternion tilt=Turn(pose.Body);
             c.coat.localRotation=tilt;
             c.coat.localPosition=Vector3.up*(c.left.localPosition.y-p.Hip*.001f+.004f*breath)+
                 (Vector3.up-tilt*Vector3.up)*(p.Hip*.001f);
-            c.head.localRotation=Quaternion.Euler(hx,hy,0);
-            c.armL.localRotation=Quaternion.Euler(l,0,lr);c.armR.localRotation=Quaternion.Euler(r,0,rr);
-            c.handL.localRotation=Quaternion.Euler(el,0,0);c.handR.localRotation=Quaternion.Euler(er,0,0);
+            c.head.localRotation=Turn(pose.Head);
+            c.armL.localRotation=Turn(pose.ArmL);c.armR.localRotation=Turn(pose.ArmR);
+            c.handL.localRotation=Turn(pose.ElbowL);c.handR.localRotation=Turn(pose.ElbowR);
+            if(rig.eyes)rig.eyes.localScale=new Vector3(1,pose.Eyes,1);
         }
-        static float quietBend(float habit)=>habit*36;
     }
 }

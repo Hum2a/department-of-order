@@ -8,7 +8,7 @@ try {
  $dst='Builds/D64/SoftwareCrowd'
  New-Item -ItemType Directory -Force $dst | Out-Null
  Copy-Item "$PSScriptRoot/d64-crowd-proof/Stubs.cs","$PSScriptRoot/d64-crowd-proof/Program.cs" $dst
- Copy-Item Assets/DepartmentOfOrder/World/CastCrowdPlan.cs $dst
+ Copy-Item Assets/DepartmentOfOrder/World/CastCrowdPlan.cs,Assets/DepartmentOfOrder/World/CastRankPlan.cs,Assets/DepartmentOfOrder/World/CastRankPose.cs $dst
  '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><NuGetAudit>false</NuGetAudit></PropertyGroup></Project>' | Set-Content "$dst/Study.csproj"
  $tailor=[IO.File]::ReadAllText((Resolve-Path 'Assets/DepartmentOfOrder/Editor/CutPaper.cs'))
  $ringStart=$tailor.IndexOf('readonly struct Ring')
@@ -45,7 +45,7 @@ public sealed class Cut {
  public void Form(float habit=0){
   rig.coat=Joint(rig.transform,"Coat");rig.head=Joint(rig.coat,"Head",0,cut.HeadY,0);
   CrowdHead();CrowdBody();CrowdLimbs(-1);CrowdLimbs(1);rig.Bind(c);
-  var actor=new CrowdActor{Variant=cut.Id,family=cut.Family};
+  var actor=new CrowdActor{Variant=cut.Id,family=cut.Family,rig=rig};
   actor.Plant(0,0,c);actor.Pose(c,0,0,0,0,habit,0);
   if(total>3800)throw new Exception("Budget exceeded "+cut.Name+" "+total);
  }
@@ -61,8 +61,8 @@ public class CastCrowdRig {
  $actor=[IO.File]::ReadAllText((Resolve-Path 'Assets/DepartmentOfOrder/World/CastCrowdAct.cs'))
  $a=$actor.IndexOf('public void Plant(');$b=$actor.IndexOf('public void Rest(',$a)
  $plant=$actor.Substring($a,$b-$a)
- $pose=$actor.Substring($actor.IndexOf('void Pose(')).Replace('void Pose(','public void Pose(')
- [IO.File]::WriteAllText((Join-Path (Resolve-Path $dst) 'Actor.cs'),"using UnityEngine;`nnamespace Veyr { public class CrowdActor {public int Variant,family;`n"+$plant+$pose)
+ $pose=$actor.Substring($actor.IndexOf('static Quaternion Turn(')).Replace('void Pose(','public void Pose(')
+ [IO.File]::WriteAllText((Join-Path (Resolve-Path $dst) 'Actor.cs'),"using UnityEngine;`nnamespace Veyr { public class CrowdActor {public int Variant,family; public CastCrowdRig rig; bool rankConfigured,rankActive,dissenter; int rank; float rankAge; CastRankPlan.Mood mood; CastRankPlan.Reaction reaction; readonly CastRankPlan.Encounter rankEncounter=new();`n"+$plant+$pose)
  # Offline restore from empty local folder only.
  dotnet restore "$dst/Study.csproj" --source (Resolve-Path $dst) -p:NuGetAudit=false
  if($LASTEXITCODE -ne 0){throw "offline restore failed"}
