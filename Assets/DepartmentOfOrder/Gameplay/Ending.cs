@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using static Veyr.Letterpress;
 
 namespace Veyr
@@ -288,6 +290,99 @@ namespace Veyr
             if (want == shown) return;
             if (want.Length == 0) speech.Skip(); else speech.Cue(want);
             shown = want;
+        }
+
+        // Review-only live pass: keyboard signature, captions, the hand-off beat, reduced motion,
+        // controller advance/leave and the return to the shared personnel file.
+        IEnumerator AscensionLiveCheck()
+        {
+            const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+            if(!testing||area!=1||quarter==null){Debug.Log("DOO ASCENSION LIVE skipped outside Review");yield break;}
+            var keyboard=InputSystem.AddDevice<Keyboard>();
+            var controller=InputSystem.AddDevice<Gamepad>();
+            bool oldKey=keyTest,oldCalm=prefs.calm;
+            state=Office.Replay(book,391,rise);
+            Require(state.Day==10&&state.Signed&&state.Outcome==Ending.Ascension,"Live Ascension replay");
+            quarter.bare=false;quarter.Apply(state,prefs.calm,book,words);
+            busy=true;keyTest=true;
+            IEnumerator PressKey(Key key)
+            {
+                InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));
+                yield return null;yield return null;
+                InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+                yield return null;
+            }
+            IEnumerator PressPad(GamepadButton button)
+            {
+                InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(button));
+                yield return null;yield return null;
+                InputSystem.QueueStateEvent(controller,new GamepadState());
+                yield return null;
+            }
+            IEnumerator Until(System.Func<bool> ready,float seconds)
+            {
+                float began=Time.realtimeSinceStartup;
+                while(!ready()&&Time.realtimeSinceStartup-began<seconds)yield return null;
+            }
+            // 1. Normal motion, keyboard Use, caption, manual signature and a full skip to the end.
+            prefs.calm=false;openFinaleAfterScene=false;
+            StartCoroutine(PlayAscension());
+            yield return Until(()=>playing&&stage!=null,2f);
+            Require(playing&&stage!=null,"Ascension live start");
+            yield return Until(()=>speech.Caption!=null&&speech.Caption.id=="scene.Ascension.1",5f);
+            Require(speech.Caption!=null&&speech.Caption.id=="scene.Ascension.1","Ascension caption");
+            yield return PressKey(prefs.keys[UseIndex]);
+            yield return Until(()=>stage!=null&&stage.CurrentShot==2,2f);
+            Require(stage!=null&&stage.CurrentShot==2,"Keyboard advances to shot 2");
+            yield return PressKey(prefs.keys[UseIndex]);
+            yield return Until(()=>stage!=null&&stage.CurrentShot==3,2f);
+            Require(stage!=null&&stage.CurrentShot==3,"Keyboard advances to shot 3");
+            yield return Until(()=>ascensionPrompt.Length>0,3f);
+            Require(ascensionPrompt.Length>0,"Use prompt appears in sign window");
+            yield return PressKey(prefs.keys[UseIndex]);
+            yield return Until(()=>stage!=null&&stage.SignVisible,2f);
+            Require(stage!=null&&stage.SignVisible,"Keyboard signs the ledger");
+            Require(ascensionPrompt.Length==0,"Prompt clears after signing");
+            for(int shot=4;shot<=7;shot++)
+            {
+                yield return PressKey(prefs.keys[UseIndex]);
+                yield return Until(()=>stage!=null&&stage.CurrentShot==shot,2f);
+                Require(stage!=null&&stage.CurrentShot==shot,"Keyboard advances to shot "+shot);
+            }
+            yield return PressKey(prefs.keys[UseIndex]);
+            yield return Until(()=>!playing,2f);
+            Require(!playing,"Ascension live completes");
+            Require(stage==null&&openFinaleAfterScene,"Ascension returns to personnel file");
+            Require((eye.transform.localPosition-Vector3.up*1.63f).sqrMagnitude<.0001f,"Ascension eye returns to clerk");
+            busy=false;Show(Mode.Walk);
+            Require(mode==Mode.Review&&FinaleReview,"Live Ascension opens the personnel file");
+            // 2. Reduced motion, controller Use, automatic signing and controller leave.
+            prefs.calm=true;openFinaleAfterScene=false;busy=true;
+            StartCoroutine(PlayAscension());
+            yield return Until(()=>playing&&stage!=null,2f);
+            Require(playing&&stage!=null,"Calm Ascension live start");
+            yield return null;
+            Vector3 held=eye.transform.position;
+            yield return new WaitForSecondsRealtime(.3f);
+            Require((eye.transform.position-held).sqrMagnitude<.0001f,"Reduced motion holds the camera");
+            yield return PressPad(GamepadButton.South);
+            yield return Until(()=>stage!=null&&stage.CurrentShot==2,2f);
+            Require(stage!=null&&stage.CurrentShot==2,"Controller advances to shot 2");
+            Require(pad,"Controller prompts active");
+            yield return PressPad(GamepadButton.South);
+            yield return Until(()=>stage!=null&&stage.CurrentShot==3,2f);
+            Require(stage!=null&&stage.CurrentShot==3,"Controller advances to shot 3");
+            yield return Until(()=>stage!=null&&stage.SignVisible,6f);
+            Require(stage!=null&&stage.SignVisible,"Ledger signs automatically");
+            yield return PressPad(GamepadButton.East);
+            yield return Until(()=>!playing,2f);
+            Require(!playing,"Controller leaves the ending scene");
+            Require(stage==null&&openFinaleAfterScene,"Scene leaves to the personnel file");
+            busy=false;openFinaleAfterScene=false;prefs.calm=oldCalm;keyTest=oldKey;
+            InputSystem.RemoveDevice(controller);InputSystem.RemoveDevice(keyboard);
+            state=new Shift(391);quarter.bare=true;quarter.Apply(state,prefs.calm,book,words);
+            mode=Mode.Title;focus=0;ui.Veil=1;Draw();
+            Debug.Log("DOO ASCENSION LIVE keyboard signature, captions, controller Use, auto-sign, reduced motion and leave passed");
         }
     }
 }

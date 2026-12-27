@@ -75,6 +75,7 @@ The scene calls `audioBus.Perform("Ascension")` through the existing `staging="f
 - `dotnet run --project Validation/Verify.csproj` (core + D57 FinaleChecks). Results pasted in the PR.
 - Unity: EditMode, PlayMode, Framing, Build, Review -Height 720 and -Height 1080, Hands -Height 720 and -Height 1080. Results and evidence paths pasted in the PR.
 - The Review evidence run logs `DOO ASCENSION STAGE frames, worst ms, allocated before/peak MiB (+extra)` while the runtime stage is alive, so the 15 MiB and 16.7 ms checks are measured rather than assumed.
+- The Review run also drives the live Ascension path once with synthetic input (`AscensionLiveCheck` in `Ending.cs`): keyboard Use skips shots, a caption is present for Radio line 1, the sign prompt appears and a keyboard press signs the ledger, every later shot advances, the scene returns to the personnel file, reduced motion holds the camera still, controller South advances and signs automatically, and controller East leaves the scene. Log line `DOO ASCENSION LIVE ... passed`.
 - **Sound-off / picture-hidden check:** I cannot listen to audio or watch the real-time picture in this environment. The scripted evidence stills and filmstrip were inspected, and the timed cut/silence/caption schedule was checked in code, but the **sound-off pass and picture-hidden pass are left to Humza** as required. No claim is made about how moving images or music feel beyond that.
 
 ## Limits

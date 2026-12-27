@@ -64,6 +64,9 @@ namespace Veyr
         public float WorstFrameMs { get; private set; }
         public long MemoryBefore { get; private set; }
         public long PeakAllocated { get; private set; }
+        public int CurrentShot { get; private set; }
+        public float CurrentTime { get; private set; }
+        public bool SignVisible => inkLine && inkLine.activeSelf;
 
         public GameObject SableInt => sableInt;
         public GameObject MalkInt => malkInt;
@@ -362,10 +365,10 @@ namespace Veyr
             sableExt = Cast(cast, "Sable", ext, new Vector3(-0.62f, 0, 3.15f), Quaternion.identity, calm);
             citSableExt = sableExt.GetComponent<Citizen>();
             var sb = LocalBounds(sableExt);
-            badgeExt = Box(sableExt.transform, "Warm badge", new Vector3(sb.center.x + sb.extents.x * .55f, sb.center.y + .08f, sb.max.z * .76f + .06f),
+            badgeExt = Box(sableExt.transform, "Warm badge", new Vector3(sb.max.x + .06f, sb.center.y - .10f, sb.center.z + .08f),
                 new Vector3(.13f, .085f, .018f), Brass);
             Box(badgeExt.transform, "Warm patch", new Vector3(0, 0, .55f), new Vector3(.42f, .42f, .08f), Lit);
-            badgeExt.transform.localRotation = Quaternion.Euler(8, 18, -6);
+            badgeExt.transform.localRotation = Quaternion.Euler(8, 100, -6);
 
             // Outer gate bars the final pull-back passes.
             gate = new GameObject("Gate bars");
@@ -742,6 +745,7 @@ namespace Veyr
         {
             if (!built) return;
             int shot = ShotAt(t);
+            CurrentShot = shot; CurrentTime = t;
             float lt = t - Opens[shot - 1];
             bool inner = shot >= 2 && shot <= 6;
             if (rain)
