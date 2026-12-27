@@ -9,7 +9,7 @@ namespace Veyr
     {
         public int style;
         public MeshFilter features;
-        public Transform tails;
+        public Transform tails,finger;
         public Expression expression;
         public float Stride=>CastDesign.Of(style).Stride;
         public CastDesign.Profile Design=>CastDesign.Of(style);
@@ -77,7 +77,7 @@ namespace Veyr
             syllable=Lerp(syllable,talk,1-Exp(-26*dt));
             c.maw.localScale=new Vector3(1-.17f*syllable,.35f+3.9f*syllable,1);
             if(talk>.04f){
-                if(cool<=0||clockTalk>1.55f){clockTalk=0;beatTime=0;beat++;}
+                if(cool<=0||clockTalk>1.55f){clockTalk=0;if(gesture==0)beatTime=0;beat++;}
                 cool=.43f;
             }
             cool-=dt;clockTalk+=dt;beatTime+=dt;
@@ -88,23 +88,26 @@ namespace Veyr
             bool first=(beat&1)==1;
             float a=first?beatShape:0,b=first?0:beatShape,react=0;
             if(gesture!=0){
-                float u=quiet?1:Hold(beatTime*speed,.24f);
+                float rise=style==9?.63f:style==10?.48f:style==11?.40f:.24f;
+                float u=quiet?1:Hold(beatTime*speed,rise);
                 sal=gesture==2?u:0;idle=gesture==1?u:0;
                 a=gesture==3?u:0;b=gesture==4?u:0;react=gesture==5?u:0;
-            }else if(quiet){sal=near?.55f:0;idle=0;a=talk>.02f&&first?.6f:0;b=talk>.02f&&!first?.6f:0;}
-            if(expression==Expression.Alarmed)react=Max(react,quiet?1:Hold(beatTime,.16f));
+            }else if(quiet){sal=near&&talk<=.02f?1:0;idle=0;a=talk>.02f&&first?1:0;b=talk>.02f&&!first?1:0;}
+            if(gesture==0&&expression==Expression.Alarmed)react=Max(react,quiet?1:Hold(beatTime,.16f));
             float accent=Max(Max(a,b),Max(react,sal));
             eyes=Lerp(eyes,gaze,1-Exp(-28*dt));
             headAim=LerpAngle(headAim,eyes,1-Exp(-speed*8*dt));
             turnAim=LerpAngle(turnAim,headAim,1-Exp(-speed*4.2f*dt));
             hands=Lerp(hands,accent,1-Exp(-speed*8*dt));
             breath=quiet?0:Sin(clock*(style==7?2.6f:style==11?1.1f:1.9f));
-            float follow=quiet?0:Ease(beatTime*speed,0,.07f,.02f,.22f)*accent;
+            float follow=quiet?0:Ease(beatTime*speed,0,style==6?.18f:.07f,style==6?.10f:.02f,style==9?.46f:.22f)*accent;
             Pose(c,weight,swing,bank,sal,idle,a,b,react,follow);
 
             blinkClock+=dt;
             if(blinkClock>blink+.18f){blinkClock=0;blink=style==7?1.9f:style==10?4.7f:3.2f;}
             float close=quiet?0:Ease(blinkClock,blink,.05f,.035f,.085f);
+            // Esch listens with his eyes closed; this is not a different face model.
+            if(style==9)close=Max(close,b*.98f);
             Expression state=expression;
             if(gesture==0&&state==Expression.Neutral&&near&&entered<.37f){
                 if(style==5||style==10)state=Expression.Suspicious;
@@ -158,49 +161,107 @@ namespace Veyr
             float lean=expression switch{Expression.Suspicious=>-9,Expression.Exhausted=>7,Expression.Sulking=>-5,_=>0};
             float pitch=0,roll=0,yaw=turnAim*.12f,hx=tip,hy=headAim-yaw,hz=lean;
             float l=-7,r=-7,lr=-12,rr=12,ly=0,ry=0,el=-19,er=-19,ez=0,fz=0;
+            // Blend only one full-body statement at a time. An automatic greeting can
+            // overlap the voice envelope, but it may not add two 90-degree arm swings.
+            float amount=Max(1,sal+a+b+react);
+            sal/=amount;a/=amount;b/=amount;react/=amount;
+            idle*=1-Max(Max(sal,a),Max(b,react));
             switch(style)
             {
-                case 5: // Ilk: measure a proof sideways, cock her visor and chop the column.
-                    pitch=19+walk*4+idle*3;roll=-7+swing*5+b*6;hx-=9-idle*10+11*b;hy+=13*idle-13*a;hz+=9+10*sal;
-                    l=swing*11-54-13*idle-21*b;ly=-11;lr=-15-12*b;el=-82+22*b;ez=4-12*b;
-                    r=-swing*25-5-42*sal-64*a-19*react;ry=20-33*a;rr=11+30*a;er=-24-37*sal+25*a;fz=-12;
-                    hx-=react*17;hz-=react*12;break;
-                case 6: // Voss: wipe a sleeve, call the whole room with the ladle, then count.
-                    pitch=-7+react*9;roll=swing*1.5f-5*a+8*b;hx-=sal*8+4;hy+=idle*18;hz-=b*8;
-                    l=swing*11+1-25*idle-48*b;lr=-12-17*react;ly=25*b;el=-35-70*idle-48*b;ez=-14;
-                    r=-swing*8-64-22*a-14*sal-19*react;rr=29+12*a+9*react;ry=-15;er=-48+27*a-14*react;fz=-34;
-                    hx-=a*3+react*20;break;
-                case 7: // Quen: tap watch, snap salute, punch ticket, fling a late departure.
-                    pitch=11+walk*6+react*10;roll=bank*5+swing*7;yaw+=29*(1-walk)+10*walk;hy-=29*(1-walk)+10*walk;hx+=32*idle-16*react;hy-=idle*20;hz+=8*sal;
-                    l=swing*34-11-48*idle-35*b;lr=-13-24*idle;ly=34*idle;el=-23-74*idle-49*b;ez=25*idle;
-                    r=-swing*30-17-57*sal-29*a-70*react;rr=16+32*react;ry=15*a;er=-45-43*sal+44*a;fz=-20*a;
+                case 5: // Ilk: measuring stick upright; jab a proof, cut it, or recoil.
+                    pitch=19+walk*4+5*sal+3*a-8*b-20*react;roll=-7+swing*5+6*b+10*react;
+                    yaw+=-15*sal+19*b;hx-=9+11*a+9*sal+9*react;hy-=yaw*.52f;hz+=9+7*sal;
+                    l=swing*11-54-31*sal+24*a-15*b+31*react;ly=-11+30*b;lr=-15-18*sal-36*b+4*react;
+                    el=-82+53*sal-12*a+36*b+27*react;ez=4+30*sal-69*b-11*react;
+                    r=-swing*25-5-20*sal-102*a-70*b-112*react;ry=20-21*a+21*react;
+                    rr=11+20*a+43*b+34*react;er=-24-37*sal+9*a+9*b-17*react;fz=-12;
                     break;
-                case 8: // Avra: weight of the keys, a timid cuff, a small apology, then grief.
-                    pitch=15+walk*4+idle*3+react*8;roll=15+swing*2-react*7;hx+=9+idle*12+b*13;hy-=sal*7;hz-=24+react*13;
-                    l=swing*4+8-9*a;lr=-23;ly=11;el=-7-12*a;ez=12;
-                    r=-swing*11-15-33*sal-20*b-43*react;rr=11+12*b;ry=-16;er=-22-36*sal-55*b-23*react;
+                case 6: // Voss: the biggest gestures in Veyr: raise, proclaim, bang, explode.
+                    pitch=-7+12*sal+14*a+20*b-12*react+overshoot*7;
+                    roll=swing*1.5f-13*sal+11*a-7*b+8*react+overshoot*9;
+                    yaw+=-20*sal+18*a-30*b+8*react-overshoot*12;
+                    hx-=4+14*sal+12*a+23*b+8*react;hy-=yaw*.62f;hz+=8*b-5*react;
+                    l=swing*11+1-88*sal-64*a-137*b-39*react;
+                    lr=-12-38*sal-59*a-19*b-64*react;ly=14*a+12*b;
+                    el=-35-8*sal+18*a+17*b+12*react;ez=-14-17*a;
+                    r=-swing*8-46-101*sal-23*a+71*b+12*react;
+                    rr=23+6*sal+7*a+17*b+57*react;ry=-15-20*a+29*b;
+                    er=-48+26*sal+29*a+41*b+19*react;fz=-24-64*sal-32*a-50*b+2*react;
                     break;
-                case 9: // Esch: listen to the fork, show its note, set it down and open both hands.
-                    pitch=17+walk*2;roll=swing*2-4*b;hx-=14-5*idle;hy-=idle*15;hz+=5+9*idle+9*sal;
-                    l=swing*4-57-7*idle+20*a-6*sal;lr=17-9*react;ly=29-14*a;el=-108-7*idle+31*a;ez=-56;
-                    r=-swing*5-2-23*b-40*react;rr=9+20*b+22*react;ry=18*b;er=-35+9*b-18*react;fz=-9;
-                    hx-=react*11;break;
-                case 10: // Veil folds an invisible crease; the still hand is the joke.
-                    pitch=1+walk*2;roll=-3+bank;hx-=sal*3;hy+=2*idle;hz+=5+3*b;
-                    l=swing*5-14-8*sal-15*a;lr=-9;ly=0;el=-25-13*a;ez=8*idle;
-                    r=-swing*5-23-7*idle-16*b;rr=9+8*b;ry=0;er=-31-8*b;fz=-7*idle;
-                    hx+=react*7;hy-=react*16;rr+=4*react;break;
-                case 11: // Sable adjusts a decoration, awaits applause, displays a biscuit, pouts.
-                    pitch=-1+walk*.5f-react*2;roll=bank+idle;hx-=sal*11+react*4;hy+=11*idle;hz+=6*a-9*react;
-                    l=swing*3-8-37*sal-34*idle-48*b;lr=-12-12*sal;ly=-11;el=-26-54*idle-35*b;
-                    r=-swing*3-15-23*a-17*react;rr=17+16*react;ry=17*a;er=-48-55*a+17*react;fz=12;
+                case 7: // Quen is already leaving: snap salute, punch ahead, check watch, scatter.
+                    pitch=11+walk*6+14*a-5*sal+12*react;roll=bank*5+swing*7-12*b+10*react;
+                    yaw+=29*(1-walk)+10*walk+12*a-18*b-20*react;
+                    hy-=29*(1-walk)+10*walk+12*a-18*b-20*react;hx+=19*idle+23*b-16*react;hz+=8*sal;
+                    l=swing*34-11-9*sal-12*a-60*b-35*react;lr=-13-15*idle-24*b-63*react;
+                    ly=14*b;el=-23-60*idle-37*b+5*react;ez=15*b;
+                    r=-swing*30-17-102*sal-67*a-11*b-62*react;
+                    rr=16+6*sal+9*a+24*b+61*react;ry=15*a-21*sal;er=-45-41*sal+31*a+14*b+17*react;fz=-20*a;
+                    break;
+                case 8: // Avra: one tiny greeting, the ring dragged away, an apology, and a flinch.
+                    pitch=15+walk*4+idle*3+4*a+6*b+8*react;roll=15+swing*2+4*a+4*b-9*react;
+                    hx+=9+idle*12+6*b-17*react;hy-=sal*7+8*b;hz-=24-4*sal+13*react;
+                    l=swing*4+8-11*a+6*b-8*react;lr=-23-26*a-12*b;ly=11;el=-7-12*a;ez=12+6*a;
+                    r=-swing*11-15-74*sal-29*a-58*b-104*react;
+                    rr=11+22*sal+39*a-8*b+23*react;ry=-16+26*b;er=-22-23*sal+4*a-45*b-11*react;
+                    break;
+                case 9: // Esch's huge slow arms: stoop, span a girder, hear the fork, try to vanish.
+                    pitch=17+walk*2+11*sal-8*a+4*b+14*react;
+                    roll=swing*2-7*sal+8*b-9*react;yaw+=-10*sal+9*a-12*b;
+                    hx-=14+3*idle+17*sal-7*a+6*b+9*react;hy-=yaw*.46f;hz+=5+10*b+9*sal;
+                    l=swing*4-57+25*sal+31*a-6*b+25*react;
+                    lr=17-38*sal-91*a+5*b+11*react;ly=29-21*a+3*b;
+                    el=-108+54*sal+75*a-5*b-11*react;ez=-56+38*sal+48*a-8*b;
+                    r=-swing*5-2-57*sal-32*a-10*b-54*react;
+                    rr=9+17*sal+66*a+7*b-2*react;ry=11*sal-11*a+19*react;
+                    er=-35-28*sal+22*a+12*b-57*react;fz=-9+23*a;
+                    break;
+                case 10: // Veil is nearly still; movement is a tiny, deliberate folded punctuation.
+                    pitch=1+walk*2+3*sal-2*a+1*b+6*react;roll=-3+bank+3*b;
+                    hx-=sal*3;hy+=2*idle-3*a-9*react;hz+=5+3*b-5*react;
+                    l=swing*5-14-5*sal-17*a-2*b+9*react;
+                    lr=-9-2*sal-7*a-14*b;ly=0;el=-25-5*sal-24*a+5*b-11*react;ez=8*idle+8*b;
+                    r=-swing*5-23-16*sal-2*a-5*b+10*react;rr=9+3*sal+8*b+4*react;
+                    ry=0;er=-31-16*sal-6*a+7*b-14*react;fz=-7*idle+8*sal;
+                    break;
+                case 11: // Sable's gigantic uniform salutes; biscuit, medals, and a ceremonial pout.
+                    pitch=-1+walk*.5f-5*sal-6*a+6*b+5*react;roll=bank+idle-7*sal+6*b;
+                    hx-=sal*11+react*4;hy+=11*idle;hz+=6*a-9*react;
+                    l=swing*3-8-124*sal-12*a-82*b-33*react;
+                    lr=-12-21*sal-8*a-9*b-56*react;ly=-11+18*b;
+                    el=-26-14*sal-38*idle+14*a-56*b+10*react;
+                    r=-swing*3-15-23*sal-118*a-28*b-31*react;
+                    rr=17+12*sal+32*a-3*b+49*react;ry=17*a;er=-48+22*sal+29*a-32*b+17*react;fz=12;
                     break;
             }
+            if(c.onAir){
+                // Deliberately let the telephone aperture crop wide theatrical limbs,
+                // not heads. Keep the small head motions centred in their individual
+                // lens framing and allow the acting hand or prop to enter the frame.
+                float basePitch=style switch{5=>19,6=>-7,7=>11,8=>15,9=>17,10=>1,11=>-1,_=>0};
+                float baseRoll=style switch{5=>-7,8=>15,10=>-3,_=>0};
+                float baseYaw=style==7?29:0;
+                float newPitch=basePitch+Clamp(pitch-basePitch,-8,8)*.6f;
+                float newYaw=baseYaw+Clamp(yaw-baseYaw,-12,12)*.5f;
+                hx+=pitch-newPitch;hy+=yaw-newYaw;
+                pitch=newPitch;yaw=newYaw;roll=baseRoll+Clamp(roll-baseRoll,-9,9)*.55f;
+                if(style==11){
+                    // Hands rise into the centre of the telephone even when the
+                    // oversized uniform occupies the entire image.
+                    l=Lerp(l,-68,Max(sal,b));lr=Lerp(lr,18,Max(sal,b));el=Lerp(el,-66,Max(sal,b));
+                    r=Lerp(r,-85,a);rr=Lerp(rr,-28,a);er=Lerp(er,-38,a);fz=Lerp(fz,-10,a);
+                }
+                if(style==10){
+                    l=Lerp(l,-51,Max(a,b));lr=Lerp(lr,-9,Max(a,b));el=Lerp(el,-50,Max(a,b));
+                    r=Lerp(r,-46,sal);er=Lerp(er,-41,sal);
+                }
+            }
+            if(style==11&&walk>.01f){pitch=Lerp(pitch,Clamp(pitch,-2,2),walk);roll=Lerp(roll,Clamp(roll,-2,2),walk);}
             Quaternion tilt=Quaternion.Euler(pitch,yaw,roll+overshoot*(style==7?8:style==6?5:2));
             // Rotate over each silhouette's hip, not the ground, and let the
             // eyes settle first. Reduced motion has no spring or breathing.
             float bob=style==11?.002f:.012f;
-            c.coat.localPosition=Vector3.up*(.005f*breath+bob*(walk-swing*swing)+c.left.localPosition.y-Design.Hip*.001f)+
+            float compress=style==9&&!c.onAir?.045f*sal+.075f*react:0;
+            c.coat.localPosition=Vector3.up*(.005f*breath+bob*(walk-swing*swing)-compress+c.left.localPosition.y-Design.Hip*.001f)+
                 (Vector3.up-tilt*Vector3.up)*(Design.Hip*.001f);
             c.coat.localRotation=tilt;
             c.head.localRotation=Quaternion.Euler(hx+breath*.8f-overshoot*4,hy,hz);
@@ -209,6 +270,7 @@ namespace Veyr
             c.armR.localRotation=Quaternion.Euler(r,ry,rr);
             c.handL.localRotation=Quaternion.Euler(el,0,ez);
             c.handR.localRotation=Quaternion.Euler(er,0,fz);
+            if(finger)finger.localRotation=Quaternion.Euler(68-52*a-36*b-26*sal+9*react,0,-11*b);
         }
     }
 }

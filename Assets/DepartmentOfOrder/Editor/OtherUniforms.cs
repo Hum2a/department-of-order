@@ -16,7 +16,7 @@ namespace DepartmentOfOrder.Editor
                 switch(p.Style)
                 {
                     case 5: // Two measuring jaws: the coat narrows and then kicks sideways.
-                        Loft(19,16,new(585,206,180,-12,-36),new(620,213,183,-15,-36),new(789,183,157,-15,-24),
+                        Loft(19,16,new(585,206,208,8,-36),new(620,213,211,5,-36),new(789,183,157,-15,-24),
                             new(1014,118,105,4),new(1181,149,117,21),new(1371,186,125,38),
                             new(1431,107,90,47),new(1465,67,59,69));
                         Fold(18,42,P(-148,1364,155),P(-21,1425,150),P(1,1101,130));
@@ -28,12 +28,12 @@ namespace DepartmentOfOrder.Editor
                         Fold(2,15,P(-185,1090,86),P(-25,1114,138),P(4,1005,161),P(-145,972,136));
                         for(int i=0;i<3;i++)Rod(18,P(-139,1068-i*18,147),P(-34,1090-i*18,166),3,3,5);
                         Rod(3,P(0,875,153),P(8,1093,134),5,5);
-                        Loft(18,16,new(587,207,181,-12,-36),new(609,212,183,-13,-36));
+                        Loft(18,16,new(587,207,209,8,-36),new(609,212,211,7,-36));
                         break;
                     case 6: // Nima is a stove, broad from the ground with a solid work apron.
-                        Loft(6,18,new(432,295,233,-9),new(480,312,238,-9),new(705,316,239,-2),new(906,306,218,4),
+                        Loft(6,18,new(432,295,254,8),new(480,312,257,8),new(705,316,239,-2),new(906,306,218,4),
                             new(1120,298,209,13),new(1295,316,153),new(1378,110,106,17));
-                        Loft(22,16,new(408,296,233,22),new(464,301,239,22),new(899,279,232,34),
+                        Loft(22,16,new(408,296,254,32),new(464,301,257,32),new(899,279,232,34),
                             new(1081,242,219,38));
                         Fold(22,16,P(-119,1313,173),P(120,1313,173),P(221,1035,258),P(-214,1035,258));
                         for(int s=-1;s<=1;s+=2){
@@ -42,7 +42,7 @@ namespace DepartmentOfOrder.Editor
                         Fold(22,23,P(-180,822,250),P(185,822,250),P(185,610,258),P(-180,610,258));
                         Rod(4,P(-180,821,278),P(185,821,278),5,5,7);
                         Rod(4,P(-175,604,281),P(180,604,281),5,5,7);
-                        Loft(4,16,new(410,297,234,22),new(430,299,237,22));
+                        Loft(4,16,new(410,297,255,32),new(430,299,257,32));
                         Loft(22,14,new(1062,280,248,19),new(1094,281,239,15));
 
                         break;
@@ -60,7 +60,7 @@ namespace DepartmentOfOrder.Editor
                         Loft(18,16,new(920,185,157,-10),new(943,185,151,-6));
                         break;
                     case 8: // The key keeper: everything falls lower on the loaded side.
-                        Loft(4,16,new(365,224,220,54,-41),new(410,231,225,55,-41),new(691,239,249,40,-36),new(874,191,208,13,-21),
+                        Loft(4,16,new(365,224,242,75,-41),new(410,231,247,76,-41),new(691,239,249,40,-36),new(874,191,208,13,-21),
                             new(1076,147,145,-61),new(1258,174,168,-71),new(1389,192,163,-23),
                             new(1462,104,114,44),new(1487,74,77,75));
                         // The folded collar follows the head forward. The hem is visibly asymmetric.
@@ -72,10 +72,10 @@ namespace DepartmentOfOrder.Editor
                             float x=-27+i%2*11,y=1112-i*81;
                             Oval(16,x,y,i>2?254:163,14,14,7,0,8);
                         }
-                        Loft(16,16,new(367,225,221,54,-41),new(390,230,224,55,-41));
+                        Loft(16,16,new(367,225,243,75,-41),new(390,230,246,76,-41));
                         break;
                     case 9: // The vulnerable head inside a wall of worker's shoulders.
-                        Loft(17,18,new(594,314,202,-13),new(642,318,222,-10),new(876,318,235,-10),new(1080,286,219,-7),
+                        Loft(17,18,new(594,314,245,65),new(642,318,258,55),new(876,318,251,10),new(1080,286,219,-7),
                             new(1335,331,233,-4),new(1536,352,188,-29),new(1595,243,163,-24),new(1620,96,109,12));
                         Loft(16,16,new(1012,292,225,21),new(1043,296,231,23),new(1230,278,232,27),new(1308,244,220,35));
                         Fold(16,25,P(-199,1519,155),P(198,1519,155),P(257,1310,216),P(-257,1310,216));
@@ -89,7 +89,7 @@ namespace DepartmentOfOrder.Editor
                             Oval(4,x,y,241+(i%2)*20,21+i,28-i,6,(i-2)*9,8);
                             Rod(15,P(x-12,y-7,253),P(x+9,y+13,251),3,2,5);
                         }
-                        Loft(16,18,new(596,315,203,-13),new(625,317,219,-11));
+                        Loft(16,18,new(596,315,246,65),new(625,317,256,59));
                         for(int i=bodyStart;i<v.Count;i++)v[i]=Vector3.Scale(v[i],new Vector3(1.15f,1.13f,1.08f));
                         break;
                     case 10: // The whole letter: shallow shell, folded lapels, one sealed diagonal.
@@ -142,7 +142,7 @@ namespace DepartmentOfOrder.Editor
                 }
                 Stitch(act.tails);
             }
-            void OtherLimbs(int s)
+            void OtherLimbs(int s,CastAct act)
             {
                 var p=design;
                 string side=s<0?"Left":"Right";
@@ -187,15 +187,37 @@ namespace DepartmentOfOrder.Editor
                 if(sleeves)Loft(skin,n,new(-p.Forearm,wrist*.72f,wrist*.8f),new(-p.Forearm*.70f,wrist*.95f,wrist*.96f),
                     new(-p.Forearm*.48f,wrist*.91f,wrist*.93f));
                 float handWidth=p.Style switch {6=>48,9=>79,11=>29,7=>31,_=>39};
-                Oval(skin,0,-p.Forearm-28,9,handWidth,p.Style==9?70:46,handWidth*.9f,0,9);
-                {
-                    for(int j=0;j<3;j++)
+                if(p.Style==9){
+                    // The free palm is open and enormous; the other thumb and index
+                    // close around the fork while the remaining fingers spread.
+                    Oval(skin,0,-p.Forearm-33,9,handWidth,66,43,0,10);
+                    for(int j=0;j<4;j++){
+                        float x=(j-1.5f)*31;
+                        bool grip=s<0&&j<2;
+                        Rod(skin,P(x,-p.Forearm-63,20),
+                            P(x*(grip?.65f:1.42f),-p.Forearm-(grip?91:136-Mathf.Abs(j-1)*13),grip?47:16),
+                            17,12,8);
+                    }
+                    Rod(skin,P(-s*54,-p.Forearm-29,12),P(-s*(s<0?33:96),-p.Forearm-70,36),23,16,8);
+                }else{
+                    Oval(skin,0,-p.Forearm-28,9,handWidth,46,handWidth*.9f,0,9);
+                    for(int j=0;j<3;j++){
+                        if(p.Style==10&&s<0&&j==0)continue;
                         Rod(skin,P(-s*4,-p.Forearm-34,handWidth*.8f-j*handWidth*.65f),
                             P(-s*(10+j*2),-p.Forearm-73+j*6,handWidth*.8f-j*handWidth*.65f),12,8,6);
+                    }
                     Oval(skin,-s*handWidth*.71f,-p.Forearm-25,29,14,32,18,s*15,7);
                 }
                 PropsInHand(s,p.Forearm);
                 Stitch(elbow);
+                if(p.Style==10&&s<0){
+                    // Only the free index finger is articulated. A tiny event in a
+                    // character who refuses the broad gestures everyone else uses.
+                    act.finger=Joint(elbow,"Deliberate finger",12,-p.Forearm-50,27);
+                    Rod(skin,P(0,0,0),P(0,-43,0),10,8,8);
+                    Rod(skin,P(0,-43,0),P(0,-69,7),8,5,7);
+                    Stitch(act.finger);
+                }
             }
             void PropsInHand(int s,float end)
             {

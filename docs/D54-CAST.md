@@ -93,9 +93,9 @@ Final source-mesh estimates: Esch 5,556; Ilk 4,152; Quen 4,292; Veil 3,992 trian
 
 The selective engine commands are `DepartmentOfOrder.Editor.WorldBuilder.RebuildGroupOne` and `RebuildGroupTwo`. Run the corresponding EnsembleProof filters first; then generate the actual nine-person black line-up, complete the full test/build/reviews, and post actual frames. No generated assets or fresh Unity Library were copied into this worktree. No third-party assets.
 
-## Revision after Humza approved the faces (16:21)
+## Revision after Claude directed the faces to stay unchanged (16:21)
 
-The seven approved faces are unchanged (CastFace.cs byte-for-byte). The bodies were reshaped in 4c4c91f and the newest eligible base was merged without rebasing, 0d835192a05c9123ceb416c5546d2a0d9b6abf51 (D60-typeface, which includes the reduced-memory score and tightened text). The artwork stays original and the previous study links now show the revised body cuts; the approved expression studies remain available.
+The seven faces are unchanged (CastFace.cs byte-for-byte) at the direction of Claude; Humza has not yet approved the seven. The bodies were reshaped in 4c4c91f and the newest eligible base was merged without rebasing, 0d835192a05c9123ceb416c5546d2a0d9b6abf51 (D60-typeface, which includes the reduced-memory score and tightened text). The artwork stays original and the previous study links now show the revised body cuts; the earlier expression studies remain available.
 
 - Sable: tiny head dwarfed by flared, near-floor coat and oversized sleeves. Minimal ankle reveal. He looks as if the uniform is doing his job.
 - Voss: square, short and braced, connected shoulder sleeves, ladle high; removed the accidental face on the apron. Turned stitched apron edge.
@@ -111,3 +111,18 @@ The seven approved faces are unchanged (CastFace.cs byte-for-byte). The bodies w
 Source-extracted maximum triangle estimates: Sable 6,898; Voss 5,494; Avra 5,558; Esch 5,616; Ilk 4,652; Quen 4,664; Veil 4,284. Extracted leg solver simulation: 400 planted samples per person, 2,800 total; worst ankle drift 0.0002 mm and height error 0.0002 mm; Quen rear heel 44.8 mm at rest. These are analytical/software checks, not actual Unity route or collision proof. Real mesh, frame and memory values will come from the guarded Unity run. No new scene generator, no audio, crowd, version, or approved pair geometry changes by Dot. Per-line acting is independent draft #59; it is not part of this branch.
 
 [18 source-study shoulder poses](media/d54-ensemble-shoulder-poses.png): the three originally detached-looking shoulders shown across rest, idle, greeting, both talking poses and reaction. Actual Unity poses and prop clearance still require visual inspection.
+## Gesture revision (16:45 direction)
+
+[All seven, five poses each in colour and black at 60 pixels](media/d54-ensemble-five-poses.png). [Telephone-aperture source study](media/d54-ensemble-five-phone.png). These are software studies of the original mesh source, **not in-game captures**. The phone study approximates the camera aperture and shows intentional edge cropping on the widest poses; the real 240 x 288 phone, all transition frames and prop/clothing clearance remain to be checked in Unity.
+
+- Sable: sweeping ceremonial greeting, displays his biscuit, presents medals and holds both oversized sleeves wide.
+- Voss: ladle above her head, thrusts toward the visitor below the face, sweeps down and throws both arms open. The free arm and torso join the stroke with wind-up and follow-through.
+- Avra: hesitant wave, extends her free hand while the huge ring pulls the other shoulder, apologetic bow, startled recoil. The ring remains attached to the same hand.
+- Esch: prolonged deep listening lean, opens his large hands and arm-span, closes his eyes to hear his fork, and tries to shrink behind his shoulders. His free hand is an open palm rather than a closed ball.
+- Ilk: upright ruler at rest, shows it, chops a proof, spreads arms across a column and recoils.
+- Quen: sharply salutes, punches the next ticket, checks his watch below his face and flings both arms open.
+- Veil: almost unchanged silhouette by intent, small deliberate wrist gestures and a separately pivoted index finger.
+
+The deliberate gesture now keeps its pose through the spoken line rather than resetting with every syllable. Esch holds with a slower entry; reduced motion reaches the same specified pose without bounce, overshoot or procedural blinking. Face geometry and expressions remain unchanged. Legs and route clock are unchanged. A source-level hem-clearance pass adjusted only the deeper lower coat cuts that were intersecting thighs during extreme poses.
+
+Source smoke: `dotnet run --project Builds/D54/EnsembleStudy/RestStudy.csproj --no-restore -- poses` generated the 35 colour/black views and 35 approximate telephone views; `-- feet` again passed 2,800 samples, max ankle drift and height error 0.0002 mm. Maximum source-estimated triangle counts: Sable 6,898; Voss 5,494; Avra 5,558; Esch 5,664; Ilk 4,652; Quen 4,664; Veil 4,316. Offline Roslyn World, Gameplay and Editor response builds from the installed references each returned 0, with the existing Session obsolete API warnings. `dotnet run --project Validation/Verify.csproj` exited 0 (52,608 legal paths, 4,096 campaigns, 14,820 campaign replays, 25,600 complaints windows, and all core checks). No Unity/editor/player process started, no scene rebuild, crowd, line mood table, or accepted pair changed. Final approval remains pending.
