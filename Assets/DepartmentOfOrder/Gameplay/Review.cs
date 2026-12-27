@@ -18,7 +18,7 @@ namespace Veyr
         void Unfolded()
         {
             foreach(var line in ui.Folded)Debug.Log("DOO FOLDED "+line.Replace("\n"," | "));
-            Require(ui.Folded.Count==0,ui.Folded.Count+" one-line labels took two lines");
+            Require(ui.Folded.Count==0,ui.Folded.Count+" lines folded and shrank for no reason");
         }
         void Require(bool condition,string reason)
         {

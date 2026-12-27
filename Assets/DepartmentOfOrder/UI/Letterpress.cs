@@ -242,7 +242,7 @@ namespace Veyr
         public bool audit;
         public float Faintest {get;private set;}=99;
         string faint;
-        // Labels meant for one line that quietly took two.
+        // Lines that folded and came out smaller than they would have been on one line.
         public readonly HashSet<string> Folded=new HashSet<string>();
         static float Light(Color c)
         {
@@ -315,8 +315,22 @@ namespace Veyr
             t.text=line;t.supportRichText=false;t.alignment=center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;
             t.resizeTextForBestFit=true;t.resizeTextMinSize=10;
-            t.resizeTextMaxSize=Mathf.RoundToInt(px*size);t.fontSize=t.resizeTextMaxSize;
+            int top=Mathf.RoundToInt(px*size);
+            // Left alone, a label a little too long folds in two and shrinks. One line is often larger.
+            if(h<2.4f*top&&line.Length*top*.4f>w&&line.IndexOf('\n')<0)
+            {
+                float one=OneLine(t,top,w)*.985f;
+                if(one<top&&one>=h/2.3f)top=Mathf.Max(10,Mathf.FloorToInt(one));
+            }
+            t.resizeTextMaxSize=top;t.fontSize=top;
             return t.rectTransform;
+        }
+        // The largest size, up to this one, that keeps the words on one line.
+        static float OneLine(Text t,int px,float w)
+        {
+            var set=t.GetGenerationSettings(Vector2.zero);set.resizeTextForBestFit=false;set.fontSize=px;
+            float wide=t.cachedTextGeneratorForLayout.GetPreferredWidth(t.text,set)/t.pixelsPerUnit;
+            return wide<=w?px:px*w/wide;
         }
         // The first line that lost characters to its box, and the smallest type in use.
         public string Clipped(out float least)
@@ -333,7 +347,7 @@ namespace Veyr
                     var set=t.cachedTextGenerator;
                     least=Mathf.Min(least,set.fontSizeUsedForBestFit/t.pixelsPerUnit);
                     if(set.characterCountVisible<t.text.TrimEnd().Length)return t.text;
-                    if(audit&&t.rectTransform.rect.height<2.2f*t.resizeTextMaxSize&&set.lineCount>t.text.Split('\n').Length)Folded.Add(t.text);
+                    if(audit&&set.lineCount>1&&t.text.IndexOf('\n')<0&&OneLine(t,t.resizeTextMaxSize,t.rectTransform.rect.width)>set.fontSizeUsedForBestFit/t.pixelsPerUnit+1)Folded.Add(t.text);
                 }
             return faint;
         }
