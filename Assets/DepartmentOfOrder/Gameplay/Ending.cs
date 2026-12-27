@@ -80,15 +80,15 @@ namespace Veyr
             ui.Logo(1122, 574, 62, "d9ccae", "f6ecd4");
             // Kicker and title slab.
             ui.Slab(122, 52, 650, 32, Red, 6, 1);
-            ui.Type(page.kicker, 138, 53, 620, 30, 16, Cream, true);
+            ui.Type(page.kicker, 138, 53, 620, 30, Letterpress.ScaleCaption, Cream, true);
             ui.Slab(108, 96, 1038, 72, Red, 12, 5);
             ui.Slab(116, 90, 1038, 72, Base, 12, 5);
             ui.Headline(page.title, 148, 94, 960, 64, 42, Cream, 1, false, .5f, Red);
             if (finalePage == 0)
             {
-                ui.Type(page.rankLine, 136, 168, 860, 30, 19, Gold, true);
+                ui.Type(page.rankLine, 136, 168, 860, 30, Letterpress.ScaleNumber, Gold, true);
                 ui.Type(page.epitaph, 136, 198, 980, 46, 18, Cream);
-                ui.Type(page.memoriesHeading, 132, 250, 760, 28, 22, Red, true);
+                ui.Type(page.memoriesHeading, 132, 250, 760, 28, Letterpress.ScaleChoice, Red, true);
                 float y = 281f;
                 for (int i = 0; i < page.memories.Length && i < 4; i++)
                 {
@@ -96,11 +96,11 @@ namespace Veyr
                     ui.Type(page.memories[i].text, 160, y, 966, 42, 17, Cream);
                     y += 43f;
                 }
-                ui.Type(page.worstHeading, 132, 465, 450, 27, 20, Red, true);
+                ui.Type(page.worstHeading, 132, 465, 450, 27, Letterpress.ScaleChoice, Red, true);
                 ui.Type(page.worst, 136, 493, 452, 54, 17, Cream);
-                ui.Type(page.lossHeading, 648, 465, 450, 27, 20, Red, true);
+                ui.Type(page.lossHeading, 648, 465, 450, 27, Letterpress.ScaleChoice, Red, true);
                 ui.Type(page.loss, 652, 493, 452, 54, 17, Cream);
-                ui.Type(page.remainingHeading, 132, 550, 450, 27, 20, Red, true);
+                ui.Type(page.remainingHeading, 132, 550, 450, 27, Letterpress.ScaleChoice, Red, true);
                 ui.Type(page.remaining, 136, 575, 540, 58, 15, Cream);
                 ui.Type(page.footer, 132, 638, 520, 28, 15, Muted);
                 ui.Choice(T("finale.turn-to-figures"), focus, 700, 584, 442, 42);
@@ -118,7 +118,7 @@ namespace Veyr
                     int col = i / 5, row = i % 5;
                     float x = 138 + col * 350f, y = 216 + row * 64f;
                     ui.Type(figures[i].label, x, y, 300, 25, 15, Muted);
-                    ui.Type(figures[i].value, x, y + 23, 310, 36, 25, Cream, true);
+                    ui.Type(figures[i].value, x, y + 23, 310, 36, Letterpress.ScaleBody, Cream, true);
                 }
                 ui.Choice(T("campaign.read-the-colophon"), focus, 138, 556, 430, 42);
                 ui.Choice(T("finale.back-to-file"), focus, 580, 556, 430, 42);
@@ -132,7 +132,7 @@ namespace Veyr
             ui.Poly("050608", -1200, -560, 2480, -560, 2480, 104, -1200, 8);
             ui.Poly(Red, -1200, 686, 2480, 606, 2480, 1300, -1200, 1300);
             ui.Poly("050608", -1200, 694, 2480, 614, 2480, 1300, -1200, 1300);
-            ui.Type(T("curtain.next-skip-scene", UseKey, CancelKey), 880, 16, 374, 32, 16, Muted, false, true);
+            ui.Type(T("curtain.next-skip-scene", UseKey, CancelKey), 880, 16, 374, 32, Letterpress.ScaleCaption, Muted, false, true);
             if (ascensionPrompt.Length > 0)
             {
                 ui.Slip(398, 522, 486, 54);

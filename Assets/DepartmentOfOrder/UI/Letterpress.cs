@@ -13,6 +13,13 @@ namespace Veyr
         // One shared reading scale (1280x720 reference pixels before user scale).
         public const int ScaleCaption=15, ScaleLabel=17, ScaleNumber=18, ScaleChoice=21, ScaleBody=23, ScaleDisplay=36;
         static bool OnScale(int px)=>px==ScaleCaption||px==ScaleLabel||px==ScaleNumber||px==ScaleChoice||px==ScaleBody||px==ScaleDisplay;
+        // A drawing grows and shrinks to fit its page. Its lettering takes the nearest reading size, the smaller of two.
+        public static int Nearest(float px)
+        {
+            int best=ScaleCaption;
+            foreach(int size in new[]{ScaleLabel,ScaleNumber,ScaleChoice,ScaleBody,ScaleDisplay})if(Mathf.Abs(size-px)<Mathf.Abs(best-px))best=size;
+            return best;
+        }
         public readonly struct StatChip
         {
             public readonly string text;public readonly bool gain,big,warn;
