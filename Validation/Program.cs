@@ -3,6 +3,7 @@ using Veyr;
 var json = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Docket.json");
 var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { IncludeFields = true });
 book.Validate();
+D69Checks.Run(book);
 EchoChecks.Run(book);
 GlyphChecks.Run();
 PlayLogChecks.Run(book);

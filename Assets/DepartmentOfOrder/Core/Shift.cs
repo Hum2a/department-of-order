@@ -218,13 +218,32 @@ namespace Veyr
         // This is a rebate after filing. The office must still cover the up-front cost.
         public int Bid=>Legacy||Day==1||Local==0?-1:(Variant(173+Day)+Tape[StartIndex]-'0')&1;
         public bool OfferAt(Card card)=>Bid>=0 && card.IsCase && Cases==Quota-1;
+        // The receipt and choice chips must use the change the reducer can actually
+        // apply, not the nominal option numbers (which may hit a 0/100 cap).
+        // Affordability and rank remain separate gates; locked options are hypothetical.
+        public ChoiceImpact Impact(Card card,int index)
+        {
+            var next=new Shift(this,card,index);
+            return new ChoiceImpact(next.Credits-Credits,next.Stability-Stability,
+                next.Loyalty-Loyalty,next.Services-Services,next.Tension-Tension,next.Trust-Trust,
+                next.Ceremony-Ceremony,next.Works-Works,next.Ledger-Ledger,OfferAt(card)&&index==Bid);
+        }
         public string Preview(Card card,int index,Phrasebook words=null)
         {
-            var o=card.options[index];
-            if(!OfferAt(card))return o.Forecast(words:words,earlier:Earlier);
-            int grant=index==Bid?3:0;
-            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2,words,Earlier);
-            return grant<=0?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
+            var d=Impact(card,index);
+            var parts=new List<string>();
+            void Add(string id,string plain,int value){if(value!=0)parts.Add((words==null?plain:words.Get(id))+" "+value.ToString("+0;-0"));}
+            Add("effect.credits","Cr",d.Credits);Add("effect.order","Order",d.Stability);
+            Add("effect.loyalty","Loyalty",d.Loyalty);Add("effect.services","Services",d.Services);
+            Add("effect.heat","Heat",d.Tension);Add("effect.trust","Trust",d.Trust);
+            // The compact receipt shows the chosen patron, not all three factions.
+            // Impact exposes the other two actual losses for the UI owner too.
+            int patron=card.options[index].patron;
+            if(patron==1)Add("patron.ceremony","Ceremony",d.Ceremony);
+            else if(patron==2)Add("patron.works","Works",d.Works);
+            else if(patron==3)Add("patron.ledger","Ledger",d.Ledger);
+            string impact=string.Join("    ",parts);
+            return !d.Rebate?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
         }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
         internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
@@ -275,6 +294,15 @@ namespace Veyr
         }
     }
 
+    public readonly struct ChoiceImpact
+    {
+        public readonly int Credits,Stability,Loyalty,Services,Tension,Trust,Ceremony,Works,Ledger;
+        public readonly bool Rebate;
+        public ChoiceImpact(int credits,int stability,int loyalty,int services,int tension,int trust,
+            int ceremony,int works,int ledger,bool rebate)
+        {Credits=credits;Stability=stability;Loyalty=loyalty;Services=services;Tension=tension;Trust=trust;
+            Ceremony=ceremony;Works=works;Ledger=ledger;Rebate=rebate;}
+    }
     public readonly struct FileDecision
     {
         public readonly string CardId;
