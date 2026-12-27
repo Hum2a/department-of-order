@@ -270,44 +270,12 @@ namespace Veyr
                 if(complete&&day==3)yield return Shot("13-dusk");
                 Require(area==Today.area&&quarter.look==state.Street,"Return to street");
                 Require(quarter.headline.text==book.Headline(state,state.Day),"Street headline");
-                if(day==10)yield return Shot("14-square-"+outcome);
-                if(day==10&&outcome==Ending.Ascension)
-                {
-                    // The existing proclamation brings both signatories onto the square.
-                    // Only the review camera moves. Keep their actual poses and lighting.
-                    var here=walker.transform.position;
-                    float oldYaw=yaw,oldPitch=pitch,fov=eye.fieldOfView;
-                    foreach(var person in quarter.finals[(int)outcome].GetComponentsInChildren<Citizen>()){
-                        var actor=person.GetComponent<CounterAct>();
-                        if(!actor)continue;
-                        var focusPoint=person.transform.position+Vector3.up*(actor.supervisor?1f:.88f);
-                        var offset=actor.supervisor?new Vector3(.50f,.07f,2.55f):new Vector3(-1.72f,.07f,1.79f);
-                        var spot=person.transform.position+offset;
-                        var look=Quaternion.LookRotation(focusPoint-(spot+Vector3.up*1.63f)).eulerAngles;
-                        Position(spot,look.y,look.x);FindTarget();
-                        eye.fieldOfView=actor.supervisor?47:44;
-                        yield return Shot("14-standing-"+person.name);
-                    }
-                    eye.fieldOfView=fov;
-                    Position(here,oldYaw,oldPitch);FindTarget();
-                }
-                if(complete)
-                {
-                    var origin=walker.transform.position;
-                    Position(new Vector3(-1.07f,.07f,-5.96f),-60,0);FindTarget();
-                    Require(target!=null&&target.id=="source","Evening contact");
-                    Use();Require(mode==Mode.Note&&body==book.Encounter(state,day)&&body.EndsWith(Today.after),"Evening reaction");
-                    if(day==4||day==9)yield return Shot("14-visitor-"+day);
-                    Back();Position(origin,180,0);
-                    Debug.Log("DOO VISITOR "+day+" "+Today.visitor+" "+Today.topic+" "+state.Flag(book,Today.topic));
-                }
-                yield return Route(-1.48f,"ticker",90);Use();
-                Require(mode==Mode.Review,"Closing notice");
                 if(day==10)
                 {
+                    // The personnel file opens as soon as the last ending scene has finished.
+                    Require(mode==Mode.Review&&FinaleReview,"Personnel file after ending");
                     Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
                     File.Copy(file,Path.Combine(evidence,"Replay-"+outcome+".json"),true);
-                    yield return Shot("15-"+outcome);
                     yield return Shot("15-personnel-1-"+outcome);
                     if(outcome==Ending.Ascension)
                     {
@@ -324,6 +292,18 @@ namespace Veyr
                     Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));
                     break;
                 }
+                if(complete)
+                {
+                    var origin=walker.transform.position;
+                    Position(new Vector3(-1.07f,.07f,-5.96f),-60,0);FindTarget();
+                    Require(target!=null&&target.id=="source","Evening contact");
+                    Use();Require(mode==Mode.Note&&body==book.Encounter(state,day)&&body.EndsWith(Today.after),"Evening reaction");
+                    if(day==4||day==9)yield return Shot("14-visitor-"+day);
+                    Back();Position(origin,180,0);
+                    Debug.Log("DOO VISITOR "+day+" "+Today.visitor+" "+Today.topic+" "+state.Flag(book,Today.topic));
+                }
+                yield return Route(-1.48f,"ticker",90);Use();
+                Require(mode==Mode.Review,"Closing notice");
                 Press();yield return WaitReady();
                 Require(state.Day==day+1 && Records.Load(book,file,out _).Day==state.Day,"Next shift");
             }

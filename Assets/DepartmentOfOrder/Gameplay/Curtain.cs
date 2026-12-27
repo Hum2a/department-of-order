@@ -166,6 +166,7 @@ namespace Veyr
                 }
             }
             if(live)Debug.Log($"DOO SCENE {name} {beats.Count} beats {Time.realtimeSinceStartup-began:F1} s {(leaveScene?"skipped":"complete")}");
+            if(name=="final"&&state.Outcome!=Ending.Pending)openFinaleAfterScene=true;
             speech.Skip();beat=null;playing=false;staging="";ui.Veil=1;
             eye.transform.localPosition=Vector3.up*1.63f;eye.fieldOfView=prefs.fov;Look();
         }

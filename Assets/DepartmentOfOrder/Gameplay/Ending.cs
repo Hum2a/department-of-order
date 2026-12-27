@@ -10,7 +10,7 @@ namespace Veyr
     {
         FinalesBook finalesBook;
         Stage stage;
-        bool ascending;
+        bool ascending, openFinaleAfterScene;
         string ascensionPrompt = "";
         int finalePage;
         bool FinaleReview => state != null && book != null && Outside && state.Day == book.DayCount && state.Signed;
@@ -235,6 +235,7 @@ namespace Veyr
                 audioBus.street = true;
                 if (stage) { stage.Dispose(); stage = null; }
                 ascending = false; ascensionPrompt = ""; playing = false; staging = ""; beat = null;
+                if (state != null && state.Outcome != Ending.Pending) openFinaleAfterScene = true;
                 ui.Veil = 1f;
                 if (eye)
                 {

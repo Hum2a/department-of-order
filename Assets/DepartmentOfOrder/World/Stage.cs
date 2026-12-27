@@ -242,7 +242,7 @@ namespace Veyr
             oldPageant = q.pageant && q.pageant.activeSelf;
             oldFinals = new bool[q.finals.Length];
             for (int i = 0; i < q.finals.Length; i++) oldFinals[i] = q.finals[i] && q.finals[i].activeSelf;
-            foreach (var c in FindObjectsByType<Citizen>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var c in FindObjectsByType<Citizen>(FindObjectsInactive.Exclude))
             {
                 if (!c) continue; hidden.Add(c.gameObject); hiddenWas.Add(c.gameObject.activeSelf);
                 c.gameObject.SetActive(false);

@@ -9,6 +9,7 @@ namespace Veyr
     {
         void Show(Mode next,int index=0)
         {
+            if(next==Mode.Walk&&openFinaleAfterScene){openFinaleAfterScene=false;next=Mode.Review;index=0;}
             mode=next;focus=index;
             if(next==Mode.Review&&FinaleReview)FinaleEnter();
             string cue=null;
