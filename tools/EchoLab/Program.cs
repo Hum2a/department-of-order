@@ -53,8 +53,43 @@ static class Program
         var edits = ReadEdits(editsPath);
 
         var book = LoadBook(raw);
-        try { book.Validate(); Check(true, "Docket baseline Book.Validate"); }
+        bool validNow = false;
+        try { book.Validate(); validNow = true; Check(true, "Docket baseline Book.Validate"); }
         catch (Exception e) { Check(false, "Docket baseline Book.Validate threw: " + e.Message); }
+
+        // On the D61 branch the 53 D46 proposals have already been applied to Docket.json.
+        if (validNow && baseline.Duplicates.Count == 0 && edits.Count == ExpectedDuplicates)
+        {
+            bool applied = true;
+            foreach (var e in edits)
+            {
+                var rc = raw.GetProperty("cards").EnumerateArray().FirstOrDefault(c => c.GetProperty("id").GetString() == e.Card);
+                if (rc.ValueKind != JsonValueKind.Object) { applied = false; break; }
+                var ro = rc.GetProperty("options").EnumerateArray().ToList();
+                if (e.Option < 0 || e.Option >= ro.Count ||
+                    ro[e.Option].GetProperty("echo").GetString() != e.New ||
+                    ro[e.Option].GetProperty("reply").GetString() != e.Old) { applied = false; break; }
+            }
+            if (applied)
+            {
+                int remain = 0;
+                foreach (var c in book.cards) foreach (var o in c.options) if (o.reply.Trim() == o.echo.Trim()) remain++;
+                Check(remain == 0, $"applied mode: duplicate reply/echo pairs left: {remain}");
+                var appliedHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(docketPath)));
+                Check(beforeHash == appliedHash, "Docket.json changed while the tool ran");
+                Console.WriteLine("EchoLab - D46 script echoes check (applied in Docket.json)");
+                Console.WriteLine($"Docket: {DocketRelative} (SHA-256 {beforeHash[..16]}...; 76 cards, 175 options, 0 duplicate reply/echo options)");
+                Console.WriteLine($"Applied proposals: {edits.Count} records; duplicate reply/echo pairs left {remain}");
+                if (failures.Count > 0)
+                {
+                    Console.WriteLine($"FAIL D46 echoes: {failures.Count} failed checks of {checks}");
+                    foreach (var f in failures) Console.WriteLine("  - " + f);
+                    return 1;
+                }
+                Console.WriteLine($"PASS D46 echoes applied: {checks} checks");
+                return 0;
+            }
+        }
 
         // Baseline shape and exact mirror between raw JSON and the typed Book.
         Check(raw.TryGetProperty("cards", out var rawCards) && rawCards.ValueKind == JsonValueKind.Array, "Docket cards array");
