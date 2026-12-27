@@ -939,8 +939,8 @@ namespace Veyr
             float writing = Smooth(Mathf.Clamp01(signProgress));
             Vector3 hover = Vector3.Lerp(new Vector3(-.34f, 1.34f, .58f), new Vector3(-.42f, 1.18f, .47f), into);
             Vector3 write = new Vector3(-.44f + .24f * writing, 1.15f, .45f - .04f * writing);
-            float lifting = Smooth(Mathf.Clamp01((lt - 5.55f) / .7f));
-            playerHand.transform.localPosition = Vector3.Lerp(signProgress > 0 ? write : hover, new Vector3(-.20f, 1.30f, .62f), lifting);
+            float lifting = Smooth(Mathf.Clamp01((lt - 4.5f) / .55f));
+            playerHand.transform.localPosition = Vector3.Lerp(signProgress > 0 ? write : hover, new Vector3(.18f, 1.34f, .62f), lifting);
             playerHand.transform.localRotation = Quaternion.Euler(0, 180f + 12f - 8f * writing, 0);
             float stampDown = Pulse(lt, 4.9f, .28f, .35f);
             stampArm.transform.localPosition = Vector3.Lerp(new Vector3(-.30f, 2.05f, -.35f), new Vector3(-.49f, 1.21f, -.24f), stampDown);
