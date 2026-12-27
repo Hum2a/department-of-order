@@ -105,10 +105,10 @@ namespace Veyr
         public void Slam(){keys.PlayOneShot(slam,effects);Duck(.3f);}
         void Update()
         {
-            Mix();
+            Mix();Air(Time.unscaledDeltaTime);
             float v=ambience*(paused?.33f:1);
-            bed.volume=Mathf.Lerp(bed.volume,v*(street?1:.12f),Time.unscaledDeltaTime*4);
-            motor.volume=Mathf.Lerp(motor.volume,v*(lift?.92f:street?.23f:.52f),Time.unscaledDeltaTime*4);
+            bed.volume=Mathf.Lerp(bed.volume,v*(street?1:.12f)*wet,Time.unscaledDeltaTime*4);
+            motor.volume=Mathf.Lerp(motor.volume,hands?0:v*(lift?.92f:street?.23f:.52f),Time.unscaledDeltaTime*4);
             motor.pitch=Mathf.Lerp(motor.pitch,(lift?1.45f:1)+heat*.001f,Time.unscaledDeltaTime*3);
         }
     }

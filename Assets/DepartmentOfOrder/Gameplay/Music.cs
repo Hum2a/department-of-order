@@ -32,7 +32,7 @@ namespace Veyr
             }
             // Between places, and behind a menu, whatever was playing carries on.
             else if(!busy&&!stopped)
-                tuned=quarter&&quarter.bare?"title":mode==Mode.Credits?"credits":vanity>0&&state.Outcome==Ending.Pending?"sable":Room();
+                tuned=quarter&&quarter.bare?"title":mode==Mode.Credits||mode==Mode.Form&&formFrom==Mode.Credits?"credits":vanity>0&&state.Outcome==Ending.Pending?"sable":Room();
             else if(riding)tuned="lift";
             audioBus.Perform(tuned,good,bad);
         }

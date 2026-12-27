@@ -52,7 +52,7 @@ namespace Veyr
         bool FinaleBack()
         {
             if (!FinaleReview || finalePage == 0) return false;
-            finalePage = 0; audioBus.Paper(); Draw(); return true;
+            finalePage = 0; focus = 0; audioBus.Paper(); Draw(); return true;
         }
 
         void FinaleChoose()
@@ -60,13 +60,13 @@ namespace Veyr
             if (!FinaleReview) return;
             if (finalePage == 0)
             {
-                if (focus == 0) { finalePage = 1; audioBus.Paper(); Draw(); }
+                if (focus == 0) { finalePage = 1; focus = 0; audioBus.Paper(); Draw(); }
                 else Show(Mode.Walk);
             }
             else
             {
                 if (focus == 0) Colophon();
-                else if (focus == 1) { finalePage = 0; audioBus.Paper(); Draw(); }
+                else if (focus == 1) { finalePage = 0; focus = 0; audioBus.Paper(); Draw(); }
                 else Show(Mode.Walk);
             }
         }
@@ -169,6 +169,7 @@ namespace Veyr
             float muteAt = 42f - Mathf.Clamp(savedScore / .8f + .15f, .15f, 1.5f);
             bool muted = false;
             bool live = !testing || keyTest || film;
+            float began = Time.realtimeSinceStartup;
             try
             {
                 if (!live)
@@ -178,6 +179,7 @@ namespace Veyr
                 else
                 {
                     float t = 0f, prev = 0f;
+                    audioBus.Rig();
                     bool signed = false, signSound = false;
                     float signAt = -1f;
                     ascensionPrompt = "";
@@ -200,7 +202,7 @@ namespace Veyr
                             else
                             {
                                 int shot = Stage.ShotAt(t);
-                                speech.Skip();
+                                speech.Skip(); audioBus.Cut();
                                 if (shot >= 7) { t = Stage.Total; break; }
                                 next = Stage.Opens[shot];
                                 jumped = true;
@@ -214,14 +216,17 @@ namespace Veyr
                         {
                             foreach (var line in AscensionLines)
                             {
-                                if (prev < line.start && t >= line.start) speech.Cue(line.id);
+                                if (prev < line.start && t >= line.start) speech.Cue(line.id, line.end - line.start);
                                 if (prev < line.end && t >= line.end && speech.Caption != null && speech.Caption.id == line.id) speech.Skip();
                             }
-                            if (prev < 31.35f && t >= 31.35f) audioBus.Ding();
-                            if (prev < 54.1f && t >= 54.1f) audioBus.Paper();
-                            if (signed && prev < 21.16f && t >= 21.16f) audioBus.Key(true);
+                            audioBus.Follow(prev, t);
                         }
-                        if (signed && !signSound && t >= signAt) { audioBus.Key(); signSound = true; }
+                        // Skipping past the ledger signs it without a sound.
+                        if (signed && !signSound && t >= signAt)
+                        {
+                            if (t < signAt + .5f) { audioBus.Key(); audioBus.Sign(); }
+                            signSound = true;
+                        }
                         float progress = signed ? Mathf.Clamp01((t - signAt) / .8f) : 0f;
                         string wantPrompt = !signed && t >= 17.0f && t < 19.4f ? T("finale.sign-the-ledger") : "";
                         if (wantPrompt != ascensionPrompt) { ascensionPrompt = wantPrompt; Draw(); }
@@ -235,7 +240,7 @@ namespace Veyr
             }
             finally
             {
-                speech.Skip();
+                speech.Skip(); audioBus.Clear();
                 hush = 1f;
                 audioBus.street = true;
                 if (testing && stage && stage.FramesObserved > 0)
@@ -251,6 +256,7 @@ namespace Veyr
                     Look();
                 }
             }
+            Log("scene", "final", state.Day, (int)((Time.realtimeSinceStartup - began) * 1000), OnOff(leaveScene));
         }
 
         string lastCaption = "";
