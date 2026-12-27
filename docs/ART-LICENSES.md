@@ -20,3 +20,5 @@ The owner has not granted distribution or selected a public source license. No g
 ## Before any redistribution
 
 Review eligibility, seat terms and the specific Unity Editor and runtime licenses with the owner. Audit the final binaries, font, Mono, runtime dependencies and redistributed package notices against the installed distribution and package LICENSE.md and Third Party Notices.md. Record each component, version, source, right granted, required notice, modifications and reviewer. Bundle required notices before any public release. This register is an internal provenance record, not a completed legal review.
+
+D54 ensemble evidence: original Unity game captures and actual 240x288 telephone render frames, assembled into proof cards and a 60px line-up from the project's own meshes. No AI image generation or imported art was used for the captures.
