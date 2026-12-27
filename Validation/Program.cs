@@ -282,6 +282,7 @@ carbon.Validate(book);
     Require(s.Sheets==10&&plain.Sheets==0);
     Console.WriteLine("PASS ten carbon sheets, same week either way");
 }
+AftermathChecks.Run(book);
 
 // D57. The four finales: remembered choices, personnel file and exact figures.
 FinaleChecks.Run(book);

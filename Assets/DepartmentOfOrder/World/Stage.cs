@@ -262,6 +262,9 @@ namespace Veyr
             }
             var loose = q.transform.Find("Carbon sheet");
             if (loose) { hidden.Add(loose.gameObject); hiddenWas.Add(loose.gameObject.activeSelf); loose.gameObject.SetActive(false); }
+            // The shots are composed for the bare street, so what the player did to it waits outside.
+            var changes = q.transform.Find("Consequences");
+            if (changes) { hidden.Add(changes.gameObject); hiddenWas.Add(changes.gameObject.activeSelf); changes.gameObject.SetActive(false); }
             if (q.pageant) q.pageant.SetActive(false);
             for (int i = 0; i < q.finals.Length; i++) if (q.finals[i]) q.finals[i].SetActive(false);
             var rainGo = q.transform.Find("Rain");
