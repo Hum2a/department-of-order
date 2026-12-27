@@ -38,8 +38,8 @@ namespace Veyr
                 g.transform.SetParent(transform,false);g.transform.localPosition=at;g.transform.localScale=size;
                 g.GetComponent<MeshFilter>().sharedMesh=block;g.GetComponent<MeshRenderer>().sharedMaterial=m;
             }
-            Slab(new Vector3(0,1.6f,-.75f),new Vector3(2.4f,1.8f,.1f),wall);
-            for(int i=-2;i<=2;i++)Slab(new Vector3(i*.3f,1.6f,-.68f),new Vector3(.03f,1.8f,.05f),trim);
+            Slab(new Vector3(0,1.6f,-.75f),new Vector3(2.4f,3f,.1f),wall);
+            for(int i=-2;i<=2;i++)Slab(new Vector3(i*.3f,1.6f,-.68f),new Vector3(.03f,3f,.05f),trim);
             Light Lamp(string job,Vector3 at,Color tint,float power)
             {
                 var l=new GameObject(job).AddComponent<Light>();l.transform.SetParent(transform,false);
@@ -84,12 +84,12 @@ namespace Veyr
                 lens.fieldOfView=act?(act.supervisor?31:27):29;
                 if(cast){
                     var p=cast.Design;
-                    float offset=p.Style==8?-.19f:0;
+                    float offset=p.LensX;
                     lens.transform.localPosition=new Vector3(offset+.035f,p.LensY+.034f,p.LensDistance);
                     lens.transform.LookAt(transform.position+new Vector3(offset,p.LensY,0));
                     lens.fieldOfView=p.LensFov;
                     key.transform.localPosition=new Vector3(-.63f,p.LensY+.38f,1.05f);
-                    key.color=new Color(1,.88f,.75f);key.intensity=1.86f;
+                    key.color=new Color(1,.88f,.75f);key.intensity=1.62f;
                     bounce.transform.localPosition=new Vector3(.72f,p.LensY-.13f,.68f);
                     rim.transform.localPosition=new Vector3(-.45f,p.LensY+.34f,-.39f);
                 }else{

@@ -28,6 +28,8 @@ namespace Veyr
                 MouthY=mouthY;MouthW=mouthW;LensY=lensY;LensDistance=lensDistance;LensFov=lensFov;Stride=stride;Rows=rows;
             }
             public float HeadScale=>Style==11?.66f:Style==9?.82f:1f;
+            // Where each head really hangs once its owner has finished leaning.
+            public float LensX=>Style switch{6=>-0.004f,8=>-0.164f,5=>0.133f,7=>0.107f,10=>0.034f,_=>0};
             public float Surface(float x,float y)
             {
                 int i=1;
@@ -39,37 +41,37 @@ namespace Veyr
         static readonly Profile[] profiles={
             // Ilk: an upright type case with a sideways measuring jaw.
             new Profile("Ilk",5,28,16,5,18,0,4,-2,843,385,76,-28,178,1392,35,317,242,1584,86,
-                57,12,37,45,12,68,-90,36,1.61f,1.75f,33,.48f,
+                57,12,37,45,12,68,-90,36,1.495f,1.75f,24.8f,.48f,
                 new(-158,18,30,44),new(-134,47,62,40),new(-94,96,105,17),new(-47,127,132,3),
                 new(8,132,128,0),new(65,112,112,-10),new(122,94,88,-25),new(153,42,49,-32)),
             // Voss: a solid kiln. Her broad apron and powerful shoulders are her authority.
             new Profile("Voss",6,8,16,6,22,29,2,5,705,315,159,-7,287,1281,12,268,224,1492,29,
-                74,10,49,53,-1,76,-96,54,1.54f,1.58f,33,.43f,
+                74,10,49,53,-1,76,-96,54,1.501f,1.58f,22.6f,.43f,
                 new(-155,70,65,33),new(-139,119,105,22),new(-91,153,129,13),new(-24,168,152,0),
                 new(37,170,149,-2),new(91,139,127,-9),new(139,98,88,-17),new(160,45,52,-24)),
             // Quen: all knees, elbows and forward momentum.
             new Profile("Quen",7,12,16,19,21,18,-2,-9,1015,470,77,-22,159,1517,45,310,283,1741,48,
-                51,3,33,43,7,66,-96,32,1.78f,1.58f,29,.58f,
+                51,3,33,43,7,66,-96,32,1.715f,1.58f,25.2f,.58f,
                 new(-156,19,35,48),new(-132,48,60,43),new(-88,83,99,19),new(-37,97,124,4),
                 new(14,115,123,0),new(75,118,116,-4),new(128,83,80,-18),new(154,40,43,-20)),
             // Avra: a rain-drained taper with a long, mournful jaw and lopsided keys.
             new Profile("Avra",8,28,16,4,15,0,6,4,903,417,74,-40,183,1373,-32,356,301,1611,90,
-                55,7,35,42,-12,68,-109,34,1.66f,1.66f,32,.43f,
+                55,7,35,42,-12,68,-109,34,1.529f,1.66f,27.3f,.43f,
                 new(-185,24,29,44),new(-161,56,57,33),new(-109,78,91,17),new(-53,98,116,2),
                 new(3,115,128,0),new(60,123,112,-11),new(126,87,79,-18),new(155,39,44,-23)),
             // Esch: low head lodged in the shoulders of a huge foundry coat.
             new Profile("Esch",9,8,0,17,16,29,1,11,1032,478,187,-26,375,1751,-20,345,300,1910,60,
-                77,-5,43,41,-4,61,-104,56,1.97f,1.67f,31,.55f,
+                77,-5,43,41,-4,61,-104,56,1.832f,1.67f,21.4f,.55f,
                 new(-157,77,70,18),new(-143,133,111,14),new(-93,158,132,8),new(-31,173,147,0),
                 new(40,162,143,-5),new(90,142,126,-10),new(134,110,91,-20),new(160,63,46,-23)),
             // Veil: folded pale envelope with a flat printer's cap.
             new Profile("Veil",10,12,0,22,29,16,3,-6,826,376,81,-4,205,1427,0,306,254,1610,7,
-                62,4,43,37,6,67,-96,51,1.68f,1.68f,30,.43f,
+                62,4,43,37,6,67,-96,51,1.619f,1.68f,19.5f,.43f,
                 new(-156,34,39,44),new(-130,68,76,28),new(-92,113,102,11),new(-41,133,121,2),
                 new(18,130,129,1),new(83,112,117,-6),new(124,91,82,-17),new(157,45,46,-28)),
             // Sable: a delicate face in a scallop of grand borrowed importance.
             new Profile("Sable",11,12,15,24,3,0,-3,13,580,251,78,1,335,1133,5,245,229,1331,42,
-                48,7,32,48,3,65,-76,32,1.36f,1.26f,31,.36f,
+                48,7,32,48,3,65,-76,32,1.337f,1.26f,20.3f,.36f,
                 new(-122,29,44,38),new(-111,73,79,29),new(-84,103,101,10),new(-26,116,124,0),
                 new(34,113,119,-4),new(87,94,102,-14),new(132,65,67,-18),new(147,34,41,-24))
         };
