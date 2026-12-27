@@ -22,6 +22,7 @@ namespace Veyr
             bool live=!quarter.bare&&state.Outcome==Ending.Pending;
             if(Outside)
             {
+                StreetPrints.Show(quarter,area,quarter.bare?0:state.Day);
                 if(arriving)quarter.Unname(cast);
                 var crowd=quarter.GetComponentsInChildren<Citizen>();
                 if(live)CastCrowdAct.ConfigureRankOrdered(state.Seed,area,state.Day,state.Grade,state.Tension,state.Trust,state.Services,crowd,arriving);
@@ -102,10 +103,24 @@ namespace Veyr
                     CastCrowdAct.ConfigureRankOrdered(391,ward,2,Mathf.Min(k,2),k==3?80:20,60,k==3?20:70,quarter.GetComponentsInChildren<Citizen>(),true);
                     Vector3 from(float far)=>near.transform.position+near.transform.forward*far+Vector3.up*1.63f;
                     eye.transform.position=from(7);for(int i=0;i<20;i++)yield return null;
-                    for(int i=0;i<90;i++)
+                    for(float t=0;t<1.2f;t+=Time.deltaTime)
                     {eye.transform.position=from(2.7f);eye.transform.rotation=Quaternion.LookRotation(near.transform.position+Vector3.up-eye.transform.position);yield return null;}
                     yield return Shot("40-rank-"+ward+"-"+k,-1);
                 }
+            }
+            foreach(int ward in new[]{1,5,6})
+            {
+                state=was;yield return Travel(ward);
+                Stand();StreetPrints.Show(quarter,ward,10);
+                foreach(var p in StreetPrints.All)
+                {
+                    if(p.ward!=ward)continue;
+                    var at=new Vector3(p.x,p.y,p.z);var turn=Quaternion.Euler(0,p.yaw,0);
+                    var from=at-turn*Vector3.forward*Mathf.Max(1.1f,p.h*1.9f);
+                    if(quarter.Hidden(from,at-turn*Vector3.forward*.06f,quarter.transform.Find("Print "+p.id)))Debug.LogWarning("DOO PRINT something stands before "+p.id);
+                    yield return Picture("43-print-"+p.id,from,at);
+                }
+                yield return Picture("44-prints-"+ward,new Vector3(0,1.63f,-1),new Vector3(0,2,7));
             }
             foreach(var p in CastLifePlaces.All)
             {
