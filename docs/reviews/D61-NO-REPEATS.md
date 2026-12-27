@@ -49,6 +49,12 @@ The new echoes avoid chair, tram, bell, soup and spoon entirely and were varied 
 
 **Remaining literal issue:** the text-level reply/echo repeats are gone, but a single chosen `echo` can still be displayed more than once in one campaign because the shipped display rules read the same `echo` at several places (for example `key.1` is read at the two linked briefings, the dispatch line and Evening). Changing echo text cannot remove that; it needs a display-code change (show an echo once per campaign, or give each slot its own line), which is outside this text-only job. The literal D61 line "no campaign shows the same reaction sentence twice, apart from the journal" is therefore **not met for repeated display slots yet**; the 18,319 cases are listed in `tools/RepeatLab/RESULTS.txt`. Only 0 reply/echo text overlaps remain.
 
+## Follow-up: the display change
+
+Dispatch and evening lines now carry only a reaction that no linked briefing or visitor will bring up, and each is told once a campaign (`Book.Dispatch`, `Book.Evening`). On RepeatLab the same 600 campaigns fall from 26,656 to 14,122 repeated occurrences. `Validation/EchoChecks.cs` fails if a dispatch or evening line repeats.
+
+What remains is deliberate: a visitor reacts on the day, and a linked briefing days later opens by recalling the decision it follows from. Without that line the player has to remember a file from days ago. Humza can still ask for each to be told once only.
+
 ## Checks and commands
 
 Added `Validation/EchoChecks.cs`, called from `Validation/Program.cs`. It fails if two echoes match, if two echoes share a sentence, if an echo repeats its own reply, or if any echo sentence repeats any reply; its self-test checks that tampered copies are rejected. `EchoLab` was updated to recognise the applied Docket state.
