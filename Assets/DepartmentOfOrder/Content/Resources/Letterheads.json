@@ -1,0 +1,371 @@
+{
+  "speakers": {
+    "vale": {
+      "name": "Ruler margin",
+      "accent": "c4291c",
+      "note": "Twin ruler-straight vertical red rules & ledger square tab"
+    },
+    "malk": {
+      "name": "Triplicate slip",
+      "accent": "24282d",
+      "note": "Three slightly skewed carbon sheets slipping out of alignment"
+    },
+    "sable": {
+      "name": "Executive banner",
+      "accent": "0d0f12",
+      "note": "Oversized black-and-gold top header occupying a third of the sheet"
+    },
+    "nima": {
+      "name": "Hot pan ring",
+      "accent": "9c2216",
+      "note": "Warm terracotta ring mark from a hot soup pot in the corner"
+    },
+    "pell": {
+      "name": "Key tag stub",
+      "accent": "17594d",
+      "note": "Green perforated corner stub with brass punch hole"
+    },
+    "quen": {
+      "name": "Punched ticket",
+      "accent": "e8ac57",
+      "note": "Diagonal ochre tram stripe with twin punched edge notches"
+    },
+    "rusk": {
+      "name": "Cut newsprint",
+      "accent": "8fd7c4",
+      "note": "Teal slanted corner fold and coarse ink bar"
+    },
+    "ilk": {
+      "name": "Galley rule",
+      "accent": "c4291c",
+      "note": "Heavy brass typesetting bar with crisp alignment ticks"
+    },
+    "taro": {
+      "name": "Foundry plate",
+      "accent": "24282d",
+      "note": "Dark iron bottom rivet bar and diagonal warning corner"
+    }
+  },
+  "letterheads": [
+    {
+      "id": "arrival",
+      "day": 1,
+      "kind": "morning",
+      "speaker": "malk",
+      "mark": "Triplicate slip",
+      "accent": "24282d",
+      "wear": 0,
+      "replyMark": "fold"
+    },
+    {
+      "id": "brief",
+      "day": 1,
+      "kind": "report",
+      "speaker": "vale",
+      "mark": "Ruler margin",
+      "accent": "c4291c",
+      "wear": 0,
+      "replyMark": "seal"
+    },
+    {
+      "id": "copy",
+      "day": 1,
+      "kind": "call",
+      "speaker": "malk",
+      "mark": "Triplicate slip",
+      "accent": "24282d",
+      "wear": 0,
+      "replyMark": "notch"
+    },
+    {
+      "id": "sable",
+      "day": 1,
+      "kind": "call",
+      "speaker": "sable",
+      "mark": "Executive banner",
+      "accent": "0d0f12",
+      "wear": 0,
+      "replyMark": "notch"
+    },
+    {
+      "id": "report",
+      "day": 1,
+      "kind": "report",
+      "speaker": "vale",
+      "mark": "Ruler margin",
+      "accent": "c4291c",
+      "wear": 0,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.2",
+      "day": 2,
+      "kind": "morning",
+      "speaker": "pell",
+      "mark": "Key tag stub",
+      "accent": "17594d",
+      "wear": 0,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.2",
+      "day": 2,
+      "kind": "call",
+      "speaker": "nima",
+      "mark": "Hot pan ring",
+      "accent": "9c2216",
+      "wear": 0,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.2",
+      "day": 2,
+      "kind": "report",
+      "speaker": "vale",
+      "mark": "Ruler margin",
+      "accent": "c4291c",
+      "wear": 0,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.3",
+      "day": 3,
+      "kind": "morning",
+      "speaker": "quen",
+      "mark": "Punched ticket",
+      "accent": "e8ac57",
+      "wear": 1,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.3",
+      "day": 3,
+      "kind": "call",
+      "speaker": "rusk",
+      "mark": "Cut newsprint",
+      "accent": "8fd7c4",
+      "wear": 1,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.3",
+      "day": 3,
+      "kind": "report",
+      "speaker": "malk",
+      "mark": "Triplicate slip",
+      "accent": "24282d",
+      "wear": 1,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.4",
+      "day": 4,
+      "kind": "morning",
+      "speaker": "nima",
+      "mark": "Hot pan ring",
+      "accent": "9c2216",
+      "wear": 1,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.4",
+      "day": 4,
+      "kind": "call",
+      "speaker": "pell",
+      "mark": "Key tag stub",
+      "accent": "17594d",
+      "wear": 1,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.4",
+      "day": 4,
+      "kind": "report",
+      "speaker": "sable",
+      "mark": "Executive banner",
+      "accent": "0d0f12",
+      "wear": 1,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.5",
+      "day": 5,
+      "kind": "morning",
+      "speaker": "ilk",
+      "mark": "Galley rule",
+      "accent": "c4291c",
+      "wear": 2,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.5",
+      "day": 5,
+      "kind": "call",
+      "speaker": "rusk",
+      "mark": "Cut newsprint",
+      "accent": "8fd7c4",
+      "wear": 2,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.5",
+      "day": 5,
+      "kind": "report",
+      "speaker": "vale",
+      "mark": "Ruler margin",
+      "accent": "c4291c",
+      "wear": 2,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.6",
+      "day": 6,
+      "kind": "morning",
+      "speaker": "taro",
+      "mark": "Foundry plate",
+      "accent": "24282d",
+      "wear": 2,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.6",
+      "day": 6,
+      "kind": "call",
+      "speaker": "quen",
+      "mark": "Punched ticket",
+      "accent": "e8ac57",
+      "wear": 2,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.6",
+      "day": 6,
+      "kind": "report",
+      "speaker": "taro",
+      "mark": "Foundry plate",
+      "accent": "24282d",
+      "wear": 2,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.7",
+      "day": 7,
+      "kind": "morning",
+      "speaker": "pell",
+      "mark": "Key tag stub",
+      "accent": "17594d",
+      "wear": 2,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.7",
+      "day": 7,
+      "kind": "call",
+      "speaker": "nima",
+      "mark": "Hot pan ring",
+      "accent": "9c2216",
+      "wear": 2,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.7",
+      "day": 7,
+      "kind": "report",
+      "speaker": "vale",
+      "mark": "Ruler margin",
+      "accent": "c4291c",
+      "wear": 2,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.8",
+      "day": 8,
+      "kind": "morning",
+      "speaker": "quen",
+      "mark": "Punched ticket",
+      "accent": "e8ac57",
+      "wear": 3,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.8",
+      "day": 8,
+      "kind": "call",
+      "speaker": "taro",
+      "mark": "Foundry plate",
+      "accent": "24282d",
+      "wear": 3,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.8",
+      "day": 8,
+      "kind": "report",
+      "speaker": "sable",
+      "mark": "Executive banner",
+      "accent": "0d0f12",
+      "wear": 3,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.9",
+      "day": 9,
+      "kind": "morning",
+      "speaker": "ilk",
+      "mark": "Galley rule",
+      "accent": "c4291c",
+      "wear": 3,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.9",
+      "day": 9,
+      "kind": "call",
+      "speaker": "rusk",
+      "mark": "Cut newsprint",
+      "accent": "8fd7c4",
+      "wear": 3,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.9",
+      "day": 9,
+      "kind": "report",
+      "speaker": "vale",
+      "mark": "Ruler margin",
+      "accent": "c4291c",
+      "wear": 3,
+      "replyMark": "seal"
+    },
+    {
+      "id": "open.10",
+      "day": 10,
+      "kind": "morning",
+      "speaker": "malk",
+      "mark": "Triplicate slip",
+      "accent": "24282d",
+      "wear": 3,
+      "replyMark": "fold"
+    },
+    {
+      "id": "call.10",
+      "day": 10,
+      "kind": "call",
+      "speaker": "sable",
+      "mark": "Executive banner",
+      "accent": "0d0f12",
+      "wear": 3,
+      "replyMark": "notch"
+    },
+    {
+      "id": "close.10",
+      "day": 10,
+      "kind": "report",
+      "speaker": "vale",
+      "mark": "Ruler margin",
+      "accent": "c4291c",
+      "wear": 3,
+      "replyMark": "seal"
+    }
+  ]
+}
