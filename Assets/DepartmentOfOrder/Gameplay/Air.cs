@@ -75,11 +75,10 @@ namespace Veyr
             }
             if(flooded){Hush();audioBus.Klaxon();Jolt(18);Announce(T("air.switchboard-flooded"),true);speech.Cue("air.jam");}
             if(wire.Rules>rulesSeen){rulesSeen=wire.Rules;audioBus.Call();Jolt(5);}
-            audioBus.rush=wire.Left<8?2:1;
             if(wire.Over)
             {
                 rushPhase=2;focus=0;EndRush(wire.Grade);
-                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(wire.Grade==2?T("air.commended"):wire.Grade==1?T("air.accepted"):T("air.noted"));speech.Cue("air."+wire.Grade);
+                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(wire.Grade==2?T("air.commended"):wire.Grade==1?T("air.accepted"):T("air.noted"));Applaud(wire.Grade);speech.Cue("air."+wire.Grade);
             }
             Draw();
         }

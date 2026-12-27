@@ -42,7 +42,7 @@ namespace Veyr
         {
             state=Office.Award(state,grade).State;
             Persist(Checkpoint);
-            audioBus.rush=0;Hush();
+            Hush();
         }
         void ChooseRush()
         {
@@ -93,12 +93,11 @@ namespace Veyr
                 if(before==0)formAt=Time.unscaledTime;
             }
             if(rush.Orders>ordersSeen){ordersSeen=rush.Orders;audioBus.Call();Jolt(5);}
-            audioBus.rush=rush.Left<9?2:1;
             if(rush.Over)
             {
                 rushPhase=2;focus=0;flights.Clear();
                 EndRush(rush.Grade);
-                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(rush.Grade==2?T("tube.commended"):rush.Grade==1?T("tube.accepted"):T("tube.noted"));
+                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(rush.Grade==2?T("tube.commended"):rush.Grade==1?T("tube.accepted"):T("tube.noted"));Applaud(rush.Grade);
                 speech.Cue("rush."+rush.Grade);
             }
             Draw();

@@ -47,11 +47,10 @@ namespace Veyr
                 else audioBus.Pop();
             }
             if(grille.Ready&&!grilleReady){grilleReady=true;audioBus.Key();}
-            audioBus.rush=1;
             if(grille.Over)
             {
                 rushPhase=2;focus=0;EndRush(grille.Grade);
-                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(grille.Grade==2?T("tube.commended"):grille.Grade==1?T("tube.accepted"):T("tube.noted"));speech.Cue("window."+grille.Grade);
+                audioBus.Slam();stampTime=Time.unscaledTime;Jolt(12);ui.Shout(grille.Grade==2?T("tube.commended"):grille.Grade==1?T("tube.accepted"):T("tube.noted"));Applaud(grille.Grade);speech.Cue("window."+grille.Grade);
             }
             Draw();
         }

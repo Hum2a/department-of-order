@@ -184,7 +184,7 @@ namespace Veyr
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
             quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);LeaveSheet();
-            audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
+            audioBus.chapter=state.Day;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
             {
@@ -278,6 +278,7 @@ namespace Veyr
         void Update()
         {
             if(playing||riding)SceneInput();
+            Music();
             if(playing)audioBus.music=prefs.score*(speech.Active?.57f:1);
             if(busy)return;
             audioBus.music=prefs.score*(speech.Active?.57f:1);

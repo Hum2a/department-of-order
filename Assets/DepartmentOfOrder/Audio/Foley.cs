@@ -50,7 +50,7 @@ namespace Veyr
         }
         void Awake()
         {
-            Prepare();Percussion();
+            Prepare();Percussion();Rehearse();
             bed=Loop(Bed("Gutter",7,true,(t,n)=>{
                 rain=rain*.73f+n*.27f;wind=wind*.989f+n*.011f;
                 return (.12f*rain+.28f*wind+.024f*n)*(.82f+.15f*Tone(1f/7,t));
@@ -67,10 +67,8 @@ namespace Veyr
         public void Step(){shoes.pitch=UnityEngine.Random.Range(.88f,1.12f)*(street?.84f:lift?1.26f:1);shoes.PlayOneShot(step,effects*.52f);}
         public void Key(bool stamp=false)=>keys.PlayOneShot(stamp?thump:click,effects*.83f);
         public void Ding()=>keys.PlayOneShot(bell,effects);
-        AudioSource toy,drums,desk;
+        AudioSource toy,desk;
         AudioClip flick,slap,sweep,pop,buzz,klaxon,slam,bleep,complaint;
-        // 0 quiet, 1 the tube is open, 2 the last few seconds.
-        public int rush;
         void Percussion()
         {
             toy=gameObject.AddComponent<AudioSource>();desk=gameObject.AddComponent<AudioSource>();
@@ -86,17 +84,6 @@ namespace Veyr
                 +(t>.09f?.2f*n*Mathf.Exp(-34*(t-.09f)):0));
             bleep=Sound("Delay key",.3f,(t,n)=>Tone(1000,t)*.26f);
             complaint=Sound("Complaint",.5f,(t,n)=>(Tone(853,t)+Tone(1031,t))*.12f*(.55f+.45f*Mathf.Sign(Tone(23,t)))*(t<.2f||t>.27f?1:0));
-            // Two bars at 150. Typewriter hats, a mailbag kick and a duct for a bass.
-            const float beat=.4f;
-            float[] low={49,49,58.3f,49,65.4f,58.3f,49,43.7f};
-            drums=Loop(Sound("Overtime",beat*8,(t,n)=>{
-                float b=t%beat,h=t%(beat/2),off=(t+beat/2)%beat;int k=(int)(t/beat)%8;
-                float kick=Tone(47+80*Mathf.Exp(-38*b),b)*.42f*Mathf.Exp(-13*b);
-                float snare=k%2==1?n*.2f*Mathf.Exp(-24*b):0,hat=n*.075f*Mathf.Exp(-90*h);
-                float bass=(float)Math.Tanh(2.2f*Tone(low[k],t))*.13f*Mathf.Exp(-6*off);
-                float bell=k==7?Tone(1046,b)*.05f*Mathf.Exp(-9*b):0;
-                return kick+snare+hat+bass+bell;
-            }));
         }
         void Desk(AudioClip clip,float pitch,float level){desk.pitch=pitch;desk.PlayOneShot(clip,effects*level);}
         // Each line of a menu sounds a little higher than the one below it.
@@ -112,15 +99,13 @@ namespace Veyr
         }
         public void Pop()=>keys.PlayOneShot(pop,effects*.35f);
         public void Buzz()=>Toy(buzz,1);
-        public void Klaxon()=>Toy(klaxon,1,.8f);
+        public void Klaxon(){Toy(klaxon,1,.8f);Duck(.5f);}
         public void Bleep(bool deserved)=>Toy(bleep,deserved?1:.72f,.62f);
         public void Ring()=>keys.PlayOneShot(complaint,effects*.55f);
-        public void Slam()=>keys.PlayOneShot(slam,effects);
+        public void Slam(){keys.PlayOneShot(slam,effects);Duck(.3f);}
         void Update()
         {
             Mix();
-            drums.volume=Mathf.MoveTowards(drums.volume,rush>0&&!paused?music*1.5f:0,Time.unscaledDeltaTime*1.8f);
-            drums.pitch=Mathf.MoveTowards(drums.pitch,rush>1?1.13f:1,Time.unscaledDeltaTime*.3f);
             float v=ambience*(paused?.33f:1);
             bed.volume=Mathf.Lerp(bed.volume,v*(street?1:.12f),Time.unscaledDeltaTime*4);
             motor.volume=Mathf.Lerp(motor.volume,v*(lift?.92f:street?.23f:.52f),Time.unscaledDeltaTime*4);

@@ -420,6 +420,7 @@ namespace Veyr
             yield return Patrol();
             Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
             Unfolded();
+            Debug.Log($"DOO MEMORY music at most {audioBus.Held/1048576} MiB, letters {ui.Sheets}, scripts {System.GC.GetTotalMemory(false)/1048576} MiB");
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }

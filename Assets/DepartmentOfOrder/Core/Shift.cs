@@ -19,6 +19,24 @@ namespace Veyr
             int i=Array.FindIndex(cards,k=>k.id==c.link);
             return i>=0 && i<s.Position?s.Decision(this,i).echo+"  ":"";
         }
+        // A reaction that a later briefing or the day's visitor brings up is theirs to tell.
+        bool Spare(int i)
+        {
+            var c=cards[i];
+            return Array.FindIndex(cards,k=>k.link==c.id)<0&&(calendar==null||Array.FindIndex(calendar,e=>e.topic==c.id)<0);
+        }
+        bool Closing(int i)=>cards[i].Day>1&&(i+1==cards.Length||cards[i+1].Day!=cards[i].Day);
+        // News of an older decision, while the ink dries on this one. The day's last file waits for the evening.
+        public string Dispatch(Shift s)
+        {
+            int i=s.Position-4;
+            return i>=0&&Spare(i)&&!Closing(i)?s.Decision(this,i).echo:"";
+        }
+        public string Evening(Shift s)
+        {
+            int i=s.Position-1;
+            return i>=0&&Spare(i)&&Closing(i)?s.Decision(this,i).echo:"";
+        }
         public string Headline(Shift s,int day)
         {
             if(day<1||day>s.Day)throw new ArgumentOutOfRangeException(nameof(day));

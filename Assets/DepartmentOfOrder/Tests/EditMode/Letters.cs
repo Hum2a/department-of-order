@@ -41,6 +41,11 @@ namespace Veyr.Tests
         [TestCase("PACE A SECOND\nDO NOT PASS","PACE A SECOND\nDO NOT PASS")]
         [TestCase("0\n4","0\n4")]
         public void HandSpacedSignsCloseUpIntoWords(string painted,string read)=>Assert.AreEqual(read,Placard.Close(painted));
+        [TestCase("Cr   12       Order   56","Cr 12   Order 56")]
+        [TestCase("ARCHIVE     /     v1","ARCHIVE  /  v1")]
+        [TestCase("One.  Two. Three.","One.  Two. Three.")]
+        [TestCase("a    b\nc          d","a  b\nc   d")]
+        public void WideGapsCloseUpInTypewriterLetters(string set,string printed)=>Assert.AreEqual(printed,Letterpress.Closed(set));
         [Test] public void WordsShrinkUntilTheyFitAndKeepEveryLetter()
         {
             var go=new GameObject("Letters",typeof(RectTransform));
