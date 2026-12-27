@@ -399,7 +399,7 @@ namespace Veyr
             for(int age=earlier.Length-1;age>=0;age--)
             {
                 string old=Path.Combine(earlier[age],"campaign-3.json");
-                var veteran=Office.Replay(book,391,age==0?"00201120001101":"0020112000110");
+                var veteran=Office.Replay(book,391,age==0?"1021011021010":"0020112000110");
                 Records.Save(old,veteran,"1/report/0");
                 string original=File.ReadAllText(old);
                 // The verification ledger only. The run made it a moment ago.
