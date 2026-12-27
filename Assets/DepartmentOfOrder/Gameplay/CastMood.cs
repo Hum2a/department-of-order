@@ -39,9 +39,11 @@ namespace Veyr
         void TelephoneMood(Switchboard.Line line)
         {
             if(!booth)return;
+            // A new caption can arrive before Draw has connected its new sitter.
+            if(line!=null&&line.speaker!=booth.Sitter)return;
             if(ReferenceEquals(telephoneLine,line)&&telephoneSitter==booth.Sitter)return;
             telephoneLine=line;telephoneSitter=booth.Sitter;
-            if(!booth)return;
+
             var (expression,gesture)=Performance(line);
             booth.SetMood(expression,gesture);
         }
