@@ -10,13 +10,21 @@ namespace DepartmentOfOrder.Editor
     public static partial class WorldBuilder
     {
         // Keep the approved pair and every generated scene untouched. Only the
-        // three selected prefabs and their original, named art assets are written.
+        // selected prefabs and their original, named art assets are written.
         [MenuItem("Veyr/People/Rebuild Sable, Voss and Avra only")]
         public static void RebuildGroupOne()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Leave play mode first.");
             foreach(int style in new[]{11,6,8})MakeRestPerson(style);
         }
+        [MenuItem("Veyr/People/Rebuild Esch, Ilk, Quen and Veil only")]
+        public static void RebuildGroupTwo()
+        {
+            if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Leave play mode first.");
+            foreach(int style in new[]{9,5,7,10})MakeRestPerson(style);
+        }
+        [MenuItem("Veyr/People/Rebuild all seven remaining cast only")]
+        public static void RebuildRest(){RebuildGroupOne();RebuildGroupTwo();}
         static GameObject MakeRestPerson(int style)
         {
             var mat=AssetDatabase.LoadAssetAtPath<Material>(Root+"CounterInk.mat");
