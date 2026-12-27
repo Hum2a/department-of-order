@@ -283,7 +283,7 @@ namespace Veyr
         void Update()
         {
             if(playing||riding)SceneInput();
-            Music();
+            Music();RetrySave();
             if(playing)audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
             if(busy)return;
             audioBus.music=prefs.score*hush*(speech.Active?.57f:1);

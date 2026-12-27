@@ -78,10 +78,14 @@ namespace Veyr
         public static void Write(string path, string text, bool retainBackup=false)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            string tmp = path + ".tmp";
+            // A first save that was interrupted leaves its only copy in .tmp. Never write over that one.
+            string rescued = path + ".tmp", tmp = File.Exists(rescued) ? path + ".new" : rescued;
             File.WriteAllText(tmp, text);
             if (File.Exists(path)) File.Replace(tmp,path,retainBackup?null:path+".bak");
             else File.Move(tmp,path);
+            if (tmp == rescued) return;
+            if (File.Exists(path+".bak")) File.Delete(rescued);
+            else File.Move(rescued,path+".bak");
         }
 
         public static void Save(string path, Shift s, string id, bool retainBackup=false)

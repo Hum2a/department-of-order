@@ -110,8 +110,16 @@ namespace Veyr
         }
         void Persist(string eventId)
         {
-            try{Records.Save(file,state,eventId,fromBackup);saved=state;fromBackup=false;}
-            catch(Exception){notice=T("flow.could-not-save");}
+            try{Records.Save(file,state,eventId,fromBackup);saved=state;fromBackup=false;unsaved=null;}
+            catch(Exception){unsaved=eventId;retryAt=Time.unscaledTime+3;}
+        }
+        // A checkpoint the disk refused. It stays on every page, and is tried again, until it is written.
+        string unsaved;
+        float retryAt;
+        void RetrySave()
+        {
+            if(unsaved==null||state==null||Time.unscaledTime<retryAt)return;
+            Persist(unsaved);if(unsaved==null)Draw();
         }
         void SavePrefs()
         {
@@ -469,7 +477,7 @@ namespace Veyr
                     if(!fresh)
                     {
                         var prior=Office.Replay(book,state.Seed,state.Tape.Substring(0,page),state.Legacy,
-                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))),state.Biscuits);
+                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))),state.Biscuits,state.Earlier);
                         if(prior.Signed)prior=Office.Advance(book,prior,new StartShift(day)).State;
                         int pick=state.Tape[page]-'0';
                         int credits=Office.File(book,prior,new FileDecision(book.cards[page].id,pick)).State.Credits;
@@ -503,6 +511,7 @@ namespace Veyr
                 ui.Type(line.text,350,665,663,49,ScaleNumber,Cream,true);
                 if(!playing)ui.Type(pad?T("flow.x-skip"):KeyLabel(SkipIndex)+T("flow.skip"),1017,667,108,49,ScaleCaption,Muted,true,true);
             }
+            if(unsaved!=null){ui.Slip(300,3,680,34,Cream,Red);ui.Type(T("flow.could-not-save"),306,3,668,34,ScaleCaption,Cream,true,true);}
             if(notice!=""){ui.Slip(193,663,894,48,Cream,Red);ui.Type(notice,200,663,880,48,ScaleNumber,Cream,true,true);}
         }
     }

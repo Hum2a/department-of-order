@@ -13,6 +13,7 @@ namespace Veyr
         string[] earlier;
         void SelectSlot(int n)
         {
+            retryAt=0;RetrySave();unsaved=null;
             slot=n;
             string dir=Path.GetDirectoryName(settings);
             file=Path.Combine(dir,"campaign-"+slot+".json");
