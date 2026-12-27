@@ -45,12 +45,12 @@ namespace Veyr
         public int Layers {get{int n=0;if(now!=null)foreach(float m in now.mix)if(m>.5f)n++;return n;}}
 
         // The most sound held at once, as Unity keeps it: two channels of floats.
-        public long Paper {get;private set;}
+        public long Held {get;private set;}
         void Weigh(Stand seat)
         {
             long sum=0;void Add(Stand s){if(s!=null)foreach(var c in s.clips)if(c)sum+=c.samples*8L;}
             Add(seat);Add(now);Add(next);foreach(var s in leaving)Add(s);foreach(var s in stings.Values)if(s!=seat)Add(s);
-            Paper=Math.Max(Paper,sum);
+            Held=Math.Max(Held,sum);
         }
 
         // What the scene calls for. Good runs and trouble are 0 to 1.
