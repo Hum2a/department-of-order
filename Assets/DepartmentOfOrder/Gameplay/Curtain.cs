@@ -161,6 +161,7 @@ namespace Veyr
                     yield return null;
                 }
             }
+            Log("scene",name,state.Day,(int)((Time.realtimeSinceStartup-began)*1000),OnOff(leaveScene));
             if(live)Debug.Log($"DOO SCENE {name} {beats.Count} beats {Time.realtimeSinceStartup-began:F1} s {(leaveScene?"skipped":"complete")}");
             speech.Skip();beat=null;playing=false;staging="";ui.Veil=1;
             eye.transform.localPosition=Vector3.up*1.63f;eye.fieldOfView=prefs.fov;Look();

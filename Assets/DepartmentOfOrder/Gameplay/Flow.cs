@@ -22,7 +22,7 @@ namespace Veyr
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
             if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
-            Draw();
+            Draw();LogScreen();
         }
         void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
         // Nothing is ever repealed. The list on the staff board only grows.
@@ -87,9 +87,10 @@ namespace Veyr
                 case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,BindingsRow);break;
                 case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
-                case Mode.Options:SavePrefs();Show(optionsFrom);break;
+                case Mode.Options:SavePrefs();Log("comfort",TextSize,OnOff(prefs.contrast),OnOff(prefs.calm));Show(optionsFrom);break;
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
                 case Mode.Credits:Show(Mode.Review);break;
+                case Mode.Form:Show(formFrom,formRow);break;
                 case Mode.Note:case Mode.Review:Show(Mode.Walk);break;
                 default:pauseFrom=mode;priorFocus=focus;Show(Mode.Pause);break;
             }
@@ -115,7 +116,7 @@ namespace Veyr
             catch(Exception){notice=T("flow.settings-could-not");}
         }
         // Settings rows that other code needs to find.
-        const int BindingsRow=11,MotionRow=13;
+        const int BindingsRow=11,MotionRow=13,DiaryRow=16;
         void Adjust(int d)
         {
             float Cycle(float v,float min,float max,float step)
@@ -143,8 +144,9 @@ namespace Veyr
                 // COMFORT (13-14)
                 case MotionRow:prefs.calm=!prefs.calm;break;
                 case 14:prefs.hideHints=!prefs.hideHints;break;
-                // GAME (15)
+                // GAME (15-16)
                 case 15:prefs.tube=(prefs.tube+d+3)%3;break;
+                case DiaryRow:ToggleDiary();break;
                 default:Back();return;
             }
             Apply();Draw();
@@ -170,7 +172,8 @@ namespace Veyr
                     }
                     if(focus==2){optionsFrom=mode;Show(Mode.Options);}
                     if(focus==3){SelectSlot(slot%3+1);Draw();}
-                    if(focus==4)Application.Quit();
+                    if(focus==4)OpenForm();
+                    else if(focus==5)Application.Quit();
                     break;
                 case Mode.Confirm:if(focus==0)Back();else Begin(false);break;
                 case Mode.Pause:
@@ -188,7 +191,9 @@ namespace Veyr
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
                     if(!r.Accepted){notice=T(r.Message);Draw();break;}
                     lastForecast=state.Preview(Current,focus,words);ledgerBefore=prefs.calm?null:state;
-                    state=r.State;lastEvent=r.Id;reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
+                    LogChoice(Current.id,state.Day,focus);
+                    state=r.State;lastEvent=r.Id;if(state.Outcome!=Ending.Pending)Log("ending",state.Outcome);
+                    reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
                     Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
                     quarter.Apply(state,prefs.calm,book,words);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);ui.Shout(Outcry(state.Position));break;
@@ -205,7 +210,8 @@ namespace Veyr
                     else if(!Outside&&focus==1&&state.Day>1)StartCoroutine(Travel(Today.area,true));
                     else Show(Mode.Walk);
                     break;
-                case Mode.Credits:ReturnTitle();break;
+                case Mode.Credits:if(focus==1)OpenForm();else ReturnTitle();break;
+                case Mode.Form:if(focus==2)Back();else TurnForm(focus==0?1:-1);break;
                 case Mode.Carbon:if(focus==2)Back();else TurnSheet(focus==0?-1:1);break;
                 case Mode.Journal:
                     if(focus==2)Back();
@@ -296,7 +302,7 @@ namespace Veyr
                     ui.Slab(40,304,452,32,Cream,6,2);
                     ui.Type(T("flow.make-the-city"),58,304,420,32,19,Base,true);
                     if(prefs.endings!=0||prefs.carbons!=0)ui.Type(T("flow.on-record-of",Bits(prefs.endings),Bits(prefs.carbons)),58,339,397,26,15,Teal,true);
-                    Choices(54,368,385,46,T("flow.new-campaign")+seeds[seedChoice]+"  >",saved==null?T("flow.continue-no-file"):T("flow.continue-day")+saved.Day+"   "+saved.Clock,T("flow.settings"),T("flow.switch-ledger")+slot+T("flow.of-3"),T("flow.quit"));
+                    Choices(54,368,385,38,T("flow.new-campaign")+seeds[seedChoice]+"  >",saved==null?T("flow.continue-no-file"):T("flow.continue-day")+saved.Day+"   "+saved.Clock,T("flow.settings"),T("flow.switch-ledger")+slot+T("flow.of-3"),T("flow.who-is-responsible"),T("flow.quit"));
                     ui.Type(T("flow.archive-quarter-v")+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
                     break;
                 case Mode.Walk:
@@ -355,8 +361,9 @@ namespace Veyr
                     ui.Choice(T("flow.walking-guide")+Yes(!prefs.hideHints),focus,654,446,474,40);
                     Group(T("flow.group-game"),654,502,474);
                     ui.Choice(T("flow.desk-rush")+(prefs.tube==0?T("flow.standard"):prefs.tube==1?T("flow.relaxed-slower-tube"):T("flow.off")),focus,654,534,474,40);
+                    ui.Choice(T("flow.play-log")+Yes(diary!=null),focus,654,580,474,40);
                     // Save & return across the bottom
-                    ui.Choice(T("flow.save-and-return"),focus,148,608,980,48);
+                    ui.Choice(T("flow.save-and-return"),focus,148,624,980,38);
                     break;
                 case Mode.Confirm:
                     ui.Paper(T("flow.personnel-replacement"),T("flow.replace-the-active"),T("flow.a-new-shift"));
@@ -428,7 +435,8 @@ namespace Veyr
                         T("flow.veyr-its-people"));
                     ui.Type(T("flow.10-shifts-44",RankName(state.Grade),state.Seed),186,363,904,51,23,Teal);
                     ui.Type(Afterword(),186,416,904,58,20,Gold);
-                    Choices(186,484,902,55,T("flow.return-to-title"));break;
+                    Choices(186,484,902,50,T("flow.return-to-title"),T("flow.who-is-responsible"));break;
+                case Mode.Form:DrawForm();break;
                 case Mode.Carbon:DrawSheet();break;
                 case Mode.Journal:
                     bool fresh=page==state.Position;
