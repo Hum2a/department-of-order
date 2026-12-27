@@ -171,7 +171,7 @@ namespace Veyr
             g.transform.SetParent(p, false); g.transform.localPosition = at; g.transform.localScale = Vector3.one * .005f;
             g.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)g.transform; rt.sizeDelta = new Vector2(w * 200f, h * 200f);
-            var child = new GameObject("Letters", typeof(RectTransform));
+            var child = new GameObject("Letters", typeof(RectTransform), typeof(CanvasRenderer));
             child.transform.SetParent(g.transform, false);
             ((RectTransform)child.transform).sizeDelta = rt.sizeDelta;
             var cut = child.AddComponent<Lettering>(); cut.raycastTarget = false;
