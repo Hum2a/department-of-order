@@ -459,7 +459,7 @@ namespace Veyr
             }
             var line=speech.Caption;
             bool face=booth.Connect(line?.speaker);
-            TelephoneMood(line);
+            TelephoneMood(speech.Finished?null:line);
             if(line!=null&&notice=="")
             {
                 // The side margin holds a picture of the caller at every supported aspect.

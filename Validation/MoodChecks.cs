@@ -36,9 +36,11 @@ static class MoodChecks
         MustFail(()=>new MoodBook{cues=cues.Skip(1).Prepend(wrong).ToArray()}.Validate(lines));
         wrong.expression="Neutral";wrong.gesture="unknown";
         MustFail(()=>new MoodBook{cues=cues.Skip(1).Prepend(wrong).ToArray()}.Validate(lines));
-        wrong.gesture="talkA";wrong.id="live";
+        wrong.gesture=cues.First(c=>c.speaker!=wrong.speaker).gesture;
+        MustFail(()=>new MoodBook{cues=cues.Skip(1).Prepend(wrong).ToArray()}.Validate(lines));
+        wrong.gesture=cues[0].gesture;wrong.id="live";
         MustFail(()=>new MoodBook{cues=cues.Append(wrong).ToArray()}.Validate(lines));
-        Console.WriteLine($"PASS {faces.Length} authored acting cues across nine faces, {lines.Length-faces.Length} radio cues excluded; missing, duplicate, wrong speaker, unknown pose and surplus rejected");
+        Console.WriteLine($"PASS {faces.Length} authored acting cues across nine faces, {lines.Length-faces.Length} radio cues excluded; missing, duplicate, wrong speaker, unknown expression, foreign gesture and surplus rejected");
     }
 }
 

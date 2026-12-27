@@ -7,7 +7,7 @@ namespace Veyr
     public sealed partial class Session
     {
         MoodBook performances;
-        Switchboard.Line stagedLine,telephoneLine;
+        Switchboard.Line stagedLine,telephoneLine; string telephoneSitter;
         Quarter stagedQuarter;
 
         void LoadMoods()
@@ -25,7 +25,7 @@ namespace Veyr
             // Say() generates dynamic choice-dependent text with no stable authored id.
             // It gets a restrained speaking pose, rather than inheriting the last cue.
             if(mood==null)return (Expression.Neutral,"talkA");
-            return (Enum.Parse<Expression>(mood.expression),mood.gesture);
+            return (Enum.Parse<Expression>(mood.expression),MoodBook.Channel(line.speaker,mood.gesture));
         }
 
         void StageMood(Switchboard.Line line)
@@ -38,8 +38,9 @@ namespace Veyr
 
         void TelephoneMood(Switchboard.Line line)
         {
-            if(ReferenceEquals(telephoneLine,line))return;
-            telephoneLine=line;
+            if(!booth)return;
+            if(ReferenceEquals(telephoneLine,line)&&telephoneSitter==booth.Sitter)return;
+            telephoneLine=line;telephoneSitter=booth.Sitter;
             if(!booth)return;
             var (expression,gesture)=Performance(line);
             booth.SetMood(expression,gesture);

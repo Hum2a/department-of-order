@@ -271,10 +271,10 @@ namespace Veyr
             float level=line==null?0:speech.Mouth;
             if(quarter&&(!busy||playing))
             {
-                StageMood(line);
+                StageMood(speech.Finished?null:line);
                 quarter.Speak(line?.speaker,level);
             }
-            if(booth)booth.Speak(level,prefs.calm);
+            if(booth){TelephoneMood(speech.Finished?null:line);booth.Speak(level,prefs.calm);}
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
             eye.Render();

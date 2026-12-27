@@ -21,6 +21,8 @@ namespace Veyr.Tests
                 if(!MoodBook.HasFace(l.speaker)){Assert.IsNull(cue,l.id);continue;}
                 Assert.IsNotNull(cue,l.id);
                 Assert.IsTrue(Enum.TryParse<Expression>(cue.expression,out _),l.id);
+                Assert.IsNotNull(MoodBook.Channel(l.speaker,cue.gesture),l.id);
+                Assert.IsNull(MoodBook.Channel(l.speaker== "Oren Malk"?"Irena Vale":"Oren Malk",cue.gesture),l.id);
             }
         }
     }

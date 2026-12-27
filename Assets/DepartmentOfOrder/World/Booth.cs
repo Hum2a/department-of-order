@@ -101,6 +101,7 @@ namespace Veyr
             }
             return false;
         }
+        public void SetMood(Expression mood,string gesture){if(current)current.SetMood(mood,gesture);}
         public void Speak(float level,bool calm){if(current){current.talk=level;current.calm=calm;}}
         void LateUpdate()
         {

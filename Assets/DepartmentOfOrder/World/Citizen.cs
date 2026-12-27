@@ -31,6 +31,12 @@ namespace Veyr
             if(lens)visitor=lens.transform;
         }
         public void Watch(Transform lens)=>visitor=lens;
+        // A caption can reach an inactive resident before Awake; use the existing rigs.
+        public void SetMood(Expression mood,string gesture)
+        {
+            if(!performer&&!cast){performer=GetComponent<CounterAct>();cast=GetComponent<CastAct>();}
+            if(performer)performer.SetMood(mood,gesture);else if(cast)cast.SetMood(mood,gesture);
+        }
         public void Sit(Transform lens){visitor=lens;onAir=true;start=transform.position;facing=transform.rotation;}
         public Vector3 Sole(bool leftFoot)=>(leftFoot?footL:footR).position;
         public bool Turning {get; private set;}
