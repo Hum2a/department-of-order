@@ -43,5 +43,5 @@ If the game will not start: first confirm you extracted the **whole** ZIP and ke
 
 - Saves and preferences are written under `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\PublicHours` (see [PLAY.md](../PLAY.md)). Do not copy another player's save into this folder.
 - `Player.log` (troubleshooting only) is under `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\`; keep it private.
-- Exit with the game's pause menu/Quit or close the window; confirm it closes cleanly. The local play log described in [PLAY-LOG-DESIGN.md](PLAY-LOG-DESIGN.md) is **not implemented yet**; there is no play log file in this build.
+- Exit with the game's pause menu/Quit or close the window; confirm it closes cleanly. If the [play log](PLAY-LOG.md) was on, copy the times you need and delete its file.
 - On a borrowed or shared PC, delete `C:\Playtest\DepartmentOfOrder` and only the test saves/preferences you created after saving any anonymised notes, so the next player starts fresh. Do not delete files that were already there.
