@@ -23,10 +23,15 @@ namespace Veyr.Tests
             yield return SceneManager.LoadSceneAsync(ward,LoadSceneMode.Single);
             yield return null;
             q=Object.FindAnyObjectByType<Quarter>();
-            // Anybody already in the street will do for a stand-in; the session brings the real cast.
+            q.Apply(Office.Replay(book,391,""),false,book,words);
+            StandIn();
+        }
+        // Anybody awake in the street will do; the session brings the real cast. Preparing a street puts some
+        // of its people away, and a copy of somebody put away is put away too.
+        void StandIn()
+        {
             var person=Object.FindObjectsByType<Citizen>().First(c=>!c.GetComponent<CounterAct>()).gameObject;
             cast=Enumerable.Repeat(person,12).ToArray();
-            q.Apply(Office.Replay(book,391,""),false,book,words);
         }
         Transform Show(bool calm,params AftermathPlace[] places)=>Consequences.Show(q,places,words,cast,calm)?.Root;
         static int Meshes()=>Resources.FindObjectsOfTypeAll<Mesh>().Length;
@@ -71,15 +76,20 @@ namespace Veyr.Tests
             foreach(string tape in new[]{"",Evening})
             {
                 var state=Office.Replay(book,391,tape);
-                q.Apply(state,true,book,words);
+                q.Apply(state,true,book,words);Show(true,None);yield return null;StandIn();
+                var start=new Vector3(0,0,state.Signed?5.47f:-12);
                 foreach(var places in cases)
                 {
-                    q.Improve(places[0].day);Show(true,places);Physics.SyncTransforms();
+                    // The evening tram stands across the middle by itself, so compare with the same street without the change.
+                    q.Improve(places[0].day);Show(true,None);Physics.SyncTransforms();
+                    var before=Sweep.Flood(start,ward);
+                    Assert.IsTrue(before.ContainsKey(new Vector2Int(0,-48))&&before.ContainsKey(new Vector2Int(0,21)),"The plain street is already shut");
+                    Show(true,places);Physics.SyncTransforms();
                     string name=string.Join("+",places.Select(p=>p.id+p.option+p.stage))+(state.Signed?" in the evening":" in the morning");
                     foreach(var at in new[]{new Vector3(0,.07f,-12),new Vector3(0,.07f,5.47f),new Vector3(-1.75f,.07f,-13)})
                         Assert.IsFalse(Physics.CheckCapsule(at+Vector3.up*.37f,at+Vector3.up*1.52f,.31f),name+" stands on an arrival at "+at);
-                    var seen=Sweep.Flood(new Vector3(0,0,state.Signed?5.47f:-12),ward);
-                    for(int z=-48;z<=21;z++)Assert.IsTrue(seen.ContainsKey(new Vector2Int(0,z)),name+" shuts the street at "+z*.25f);
+                    var seen=Sweep.Flood(start,ward);
+                    for(int z=-48;z<=21;z++)Assert.IsTrue(seen.ContainsKey(new Vector2Int(0,z))||!before.ContainsKey(new Vector2Int(0,z)),name+" shuts the street at "+z*.25f);
                     foreach(var spot in q.points)Assert.IsTrue(Sweep.InReach(seen,spot.transform.position,null),name+" hides "+spot.id);
                     foreach(var s in Records.OpenCarbons(book).sheets)
                         if(s.area==ward)
