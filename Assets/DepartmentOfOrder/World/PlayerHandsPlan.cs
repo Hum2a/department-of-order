@@ -89,6 +89,7 @@ namespace Veyr
             readonly Face[] faces=new Face[MaxFaces];
             static readonly int[,] Sides={{0,2,3,1},{4,5,7,6},{0,1,5,4},{2,6,7,3},{0,4,6,2},{1,3,7,5}};
             static readonly float[] Light={.70f,1,.78f,1.14f,.86f,.96f};
+            const float Arm=1.5f;
             int count;
             public int Count{get;private set;}
             public int Pieces=>count;
@@ -187,7 +188,10 @@ namespace Veyr
                         Vector3 v=((i&4)==0?p.From:p.To)+right*p.Width*((i&1)==0?-.5f:.5f)+top*p.Thick*((i&2)==0?-.5f:.5f);
                         corners[i]=Vector3.Transform(v,rotate)+new Vector3(0,0,2.4f);
                         projected[i]=Project(corners[i]);
-                        var u=projected[i];minX=Math.Min(minX,u.X);maxX=Math.Max(maxX,u.X);minY=Math.Min(minY,u.Y);maxY=Math.Max(maxY,u.Y);
+                        var u=projected[i];
+                        // Over a page the elbow carries on past the foot of the screen, outside the fitted strip.
+                        if(page&&(i&4)==0&&p.Name=="Elbow"){corners[i]+=Vector3.Transform(-f*Arm,rotate);projected[i]=Project(corners[i]);}
+                        minX=Math.Min(minX,u.X);maxX=Math.Max(maxX,u.X);minY=Math.Min(minY,u.Y);maxY=Math.Max(maxY,u.Y);
                     }
                     for(int side=0;side<6;side++){
                         int a=Sides[side,0],b=Sides[side,1],c=Sides[side,2],d=Sides[side,3];

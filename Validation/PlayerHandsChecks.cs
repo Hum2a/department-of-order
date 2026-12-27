@@ -25,7 +25,7 @@ static class PlayerHandsChecks
         Require(PlayerHandsPlan.ForTarget("biscuit",2)==Action.Biscuit,"biscuit hook");
         Require(PlayerHandsPlan.ForTarget("back",4)==Action.Lift&&PlayerHandsPlan.ForTarget("back",2)==Action.Door,"back depends on area");
         var draw=new PlayerHandsPlan.Drawing();int max=0,maxPieces=0,samples=0;
-        foreach(float ratio in new[]{16f/9,16f/10,21f/9})
+        foreach(float ratio in new[]{16f/9,16f/10,21f/9,4f/3})
         foreach(bool page in new[]{false,true})
         foreach(Action action in Enum.GetValues<Action>().Where(a=>a!=Action.None))
         foreach(int grade in new[]{0,1,2})
@@ -39,12 +39,19 @@ static class PlayerHandsChecks
                 draw.Draw(action,grade,ink,k*.01f,area);
                 Require(draw.Count>0&&draw.Count*2<=PlayerHandsPlan.TriangleCap,"face budget");
                 max=Math.Max(max,draw.Count*2);maxPieces=Math.Max(maxPieces,draw.Pieces);samples++;
+                float foot=0;
                 for(int i=0;i<draw.Count;i++)
                 {
                     var f=draw[i];
                     foreach(var v in new[]{f.A,f.B,f.C,f.D})
-                        Require(float.IsFinite(v.X)&&float.IsFinite(v.Y)&&v.X>=area.Left&&v.X<=area.Right&&v.Y>=area.Top&&v.Y<=area.Bottom,"outside protected margin");
+                    {
+                        foot=Math.Max(foot,v.Y);
+                        // Below the strip only the sleeve remains, and it may not reach the page beside it.
+                        bool sleeve=page&&v.Y>area.Bottom;
+                        Require(float.IsFinite(v.X)&&float.IsFinite(v.Y)&&v.X>=area.Left-(sleeve?60:0)&&v.Y>=area.Top&&(sleeve||v.X<=area.Right&&v.Y<=area.Bottom),"outside protected margin "+v+" "+action+" "+k);
+                    }
                 }
+                if(page&&k is >20 and <70)Require(foot>=360+area.Height/2,"sleeve ends in mid-air at "+foot);
             }
             draw.Draw(action,grade,ink,0,area);Require(draw.Count==0,"starts hidden");
             draw.Draw(action,grade,ink,1,area);Require(draw.Count==0,"finishes hidden");
