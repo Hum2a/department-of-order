@@ -35,6 +35,36 @@ namespace Veyr.Tests
             finally{Object.Destroy(clerk);}
         }
 
+        // Only a few seconds of a tune are kept. After the reel has gone round, it must hold the right ones.
+        [UnityTest] public IEnumerator TheReelKeepsUpWithTheScore()
+        {
+            var clerk=new GameObject("Clerk",typeof(AudioListener));var bus=clerk.AddComponent<Foley>();
+            try
+            {
+                yield return null;bus.Perform("lift");
+                float began=Time.realtimeSinceStartup;
+                while(bus.Playing!="lift"&&Time.realtimeSinceStartup-began<12)yield return null;
+                var source=clerk.GetComponents<AudioSource>().Single(a=>a.clip&&a.clip.name=="lift 0");
+                Assert.AreEqual(Foley.Reel,source.clip.samples);
+                int last=0,turns=0;began=Time.realtimeSinceStartup;
+                while((turns<2||last<Band.Rate)&&Time.realtimeSinceStartup-began<25)
+                {
+                    int needle=source.timeSamples;if(needle<last-Foley.Reel/2)turns++;last=needle;yield return null;
+                }
+                Assert.AreEqual(2,turns,"The music stopped going round");
+                // Seventeen seconds of tune, so this is past its own end as well as the reel's.
+                var band=Score.Find("lift").Write(0);band.Begin();
+                var page=new float[Band.Rate*2];long place=0,ahead=2L*Foley.Reel+(last/Band.Rate+2)*Band.Rate;
+                while(place<=ahead){band.Read(page,Band.Rate);place+=Band.Rate;}
+                var held=new float[page.Length];source.clip.GetData(held,(int)(ahead%Foley.Reel));
+                float worst=0,loud=0;
+                for(int i=0;i<page.Length;i++){worst=Mathf.Max(worst,Mathf.Abs(page[i]-held[i]));loud=Mathf.Max(loud,Mathf.Abs(held[i]));}
+                Debug.Log($"DOO REEL {ahead/(float)Band.Rate:F0} s in, furthest from the score {worst:F5}, loudest {loud:F3}, holding {bus.Held/1048576f:F1} MiB");
+                Assert.Greater(loud,.01f);Assert.Less(worst,.001f);Assert.Less(bus.Held,24*1048576);
+            }
+            finally{Object.Destroy(clerk);}
+        }
+
         [UnityTest] public IEnumerator TheBandFollowsTheGameAndPacksUpAfterItself()
         {
             var clerk=new GameObject("Clerk",typeof(AudioListener));
