@@ -1,5 +1,5 @@
 # Department of Order
-## Public Hours · Windows x64 · 0.8.0
+## Public Hours · Windows x64 · 0.8.1
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 

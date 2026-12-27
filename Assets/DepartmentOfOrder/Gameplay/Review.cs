@@ -15,6 +15,11 @@ namespace Veyr
         string evidence;
         bool failed, keyTest, quickRoute;
         float smallest=99;
+        void Unfolded()
+        {
+            foreach(var line in ui.Folded)Debug.Log("DOO FOLDED "+line.Replace("\n"," | "));
+            Require(ui.Folded.Count==0,ui.Folded.Count+" one-line labels took two lines");
+        }
         void Require(bool condition,string reason)
         {
             if(condition)return;
@@ -468,6 +473,7 @@ namespace Veyr
             if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
             else yield return CampaignRun(fall,Ending.Collapse,false);
             Debug.Log($"DOO TEXT nothing clipped, smallest {smallest:F1} page pixels");
+            Unfolded();
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }

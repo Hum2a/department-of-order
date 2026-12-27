@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
@@ -92,6 +93,34 @@ namespace Veyr.Tests
             }
             Debug.Log($"DOO WORDS {signs} signs and {prompts} prompts followed the file");
             Assert.Greater(signs,150);Assert.Greater(prompts,20);
+        }
+
+        // Every sign, on every day, stands in the Ministry's own letters and loses none of them.
+        [UnityTest] public IEnumerator EverySignIsCutFromTheMinistrysLetters()
+        {
+            const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+            var book=Records.Open();var words=Records.OpenPhrases();
+            int signs=0;float least=9;string smallest="";
+            foreach(var scene in new[]{"District_Archive","District_Lantern","District_Iron","Ministry_Lobby","Lift","RecordsOffice"})
+            {
+                yield return SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);
+                var q=Object.FindAnyObjectByType<Quarter>();
+                for(int n=0;n<=week.Length;n++)
+                {
+                    q.Apply(Office.Replay(book,391,week.Substring(0,n)),true,book,words);
+                    foreach(var sign in q.GetComponentsInChildren<Placard>(true))
+                    {
+                        var type=sign.GetComponent<UnityEngine.UI.Text>();var set=sign.Letters;
+                        Assert.IsNotNull(set,scene+" "+type.text);Assert.IsFalse(type.enabled,type.text);
+                        Assert.AreEqual(type.text.Count(char.IsLetter),set.Placed,scene+" "+type.text);
+                        float size=set.Cap*.005f;
+                        if(size<least){least=size;smallest=type.text;}
+                        signs++;
+                    }
+                }
+            }
+            Debug.Log($"DOO SIGNS {signs} readings, smallest letters {least*100:F1} cm on {smallest}");
+            Assert.Greater(least,.03f,smallest);
         }
 
         // Step in front of every walker in turn. They stop short, keep their feet still, and go on.

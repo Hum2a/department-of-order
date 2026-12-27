@@ -205,7 +205,7 @@ namespace Veyr
                 t+=Mathf.Min(.05f,Time.unscaledDeltaTime);
                 float u=Mathf.SmoothStep(0,1,t/length);
                 int floor=Mathf.Clamp(Mathf.RoundToInt(up?u*7:7-u*7),0,7);
-                if(quarter.liftFace)quarter.liftFace.text=(floor==0?"G":floor.ToString("00"))+"     /     "+label;
+                quarter.Floor((floor==0?"G":floor.ToString("00"))+"     /     "+label);
                 if(!prefs.calm)
                 {
                     // It hesitates at six, exactly as advertised.

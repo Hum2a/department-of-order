@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Voiceless','Package','ExtractReview','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Voiceless','Package','ExtractReview','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -42,6 +42,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
+    if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'Voiceless') { $arguments += '-veyVoices' }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
@@ -73,11 +74,11 @@ if ($Action -eq 'Voiceless') {
     'Missing bridge'; Invoke-VeyrPlayer $mute $true
     return
 }
-if ($Action -in 'Review','Hands') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -in 'Review','Hands','Soak') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
-    $name = "DepartmentOfOrder-0.8.0-$($commit.Substring(0,10))-win64"
+    $name = "DepartmentOfOrder-0.8.1-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
     if ($Action -eq 'ExtractReview') {

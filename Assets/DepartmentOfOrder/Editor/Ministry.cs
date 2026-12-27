@@ -119,7 +119,7 @@ namespace DepartmentOfOrder.Editor
                     B(Brass,j+.5f,2.33f,7.36f,.07f,3,.11f);
                 }
                 B(Wood,0,.88f,7.48f,11.6f,.16f,.76f,true);
-                Sign("sign.07-records",3.34f,3.76f,7.35f,4.1f,.34f);
+                Sign("sign.07-records",4.4f,3.76f,7.35f,4.1f,.34f);
                 Spot("window","spot.look-across-the-roofs",3,1.53f,7.04f,"spot.seven-floors-below-the");
                 Counter(true);
                 RecordsClock();

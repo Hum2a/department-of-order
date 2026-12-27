@@ -150,6 +150,10 @@ namespace Veyr
                 callboard.text=s.Signed?s.Tension>=65?T("board.appeals-closed",s.Clock):s.Services<36?T("board.power-rationed",s.Clock):T("board.staff-released",s.Clock):
                     s.Local==0?T("board.next",s.Day,s.Clock,(s.Grade==2?T("rank.director"):s.Grade==1?T("rank.commissioner"):T("rank.clerk")).ToUpperInvariant()):T("board.in-attendance",s.Clock);
             if(liftFace)liftFace.text=s.Signed?T("board.discharge"):T("board.records");
+            foreach(var sign in GetComponentsInChildren<Placard>(true))
+            {
+                var type=sign.GetComponent<UnityEngine.UI.Text>();sign.Cut(type==decree||type==headline);
+            }
             if(carriage)carriage.SetActive(s.Signed);
             for(int i=0;i<visitors.Length;i++)
             {
@@ -189,6 +193,12 @@ namespace Veyr
             RenderSettings.fogColor=sky; RenderSettings.fogDensity=dark ? .034f : .022f;
             if(sun) {sun.intensity=dark ? .55f : look==District.Morning ? 1.65f : 1.02f; RenderSettings.sun=sun;}
             if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
+        }
+
+        public void Floor(string text)
+        {
+            if(!liftFace)return;
+            liftFace.text=text;liftFace.GetComponent<Placard>().Cut();
         }
 
         // From the third day nobody may walk faster than the Deputy Minister.

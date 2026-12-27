@@ -179,16 +179,19 @@ namespace Veyr
         }
         public void Zone(float x,float y,float w,float h)=>hits.Add(new Rect(x,y,w,h));
         public int Count=>hits.Count;
+        Camera Lens{get{var c=GetComponent<Canvas>();return c.renderMode==RenderMode.ScreenSpaceOverlay?null:c.worldCamera;}}
+        // Where on the screen to point for a row or tray.
+        public Vector2 Spot(int i)=>RectTransformUtility.WorldToScreenPoint(Lens,root.TransformPoint(hits[i].center.x-640,360-hits[i].center.y,0));
         public int Hit(Vector2 pos)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pos,null,out var local);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pos,Lens,out var local);
             var pixel=new Vector2(640+local.x,360-local.y);
             return hits.FindIndex(r=>r.Contains(pixel));
         }
         public void ResetPage()
         {
             for(int i=0;i<active;i++)pool[i].gameObject.SetActive(false);
-            hits.Clear();grounds.Clear();movers.Clear();active=0;stamp=null;
+            hits.Clear();grounds.Clear();movers.Clear();active=0;stamp=null;faint=null;
         }
         T Element<T>(float x,float y,float w,float h,string tint) where T:Graphic
         {
@@ -224,16 +227,39 @@ namespace Veyr
         }
 
         // What each piece of type is standing on decides whether it is printed dark or light.
-        readonly List<(Rect area,bool pale)> grounds=new List<(Rect,bool)>();
+        readonly List<(Rect area,bool pale,Color ink)> grounds=new List<(Rect,bool,Color)>();
         void Lay(float x,float y,float w,float h,string tint)
         {
             var c=Tint(tint);
-            if(c.a>.6f)grounds.Add((new Rect(x,y,w,h),c.r*.3f+c.g*.59f+c.b*.11f>.52f));
+            if(c.a>.6f)grounds.Add((new Rect(x,y,w,h),c.r*.3f+c.g*.59f+c.b*.11f>.52f,c));
         }
         bool Pale(float x,float y)
         {
             for(int i=grounds.Count-1;i>=0;i--)if(grounds[i].area.Contains(new Vector2(x,y)))return grounds[i].pale;
             return false;
+        }
+        // Evidence runs only. How far each line stands out from what it is printed on, by the usual web measure.
+        public bool audit;
+        public float Faintest {get;private set;}=99;
+        string faint;
+        // Labels meant for one line that quietly took two.
+        public readonly HashSet<string> Folded=new HashSet<string>();
+        static float Light(Color c)
+        {
+            float L(float v)=>v<=.04045f?v/12.92f:Mathf.Pow((v+.055f)/1.055f,2.4f);
+            return .2126f*L(c.r)+.7152f*L(c.g)+.0722f*L(c.b);
+        }
+        void Weigh(string line,float x,float y,string tint,bool large)
+        {
+            if(!audit||line.Trim().Length==0)return;
+            for(int i=grounds.Count-1;i>=0;i--)
+            {
+                if(!grounds[i].area.Contains(new Vector2(x,y)))continue;
+                float a=Light(Tint(tint)),b=Light(grounds[i].ink),ratio=(Mathf.Max(a,b)+.05f)/(Mathf.Min(a,b)+.05f);
+                Faintest=Mathf.Min(Faintest,ratio);
+                if(faint==null&&ratio<(large?3:4.5f))faint=$"(faint {ratio:F1}) {line}";
+                return;
+            }
         }
         static string Printed(string c)=>c==Cream?Base:c==Gold?"9c2216":c==Teal?"17594d":c==Muted?"4b524f":c==Error?"a3170f":c;
 
@@ -274,6 +300,7 @@ namespace Veyr
         {
             if(!Lettering.Can(line))return Type(line,x,y,w,h,Mathf.RoundToInt(cap*1.1f),c,true,center);
             if(Pale(x+w/2,y+h/2))c=Printed(c);
+            Weigh(line,x+w/2,y+h/2,c,cap>=18);
             var set=Element<Lettering>(x,y,w,h,c);
             set.Set(line,cap*Mathf.Lerp(1,size,.6f),center,wild,patch==null?default(Color32):(Color32)Tint(patch),Tint(patch==Red?Cream:patch==Cream?Base:Cream));
             set.rectTransform.localRotation=Quaternion.Euler(0,0,tilt);
@@ -282,6 +309,7 @@ namespace Veyr
         public RectTransform Type(string line,float x,float y,float w,float h,int px,string c=Cream,bool bold=false,bool center=false)
         {
             if(Pale(x+w/2,y+h/2))c=Printed(c);
+            Weigh(line,x+w/2,y+h/2,c,px>=24||(bold&&px>=19));
             var t=Element<Text>(x,y,w,h,c);
             t.font=font;t.fontStyle=bold ? FontStyle.Bold : FontStyle.Normal;
             t.text=line;t.supportRichText=false;t.alignment=center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
@@ -305,8 +333,9 @@ namespace Veyr
                     var set=t.cachedTextGenerator;
                     least=Mathf.Min(least,set.fontSizeUsedForBestFit/t.pixelsPerUnit);
                     if(set.characterCountVisible<t.text.TrimEnd().Length)return t.text;
+                    if(audit&&t.rectTransform.rect.height<2.2f*t.resizeTextMaxSize&&set.lineCount>t.text.Split('\n').Length)Folded.Add(t.text);
                 }
-            return null;
+            return faint;
         }
         // A live picture in the same retained pool as the type.
         public RectTransform Picture(Texture image,float x,float y,float w,float h)

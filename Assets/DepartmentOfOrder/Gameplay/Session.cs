@@ -101,7 +101,7 @@ namespace Veyr
             var vignette=vol.profile.Add<Vignette>();vignette.intensity.Override(.19f);
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
             audioBus=walker.gameObject.AddComponent<Foley>();
-            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();
+            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
             speech=gameObject.AddComponent<Switchboard>();
             booth=new GameObject("Picture telephone").AddComponent<Booth>();
             booth.Init(cast,block,wall,trim);
@@ -120,7 +120,7 @@ namespace Veyr
             }
             Apply();
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():ReviewRun());
+            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():ReviewRun());
         }
 
         void Apply()
@@ -189,7 +189,7 @@ namespace Veyr
             if(area==3)
             {
                 audioBus.Ding();
-                if(quarter.liftFace)quarter.liftFace.text=destination==4?T("session.07-records"):T("session.g-lobby");
+                quarter.Floor(destination==4?T("session.07-records"):T("session.g-lobby"));
             }
             Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
                 menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);

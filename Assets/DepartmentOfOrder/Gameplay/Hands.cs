@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace Veyr
 {
-    // A whole first day through a virtual keyboard, then again through a virtual controller.
+    // A whole first day through a virtual keyboard, a virtual controller, and a virtual mouse with the walking keys.
     // Nothing here calls a menu or moves the clerk directly. Largest text, high contrast.
     public sealed partial class Session
     {
@@ -18,7 +18,8 @@ namespace Veyr
         }
         Keyboard board;Gamepad padOnly;
         int presses;
-        Mouse noise;
+        Mouse noise,hand;
+        Vector2 point;
         void Send(Hand h)
         {
             InputSystem.QueueStateEvent(noise,new MouseState{delta=new Vector2(40,25)}.WithButton(MouseButton.Left));
@@ -30,6 +31,13 @@ namespace Veyr
                 Set(h.use,GamepadButton.South);Set(h.back,GamepadButton.East);Set(h.log,GamepadButton.North);Set(h.run,GamepadButton.LeftStick);
                 Set(h.up,GamepadButton.DpadUp);Set(h.down,GamepadButton.DpadDown);Set(h.left,GamepadButton.DpadLeft);Set(h.right,GamepadButton.DpadRight);
                 InputSystem.QueueStateEvent(padOnly,s);return;
+            }
+            if(hand!=null)
+            {
+                // The mouse looks, points and presses. The keys only walk, run, and open or close the file.
+                var m=new MouseState{position=point,delta=h.look*4};
+                InputSystem.QueueStateEvent(hand,h.use?m.WithButton(MouseButton.Left):m);
+                h.look=Vector2.zero;h.use=h.up=h.down=h.left=h.right=false;
             }
             var keys=new System.Collections.Generic.List<Key>();
             void Add(bool on,Key k){if(on)keys.Add(k);}
@@ -54,8 +62,47 @@ namespace Veyr
         IEnumerator PickRow(int row)
         {
             Require(row<ui.Count,"No row "+row);
+            if(hand!=null){yield return Point(row);Require(focus==row,"Cannot point at row "+row);yield return Tap(new Hand{use=true});yield break;}
             for(int i=0;focus!=row;i++){Require(i<20,"Cannot reach row "+row);yield return Tap(new Hand{down=true});}
             yield return Tap(new Hand{use=true});
+        }
+        IEnumerator Point(int row)
+        {
+            // Offscreen, the page hangs from the camera and follows it a frame late.
+            yield return null;yield return null;point=ui.Spot(row);
+            InputSystem.QueueStateEvent(hand,new MouseState{position=point,delta=Vector2.one});
+            yield return null;yield return null;
+            Require(Mouse.current==hand&&hand.enabled&&(hand.position.ReadValue()-point).sqrMagnitude<1&&ui.Hit(point)==row,
+                $"Mouse at {hand.position.ReadValue()} of {point}, current {Mouse.current==hand}, enabled {hand.enabled}, over row {ui.Hit(point)} not {row}");
+        }
+        // The other two desk games, played through at their real speed by pointing and clicking.
+        IEnumerator MouseDuties()
+        {
+            foreach(bool window in new[]{false,true})
+            {
+                for(int n=0;;n++)
+                {
+                    Require(n<week.Length,"No such duty");
+                    state=Office.Replay(book,391,week.Substring(0,n));
+                    if(RushDue&&(window?state.AtWindow:state.OnAir&&!state.AtWindow))break;
+                }
+                NextFile();Require(mode==Mode.Rush&&rushPhase==0&&(window?grille!=null:wire!=null),"Duty opens");
+                yield return PickRow(0);
+                float began=Time.realtimeSinceStartup;int answered=-1,clicks=0;
+                while(rushPhase==1)
+                {
+                    Require(Time.realtimeSinceStartup-began<90,"Duty never ends");
+                    int lane=-1;
+                    if(window){if(grille.Ready&&grille.Index!=answered&&grille.Result==StampResult.Waiting){answered=grille.Index;lane=GrilleAnswer();}}
+                    else if(wire.Current!=null&&wire.Current.Banned&&!wire.Current.Cut)lane=0;
+                    if(lane<0){yield return null;continue;}
+                    yield return Point(lane);if(rushPhase!=1)break;
+                    yield return Tap(new Hand{use=true});clicks++;
+                }
+                Require(window?grille.Grade==2:wire.Grade==2&&wire.Wrong==0,"Duty by mouse");
+                Debug.Log($"DOO MOUSE {(window?"window":"broadcast")} day {state.Day}, {clicks} clicks, top grade, {Time.realtimeSinceStartup-began:F0} s");
+                yield return PickRow(0);Require(mode==Mode.Card,"Back to docket");
+            }
         }
         IEnumerator Aim(Vector3 at,string id)
         {
@@ -169,7 +216,8 @@ namespace Veyr
                 if(rush.Queue.Count>0)
                 {
                     int tray=rush.Tray(rush.Queue[0]);
-                    yield return Tap(new Hand{left=tray==0,down=tray==1,right=tray==2});
+                    if(hand!=null){yield return Point(tray);yield return Tap(new Hand{use=true});}
+                    else yield return Tap(new Hand{left=tray==0,down=tray==1,right=tray==2});
                 }
                 for(int i=0;i<12&&rushPhase==1;i++)yield return null;
             }
@@ -179,7 +227,7 @@ namespace Veyr
         }
         // Later screens that a first day never shows, at the same large size.
         const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
-        IEnumerator LargeType()
+        IEnumerator LargeType(string set)
         {
             var desk=state;
             for(int d=1;d<=book.DayCount;d++)
@@ -192,7 +240,7 @@ namespace Veyr
                         rushPhase=2;Draw();yield return null;over=ui.Clipped(out tiny);smallest=Mathf.Min(smallest,tiny);Require(over==null,"Clipped window return "+over);
                     }
                     rushPhase=1;grille.Tick(turn*grille.TurnLength+2);Draw();
-                    if(d==1&&turn==0)yield return Shot("31-window");
+                    if(d==1&&turn==0)yield return Shot(set+"window");
                     else {yield return null;string over=ui.Clipped(out float tiny);smallest=Mathf.Min(smallest,tiny);Require(over==null,"Clipped complaint "+over);}
                 }
             grille=null;state=desk;
@@ -203,7 +251,7 @@ namespace Veyr
                     if(phase>0)while(!wire.Over&&(phase==2||wire.Rules<3||wire.RuleAge<2))
                     {wire.Tick(.05f);if(wire.Current?.Banned==true&&!wire.Current.Cut&&wire.Words.Count%2==0)wire.Cut();}
                     Draw();
-                    if(speech.day==2||speech.day==10)yield return Shot($"31-air-{speech.day}-{phase}");
+                    if(speech.day==2||speech.day==10)yield return Shot(set+$"air-{speech.day}-{phase}");
                     else {yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped speech "+lost);}
                 }
             var kept=state;fromFloor=true;
@@ -211,10 +259,10 @@ namespace Veyr
             for(sheet=0;sheet<book.DayCount;sheet++)
             {
                 mode=Mode.Carbon;Draw();
-                if(sheet==0||sheet==7)yield return Shot("31-sheet-"+(sheet+1));
+                if(sheet==0||sheet==7)yield return Shot(set+"sheet-"+(sheet+1));
                 else {yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped sheet "+lost);}
             }
-            page=LastPage;mode=Mode.Journal;Draw();yield return Shot("31-journal-full");
+            page=LastPage;mode=Mode.Journal;Draw();yield return Shot(set+"journal-full");
             // Every case, reply and decree in the game has to fit at the largest size.
             IEnumerator Fits(string what){yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped "+what+" "+lost);}
             speech.Skip();notice="";
@@ -227,14 +275,14 @@ namespace Veyr
                     if(state.Day==1)
                     {
                         // The board itself hangs in the lobby, so its day-one page is laid out here.
-                        Note(T("spot.examine-staff-notices"),T("spot.vacancy-acting-clerk-required")+"\n"+T("flow.improvements-still-in")+":  "+InForce());yield return Shot("31-in-force-first");
+                        Note(T("spot.examine-staff-notices"),T("spot.vacancy-acting-clerk-required")+"\n"+T("flow.improvements-still-in")+":  "+InForce());yield return Shot(set+"in-force-first");
                     }
                     Note("Public improvement "+state.Day,"");target=System.Array.Find(quarter.points,p=>p.id=="decree");Use();
-                    if(state.Day==3)yield return Shot("31-decree");else yield return Fits("decree");
-                    if(state.Day==10){Note("Improvements still in force",InForce());yield return Shot("31-in-force");}
+                    if(state.Day==3)yield return Shot(set+"decree");else yield return Fits("decree");
+                    if(state.Day==10){Note("Improvements still in force",InForce());yield return Shot(set+"in-force");}
                 }
                 var card=Current;focus=0;mode=Mode.Card;Draw();
-                if(card.id=="salt"||card.id=="hammer")yield return Shot("31-card-"+card.id);else yield return Fits("card "+card.id);
+                if(card.id=="salt"||card.id=="hammer")yield return Shot(set+"card-"+card.id);else yield return Fits("card "+card.id);
                 ledgerBefore=null;mode=Mode.Stamp;
                 var before=state;
                 for(int k=0;k<card.options.Length;k++)
@@ -248,14 +296,14 @@ namespace Veyr
             target=null;
             state=Office.Replay(book,391,week.Substring(0,book.Start(8)));focus=0;
             Require(state.Signed&&state.Day==7&&state.Empty&&state.Sulk==0,"First hungry evening");
-            mode=Mode.Review;Draw();yield return Shot("31-tin-low");
+            mode=Mode.Review;Draw();yield return Shot(set+"tin-low");
             // The second hungry evening in a row, which the recorded campaigns never reach.
             state=Office.Replay(book,391,week.Substring(0,book.Start(9)));focus=0;
             Require(state.Signed&&state.Day==8&&state.Sulk==3,"Hungry evening");
-            mode=Mode.Review;Draw();yield return Shot("31-tin-sulk");
-            mode=Mode.Dossier;Draw();yield return Shot("31-brief");
-            mode=Mode.Credits;focus=0;Draw();yield return Shot("31-credits");
-            prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot("31-title-record");
+            mode=Mode.Review;Draw();yield return Shot(set+"tin-sulk");
+            mode=Mode.Dossier;Draw();yield return Shot(set+"brief");
+            mode=Mode.Credits;focus=0;Draw();yield return Shot(set+"credits");
+            prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot(set+"title-record");
         }
         // Ten seconds of walking in each scene on the last evening, with every improvement built, at the
         // 120 frame cap players get. Offscreen, so it shows what the game costs and not what a monitor displays.
@@ -327,17 +375,27 @@ namespace Veyr
             noise=InputSystem.AddDevice<Mouse>();
             foreach(var d in InputSystem.devices)InputSystem.DisableDevice(d);
             prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();keyTest=true;film=false;
-            board=InputSystem.AddDevice<Keyboard>();
             yield return Shot("30-title");
+            board=InputSystem.AddDevice<Keyboard>();hand=InputSystem.AddDevice<Mouse>();
+            yield return HandsDay("mouse");
+            InputSystem.RemoveDevice(hand);InputSystem.RemoveDevice(board);hand=null;
+            board=InputSystem.AddDevice<Keyboard>();
             yield return HandsDay("keys");
             InputSystem.RemoveDevice(board);
             padOnly=InputSystem.AddDevice<Gamepad>();
             yield return HandsDay("pad");
-            InputSystem.RemoveDevice(padOnly);keyTest=false;
-            yield return LargeType();
+            InputSystem.RemoveDevice(padOnly);padOnly=null;
+            board=InputSystem.AddDevice<Keyboard>();hand=InputSystem.AddDevice<Mouse>();
+            yield return MouseDuties();
+            InputSystem.RemoveDevice(hand);InputSystem.RemoveDevice(board);hand=null;keyTest=false;
+            // Every later screen in high contrast, then again in the usual inks.
+            yield return LargeType("31-");
+            prefs.contrast=false;Apply();yield return LargeType("33-");
+            Debug.Log($"DOO CONTRAST weakest line {ui.Faintest:F1} to 1");
             yield return Motion();
             yield return Patrol();
             Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
+            Unfolded();
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }
