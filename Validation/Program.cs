@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Veyr;
 var json = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Docket.json");
 var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { IncludeFields = true });
@@ -287,6 +287,8 @@ AftermathChecks.Run(book);
 
 // D57. The four finales: remembered choices, personnel file and exact figures.
 FinaleChecks.Run(book);
+// D77. Petty citations earned across campaigns.
+CitationChecks.Run(book);
 
 // D28. Solve from the visible words, before the window reveals its answer.
 CheckComplaints();
