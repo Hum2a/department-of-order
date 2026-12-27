@@ -232,9 +232,15 @@ const d70 = [
     ],
     states: [
       { option: 0, tag: 'WINDOW FEE', shapes: [
-        r(24, 58, 92, 32, D), r(34, 62, 72, 24, G),
-        r(40, 66, 60, 16, U), o(70, 74, 6, 6, G),
-        r(24, 96, 92, 30, D), r(34, 100, 72, 22, C), r(40, 104, 60, 14, U)
+        r(24, 58, 92, 32, D),
+        // tenant peeking through shutter slit
+        r(30, 62, 52, 24, G), r(34, 62, 14, 24, U), r(68, 62, 14, 24, U),
+        o(58, 72, 6, 6, K), p([50, 78, 66, 78, 68, 86, 48, 86], K),
+        // brass coin slot box mounted directly on the window pane + hand dropping coin
+        r(86, 62, 26, 24, R), r(92, 70, 14, 4, K), o(99, 64, 5, 5, G),
+        // lower floor facing brick wall with a tiny framed picture of a brick wall
+        r(24, 96, 92, 30, U), r(42, 100, 56, 22, G), r(46, 104, 48, 14, U),
+        r(46, 109, 48, 2, D), r(62, 104, 2, 5, D), r(78, 111, 2, 7, D)
       ]},
       { option: 1, tag: 'DRYING LOFT', shapes: [
         r(14, 0, 112, 16, A),
@@ -272,10 +278,18 @@ const d70 = [
     ],
     states: [
       { option: 0, tag: 'ROOF ON TRAM', shapes: [
-        r(0, 0, 176, 108, A),
-        r(34, 70, 114, 28, E), r(44, 76, 18, 12, G), r(70, 76, 18, 12, G), r(96, 76, 18, 12, G),
-        p([18, 66, 92, 36, 162, 66], R),
-        o(52, 98, 6, 6, K), o(130, 98, 6, 6, K)
+        r(0, 0, 176, 108, T),
+        // roaring teal wind blast from left blowing laundry straight right
+        p([0, 18, 102, 28, 102, 46, 0, 56], C),
+        r(8, 28, 52, 4, T), r(22, 40, 66, 4, T),
+        // flapping shirts blown horizontal
+        r(14, 14, 18, 12, P), r(42, 20, 18, 12, C),
+        // tram carrying ripped-off red cottage roof with shocked passengers
+        r(42, 68, 118, 28, E), r(52, 74, 18, 12, G), r(78, 74, 18, 12, G), r(104, 74, 18, 12, G),
+        p([24, 64, 104, 34, 172, 64], R),
+        r(132, 64, 3, 18, G), o(133.5, 86, 6, 6, G), // hanging shade-fee tag!
+        ...person(18, 104, 30, K, 'cap', 'up'),     // citizen chasing hat!
+        o(60, 96, 6, 6, K), o(142, 96, 6, 6, K)
       ]},
       { option: 1, tag: 'WIND METER', shapes: [
         r(54, 16, 68, 76, C), r(60, 22, 56, 48, T), r(66, 10, 44, 10, K),
@@ -304,15 +318,25 @@ const d70 = [
     states: [
       { option: 0, tag: 'EMPTY TIN', shapes: [
         r(0, 0, 158, 118, A),
-        r(20, 22, 16, 30, G), r(46, 22, 16, 30, G), r(72, 22, 16, 30, G),
-        r(98, 22, 16, 30, G), r(124, 22, 16, 30, G),
-        r(44, 68, 70, 36, C), r(48, 72, 62, 28, A), r(44, 68, 70, 5, R)
+        // puzzled citizen holding giant gold commemorative key
+        ...person(34, 106, 52, K, 'cap', 'up'),
+        o(48, 42, 10, 10, G), o(48, 42, 5, 5, A), r(46, 52, 4, 24, G), r(50, 66, 8, 4, G), r(50, 72, 6, 4, G),
+        // dotted empty outline where biscuit tin USED to sit + arrow right
+        r(68, 56, 36, 26, C), r(72, 60, 28, 18, A),
+        p([84, 42, 100, 42, 100, 36, 112, 46, 100, 56, 100, 50, 84, 50], R),
+        // cheeky biscuit tin moved behind velvet rope on the right!
+        r(114, 52, 36, 30, E), r(112, 46, 40, 8, G), o(132, 67, 7, 7, G),
+        r(108, 86, 46, 4, R), r(110, 86, 4, 22, G), r(148, 86, 4, 22, G)
       ]},
       { option: 1, tag: 'CANDLE SEAL', shapes: [
-        r(0, 0, 158, 118, C),
-        r(28, 18, 102, 86, A), r(34, 24, 90, 74, C),
-        o(79, 62, 22, 20, R),
-        r(74, 26, 10, 34, C), p([79, 6, 86, 20, 79, 26, 72, 20], G), o(79, 21, 3, 5, R)
+        r(0, 0, 158, 118, A),
+        // sad candleless birthday cake on the left
+        r(14, 62, 52, 32, P), r(14, 56, 52, 9, C), r(14, 65, 52, 3, U), r(12, 92, 56, 6, K),
+        r(38, 48, 4, 8, K), r(42, 38, 3, 9, M), // crisp dark smoke curl from missing candle!
+        // manila dossier folder with giant red wax puddle + cake's ONLY lit candle jammed upright
+        r(78, 30, 66, 70, D), r(82, 34, 58, 62, C), r(78, 24, 28, 8, G),
+        o(111, 74, 18, 15, R),
+        r(107, 42, 8, 30, C), p([111, 24, 117, 36, 111, 42, 105, 36], G), o(111, 37, 2.5, 4.5, R)
       ]}
     ]
   },
@@ -349,61 +373,86 @@ const d70 = [
     ]
   },
 
-  // 9. fare — ticket stubs + cake at counter
+  // 9. fare — one cake, two tickets jammed in it, giant ticket-punch!
   {
     id: 'fare', day: 3, ward: 'Ring', title: 'Round trip to yesterday',
-    layout: 'bottom-right-tab', evidence: 'Cake held as fare collateral',
-    joke: 'Two torn ticket stubs sit beside a frosted cake under a suspicious magnifying glass at the ticket counter.',
+    layout: 'bottom-right-tab', evidence: 'Cake punched as return ticket',
+    joke: 'Two tram tickets are stabbed right into a frosted cake while a clerk lowers a heavy red ticket-punch.',
     width: 184, height: 100, bg: C, border: K,
     shapes: [
-      r(0, 72, 184, 28, E), r(0, 68, 184, 5, G),
-      // two ticket stubs
-      p([14, 38, 56, 32, 60, 58, 18, 64], G), r(24, 46, 26, 4, K), r(24, 54, 16, 4, R),
-      p([30, 14, 72, 10, 74, 34, 32, 38], T), r(40, 22, 24, 4, K),
-      // frosted cake
-      r(94, 42, 64, 26, P), r(94, 36, 64, 10, C), r(92, 64, 68, 5, K),
-      o(126, 30, 7, 7, R),
-      // magnifying lens
-      o(152, 28, 14, 14, K), o(152, 28, 10, 10, T), p([160, 38, 174, 54, 170, 58, 156, 42], K)
+      r(0, 74, 184, 26, E), r(0, 70, 184, 5, G),
+      // frosted cake centerpiece with crisp dark outline
+      r(46, 34, 92, 34, K),
+      r(48, 43, 88, 23, P), r(48, 36, 88, 9, C), r(44, 66, 96, 5, K),
+      // two ticket stubs stuck directly into frosting like birthday candles
+      p([64, 16, 84, 12, 88, 36, 68, 40], G), r(70, 22, 12, 3, K),
+      p([98, 18, 118, 14, 120, 36, 100, 40], T), r(104, 24, 12, 3, K),
+      // heavy red ticket-punch jaw hovering from the right!
+      p([136, 22, 180, 12, 182, 24, 138, 34], R),
+      p([136, 44, 180, 52, 182, 42, 138, 36], R),
+      o(140, 35, 5, 5, G)
     ],
     states: [
       { option: 0, tag: 'CAKE IN VAULT', shapes: [
-        r(88, 16, 76, 54, D), r(96, 16, 6, 54, K), r(116, 16, 6, 54, K), r(136, 16, 6, 54, K), r(154, 16, 6, 54, K),
-        o(126, 44, 10, 10, G)
+        r(0, 0, 184, 70, D),
+        r(48, 42, 88, 28, P), r(48, 36, 88, 10, C),
+        // iron vault bars locked over the exact cake
+        r(42, 12, 100, 60, K), r(48, 18, 88, 48, D),
+        r(48, 42, 88, 24, P), r(48, 36, 88, 10, C),
+        r(60, 12, 5, 60, M), r(82, 12, 5, 60, M), r(104, 12, 5, 60, M), r(126, 12, 5, 60, M),
+        // rising stack of gold interest coins on top of cake
+        o(156, 58, 12, 5, G), o(156, 50, 12, 5, G), o(156, 42, 12, 5, G), o(156, 34, 12, 5, G), o(156, 26, 12, 5, C)
       ]},
       { option: 1, tag: 'PUNCHED CAKE', shapes: [
-        p([126, 36, 148, 36, 136, 68], K),
-        r(18, 14, 56, 14, C), p([18, 14, 74, 14, 68, 8, 24, 8], C)
+        r(0, 0, 184, 70, C),
+        r(46, 34, 92, 34, K), r(48, 43, 88, 23, P), r(48, 36, 88, 9, C),
+        // huge crisp punched hole straight out of the cake + frosting lid sliding off!
+        p([74, 34, 104, 34, 94, 70, 84, 70], C),
+        r(54, 21, 94, 13, K), p([56, 23, 144, 13, 148, 22, 58, 32], C),
+        p([134, 38, 178, 28, 180, 40, 136, 48], R)
       ]}
     ]
   },
 
-  // 10. sleep — split warm alcove fighting bunk vs desk
+  // 10. sleep — warm alcove: sleeping worker vs top-hatted inspector with desk
   {
     id: 'sleep', day: 3, ward: 'Works', title: 'The sleeper account',
     layout: 'right-plate', evidence: 'One warm alcove in depot',
-    joke: 'One warm amber alcove must fit either a bunk for the night crew or a stern rolling desk for the counter.',
+    joke: 'A night-worker sleeps curled in the sole warm alcove while a top-hatted inspector tries to wheel in a desk.',
     width: 174, height: 112, bg: K, border: G,
     shapes: [
-      r(28, 14, 118, 84, G),
-      r(85, 14, 4, 84, K),
-      // bunk left
-      r(36, 66, 42, 16, C), r(36, 62, 12, 8, R), r(34, 82, 46, 8, U),
-      // desk right
-      r(98, 56, 40, 26, E), r(96, 52, 44, 6, K), r(112, 40, 12, 12, C),
-      ...word('Z', 46, 28, 2.5, K)
+      // dark cold depot background + glowing amber alcove on left
+      r(14, 14, 86, 86, G),
+      r(20, 68, 74, 18, C), r(20, 60, 18, 10, C), // bunk bed frame
+      o(32, 56, 8, 8, K),                          // sleeping worker head
+      r(38, 56, 52, 16, R),                        // red blanket curled over worker
+      ...word('Z', 42, 26, 2.2, K),
+      ...word('Z', 60, 18, 1.6, K),
+      // top-hatted inspector pushing rolling desk into the same glowing alcove!
+      ...person(144, 102, 54, C, 'top', 'out'),
+      r(104, 58, 30, 32, E), r(102, 54, 34, 6, G),
+      o(108, 94, 4, 4, M), o(130, 94, 4, 4, M)
     ],
     states: [
       { option: 0, tag: 'DREAM FORM', shapes: [
-        r(28, 14, 118, 84, G),
-        r(38, 68, 68, 18, C), r(38, 60, 16, 10, R), r(36, 86, 72, 8, U),
-        p([106, 20, 138, 16, 142, 54, 110, 58], C), r(114, 28, 20, 4, R), r(114, 38, 16, 4, K)
+        r(0, 0, 174, 112, K),
+        r(14, 14, 146, 86, G),
+        r(24, 68, 112, 18, C), o(40, 56, 9, 9, K), r(48, 56, 82, 18, R),
+        // giant hanging clipboard form right above sleeping worker catching Zs!
+        r(88, 16, 48, 42, C), r(98, 10, 28, 10, K),
+        r(96, 26, 32, 4, R), r(96, 34, 24, 4, K), r(96, 42, 30, 4, K),
+        ...word('Z', 58, 28, 2.2, K),
+        p([58, 58, 92, 46, 94, 50, 60, 62], K) // sleepy hand holding pen up to form!
       ]},
       { option: 1, tag: 'LAMP APPOINTMENT', shapes: [
-        r(28, 14, 118, 84, D),
-        o(98, 48, 28, 28, G),
-        r(74, 58, 58, 30, E), r(92, 44, 12, 16, C),
-        ...person(42, 96, 38, T, 'cap', 'out')
+        r(0, 0, 174, 112, D),
+        // glowing brass desk lamp hogging the ENTIRE warm alcove
+        o(116, 48, 38, 38, G),
+        r(84, 58, 72, 34, E), r(80, 52, 80, 8, K),
+        r(110, 38, 12, 14, C), p([102, 26, 130, 26, 124, 38, 108, 38], R),
+        // shivering cold worker outside in the dark reaching hands toward the crack of light
+        ...person(34, 104, 52, T, 'cap', 'out'),
+        r(56, 62, 18, 4, C), r(56, 70, 18, 4, T)
       ]}
     ]
   },

@@ -81,7 +81,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D58 PictureLab Contact Sheet — First Five Cases</title>
+<title>Department of Order — Case Pictures Contact Sheet</title>
 <style>
   body { margin: 0; padding: 16px; background: #121114; color: #f6ecd4; font-family: system-ui, -apple-system, sans-serif; }
   h1 { margin: 0 0 6px; font-family: Impact, Arial Narrow, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
@@ -97,7 +97,7 @@ const html = `<!doctype html>
 </style>
 </head>
 <body>
-  <h1>D58 First Five Cases — Contact Sheet</h1>
+  <h1>Department of Order — Case Pictures Contact Sheet</h1>
   <p class="sub">Generated directly from <code>Assets/DepartmentOfOrder/Content/Resources/Pictures.json</code> by <code>tools/PictureLab/render.js</code> (no Unity required).</p>
   ${rows.join('\n  ')}
 </body>
