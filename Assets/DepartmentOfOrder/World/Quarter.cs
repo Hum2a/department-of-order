@@ -21,7 +21,7 @@ namespace Veyr
         public GameObject[] visitors=System.Array.Empty<GameObject>();
         public Material rain;
         public Light sun;
-        public UnityEngine.UI.Text readout,callboard,liftFace,headline;
+        public UnityEngine.UI.Text readout,callboard,liftFace,headline,decree;
         public GameObject pageant;
         public Transform[] pennants=System.Array.Empty<Transform>();
         bool flagsStill;
@@ -126,6 +126,7 @@ namespace Veyr
         {
             look=s.Street;
             if(headline)headline.text=book.Headline(s,s.Day);
+            if(decree)decree.text=book.At(s.Day).decree;
             if(pageant)pageant.SetActive(s.Signed);
             flagsStill=calm;
             if(calm)foreach(var hook in pennants)hook.localRotation=Quaternion.identity;

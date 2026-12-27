@@ -39,6 +39,10 @@ Settings also include hold or toggle sprint, sensitivity, field of view, medium 
 
 A new campaign opens with a short staged introduction. Each morning, each evening in the square and each ending has its own scene. **Use** moves to the next shot and **Esc** leaves the whole scene. Continue begins with a reminder of recent headlines from day two. Reduced motion keeps the framing and removes the camera moves, the screen shake and the flying paper.
 
+## Public improvements
+
+Every morning the Ministry announces one thing it has made worse. Read the notice across the square for the rule, the official reason and the real one. From day two the staff board in the lobby lists everything still in force.
+
 ## The tube
 
 Partway through each shift something lands on your desk that isn't a case. On day one it is the tube. After that the tube and the live broadcast take turns, and the campaign seed decides the order.

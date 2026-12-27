@@ -40,7 +40,7 @@ namespace Veyr
         public static IEnumerable<string> SceneCues()
         {
             for(int i=1;i<=4;i++)yield return "scene.intro."+i;
-            for(int d=2;d<=10;d++)yield return "scene.day."+d;
+            for(int d=2;d<=10;d++){yield return "scene.day."+d;yield return "scene.decree."+d;}
             foreach(var note in new[]{"start","jam","streak","0","1","2"}){yield return "rush."+note;yield return "air."+note;}
             for(int i=1;i<=3;i++)yield return "scene.carbons."+i;
             foreach(var street in new[]{District.Blackout,District.Jubilee,District.NightLine})yield return "scene.dusk."+street;
@@ -72,6 +72,7 @@ namespace Veyr
                 case "morning":
                     beats.Add(new Beat {cue="scene.day."+state.Day,kicker=$"DAY   {state.Day:00}      /      {DistrictName.ToUpperInvariant()}",title=Today.title,
                         from=V(-2.4f,1.1f,-14.4f),to=V(-.6f,2.7f,-12.9f),aim=V(1,7,9),until=V(0,4.6f,9),seconds=5.5f,lens=60});
+                    beats.Add(new Beat {cue="scene.decree."+state.Day,from=V(1.5f,1.5f,-12.4f),to=V(2.5f,1.45f,-11.1f),aim=V(3.35f,1.4f,-8.6f),until=V(3.35f,1.36f,-8.6f),seconds=4,lens=46});
                     beats.Add(new Beat {kicker="WAITING IN THE SQUARE",title=Today.visitor,
                         from=V(-1.5f,1.7f,-6.6f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=2.6f,lens=42});
                     break;

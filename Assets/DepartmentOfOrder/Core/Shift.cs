@@ -44,6 +44,8 @@ namespace Veyr
                     if(episode==null || string.IsNullOrWhiteSpace(episode.title) || episode.area<1 ||
                        (episode.area!=1 && episode.area!=5 && episode.area!=6) ||
                        string.IsNullOrWhiteSpace(episode.source) || string.IsNullOrWhiteSpace(episode.news) ||
+                       string.IsNullOrWhiteSpace(episode.decree) || episode.decree.Split('\n').Length!=2 || episode.decree.Split('\n').Any(t=>t.Length>15) ||
+                       string.IsNullOrWhiteSpace(episode.rule) || string.IsNullOrWhiteSpace(episode.reason) || string.IsNullOrWhiteSpace(episode.pencil) ||
                        string.IsNullOrWhiteSpace(episode.rumour) || string.IsNullOrWhiteSpace(episode.update))
                         throw new FormatException("Incomplete calendar");
             }
@@ -91,6 +93,8 @@ namespace Veyr
         public int area;
         public string title,source,news,rumour,update;
         public string visitor,topic,opening,after;
+        // The improvement as posted, what it says, why it says so, and why it really happened.
+        public string decree,rule,reason,pencil;
         public string[] offers,headlines;
     }
 

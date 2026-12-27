@@ -132,6 +132,14 @@ namespace DepartmentOfOrder.Editor
             B(Brass,3.41f,2.48f,-1.6f,2.27f,.11f,.46f);
             Sign("BULLETIN     /     07",3.41f,2.15f,-1.8f,1.95f,.2f);
             Spot("ticker","Read bulletin",2.96f,1.52f,-1.6f,"The night service is guaranteed by the Office of Guarantees. A guarantee is valid for travel only when accompanied by a train.");
+            // Whatever was improved this morning, posted where nobody arriving can miss it.
+            foreach(int s in new[]{-1,1})B(Coal,3.35f+s*.93f,1.02f,-8.6f,.09f,2.04f,.09f);
+            B(Coal,3.35f,1.36f,-8.63f,1.98f,1.26f,.13f,true);
+            B(Paper,3.35f,1.26f,-8.71f,1.84f,.98f,.05f);
+            B(Red,3.35f,1.86f,-8.72f,1.84f,.21f,.09f);
+            Sign("PUBLIC   IMPROVEMENT",3.35f,1.86f,-8.775f,1.72f,.17f);
+            q.decree=Sign("UNDER\nREVIEW",3.35f,1.27f,-8.745f,1.74f,.82f,0,Ink);
+            Spot("decree","Read the public improvement",3.35f,1.45f,-8.76f);
             B(Stone,0,4,-19,26,8,4);
             for(int i=-5;i<=5;i++) B(i%3==0?Lit:Pane,i*2,4,-16.97f,1.6f,4,.19f);
             Sign(ward==5?"LANTERN   /   MARKET":ward==6?"RING   /   DEPOT":"ARCHIVE   /   TERMINUS",0,1.68f,-16.8f,9,.56f,180);

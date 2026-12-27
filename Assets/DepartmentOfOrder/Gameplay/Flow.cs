@@ -25,6 +25,13 @@ namespace Veyr
             Draw();
         }
         void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
+        // Nothing is ever repealed. The list on the staff board only grows.
+        string InForce()
+        {
+            var all=new System.Text.StringBuilder();
+            for(int d=1;d<=state.Day;d++)all.Append(d>1?"     /     ":"").Append(Sentence(book.At(d).decree));
+            return all+"\n\nNo improvement has ever been withdrawn. The form for it was improved.";
+        }
         void Use()
         {
             if(!target)return;
@@ -58,6 +65,10 @@ namespace Veyr
                 case "oren":Note("Oren Malk",state.Flag(book,"copy")==1?"Malk clears a space on his shelf. \"For our joint memoirs. The first volume will be a list of corrections.\"":state.Flag(book,"copy")==0?"\"Enjoy the window. Venn said the drafts were murder on the neck.\"":target.note);break;
                 case "source":
                     Note(Today.visitor,book.Encounter(state,state.Day));break;
+                case "decree":Note("Public improvement "+state.Day,Today.rule+"\n\nREASON GIVEN      "+Today.reason+"\n\nIN PENCIL      "+Today.pencil);break;
+                case "post":
+                    if(state.Day==1)goto default;
+                    Note("Improvements still in force",InForce());break;
                 case "ticker":
                     if(state.Signed)Show(Mode.Review);
                     else Note(Today.title,Today.news+"\n"+Today.source+"    /    "+CityWire(state.Day));
@@ -212,7 +223,7 @@ namespace Veyr
             switch(state.Street)
             {
                 case District.Blackout:return "The tower goes dark. So do the shops. Your orders left the grid with no margin. The Director's office has sent down a candle and an invoice.";
-                case District.Jubilee:return "The square wears Ministry red. Your standing upstairs bought a jubilee. Passengers who came for the night tram are staying for the speeches.";
+                case District.Jubilee:return "The square wears Ministry red. Your standing upstairs bought a jubilee. Passengers who came for the night tram are staying for the speeches. The gates open afterwards.";
                 default:return (state.Flag(book,"power")==1?"The night line has a current and a crew.":"The night line has a crew. They borrowed the current and won't say from whom.")+" The transit office puts your initials on the carriage manifest. Tonight every fare is a small vote for your promotion.";
             }
         }
@@ -247,7 +258,7 @@ namespace Veyr
                     ui.Box(-1100,-730,1597,2200,Base);ui.Box(494,-750,5,2200,Gold);
                     ui.Logo(54,63,49);ui.Type("V E Y R      /      M C C      0 4",130,66,333,43,16,Gold,true);
                     ui.Type("Department\nof Order",50,135,425,171,71,Cream,true);
-                    ui.Type("Ten shifts to take the Director's chair.",55,310,397,30,19,Gold,true);
+                    ui.Type("Make the city slightly worse. Get promoted.",55,310,397,30,19,Gold,true);
                     if(prefs.endings!=0||prefs.carbons!=0)ui.Type($"ON RECORD     /     {Bits(prefs.endings)} of 4 endings     /     {Bits(prefs.carbons)} of 10 carbons",55,338,397,26,15,Teal,true);
                     Choices(54,368,385,46,"New campaign    <  "+seeds[seedChoice]+"  >",saved==null?"Continue   /   No file":"Continue   /   Day "+saved.Day+"   "+saved.Clock,"Settings","Switch ledger      /      "+slot+" of 3","Quit");
                     ui.Type("ARCHIVE QUARTER     /     v"+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
@@ -358,7 +369,7 @@ namespace Veyr
                     if(state.Signed && Outside)ui.Choice("Read the closing bulletin",focus,186,573,902,31);
                     ui.Foot(PatronLine+"      /      Left + Right    Browse");break;
                 case Mode.Note:
-                    ui.Paper("ARCHIVE   /   FIELD NOTE",title,body);Choices(186,493,902,59,"Close");break;
+                    ui.Paper("ARCHIVE   /   FIELD NOTE",title,body,285);Choices(186,493,902,59,"Close");break;
             }
             var line=speech.Caption;
             bool face=booth.Connect(line?.speaker);

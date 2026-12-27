@@ -195,6 +195,26 @@ namespace Veyr
                 else {yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped sheet "+lost);}
             }
             page=LastPage;mode=Mode.Journal;Draw();yield return Shot("31-journal-full");
+            // Every case, reply and decree in the game has to fit at the largest size.
+            const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+            IEnumerator Fits(string what){yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped "+what+" "+lost);}
+            speech.Skip();notice="";
+            for(int n=0;n<week.Length;n++)
+            {
+                state=Office.Replay(book,391,week.Substring(0,n));
+                if(state.Signed)state=Office.Advance(book,state,new StartShift(state.Day+1)).State;
+                if(state.Local==0)
+                {
+                    Note("Public improvement "+state.Day,"");target=System.Array.Find(quarter.points,p=>p.id=="decree");Use();
+                    if(state.Day==3)yield return Shot("31-decree");else yield return Fits("decree");
+                    if(state.Day==10){Note("Improvements still in force",InForce());yield return Shot("31-in-force");}
+                }
+                var card=Current;focus=0;mode=Mode.Card;Draw();
+                if(card.id=="salt"||card.id=="hammer")yield return Shot("31-card-"+card.id);else yield return Fits("card "+card.id);
+                ledgerBefore=null;mode=Mode.Stamp;
+                foreach(var o in card.options){reply=o.reply;Draw();yield return Fits("reply "+card.id);}
+            }
+            target=null;
             mode=Mode.Credits;focus=0;Draw();yield return Shot("31-credits");
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot("31-title-record");
         }

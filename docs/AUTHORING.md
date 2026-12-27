@@ -6,7 +6,7 @@ Open **Veyr → Docket inspector** in Unity. Select JSON to locate `Assets/Depar
 
 1. Find `salt` in day four. Change the resolution text in an existing option, or add a third option to a two-option card such as `spoon`. Duplicate an option object, change the label, reply and echo, then adjust its costs and patron. JSON uses commas between options and none after the last.
 2. Preview the choice and click through to its follower. The calendar has room for exactly 44 cases, so a new case always replaces an existing one in place. A 45th fails the check. Keep that position's ID if it remains the same piece of continuity. Changing an ID requires updating its links and planning a ledger migration. Early cards also have named references in Flow.
-3. The calendar has one ordered entry per day. Each needs a title, area, news, update, source, rumour, visitor, topic, opening and after. The topic names a decision from that day. Its headlines array needs one distinct newspaper headline per option in the same order. Keep each to two lines of up to 15 characters, using \n for a line break. The after text follows the actual ruling, so read it after every option. Regenerate if visitor identity or area changes. Days two through ten have two offers matching options 0 and 1 of the fourth case. Area 1 is Archive, 5 is Lantern and 6 is Iron. The initial shift has eight cases. The other shifts have four per day plus check-in, an interruption and a signed appraisal. Replacing a dialogue uses the same fields and a nonempty speaker. Ending identifiers are report or close.N.
+3. The calendar has one ordered entry per day. Each needs a title, area, news, decree, rule, reason, pencil, update, source, rumour, visitor, topic, opening and after. The topic names a decision from that day. Its headlines array needs one distinct newspaper headline per option in the same order. Keep each to two lines of up to 15 characters, using \n for a line break. The after text follows the actual ruling, so read it after every option. Regenerate if visitor identity or area changes. Days two through ten have two offers matching options 0 and 1 of the fourth case. Area 1 is Archive, 5 is Lantern and 6 is Iron. The initial shift has eight cases. The other shifts have four per day plus check-in, an interruption and a signed appraisal. Replacing a dialogue uses the same fields and a nonempty speaker. Ending identifiers are report or close.N.
 4. Each card has a unique stable id, day, title, body, speaker and two or three options. An optional link points to an earlier id. The earlier choice's echo leads into the later card. Every option needs a label, reply and echo. Cost is a debit. Negative cost adds credits. The other five deltas are signed. Patrons are 0 for none, 1 for Ceremony, 2 for Works and 3 for Ledger. Rank is the minimum grade from 0 to 2. `speaker` is `""` for a case. The delta names are `stability`, `loyalty`, `services`, `tension` and `trust`, each a whole number from -30 to 30. `cost` runs from -20 to 20. `rank` 1 may first appear on day three and `rank` 2 on day seven. Always provide a free option open to a Clerk. Day One's omitted day defaults to 1.
 5. Keep a tight paragraph after combining the optional earlier echo, opening news and body. Preview both compact and enlarged terminal settings. Credit and rank restrictions must be clear even in monochrome.
 6. Run the pure checks and Unity suites. Rerun the player after changing choices or costs. Preserve stable option ordering. The four scripted paths use seed 391. A saved game is a list of option numbers that is replayed from the start. Editing words is always safe. Changing a cost, a delta or the order of options changes the score, and possibly the ending, of campaigns already saved. New choices can change the outcome distribution, and changing the number of files requires updating quotas, migration and fixtures.
@@ -28,6 +28,18 @@ This is a valid replacement for the day four case `spoon`. Paste it over the old
   ]
 }
 ```
+
+## Is it petty enough?
+
+The Ministry makes ordinary life slightly worse for reasons it would be embarrassed to say aloud. Before keeping a case, decree or headline, check that it has all three:
+
+1. A small comfort somebody loses: breakfast, a bench, a window, lunch, an umbrella.
+2. A vain or petty real cause. Someone was photographed badly, overtaken, or sent too few birthday cards.
+3. An official excuse that nearly makes sense.
+
+The kinder option still carries a mean catch. The joke is on the officials, never on the people putting up with them. No real groups, places or methods. An odd image that leaves nobody worse off is not finished.
+
+Each calendar day also has a public improvement: `decree` (two lines of up to 15 characters for the street notice), `rule` (what it says), `reason` (the excuse) and `pencil` (the truth, added by hand). Its radio line is `scene.decree.N` in Lines.json. Day one is announced in `scene.intro.1`. The staff board in the lobby lists every improvement so far.
 
 ## Which command checks what
 
