@@ -72,10 +72,26 @@ The scene calls `audioBus.Perform("Ascension")` through the existing `staging="f
 
 ## Checks
 
-- `dotnet run --project Validation/Verify.csproj` (core + D57 FinaleChecks). Results pasted in the PR.
-- Unity: EditMode, PlayMode, Framing, Build, Review -Height 720 and -Height 1080, Hands -Height 720 and -Height 1080. Results and evidence paths pasted in the PR.
-- The Review evidence run logs `DOO ASCENSION STAGE frames, worst ms, allocated before/peak MiB (+extra)` while the runtime stage is alive, so the 15 MiB and 16.7 ms checks are measured rather than assumed.
-- The Review run also drives the live Ascension path once with synthetic input (`AscensionLiveCheck` in `Ending.cs`): keyboard Use skips shots, a caption is present for Radio line 1, the sign prompt appears and a keyboard press signs the ledger, every later shot advances, the scene returns to the personnel file, reduced motion holds the camera still, controller South advances and signs automatically, and controller East leaves the scene. Log line `DOO ASCENSION LIVE ... passed`.
+Final local runs on build commit `15eea79` (Reference PC: AMD Ryzen 7 5800H, 14188 MB, NVIDIA RTX 3070 Laptop GPU):
+
+| Command | Result |
+| --- | --- |
+| `dotnet run --project Validation/Verify.csproj` | exit 0; all existing checks and D57 finale checks passed |
+| `./tools/Veyr.ps1 EditMode` | 68 passed |
+| `./tools/Veyr.ps1 PlayMode` | 23 passed |
+| `./tools/Veyr.ps1 Framing` | `DOO FRAMING 1106 sign views, 0 faults, 222 passing signs noted, 44 for the endings` |
+| `./tools/Veyr.ps1 Build` | exit 0, 0 errors, 108,898,451 bytes; `source.txt` is clean `15eea79877bc01461537cb3b4a6e551ff59d2753` |
+| `./tools/Veyr.ps1 Review -Height 1080` | `DOO FINISH`; Ascension + Betrayal + Consolidation + Collapse personnel files verified; text nothing clipped (smallest 12.7); 7 stage pictures, 31 filmstrip frames |
+| `./tools/Veyr.ps1 Review -Height 720` | `DOO FINISH`; same personnel checks; text nothing clipped (smallest 13.0); 7 stage pictures, 31 filmstrip frames |
+| `./tools/Veyr.ps1 Hands -Height 1080` | `DOO FINISH`; 120% text nothing clipped (smallest 10.7); patrol 0 of 5,994 frames over 16.7 ms, worst frame under 16.7; peak private 1,079.1 MiB |
+| `./tools/Veyr.ps1 Hands -Height 720` | `DOO FINISH`; 120% text nothing clipped (smallest 10.0); patrol 1 of 5,990 frames over 16.7 ms (preexisting five-scene patrol, p99 32.4 ms); peak private 706.5 MiB |
+
+Ascension timing and memory, measured offscreen by `Stage` while the runtime set is alive:
+
+- **Live Ascension runs** (no screenshots): 1080p 1,290 frames worst **11.99 ms**, 0 over 16.7 ms; second run 1,744 frames worst **12.59 ms**, 0 over 16.7 ms. 720p 2,143 frames worst **4.14 ms**, 0 over; second run 4,004 frames worst **2.75 ms**, 0 over. First two frames after the set is built are excluded as setup; every later frame is counted.
+- **Memory:** fresh 1080p stage peak was **+5.75 MiB** over its pre-build allocation (343.3 to 349.0 MiB), within the 15 MiB budget; a fresh 720p stage was **+1.44 MiB**. Later runs reused freed memory (+0.62 / +0.37 MiB at 1080p, +0.00 at 720p). Peak private memory for the whole 1080p Review was 1,093.1 MiB (632.6 MiB working set); 720p Review was 747.2 MiB private (376.1 MiB working set).
+- **Evidence captures:** the 577-frame evidence runs include PNG screenshot encoding; they show 7 (1080p) and 6 (720p) frames over 16.7 ms, and `SkipNextFrame` excludes the capture frame from the live timing series. The 38 Ascension captures are the seven `20-final-Ascension-1..7.png` stills and 31 `21-ascension-film-01..31.png` frames in `Builds/CarbonCopy/Evidence-1080` and `Evidence-720`; personnel files are `15-personnel-1-Ascension.png`, `15-personnel-1-Ascension-120.png`, `15-personnel-2-Ascension.png` (plus the other three endings' page 1/2 pairs).
+- **Live path check:** `AscensionLiveCheck` in `Ending.cs` passed: keyboard Use skipped shots and was present for Radio line 1 caption; the sign prompt appeared and a keyboard press signed the ledger; every later shot advanced; the scene returned to the personnel file; reduced motion held the camera still; controller South advanced and signed automatically; controller East left the scene. Log line `DOO ASCENSION LIVE keyboard signature, captions, controller Use, auto-sign, reduced motion and leave passed`.
 - **Sound-off / picture-hidden check:** I cannot listen to audio or watch the real-time picture in this environment. The scripted evidence stills and filmstrip were inspected, and the timed cut/silence/caption schedule was checked in code, but the **sound-off pass and picture-hidden pass are left to Humza** as required. No claim is made about how moving images or music feel beyond that.
 
 ## Limits
