@@ -212,7 +212,14 @@ namespace Veyr
                 var card=Current;focus=0;mode=Mode.Card;Draw();
                 if(card.id=="salt"||card.id=="hammer")yield return Shot("31-card-"+card.id);else yield return Fits("card "+card.id);
                 ledgerBefore=null;mode=Mode.Stamp;
-                foreach(var o in card.options){reply=o.reply;Draw();yield return Fits("reply "+card.id);}
+                var before=state;
+                for(int k=0;k<card.options.Length;k++)
+                {
+                    var filed=Office.File(book,before,new FileDecision(card.id,k));
+                    // One the clerk cannot afford here still gets its reply measured.
+                    state=filed.Accepted?filed.State:Office.Replay(book,391,week.Substring(0,n+1));
+                    reply=card.options[k].reply;Draw();yield return Fits("reply "+card.id+"."+k);
+                }
             }
             target=null;
             mode=Mode.Credits;focus=0;Draw();yield return Shot("31-credits");
