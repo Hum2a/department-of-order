@@ -162,6 +162,7 @@ namespace Veyr
             stage.Build(quarter, cast, words, places, eye, prefs.calm);
             audioBus.street = false; audioBus.lift = false; audioBus.heat = state.Tension;
             float savedScore = prefs.score;
+            float muteAt = 42f - Mathf.Clamp(savedScore / .8f + .15f, .15f, 1.5f);
             bool muted = false;
             bool live = !testing || keyTest || film;
             try
@@ -204,7 +205,7 @@ namespace Veyr
                         if (!signed && t >= 19.4f) { signed = true; signAt = 19.4f; }
                         if (jumped) prev = next;
                         t = next;
-                        if (!muted && t >= 41.85f) { prefs.score = 0f; muted = true; }
+                        if (!muted && t >= muteAt) { prefs.score = 0f; muted = true; }
                         if (!jumped)
                         {
                             foreach (var line in AscensionLines)
@@ -233,6 +234,8 @@ namespace Veyr
                 speech.Skip();
                 if (muted) prefs.score = savedScore;
                 audioBus.street = true;
+                if (testing && stage && stage.FramesObserved > 0)
+                    Debug.Log($"DOO ASCENSION STAGE {stage.FramesObserved} frames, worst {stage.WorstFrameMs:F2} ms, allocated {stage.MemoryBefore / 1048576f:F1} to {stage.PeakAllocated / 1048576f:F1} MiB (+{(stage.PeakAllocated - stage.MemoryBefore) / 1048576f:F2})");
                 if (stage) { stage.Dispose(); stage = null; }
                 ascending = false; ascensionPrompt = ""; playing = false; staging = ""; beat = null;
                 if (state != null && state.Outcome != Ending.Pending) openFinaleAfterScene = true;

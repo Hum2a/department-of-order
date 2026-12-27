@@ -31,6 +31,7 @@ The approved storyboard timings are kept: 62 s total. Adjustments:
 
 - **Line timing:** Vale's line `scene.Ascension.3` starts at **36.2 s** instead of 37 s and is cleared at 41.8 s, so there is a true **3 s with no voice, no music and no camera cut** from 42 to 45 and the last joke starts at 45.0.
 - **Final hold:** the shot-7 reverse pull-back finishes at **57.5 s** and the picture is held still through 62 s (**4.5 s**), while the new Radio line plays 56-60.8.
+- **Silence lead-in:** the `Ascension` score fades to zero no later than 42.0 s (at the default 45% score setting the mute starts at 41.3 s), giving a full 3.0 s of no voice and no music before the first biscuit line at 45.0 s.
 - **Lens choices:** shot 2/6 use FOV 50 rather than 46 to keep both Sable and Malk inside the bars; shot 5 uses FOV 54 to hold the lift, Vale and the frosted doors through the rack-focus move. These are small framing changes, not timing changes.
 - **Interior geometry:** the lobby is a compact built stage with the frozen entrance doors on the left and the lift on the right; the wall beside the lift is the right third of shot 4.
 
@@ -60,7 +61,7 @@ The approved storyboard timings are kept: 62 s total. Adjustments:
 
 ## Sound and music
 
-The scene calls `audioBus.Perform("Ascension")` through the existing `staging="final"` path. The `Ascension` cue is 42 s. To protect the required silence without editing `Audio/` (Claude's area), the scene temporarily sets `prefs.score=0` from **41.85 s** and restores the player's setting at the end, so no music runs from 42 s onward. Existing Foley calls used: pen/key tick at the signature, heavy stamp thud at 21.16 s, paper at notice paste, lift bell at 31.35 s. The following sounds do not exist as dedicated samples and are listed for Claude; the scene proceeds with the existing ambience/clicks:
+The scene calls `audioBus.Perform("Ascension")` through the existing `staging="final"` path. The `Ascension` cue is 42 s. To protect the required silence without editing `Audio/` (Claude's area), the scene temporarily sets `prefs.score=0` early enough for the existing 0.8-per-second music fade to reach zero by **42.0 s** (at the default 45% score setting that is **41.3 s**; at higher settings it starts earlier), and restores the player's setting at the end, so no music runs from 42 s to 45 s. Existing Foley calls used: pen/key tick at the signature, heavy stamp thud at 21.16 s, paper at notice paste, lift bell at 31.35 s. The following sounds do not exist as dedicated samples and are listed for Claude; the scene proceeds with the existing ambience/clicks:
 
 - **0:00-0:08** last rain stopping on stone, wet footsteps climbing, badge scrape on brass at 10.8 s.
 - **0:08-0:25** lobby hum, Oren's small gulp/listening beat at 11-14 s, pen scratch on ledger at 17-20 s, desk leg/brass stamp close-up.
@@ -73,6 +74,7 @@ The scene calls `audioBus.Perform("Ascension")` through the existing `staging="f
 
 - `dotnet run --project Validation/Verify.csproj` (core + D57 FinaleChecks). Results pasted in the PR.
 - Unity: EditMode, PlayMode, Framing, Build, Review -Height 720 and -Height 1080, Hands -Height 720 and -Height 1080. Results and evidence paths pasted in the PR.
+- The Review evidence run logs `DOO ASCENSION STAGE frames, worst ms, allocated before/peak MiB (+extra)` while the runtime stage is alive, so the 15 MiB and 16.7 ms checks are measured rather than assumed.
 - **Sound-off / picture-hidden check:** I cannot listen to audio or watch the real-time picture in this environment. The scripted evidence stills and filmstrip were inspected, and the timed cut/silence/caption schedule was checked in code, but the **sound-off pass and picture-hidden pass are left to Humza** as required. No claim is made about how moving images or music feel beyond that.
 
 ## Limits

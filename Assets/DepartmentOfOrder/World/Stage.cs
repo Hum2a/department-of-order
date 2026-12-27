@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Profiling;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
@@ -57,7 +58,12 @@ namespace Veyr
         Light oldRenderSun;
         float oldFogDensity, oldSunIntensity;
         Quaternion oldSunRot;
+        float oldRainRate;
         bool built;
+        public int FramesObserved { get; private set; }
+        public float WorstFrameMs { get; private set; }
+        public long MemoryBefore { get; private set; }
+        public long PeakAllocated { get; private set; }
 
         public GameObject SableInt => sableInt;
         public GameObject MalkInt => malkInt;
@@ -179,7 +185,7 @@ namespace Veyr
             {
                 float z = Mathf.Lerp(-1.55f, -1.15f, Smooth(Mathf.Clamp01((t - 8f) / 2.2f)));
                 Add("Sable face", 2, new Vector3(0f, 1.48f, z), .32f);
-                Add("Malk face", 2, MalkSpot + Vector3.up * 1.48f, .32f);
+                Add("Malk face", 2, MalkSpot + Vector3.up * 1.48f, .30f);
                 Add("Remembered tray thing", 2, TraySpot + Vector3.up * .12f, .20f);
             }
             else if (shot == 3)
@@ -204,7 +210,7 @@ namespace Veyr
             else if (shot == 6)
             {
                 Add("Sable face", 6, new Vector3(0f, 1.48f, -1.06f), .32f);
-                Add("Malk face", 6, MalkSpot + Vector3.up * 1.48f, .32f);
+                Add("Malk face", 6, MalkSpot + Vector3.up * 1.48f, .30f);
             }
             else
             {
@@ -217,8 +223,8 @@ namespace Veyr
                 }
                 if (t > 53.7f)
                 {
-                    Add("Clerk face", 7, new Vector3(2.72f, 1.46f, -1.42f), .30f);
-                    Add("New notice", 7, new Vector3(3.41f, 1.34f, -1.31f), .39f);
+                    Add("Clerk face", 7, new Vector3(2.78f, 1.48f, -2.22f), .30f);
+                    Add("New notice", 7, new Vector3(3.41f, 1.34f, -1.80f), .39f);
                 }
                 Add("Seal", 7, new Vector3(0f, 4.6f, 7.82f), .82f);
             }
@@ -253,7 +259,9 @@ namespace Veyr
             for (int i = 0; i < q.finals.Length; i++) if (q.finals[i]) q.finals[i].SetActive(false);
             var rainGo = q.transform.Find("Rain");
             rain = rainGo ? rainGo.GetComponent<ParticleSystem>() : null;
-            if (rain) { oldRain = rain.emission.enabled; var em = rain.emission; em.enabled = false; }
+            if (rain) { oldRain = rain.emission.enabled; oldRainRate = rain.emission.rateOverTime.constant; var em = rain.emission; em.enabled = false; }
+            MemoryBefore = Profiler.GetTotalAllocatedMemoryLong();
+            PeakAllocated = MemoryBefore;
 
             ext = new GameObject("Exterior stage").transform;
             ext.SetParent(transform, false);
@@ -356,7 +364,7 @@ namespace Veyr
             var sb = LocalBounds(sableExt);
             badgeExt = Box(sableExt.transform, "Warm badge", new Vector3(sb.center.x + sb.extents.x * .55f, sb.center.y + .08f, sb.max.z * .76f + .06f),
                 new Vector3(.13f, .085f, .018f), Brass);
-            Box(badgeExt.transform, "Warm patch", new Vector3(0, 0, -.55f), new Vector3(.42f, .42f, .08f), Lit);
+            Box(badgeExt.transform, "Warm patch", new Vector3(0, 0, .55f), new Vector3(.42f, .42f, .08f), Lit);
             badgeExt.transform.localRotation = Quaternion.Euler(8, 18, -6);
 
             // Outer gate bars the final pull-back passes.
@@ -398,19 +406,19 @@ namespace Veyr
             sableDoor.SetActive(false);
             doorGrille = new GameObject("Door grille");
             doorGrille.transform.SetParent(ext, false);
-            Box(doorGrille.transform, "Doorway glow", new Vector3(0, 1.55f, 8.32f), new Vector3(2.2f, 2.8f, .08f), Wood);
+            Box(doorGrille.transform, "Doorway glow", new Vector3(0, 1.55f, 8.32f), new Vector3(2.2f, 2.8f, .08f), Lit);
             foreach (float x in new[] { -1.42f, -.72f, .72f, 1.42f })
                 Cyl(doorGrille.transform, "Door grille bar", new Vector3(x, 1.35f, 7.88f), .06f, 2.7f, Coal);
             Box(doorGrille.transform, "Door grille top", new Vector3(0, 2.70f, 7.88f), new Vector3(3.1f, .10f, .10f), Brass);
             doorGrille.SetActive(false);
-            // Clerk at the bulletin board.
-            clerkExt = Cast(cast, "Reader", ext, new Vector3(2.72f, 0, -1.42f), Quaternion.Euler(0, 90, 0), calm);
+            // Clerk at the bulletin board, on the square side where the camera can see the notice pasted.
+            clerkExt = Cast(cast, "Reader", ext, new Vector3(2.78f, 0, -2.22f), Quaternion.Euler(0, 45, 0), calm);
             clerkExt.SetActive(false);
             notice = new GameObject("New morning notice");
             notice.transform.SetParent(ext, false);
-            notice.transform.localPosition = new Vector3(3.41f, 1.34f, -1.30f);
+            notice.transform.localPosition = new Vector3(3.41f, 1.34f, -1.80f);
             Box(notice.transform, "Notice paper", Vector3.zero, new Vector3(.86f, .50f, .025f), Paper);
-            Label(notice.transform, "APPLICATIONS OPEN", new Vector3(0, 0, .03f), .78f, .22f, Quaternion.Euler(0, 180, 0), "0d0f12");
+            Label(notice.transform, "APPLICATIONS OPEN", new Vector3(0, 0, -.03f), .78f, .22f, Quaternion.identity, "0d0f12");
             notice.SetActive(false);
 
             sableExt.SetActive(false); badgeExt.SetActive(false); gate.SetActive(false); seal.SetActive(false); notice.SetActive(false);
@@ -529,7 +537,7 @@ namespace Veyr
             badgeWorn = new GameObject("Worn badge"); badgeWorn.transform.SetParent(sableInt.transform, false);
             badgeWorn.transform.localPosition = new Vector3(sb.center.x + sb.extents.x * .20f, sb.center.y + sb.extents.y * .22f, sb.max.z * .70f + .03f);
             Box(badgeWorn.transform, "Worn brass", Vector3.zero, new Vector3(.12f, .085f, .018f), Brass);
-            Box(badgeWorn.transform, "Worn warm patch", new Vector3(0, 0, -.55f), new Vector3(.045f, .045f, .10f), Lit);
+            Box(badgeWorn.transform, "Worn warm patch", new Vector3(0, 0, .012f), new Vector3(.045f, .045f, .004f), Lit);
             badgeWorn.SetActive(false);
 
             malkInt = Cast(cast, "Malk", inside, MalkSpot, Quaternion.Euler(0, 18f, 0), calm);
@@ -547,7 +555,7 @@ namespace Veyr
             foreach (float x in new[] { -.59f, .59f })
                 foreach (float z in new[] { -.34f, .36f })
                     Box(deskRoot.transform, "Desk leg", new Vector3(x, .47f, z), new Vector3(.09f, .94f, .09f), Wood);
-            Box(deskRoot.transform, "Protruding leg", new Vector3(0, .47f, -.48f), new Vector3(.10f, .94f, .12f), Wood);
+            Box(deskRoot.transform, "Protruding leg", new Vector3(0, .47f, .26f), new Vector3(.10f, .94f, .22f), Wood);
 
             // Lift on the far wall, right of the frosted entrance, doors and red indicator.
             Box(inside, "Lift back", new Vector3(1.80f, 1.45f, -5.68f), new Vector3(2.0f, 2.9f, .12f), Coal);
@@ -736,6 +744,12 @@ namespace Veyr
             int shot = ShotAt(t);
             float lt = t - Opens[shot - 1];
             bool inner = shot >= 2 && shot <= 6;
+            if (rain)
+            {
+                var emission = rain.emission;
+                emission.enabled = shot == 1 && oldRain;
+                if (emission.enabled) emission.rateOverTime = Mathf.Lerp(1900f, 0f, Smooth(Mathf.Clamp01(t / 4.8f)));
+            }
             if (inside.gameObject.activeSelf != inner) inside.gameObject.SetActive(inner);
             if (ext.gameObject.activeSelf != !inner) ext.gameObject.SetActive(!inner);
             CameraWorld(shot, t, out var cp, out var ca, out float fov, calm);
@@ -1028,8 +1042,8 @@ namespace Veyr
             sableDoor.transform.localPosition = new Vector3(0, 0, 8.04f);
             sableDoor.transform.localRotation = Quaternion.Euler(0, 180, 0);
             clerkExt.SetActive(true);
-            clerkExt.transform.localPosition = new Vector3(2.62f, 0, -1.50f);
-            clerkExt.transform.localRotation = Quaternion.Euler(0, 65f, 0);
+            clerkExt.transform.localPosition = new Vector3(2.78f, 0, -2.22f);
+            clerkExt.transform.localRotation = Quaternion.Euler(0, 45f, 0);
             float hold = Mathf.Min(t, 57.5f);
             Vector3 sh = QueueShift(hold);
             for (int i = 0; i < queue.Length; i++)
@@ -1045,10 +1059,10 @@ namespace Veyr
             }
             float paste = Smooth(Mathf.Clamp01((hold - 53.8f) / .9f));
             notice.transform.localScale = new Vector3(1f, 1f, 1f) * Mathf.Lerp(.82f, 1f, paste);
-            notice.transform.localRotation = Quaternion.Euler(0, 180f, Mathf.Lerp(-5f, 0f, paste));
-            clerkExt.transform.localPosition = new Vector3(2.62f, 0, -1.50f);
+            notice.transform.localRotation = Quaternion.Euler(0, 0f, Mathf.Lerp(-5f, 0f, paste));
+            clerkExt.transform.localPosition = new Vector3(2.78f, 0, -2.22f);
             float tap = Pulse(hold, 53.5f, .3f, .5f);
-            clerkExt.transform.localRotation = Quaternion.Euler(0, 65f - 10f * tap, 5f * tap);
+            clerkExt.transform.localRotation = Quaternion.Euler(0, 45f - 10f * tap, 5f * tap);
         }
 
         void ShowInteriorActors(bool sable, bool malk, bool vale, bool outsiderOn, bool desk)
@@ -1095,6 +1109,19 @@ namespace Veyr
             }
         }
 
+        void Update()
+        {
+            if (!built) return;
+            float ms = Time.unscaledDeltaTime * 1000f;
+            if (ms > WorstFrameMs) WorstFrameMs = ms;
+            FramesObserved++;
+            if ((FramesObserved & 7) == 0)
+            {
+                long now = Profiler.GetTotalAllocatedMemoryLong();
+                if (now > PeakAllocated) PeakAllocated = now;
+            }
+        }
+
         public void Dispose()
         {
             if (!built) return;
@@ -1102,7 +1129,7 @@ namespace Veyr
             gameObject.SetActive(false);
             for (int i = 0; i < q.finals.Length; i++) if (q.finals[i]) q.finals[i].SetActive(i < oldFinals.Length && oldFinals[i]);
             for (int i = 0; i < hidden.Count; i++) if (hidden[i]) hidden[i].SetActive(hiddenWas[i]);
-            if (rain) { var em = rain.emission; em.enabled = oldRain; }
+            if (rain) { var em = rain.emission; em.enabled = oldRain; em.rateOverTime = oldRainRate; }
             if (q.sun) { q.sun.enabled = oldSunOn; q.sun.color = oldSunColor; q.sun.intensity = oldSunIntensity; q.sun.transform.rotation = oldSunRot; }
             RenderSettings.ambientMode = oldAmbMode; RenderSettings.ambientSkyColor = oldAmbSky; RenderSettings.ambientEquatorColor = oldAmbEq;
             RenderSettings.ambientGroundColor = oldAmbGround; RenderSettings.fog = oldFogOn; RenderSettings.fogColor = oldFog; RenderSettings.fogDensity = oldFogDensity;
