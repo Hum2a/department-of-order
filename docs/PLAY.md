@@ -93,7 +93,7 @@ Calls, greetings, reactions, scenes and closing lines are spoken. When the perso
 
 ## Playtesting
 
-For a first-time player session, use the [one-page host guide](playtest/HOST-GUIDE.md) and the other pages in the [playtest kit](playtest/HOST-GUIDE.md): observation sheet, ten-question interview, consent note, local play-log design and [steps for another PC](playtest/ANOTHER-PC.md). The [review kit](REVIEW-KIT.md) keeps the capture notes. The play log is a design only and is not in this build.
+For a first-time player session, use the [one-page host guide](playtest/HOST-GUIDE.md) and the other pages in the [playtest kit](playtest/HOST-GUIDE.md): observation sheet, ten-question interview, consent note, optional [play log](playtest/PLAY-LOG.md) and [steps for another PC](playtest/ANOTHER-PC.md). The [review kit](REVIEW-KIT.md) keeps the capture notes. The play log is a design only and is not in this build.
 
 ## Limits
 

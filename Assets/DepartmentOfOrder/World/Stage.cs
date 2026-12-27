@@ -353,7 +353,7 @@ namespace Veyr
         {
             var g = new GameObject("Stage sign", typeof(RectTransform), typeof(Canvas));
             g.transform.SetParent(p, false); g.transform.localPosition = at; g.transform.localRotation = rot; g.transform.localScale = Vector3.one * .005f;
-            var canvas = g.GetComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace; canvas.sortingOrder = 2;
+            var canvas = g.GetComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace;
             var rt = (RectTransform)g.transform; rt.sizeDelta = new Vector2(w * 200f, h * 200f);
             var child = new GameObject("Letters", typeof(RectTransform));
             child.transform.SetParent(g.transform, false);

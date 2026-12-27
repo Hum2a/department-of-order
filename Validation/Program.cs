@@ -5,6 +5,7 @@ var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { In
 book.Validate();
 EchoChecks.Run(book);
 GlyphChecks.Run();
+PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);

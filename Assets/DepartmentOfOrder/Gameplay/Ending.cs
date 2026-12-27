@@ -14,6 +14,8 @@ namespace Veyr
         Stage stage;
         bool ascending, openFinaleAfterScene;
         string ascensionPrompt = "";
+        // How much of the score an ending lets through. The player's own setting is never touched.
+        float hush = 1;
         int finalePage;
         bool FinaleReview => state != null && book != null && Outside && state.Day == book.DayCount && state.Signed;
 
@@ -99,10 +101,10 @@ namespace Veyr
                 ui.Type(page.lossHeading, 648, 465, 450, 27, 20, Red, true);
                 ui.Type(page.loss, 652, 493, 452, 54, 17, Cream);
                 ui.Type(page.remainingHeading, 132, 550, 450, 27, 20, Red, true);
-                ui.Type(page.remaining, 136, 575, 632, 58, 15, Cream);
+                ui.Type(page.remaining, 136, 575, 540, 58, 15, Cream);
                 ui.Type(page.footer, 132, 638, 520, 28, 15, Muted);
-                ui.Choice(T("finale.turn-to-figures"), focus, 790, 604, 352, 44);
-                ui.Choice(T("campaign.stay-in-the"), focus, 790, 654, 352, 42);
+                ui.Choice(T("finale.turn-to-figures"), focus, 700, 584, 442, 42);
+                ui.Choice(T("campaign.stay-in-the"), focus, 700, 630, 442, 42);
             }
             else
             {
@@ -207,7 +209,7 @@ namespace Veyr
                         if (!signed && t >= 19.4f) { signed = true; signAt = 19.4f; }
                         if (jumped) prev = next;
                         t = next;
-                        if (!muted && t >= muteAt) { prefs.score = 0f; muted = true; }
+                        if (!muted && t >= muteAt) { hush = 0f; muted = true; }
                         if (!jumped)
                         {
                             foreach (var line in AscensionLines)
@@ -234,7 +236,7 @@ namespace Veyr
             finally
             {
                 speech.Skip();
-                if (muted) prefs.score = savedScore;
+                hush = 1f;
                 audioBus.street = true;
                 if (testing && stage && stage.FramesObserved > 0)
                     Debug.Log($"DOO ASCENSION STAGE {stage.FramesObserved} frames, worst {stage.WorstFrameMs:F2} ms, {stage.SlowFrames} over 16.7 ms, allocated {stage.MemoryBefore / 1048576f:F1} to {stage.PeakAllocated / 1048576f:F1} MiB (+{(stage.PeakAllocated - stage.MemoryBefore) / 1048576f:F2})");

@@ -33,4 +33,4 @@ Help only if the player has been **stuck for three continuous minutes** (not mer
 
 ## Stop and close
 
-The player may stop at any time; mark "stopped early" with their reason. Stop the timer, close the game cleanly, then ask the [ten questions](INTERVIEW.md) somewhere quiet. Keep notes under Player A-E only. The [local play log](PLAY-LOG-DESIGN.md) is a design only and is not in the build yet; use the observation sheet.
+The player may stop at any time; mark "stopped early" with their reason. Stop the timer, close the game cleanly, then ask the [ten questions](INTERVIEW.md) somewhere quiet. Keep notes under Player A-E only. The [play log](PLAY-LOG.md) is optional, off by default, and kept on this PC.
