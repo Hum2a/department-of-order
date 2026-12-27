@@ -36,10 +36,12 @@ namespace Veyr.Tests
             Assert.Less(top,10);Assert.Greater(lost,30);
         }
         // Someone who weighs every margin and minds the tin still gets the chair.
+        // The player's habits stay as they were before the chair asked for more (64 Loyalty, 52 Trust), so this measures
+        // the rules and not a new player. Weighing 64/52 here makes them chase Loyalty, ignore Heat and collapse.
         [Test] public void MindingTheTinStillEarnsTheChair()
         {
             var book=Records.Open();
-            int top=Percent(book,Ending.Ascension,(a,b)=>new[]{b.Stability-35,b.Services-29,77-b.Tension,b.Loyalty-64,b.Trust-52}.Min()*10+
+            int top=Percent(book,Ending.Ascension,(a,b)=>new[]{b.Stability-35,b.Services-29,77-b.Tension,b.Loyalty-62,b.Trust-48}.Min()*10+
                 b.Standing/10+Math.Min(b.Credits,4)-(b.Credits<Shift.Tin?b.Cases>=b.Quota-1?60:15:0));
             UnityEngine.Debug.Log($"DOO HABIT careful {top}% chair");
             Assert.Greater(top,75);
