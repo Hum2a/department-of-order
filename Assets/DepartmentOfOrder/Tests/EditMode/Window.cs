@@ -16,7 +16,7 @@ namespace Veyr.Tests
                 {
                     turns+=s.AtWindow?'W':s.OnAir?'A':'T';
                     while(!s.Signed)
-                        s=Enumerable.Range(0,3).Select(k=>k<book.cards[s.Position].options.Length?Office.File(book,s,new FileDecision(book.cards[s.Position].id,k)):null).First(r=>r!=null&&r.Accepted).State;
+                        s=Enumerable.Range(0,book.cards[s.Position].options.Length).Select(k=>Office.File(book,s,new FileDecision(book.cards[s.Position].id,k))).First(r=>r.Accepted).State;
                     if(s.Day==book.DayCount)break;
                     s=Office.Advance(book,s,new StartShift(s.Day+1)).State;
                 }
