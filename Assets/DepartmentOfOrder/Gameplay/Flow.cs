@@ -22,7 +22,7 @@ namespace Veyr
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
             if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
-            Draw();
+            Draw();LogScreen();
         }
         void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
         // Nothing is ever repealed. The list on the staff board only grows.
@@ -87,7 +87,7 @@ namespace Veyr
                 case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,BindingsRow);break;
                 case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
-                case Mode.Options:SavePrefs();Show(optionsFrom);break;
+                case Mode.Options:SavePrefs();Log("comfort",TextSize,OnOff(prefs.contrast),OnOff(prefs.calm));Show(optionsFrom);break;
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
                 case Mode.Credits:Show(Mode.Review);break;
                 case Mode.Note:case Mode.Review:Show(Mode.Walk);break;
@@ -115,7 +115,7 @@ namespace Veyr
             catch(Exception){notice=T("flow.settings-could-not");}
         }
         // Settings rows that other code needs to find.
-        const int BindingsRow=11,MotionRow=13;
+        const int BindingsRow=11,MotionRow=13,DiaryRow=16;
         void Adjust(int d)
         {
             float Cycle(float v,float min,float max,float step)
@@ -143,8 +143,9 @@ namespace Veyr
                 // COMFORT (13-14)
                 case MotionRow:prefs.calm=!prefs.calm;break;
                 case 14:prefs.hideHints=!prefs.hideHints;break;
-                // GAME (15)
+                // GAME (15-16)
                 case 15:prefs.tube=(prefs.tube+d+3)%3;break;
+                case DiaryRow:ToggleDiary();break;
                 default:Back();return;
             }
             Apply();Draw();
@@ -188,7 +189,9 @@ namespace Veyr
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
                     if(!r.Accepted){notice=T(r.Message);Draw();break;}
                     lastForecast=state.Preview(Current,focus,words);ledgerBefore=prefs.calm?null:state;
-                    state=r.State;lastEvent=r.Id;reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
+                    LogChoice(Current.id,state.Day,focus);
+                    state=r.State;lastEvent=r.Id;if(state.Outcome!=Ending.Pending)Log("ending",state.Outcome);
+                    reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
                     Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
                     quarter.Apply(state,prefs.calm,book,words);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);ui.Shout(Outcry(state.Position));break;
@@ -355,8 +358,9 @@ namespace Veyr
                     ui.Choice(T("flow.walking-guide")+Yes(!prefs.hideHints),focus,654,446,474,40);
                     Group(T("flow.group-game"),654,502,474);
                     ui.Choice(T("flow.desk-rush")+(prefs.tube==0?T("flow.standard"):prefs.tube==1?T("flow.relaxed-slower-tube"):T("flow.off")),focus,654,534,474,40);
+                    ui.Choice(T("flow.play-log")+Yes(diary!=null),focus,654,580,474,40);
                     // Save & return across the bottom
-                    ui.Choice(T("flow.save-and-return"),focus,148,608,980,48);
+                    ui.Choice(T("flow.save-and-return"),focus,148,624,980,38);
                     break;
                 case Mode.Confirm:
                     ui.Paper(T("flow.personnel-replacement"),T("flow.replace-the-active"),T("flow.a-new-shift"));
