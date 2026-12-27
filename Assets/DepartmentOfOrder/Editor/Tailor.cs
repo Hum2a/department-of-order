@@ -43,6 +43,7 @@ namespace DepartmentOfOrder.Editor
         }
         static GameObject MakePerson(int style)
         {
+            if(style==6||style==8||style==11)return MakeRestPerson(style);
             var g=new GameObject(new[]{"Malk","Vale","Porter","Conductor","Reader","Ilk","Voss","Quen","Avra","Esch","Veil","Sable"}[style]);
             var c=g.AddComponent<Citizen>();
             int cloth=new[]{Blue,Red,Ochre,Green,Zinc,Ink,Green,Blue,Wood,Rust,Zinc,Coal}[style];

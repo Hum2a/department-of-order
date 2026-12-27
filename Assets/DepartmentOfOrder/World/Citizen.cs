@@ -19,11 +19,13 @@ namespace Veyr
         Vector2 glance;
         System.Random nerves;
         CounterAct performer;
+        CastAct cast;
 
         void Awake()
         {
             start=transform.position; facing=transform.rotation; clock=route=phase;
             performer=GetComponent<CounterAct>();
+            cast=GetComponent<CastAct>();
             nerves=new System.Random(name.Length*31+(int)(phase*70));
             var lens=Camera.main??FindAnyObjectByType<Camera>();
             if(lens)visitor=lens.transform;
@@ -46,7 +48,7 @@ namespace Veyr
             float t=swing?(u-.5f)*2:u*2;
             float arc=swing?Mathf.Sin(t*Mathf.PI)*weight:0;
             float z=(swing?Mathf.SmoothStep(-.5f,.5f,t):.5f-t)*stride*weight;
-            const float bone=.413f;
+            float bone=tailored?-knee.localPosition.y:.413f;
             // Malk's hips sit low and back. Solve to exactly the same pavement
             // targets as the upright gait, even at a sudden stop.
             if(tailored)z-=thigh.localPosition.z;
@@ -88,7 +90,7 @@ namespace Veyr
             clock+=dt;
             speech=Mathf.MoveTowards(speech,talk>.02f?1:0,dt*(talk>.02f?6:1.4f));
             float cycle=0,weight=0,bank=0;
-            const float stride=.535f;
+            float stride=cast?cast.Stride:.535f;
             Stance=-1;Turning=false;
             if(distance>0)
             {
@@ -137,8 +139,9 @@ namespace Veyr
                 left.localPosition=new Vector3(left.localPosition.x,height,0);
                 right.localPosition=new Vector3(right.localPosition.x,height,0);
             }
-            Plant(left,shinL,footL,cycle,stride,weight,performer);
-            Plant(right,shinR,footR,cycle+.5f,stride,weight,performer);
+            bool tailored=performer||cast;
+            Plant(left,shinL,footL,cycle,stride,weight,tailored);
+            Plant(right,shinR,footR,cycle+.5f,stride,weight,tailored);
             float swing=Mathf.Cos(cycle*2*Mathf.PI)*weight;
             Vector3 local=visitor?transform.InverseTransformPoint(visitor.position):Vector3.back;
             bool near=onAir||local.z>.1f && local.sqrMagnitude<25 && Mathf.Abs(local.x)<local.z*1.8f;
@@ -151,6 +154,7 @@ namespace Veyr
                 performer.Act(this,dt,clock,face,near,weight,swing,bank);
                 return;
             }
+            if(cast){cast.Act(this,dt,clock,face,near,weight,swing,bank);return;}
             gaze=Mathf.LerpAngle(gaze,face,1-Mathf.Exp(-6*dt));
             float breathe=calm?0:Mathf.Sin(clock*2.1f);
             // Two unrelated rhythms keep a speaker's hands from looping with the sentence.
