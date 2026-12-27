@@ -135,6 +135,11 @@ namespace Veyr
             yield return GoTo(0,-5.5f);yield return Touch("back");yield return Settled();
             yield return Touch("ride");yield return Settled();
             yield return GoTo(0,-5.5f);yield return Touch("back");yield return Settled();
+            // The evening has played. Going back in and out again must not play it twice.
+            int evenings=stagings;
+            yield return Touch("door");yield return Settled();
+            yield return GoTo(0,-5.5f);yield return Touch("back");yield return Settled();
+            Require(Outside&&stagings==evenings,"Evening played twice");
             yield return GoTo(0,-1.48f);yield return Touch("ticker");Require(mode==Mode.Review,"Bulletin by hand");
             yield return PickRow(0);yield return Settled();
             Require(state.Day==2&&state.Local==0&&Records.Load(book,file,out _).Day==2,"Second morning by hand");
@@ -145,6 +150,13 @@ namespace Veyr
         IEnumerator HandsRush(string tag)
         {
             yield return Shot("30-"+tag+"-tube-brief");
+            yield return PickRow(0);
+            // Leave halfway. The menu says it starts again, and coming back does exactly that.
+            for(int i=0;i<40;i++)yield return null;
+            yield return Tap(new Hand{back=true});Require(mode==Mode.Pause,"Pause the tube");
+            yield return Shot("30-"+tag+"-tube-pause");
+            yield return PickRow(2);Require(mode==Mode.Walk&&Records.Load(book,file,out _).Commend=="","Leave the tube");
+            yield return Touch("desk");Require(mode==Mode.Rush&&rushPhase==0&&rush.Elapsed==0,"Tube starts again");
             yield return PickRow(0);
             bool shot=false;
             while(rushPhase==1)

@@ -102,6 +102,29 @@ namespace Veyr.Tests
             finally{File.Delete(p);File.Delete(p+".bak");File.Delete(p+".tmp");}
         }
 
+        // Written by the real earlier players during their own verification runs, not by this code.
+        [TestCase("format-2-day-one-backup",1,Ending.Pending)]
+        [TestCase("0.3.0-last-day",10,Ending.Pending)]
+        [TestCase("0.3.0-finished",10,Ending.Consolidation)]
+        [TestCase("0.3.1-last-day",10,Ending.Pending)]
+        [TestCase("0.3.1-finished",10,Ending.Ascension)]
+        [TestCase("0.4.0-last-day",10,Ending.Pending)]
+        public void LedgersFromEarlierPlayersOpen(string name,int day,Ending ending)
+        {
+            string from=Path.Combine(UnityEngine.Application.dataPath,"DepartmentOfOrder/Tests/EditMode/Fixtures",name+".json");
+            string p=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+            try
+            {
+                var b=Records.Open();
+                File.Copy(from,p);
+                var s=Records.Load(b,p,out string note);
+                Assert.IsEmpty(note);Assert.AreEqual(day,s.Day);Assert.AreEqual(ending,s.Outcome);
+                File.Move(p,p+".bak");File.WriteAllText(p,"{damaged");
+                Assert.AreEqual(s.Tape,Records.Load(b,p,out note).Tape);Assert.IsNotEmpty(note);
+            }
+            finally{File.Delete(p);File.Delete(p+".bak");}
+        }
+
         [Test] public void RejectBadLinksAndCosts()
         {
             var b=Records.Open();

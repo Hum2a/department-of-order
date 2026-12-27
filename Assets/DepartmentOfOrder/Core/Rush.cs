@@ -110,6 +110,8 @@ namespace Veyr
         {
             if(Over)return false;
             Elapsed=Math.Min(Length,Elapsed+dt);
+            // Nothing lands on a desk that can no longer answer.
+            if(Over)return false;
             while(Orders<day.orders.Length&&Elapsed>=arrivals[Orders]*Length)Orders++;
             if(Queue.Count==0)due=Math.Min(due,.12f);
             due-=dt;

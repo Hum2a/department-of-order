@@ -1,3 +1,4 @@
+using UnityEngine.InputSystem;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -22,8 +23,17 @@ namespace Veyr
         string queued;
         bool playing,nextBeat,leaveScene,film;
         Beat beat;
-        int beatIndex;
-        readonly HashSet<string> filmed=new HashSet<string>();
+        int beatIndex,stagings;
+        readonly HashSet<string> filmed=new HashSet<string>(),staged=new HashSet<string>();
+        // Prompts follow whichever device was touched last, in scenes as well as menus.
+        void Device(UnityEngine.InputSystem.Keyboard k,UnityEngine.InputSystem.Gamepad g,UnityEngine.InputSystem.Mouse mouse)
+        {
+            bool was=pad;
+            if(g!=null&&(g.leftStick.IsActuated(.25f)||g.dpad.IsActuated()||g.buttonSouth.wasPressedThisFrame||g.buttonWest.wasPressedThisFrame||
+                g.buttonEast.wasPressedThisFrame||g.buttonNorth.wasPressedThisFrame||g.startButton.wasPressedThisFrame))pad=true;
+            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
+            if(pad!=was)Draw();
+        }
         static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
 
         // Content checks use this list to find missing and orphaned scene lines.
@@ -34,6 +44,7 @@ namespace Veyr
             foreach(var note in new[]{"start","jam","streak","0","1","2"}){yield return "rush."+note;yield return "air."+note;}
             for(int i=1;i<=3;i++)yield return "scene.carbons."+i;
             foreach(var street in new[]{District.Blackout,District.Jubilee,District.NightLine})yield return "scene.dusk."+street;
+            yield return "scene.dusk.Borrowed";
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))
                 if(ending!=Ending.Pending)for(int i=1;i<=3;i++)yield return $"scene.{ending}.{i}";
         }
@@ -65,7 +76,7 @@ namespace Veyr
                         from=V(-1.5f,1.7f,-6.6f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=2.6f,lens=42});
                     break;
                 case "dusk":
-                    beats.Add(new Beat {cue="scene.dusk."+state.Street,kicker=$"DAY   {state.Day:00}      /      {state.Clock}",title=ReportName,
+                    beats.Add(new Beat {cue="scene.dusk."+(state.Day==1&&state.Street==District.NightLine&&state.Flag(book,"power")!=1?"Borrowed":state.Street.ToString()),kicker=$"DAY   {state.Day:00}      /      {state.Clock}",title=ReportName,
                         from=V(1.5f,3.4f,2.2f),to=V(.7f,1.9f,-.6f),aim=V(0,3,-12),until=V(0,2.2f,-12),seconds=4.5f,lens=62});
                     beats.Add(new Beat {speaker=Radio,line="In tonight's bulletin. "+Sentence(book.Headline(state,state.Day))+".",
                         from=V(2.5f,1.75f,1.9f),to=V(3.15f,1.5f,.45f),aim=V(3.41f,1.4f,-1.22f),until=V(3.41f,1.4f,-1.22f),seconds=3.6f,lens=48});
@@ -113,7 +124,7 @@ namespace Veyr
         {
             var beats=Script(name);
             if(beats.Count==0)yield break;
-            playing=true;leaveScene=false;mode=Mode.Scene;Time.timeScale=1;audioBus.paused=false;
+            stagings++;playing=true;leaveScene=false;mode=Mode.Scene;Time.timeScale=1;audioBus.paused=false;
             float began=Time.realtimeSinceStartup;
             bool live=!testing||keyTest||film;
             for(beatIndex=0;beatIndex<beats.Count&&!leaveScene;beatIndex++)
@@ -151,8 +162,9 @@ namespace Veyr
         {
             if(testing&&!keyTest)return;
             var k=UnityEngine.InputSystem.Keyboard.current;var g=UnityEngine.InputSystem.Gamepad.current;var mouse=UnityEngine.InputSystem.Mouse.current;
+            Device(k,g,mouse);
             if(menu.WasPressedThisFrame()||(g!=null&&g.startButton.wasPressedThisFrame)){leaveScene=true;return;}
-            if(act.WasPressedThisFrame()||(k!=null&&(k.enterKey.wasPressedThisFrame||k[prefs.keys[SkipIndex]].wasPressedThisFrame))||
+            if(act.WasPressedThisFrame()||(k!=null&&(k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame||k[prefs.keys[SkipIndex]].wasPressedThisFrame))||
                 (g!=null&&g.buttonWest.wasPressedThisFrame)||(mouse!=null&&mouse.leftButton.wasPressedThisFrame))nextBeat=true;
         }
 

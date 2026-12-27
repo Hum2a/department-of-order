@@ -596,10 +596,10 @@
       "id": "call.7",
       "speaker": "NIMA VOSS",
       "title": "Nima's kitchen",
-      "body": "'I have a hungry building and a small pot,' says Nima. 'You gave me a place in the papers. Give me a place at the table.'",
+      "body": "'I have a hungry building and a small pot,' says Nima. 'It has fed half your Ministry since the banquet. Give me a place at the table.'",
       "link": "course",
       "options": [
-        {"label":"Seat Nima on the roof council","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Pell has to move the washing to hold a vote.","echo":"Pell has to move the washing to hold a vote."},
+        {"label":"Seat Nima on the roof council","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Pell has to move the chimney to hold a vote.","echo":"Pell has to move the chimney to hold a vote."},
         {"label":"Give her the Director's menu","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Nima underlines the word OPTIONAL in butter.","echo":"Nima underlines the word OPTIONAL in butter."}
       ]
     },
@@ -851,7 +851,7 @@
       "id": "call.10",
       "speaker": "DIRECTOR SABLE",
       "title": "The private line",
-      "body": "'I did promise you my seat,' says Sable. 'I was rather hoping you understood that I should be in it.'",
+      "body": "'You will have noticed that I never promised you my seat,' says Sable. 'I was rather hoping you would be the last to notice.'",
       "link": "close.9",
       "options": [
         {"label":"Let Malk take the minutes","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The Director asks for a glass of water.","echo":"The Director asks for a glass of water."},
@@ -928,7 +928,7 @@
       "after": "Nima shows you a bill for one extra bowl. \"I suppose a view has to eat.\"",
       "offers": [
         "Ceremony wants a key on every ribbon. No doors required.",
-        "Ledger wants Malk's wax impression before it melts."
+        "Ledger wants Pell's wax impression before it melts."
       ],
       "headlines": [
         "THE VIEW\nPAYS RENT",
@@ -967,7 +967,7 @@
       "visitor": "Pell Avra",
       "topic": "salt",
       "opening": "Pell has left the price tag inside his cuff. \"I have to give the jacket back before they serve dessert.\"",
-      "after": "Pell rubs salt from the sleeve. \"Oh, dear. I own a jacket.\"",
+      "after": "Pell rubs salt from the sleeve. \"The shop won't take it back like this. Oh, dear. I own a jacket.\"",
       "offers": [
         "Ledger is buying blank autograph space by the inch.",
         "Works will refund the banquet wages. Only the cooks should know."
@@ -1005,7 +1005,7 @@
       "source": "Taro Esch",
       "news": "Foundry Seven has started casting bells instead of girders.",
       "rumour": "A tuning fork hangs in the union canteen. The tea circles in the cups.",
-      "update": "The next casting bears the seal of your office.",
+      "update": "The next casting bears the mark you chose.",
       "visitor": "Taro Esch",
       "topic": "bell",
       "opening": "Taro leans forward to hear the rails. \"The clock's a nuisance. The rails know when I finish.\"",

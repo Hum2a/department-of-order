@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Package','ExtractReview','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Voiceless','Package','ExtractReview','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -8,6 +8,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
+# The content rules need only the .NET 8 SDK. They run before anything looks for Unity.
+if ($Action -eq 'Check') {
+    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+    dotnet run --project Validation/Verify.csproj
+    if ($LASTEXITCODE) { throw 'Core validation failed' }
+    return
+}
 $pin = (Get-Content ProjectSettings/ProjectVersion.txt -First 1).Split(' ')[1]
 if (!$EditorPath) { $EditorPath = Join-Path $env:ProgramFiles "Unity/Hub/Editor/$pin/Editor/Unity.exe" }
 if (!(Test-Path -LiteralPath $EditorPath)) { throw "Unity $pin is missing. Use Hub or pass -EditorPath." }
@@ -35,6 +42,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
+    if ($Action -eq 'Voiceless') { $arguments += '-veyVoices' }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
@@ -53,17 +61,23 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     (Select-String '^DOO ' $playerLog).Line
     "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
 }
-if ($Action -eq 'Check') {
-    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-    dotnet run --project Validation/Verify.csproj
-    if ($LASTEXITCODE) { throw 'Core validation failed' }
+if ($Action -eq 'Voiceless') {
+    # A copy of the build with a broken speech bridge, then with none. Every line must become murmur.
+    $mute = Join-Path $root 'Builds/Voiceless'
+    if (Test-Path -LiteralPath $mute) { throw 'Remove or rename Builds/Voiceless first.' }
+    Copy-Item -LiteralPath $output -Destination $mute -Recurse
+    $bridge = Join-Path $mute 'VeyrSpeech.dll'
+    [IO.File]::WriteAllText($bridge,'not a library')
+    'Broken bridge'; Invoke-VeyrPlayer $mute $true
+    [IO.File]::Delete($bridge)
+    'Missing bridge'; Invoke-VeyrPlayer $mute $true
     return
 }
 if ($Action -in 'Review','Hands') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
-    $name = "DepartmentOfOrder-0.5.0-$($commit.Substring(0,10))-win64"
+    $name = "DepartmentOfOrder-0.5.1-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
     if ($Action -eq 'ExtractReview') {

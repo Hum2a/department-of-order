@@ -23,7 +23,13 @@ namespace Veyr.Tests
         [Test] public void AnUnattendedTubeJamsButCostsNothing()
         {
             var rush=new Rush(Records.OpenTubes(Records.Open()).days[4],5);
-            while(!rush.Over)rush.Tick(.05f);
+            // The last tick only closes the hatch. It can't jam a desk that may no longer answer.
+            while(!rush.Over)
+            {
+                int queued=rush.Queue.Count,jams=rush.Jams;
+                rush.Tick(.05f);
+                if(rush.Over){Assert.AreEqual(queued,rush.Queue.Count);Assert.AreEqual(jams,rush.Jams);}
+            }
             Assert.Greater(rush.Jams,0);
             Assert.AreEqual(0,rush.Grade);
             Assert.LessOrEqual(rush.Queue.Count,Rush.Capacity);

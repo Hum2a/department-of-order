@@ -140,7 +140,7 @@ namespace Veyr
                     ui.Type(Trays[i],x+104,322,184,42,24,Base,true);
                     ui.Type(keys[i],x+104,366,184,38,19,Inks[i],true);
                 }
-                ui.Type(state.Day==book.DayCount?"There is no tomorrow to pay you in. Malk would still like to see it done properly.":"A clean run is worth 2 Cr tomorrow morning. A useful one is worth 1. A disaster is only embarrassing.",186,432,904,40,18,Teal);
+                ui.Type(state.Day==book.DayCount?"There is no tomorrow to pay you in. Malk would still like to see it done properly.":"A clean run is worth up to 2 Cr tomorrow morning, a useful one 1. The purse never holds more than 14.",186,432,904,40,18,Teal);
                 ui.Choice("Open the tube",focus,186,482,902,55);
                 ui.Choice("Let Malk sort it      /      no bonus",focus,186,543,902,50);
                 return;
@@ -152,7 +152,7 @@ namespace Veyr
                     g==2?"Every form is somewhere it can be denied. The other desks have stopped to stare.":g==1?"The trays are full and only a few of them are arguing. Malk calls it a personal best and doesn't say whose.":
                     "There are forms in the lamp. The Ministry will call this decentralisation.",96);
                 ui.Type($"Sorted   {rush.Right}          Misfiled   {rush.Wrong}          Best run   {rush.Best}          Jams   {rush.Jams}",186,320,904,50,24,Cream,true);
-                ui.Type(g==0?"No bonus. No penalty either.":state.Day==book.DayCount?"It goes on your record. There is no tomorrow to spend it in.":$"Tomorrow's grant rises by {g} Cr.",186,380,904,42,22,Teal,true);
+                ui.Type(g==0?"No bonus. No penalty either.":state.Day==book.DayCount?"It goes on your record. There is no tomorrow to spend it in.":$"Up to {g} Cr more in tomorrow's grant. The purse never holds more than 14.",186,380,904,42,22,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?"COMMENDED":g==1?"ACCEPTED":"NOTED");
                 ui.Choice("Back to the docket",focus,186,484,902,58);
                 return;

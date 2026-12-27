@@ -287,11 +287,11 @@ namespace Veyr
             float quiet=0,loud=-99;
             foreach(var line in Switchboard.Load().lines)
             {
-                int before=speech.Processed;
+                int before=speech.Rendered;
                 speech.Cue(line.id);Draw();
                 float start=Time.realtimeSinceStartup;
-                while(speech.Processed==before&&Time.realtimeSinceStartup-start<8)yield return null;
-                Require(speech.Processed>before,"Voice timeout");
+                while(speech.Rendered==before&&Time.realtimeSinceStartup-start<8)yield return null;
+                Require(speech.Rendered>before,"Voice timeout");
                 Require(speech.Caption!=null&&speech.Caption.text==line.text&&speech.Caption.speaker==line.speaker,"Missing subtitle");
                 quiet=Mathf.Min(quiet,speech.LastLevel);loud=Mathf.Max(loud,speech.LastLevel);
                 if(!pitches.TryGetValue(line.speaker,out var heard))
@@ -311,7 +311,25 @@ namespace Veyr
             speech.Measuring=false;Draw();
             foreach(var pair in pitches){pair.Value.Sort();Debug.Log($"DOO VOICE {pair.Key} median {pair.Value[pair.Value.Count/2]:F0} Hz over {pair.Value.Count} lines");}
             Debug.Log($"DOO VOICES {speech.Rendered} renders of {speech.Processed} jobs, {speech.Spoken} by Windows voices, level {quiet:F1} to {loud:F1} dB");
-            Require(speech.Rendered==speech.Processed&&loud-quiet<2.5f,"Uneven dialogue level");
+            Require(loud-quiet<2.5f,"Uneven dialogue level");
+            if(speech.Bridged)
+            {
+                // Break the Windows voice in the middle of a line. The same line has to come back as murmur.
+                int spoken=speech.Spoken,renders=speech.Rendered,jobs=speech.Processed;
+                speech.Measuring=speech.Sabotage=true;speech.Cue("arrival");string words=speech.Caption.text;
+                float tried=Time.realtimeSinceStartup,moved=0;
+                while(speech.Rendered==renders&&Time.realtimeSinceStartup-tried<8)yield return null;
+                float took=Time.realtimeSinceStartup-tried;tried=Time.realtimeSinceStartup;
+                while(Time.realtimeSinceStartup-tried<1)
+                {moved=Mathf.Max(moved,speech.Mouth);yield return null;}
+                Require(speech.Rendered==renders+1&&speech.Processed==jobs+2&&speech.Spoken==spoken&&!speech.Bridged,"Voice fallback");
+                Require(speech.Caption!=null&&speech.Caption.text==words&&moved>.15f&&speech.LastLevel>quiet-2.5f&&speech.LastLevel<loud+2.5f,"Fallback take");
+                Debug.Log($"DOO FALLBACK murmur after {took:F2} s, {speech.LastLevel:F1} dB, caption kept");
+                speech.Skip();speech.Measuring=speech.Sabotage=false;
+            }
+            else Debug.Log("DOO FALLBACK whole script by murmur");
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyVoices")>=0)
+            {Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             speech.Volume=0;speech.Cue("arrival");
             Require(speech.Caption!=null&&!speech.Active,"Mute leaves captions");
             speech.Skip();speech.Volume=prefs.dialogue;
@@ -393,23 +411,32 @@ namespace Veyr
             var recovered=Records.Load(book,file,out string warning);
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
-            // A ledger from the previous version opens in an empty slot and its own file stays as it was.
-            // The oldest is tried alone, then the newer one beside it, which has to win.
+            // Ledgers written by the real 0.4.0, 0.3.1 and 0.3.0 players open in an empty slot and their
+            // own files stay as they were. The oldest is tried alone, then each newer one beside it,
+            // which has to win. The 0.3.1 one is damaged and has to come back from its own backup.
+            string[] genuine=
+            {
+                "{\"version\":4,\"seed\":391,\"day\":10,\"tape\":\"102101102101012011100201100020002101000111100021000011110000100110011011100\",\"rank\":\"Clerk\",\"last\":\"10/name10/0\",\"commend\":\"0202020202\"}",
+                "{\"version\":3,\"seed\":391,\"day\":10,\"tape\":\"100010211120000011001100111100111012100000101100001010002111101110001001000\",\"rank\":\"Director\",\"last\":\"10/name10/0\"}",
+                "{\"version\":3,\"seed\":391,\"day\":10,\"tape\":\"002011200011011010001001001021000000011100100101110010111001000110000100021\",\"rank\":\"Director\",\"last\":\"10/name10/1\"}"
+            };
             int home=slot;
             for(int age=earlier.Length-1;age>=0;age--)
             {
                 string old=Path.Combine(earlier[age],"campaign-3.json");
-                var veteran=Office.Replay(book,391,age==0?"1021011021010":"0020112000110");
-                Records.Save(old,veteran,"1/report/0");
-                string original=File.ReadAllText(old);
+                string original=age==1?"{damaged":genuine[age];
+                Records.Write(old,original);
+                if(age==1)File.WriteAllText(old+".bak",genuine[age]);
+                var veteran=Records.Load(book,old,out _);
+                Require(veteran!=null&&veteran.Day==10&&genuine[age].Contains(veteran.Tape),"Genuine ledger "+earlier[age]);
                 // The verification ledger only. The run made it a moment ago.
                 foreach(string stale in Directory.GetFiles(Path.GetDirectoryName(file),"campaign-3.json*"))File.Delete(stale);
                 SelectSlot(3);
                 Require(saved!=null&&saved.Tape==veteran.Tape&&!File.Exists(file),"Earlier ledger offered");
                 Press(1);yield return WaitReady();
-                Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original,"Earlier ledger copied, not moved");
+                Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original&&(age!=1||File.ReadAllText(old+".bak")==genuine[age]),"Earlier ledger copied, not moved");
                 Back();Press(3);yield return WaitReady();SelectSlot(home);Draw();
-                Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" ledger copied, original unchanged");
+                Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" "+(age==1?"backup":"ledger")+" copied, original unchanged");
             }
             const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
             const string fall="1021011021010120111002011000200021010001111000210000111100001001100110111000";

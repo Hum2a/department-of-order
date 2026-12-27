@@ -26,6 +26,10 @@ namespace Veyr
         bool bridge,warned;
         public Line Caption {get; private set;}
         public int Processed {get; private set;}
+        // Verification only. Makes the next Windows render fail the way a broken install would.
+        public bool Sabotage {set {sabotage=value;if(!value)bridge=native;}}
+        bool sabotage,native;
+        public bool Bridged=>bridge;
         public int Rendered {get; private set;}
         // Lines voiced by an installed Windows voice. The rest use the project's own murmur.
         public int Spoken {get; private set;}
@@ -77,7 +81,7 @@ namespace Veyr
             var data=Load();
             foreach(var who in data.cast)cast.Add(who.name,who);
             foreach(var line in data.lines)script.Add(line.id,line);
-            bridge=!Application.isEditor && File.Exists(Path.Combine(Application.dataPath,"..","VeyrSpeech.dll"));
+            native=bridge=!Application.isEditor && File.Exists(Path.Combine(Application.dataPath,"..","VeyrSpeech.dll"));
         }
         public void Cue(string id)
         {
@@ -154,8 +158,8 @@ namespace Veyr
             }
             if(pending==null)return;
             var next=working=pending;pending=null;
-            var who=cast[next.speaker];bool native=bridge;
-            job=Task.Run(()=>Render(next,who,native));
+            var who=cast[next.speaker];bool useBridge=bridge,broken=sabotage;
+            job=Task.Run(()=>broken&&useBridge?throw new DllNotFoundException():Render(next,who,useBridge));
         }
     }
 }

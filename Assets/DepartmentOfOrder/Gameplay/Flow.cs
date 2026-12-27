@@ -87,7 +87,7 @@ namespace Veyr
         {
             notice="";
             state=resume?saved:new Shift(seeds[seedChoice]);
-            queued=resume?"recap":"intro";
+            queued=resume?"recap":"intro";staged.Clear();
             if(!resume)Persist("start");
             else if(!File.Exists(file))Persist(state.Position==0?"start":state.Local==0?$"{state.Day}/opening":$"{state.Day}/{book.cards[state.Position-1].id}/{state.Tape[state.Position-1]}");
             StartCoroutine(Travel(state.Signed||state.Local==0?Today.area:state.Local==1?2:4,state.Signed));
@@ -213,7 +213,7 @@ namespace Veyr
             {
                 case District.Blackout:return "The tower goes dark. So do the shops. Your orders left the grid with no margin. The Director's office has sent down a candle and an invoice.";
                 case District.Jubilee:return "The square wears Ministry red. Your standing upstairs bought a jubilee. Passengers who came for the night tram are staying for the speeches.";
-                default:return "The night line has a current and a crew. The transit office puts your initials on the carriage manifest. Tonight every fare is a small vote for your promotion.";
+                default:return (state.Flag(book,"power")==1?"The night line has a current and a crew.":"The night line has a crew. They borrowed the current and won't say from whom.")+" The transit office puts your initials on the carriage manifest. Tonight every fare is a small vote for your promotion.";
             }
         }
         string Briefing()
@@ -280,7 +280,7 @@ namespace Veyr
                         "Keyboard bindings      /      Use    "+KeyLabel(UseIndex),"Sprint      /      "+(prefs.toggle?"Toggle":"Hold"),
                         "Score      /      "+prefs.score.ToString("P0"),"Invert look      /      "+Yes(prefs.invert),
                         "Walking guide      /      "+Yes(!prefs.hideHints),"Switch to "+(prefs.leftHand?"WASD":"IJKL")+" defaults",
-                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Bridge?"":"     /     Built-in voices"),
+                        "Dialogue      /      "+(prefs.dialogue<.01f?"Muted":prefs.dialogue.ToString("P0"))+(speech.Bridge?"":"     /     Wordless murmur, captions carry the words"),
                         "Desk rush      /      "+(prefs.tube==0?"Standard":prefs.tube==1?"Relaxed    Slower tube, slower speeches":"Off"),"Save and return");
                     break;
                 case Mode.Confirm:
@@ -288,7 +288,7 @@ namespace Veyr
                     Choices(186,369,902,60,"Keep current ledger","Replace and start");break;
                 case Mode.Pause:
                     ui.Paper(header,"On recess",Goal());
-                    Choices(186,298,902,51,"Resume","Settings","Return to walking","Title screen","Quit to desktop");ui.Foot(controls);break;
+                    Choices(186,298,902,51,"Resume","Settings",pauseFrom==Mode.Rush&&rushPhase==1?"Return to walking      /      "+(wire!=null?"the broadcast":"the delivery")+" starts again":"Return to walking","Title screen","Quit to desktop");ui.Foot(controls);break;
                 case Mode.Card:
                     var c=Current;
                     bool offer=state.OfferAt(c);

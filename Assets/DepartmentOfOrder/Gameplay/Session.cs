@@ -67,7 +67,7 @@ namespace Veyr
             string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","CarbonCopy",Guid.NewGuid().ToString("N"))
                 : Path.Combine(Application.persistentDataPath,"CarbonCopy");
             string shelf=testing?path:Application.persistentDataPath;
-            earlier=new[]{Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing")};
+            earlier=new[]{Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);carbons=Records.OpenCarbons(book);
@@ -192,6 +192,8 @@ namespace Veyr
             settle=lift&&!prefs.calm?1:0;
             eye.fieldOfView=prefs.fov-3*settle;
             string scene=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
+            // The evening and the ending play once. Walking back out is only walking.
+            if(queued==null&&scene!=null&&!staged.Add(scene+state.Day))scene=null;
             queued=null;
             if(scene!=null)yield return Play(scene);
             ui.Veil=1;
@@ -264,8 +266,7 @@ namespace Veyr
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
             if(mode==Mode.Bindings&&listening>=0){Capture(k,g);return;}
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
-            if(g!=null && (g.leftStick.IsActuated(.25f)||g.buttonSouth.wasPressedThisFrame||g.dpad.IsActuated()))pad=true;
-            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
+            Device(k,g,mouse);
             if(down(prefs.keys[HintsIndex])&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
             if(speech.Caption!=null&&(down(prefs.keys[SkipIndex])||(g!=null&&g.buttonWest.wasPressedThisFrame)))
             {speech.Skip();Draw();return;}

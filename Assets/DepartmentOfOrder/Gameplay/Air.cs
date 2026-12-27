@@ -96,7 +96,7 @@ namespace Veyr
                 ui.Type("FIRST ON THE LIST",212,318,500,28,16,Red,true);
                 ui.Type(wire.Rule(0).text,212,346,560,70,28,Base,true);
                 ui.Box(804,328,262,80,Red);ui.Type(cut+"     CUT",804,328,262,80,34,Cream,true,true);
-                ui.Type(last?"There is no tomorrow to pay you in. Sable would still like to sound his best.":"A clean broadcast is worth 2 Cr tomorrow morning. A passable one is worth 1. A disaster is only heard by everybody.",186,432,904,40,18,Teal);
+                ui.Type(last?"There is no tomorrow to pay you in. Sable would still like to sound his best.":"A clean broadcast is worth up to 2 Cr tomorrow morning, a passable one 1. A disaster is only heard by everybody.",186,432,904,40,18,Teal);
                 ui.Choice("Go live",focus,186,482,902,55);
                 ui.Choice("Let Malk mind the button      /      no bonus",focus,186,543,902,50);
                 return;
@@ -110,7 +110,7 @@ namespace Veyr
                 ui.Box(186,258,904,92,Cream);ui.Box(186,258,9,92,Red);
                 ui.Type("\""+wire.Quote()+"\"",212,262,864,84,25,Base,true);
                 ui.Type($"Cut   {wire.Right}          Got out   {wire.Slips}          Innocent   {wire.Wrong}          Best run   {wire.Best}",186,362,904,42,24,Cream,true);
-                ui.Type(g==0?"No bonus. No penalty either.":last?"It goes on your record. There is no tomorrow to spend it in.":$"Tomorrow's grant rises by {g} Cr.",186,408,904,38,22,Teal,true);
+                ui.Type(g==0?"No bonus. No penalty either.":last?"It goes on your record. There is no tomorrow to spend it in.":$"Up to {g} Cr more in tomorrow's grant. The purse never holds more than 14.",186,408,904,38,22,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?"COMMENDED":g==1?"ACCEPTED":"NOTED");
                 ui.Choice("Back to the docket",focus,186,484,902,58);
                 return;

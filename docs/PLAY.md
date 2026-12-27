@@ -1,5 +1,5 @@
 # Department of Order
-## Carbon Copy · Windows x64 · 0.5.0
+## Carbon Copy · Windows x64 · 0.5.1
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -51,7 +51,7 @@ The pneumatic tube empties onto your desk. Send each form to a tray:
 | Works | Diamond | Down or S | D-pad down |
 | Ledger | Bars | Right or D | D-pad right |
 
-You can click a tray instead. Three standing orders arrive during the run and the newest one that applies wins. If an order has only just landed, the old answer still counts for about a second. When six forms are waiting and another arrives, the tube jams and your run resets. A clean run adds 2 Cr to tomorrow's grant and a useful one adds 1, within the usual morning ceiling of 14. A poor run costs nothing. You can let Malk sort it. **Settings → Desk rush** offers Standard (40 seconds), Relaxed (60 seconds and slower post) and Off.
+You can click a tray instead. Three standing orders arrive during the run and the newest one that applies wins. If an order has only just landed, the old answer still counts for about a second. When six forms are waiting and another arrives, the tube jams and your run resets. A clean run adds 2 Cr to tomorrow's grant and a useful one adds 1, within the usual morning ceiling of 14. A poor run costs nothing. Leaving the desk halfway throws the run away and the delivery starts again when you sit down. You can let Malk sort it. **Settings → Desk rush** offers Standard (40 seconds), Relaxed (60 seconds and slower post) and Off.
 
 ## The live broadcast
 
@@ -73,7 +73,7 @@ The clerk who had your chair kept a third copy of every order. One sheet is left
 
 ## Saves and recovery
 
-This version keeps its own directory at `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\CarbonCopy`. Earlier versions keep their own ledgers. If a slot is empty and the same slot has a campaign from 0.4.0 (Overtime folder) or 0.3.1 (Briefing folder), Continue offers to copy it here. The original file is only read. To resume a Switchboard 0.3.0 run, copy its campaign-N.json into an unused slot with the game closed. A ledger that contains a desk rush result or a carbon sheet cannot be opened by an older version. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. You can optionally copy a Day One ledger.json into this new folder while the game is closed. Continue offers the copy if slot one is empty. Copied 0.2.0 campaign files already beyond day one retain the old economy, with a morning cap of 22 and no rival envelopes. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
+This version keeps its own directory at `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\CarbonCopy`. Earlier versions keep their own ledgers. If a slot is empty and the same slot has a campaign from 0.4.0 (Overtime folder), 0.3.1 (Briefing folder) or 0.3.0 (Switchboard folder), Continue offers to copy it here. The original file is only read. A ledger that contains a desk rush result or a carbon sheet cannot be opened by an older version. Each filed decision and each morning update campaign-1.json, campaign-2.json or campaign-3.json. You can optionally copy a Day One ledger.json into this new folder while the game is closed. Continue offers the copy if slot one is empty. Copied 0.2.0 campaign files already beyond day one retain the old economy, with a morning cap of 22 and no rival envelopes. Continue resumes from a safe entrance in the relevant scene. A completed shift resumes in the changed square. Preferences are stored in campaign-preferences.json. The previous version of a replaced file is retained with a .bak extension. If the primary ledger is unreadable, the game checks its backup and then any complete interrupted write (.tmp). A notice explains recovery. Preserve both files before starting a replacement shift. The previous transfer may be lost after another write.
 
 If the player will not start, check that you extracted all files and inspect Player.log locally. For a smaller window use DepartmentOfOrder.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720. To uninstall, remove the extracted folder. Keep the LocalLow folder to retain your save.
 
