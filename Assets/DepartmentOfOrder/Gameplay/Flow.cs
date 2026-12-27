@@ -266,7 +266,7 @@ namespace Veyr
             {
                 case "copy":return state.Flag(book,"arrival")==1?T("flow.malk-taps-his"):T("flow.malk-takes-venns");
                 case "sable":return state.Flag(book,"power")==0?T("flow.the-directors-seal"):T("flow.somewhere-upstairs-a");
-                case "report":return state.Trust>=48?T("flow.oren-has-already"):T("flow.orens-signature-is");
+                case "report":return state.Trust>=(state.Balanced?52:48)?T("flow.oren-has-already"):T("flow.orens-signature-is");
                 case "loaf":return state.Flag(book,"brief")==0?T("flow.vale-has-pencilled"):T("flow.transit-has-attached");
                 case "glass":return state.Flag(book,"minutes")==0?T("flow.the-second-bell"):T("flow.at-eleven-fifty");
                 case "ink":return state.Flag(book,"copy")==1?T("flow.malk-sends-a"):T("flow.venns-promotion-form");
@@ -480,7 +480,7 @@ namespace Veyr
                     if(!fresh)
                     {
                         var prior=Office.Replay(book,state.Seed,state.Tape.Substring(0,page),state.Legacy,
-                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))),state.Biscuits,state.Earlier);
+                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))),state.Biscuits,state.Earlier,state.Balanced);
                         if(prior.Signed)prior=Office.Advance(book,prior,new StartShift(day)).State;
                         int pick=state.Tape[page]-'0';
                         int credits=Office.File(book,prior,new FileDecision(book.cards[page].id,pick)).State.Credits;
@@ -499,6 +499,7 @@ namespace Veyr
                     ui.Choice(T("flow.close"),focus,nx,by,nw-82,54);break;
             }
             var line=speech.Caption;
+            if(line!=null&&speech.Passing){if(notice=="")DrawMutter(line);line=null;}
             bool face=booth.Connect(line?.speaker);
             TelephoneMood(speech.Finished?null:line);
             if(line!=null&&notice=="")

@@ -63,7 +63,7 @@ namespace Veyr
             // Detached inserts have their own local set placement and should not
             // alter an off-camera named actor at all.
             if(track==null||track.HandsOnly||!TryPose(ending,shot,actor,seconds,calm,out var pose))return false;
-            var act=c.GetComponent<CastEndingAct>()??c.gameObject.AddComponent<CastEndingAct>();
+            if(!c.TryGetComponent<CastEndingAct>(out var act))act=c.gameObject.AddComponent<CastEndingAct>();
             act.Init(c,actor);
             if(act.lastEnding!=ending||act.lastShot!=shot||act.lastCalm!=calm||seconds<act.lastTime)act.hasFace=false;
             act.lastEnding=ending;act.lastShot=shot;act.lastTime=seconds;act.lastCalm=calm;

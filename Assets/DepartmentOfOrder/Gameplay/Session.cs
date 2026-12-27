@@ -74,7 +74,7 @@ namespace Veyr
             earlier=new[]{Path.Combine(shelf,"CarbonCopy"),Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();aftermath=Records.OpenAftermath(book);
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();aftermath=Records.OpenAftermath(book);remarks=Records.OpenOverheard(book,aftermath);
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
@@ -267,7 +267,7 @@ namespace Veyr
         void LateUpdate()
         {
             // Lips follow the waveform in the scene and on the picture telephone alike.
-            var line=speech?speech.Caption:null;
+            var line=speech&&!speech.Passing?speech.Caption:null;
             float level=line==null?0:speech.Mouth;
             if(quarter&&(!busy||playing))
             {
@@ -284,9 +284,10 @@ namespace Veyr
         {
             if(playing||riding)SceneInput();
             Music();RetrySave();
+            if(!testing||keyTest)Mutter(Mathf.Min(.1f,Time.unscaledDeltaTime));
             if(playing)audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
             if(busy)return;
-            audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
+            audioBus.music=prefs.score*hush*(speech.Active&&!speech.Passing?.57f:1);
             if(settle>0)
             {
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);

@@ -36,7 +36,8 @@ namespace Veyr
             public Transform gaze;
             public Limb left, right;
             public string mood = "";
-            public bool still, shown;
+            public bool still, shown, scored;
+            public CastEndingPlan.Actor role;
         }
         sealed class Reach
         {
@@ -319,6 +320,7 @@ namespace Veyr
                 c.distance = 0; c.haste = 1; c.calm = calm; c.phase = th.x * .37f + th.z * .21f + .4f;
                 c.Sit(body.gaze);
                 body.left = Measure(body.go.transform, c.armL, c.handL); body.right = Measure(body.go.transform, c.armR, c.handR);
+                body.scored = Enum.TryParse(th.cast, out body.role) && Enum.IsDefined(typeof(CastEndingPlan.Actor), body.role);
                 // The far end of a long queue only has to stand there.
                 body.still = th.z > 6.5f;
                 if (body.still) c.enabled = false;
@@ -523,6 +525,7 @@ namespace Veyr
             {
                 var body = part.body;
                 if (!body.go.activeSelf) continue;
+                Act(body, t);
                 if (part.walked != null && body.cast)
                 {
                     float at = (t - s.plan.start) * 20; int i = Mathf.Clamp((int)at, 0, part.walked.Length - 1), j = Mathf.Min(i + 1, part.walked.Length - 1);
@@ -538,6 +541,15 @@ namespace Veyr
                     Stretch(body.go.transform, r.left ? body.left : body.right, transform.TransformPoint(Where(r.hand, t)), Shots.Smooth(weight), r.left ? -1 : 1);
                 }
             }
+        }
+
+        // The named cast follow a written performance. The set keeps their marks, their steps and whatever they reach for.
+        void Act(Body body, float t)
+        {
+            if (!body.scored || body.still) return;
+            bool written = CastEndingPlan.Find(plan.id, CurrentShot, body.role) is { HandsOnly: false };
+            if (body.citizen.enabled == written) body.citizen.enabled = !written;
+            if (written) CastEndingAct.Apply(body.citizen, plan.id, CurrentShot, body.role, t, calm);
         }
 
         static void Stretch(Transform root, Limb l, Vector3 target, float weight, float outward)

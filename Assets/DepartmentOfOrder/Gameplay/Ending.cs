@@ -307,7 +307,7 @@ namespace Veyr
         // controller advance/leave and the return to the shared personnel file.
         IEnumerator AscensionLiveCheck()
         {
-            const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+            const string rise="1010102120101000010002111001201020110100000000200001110101021111100111200020";
             if(!testing||area!=1||quarter==null){Debug.Log("DOO ASCENSION LIVE skipped outside Review");yield break;}
             var keyboard=InputSystem.AddDevice<Keyboard>();
             var controller=InputSystem.AddDevice<Gamepad>();

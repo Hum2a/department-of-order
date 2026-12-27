@@ -111,7 +111,7 @@ namespace Veyr
                 var tomorrow=Office.Advance(book,state,new StartShift(state.Day+1)).State;
                 string change=tomorrow.Grade>state.Grade?T("campaign.promotion"):tomorrow.Grade<state.Grade?T("campaign.demotion"):T("campaign.posting");
                 if(tomorrow.Credits>0&&state.Commend.Length==state.Day&&state.Commend[state.Day-1]>'0')change=T("campaign.commended")+change;
-                string gossip=state.Day==1?(state.Trust>=48?T("campaign.malk-has-left"):T("campaign.malk-has-begun")):Today.update;
+                string gossip=state.Day==1?(state.Trust>=(state.Balanced?52:48)?T("campaign.malk-has-left"):T("campaign.malk-has-begun")):Today.update;
                 // The biscuits never crowd out what the day's paperwork did.
                 if(state.Sulk>0)gossip+="\n"+T("campaign.no-biscuits-again",state.Sulk);
                 else if(state.Empty)gossip+="\n"+T("campaign.no-biscuits-tonight",Shift.Tin);

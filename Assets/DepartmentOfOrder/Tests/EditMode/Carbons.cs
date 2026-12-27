@@ -27,7 +27,7 @@ namespace Veyr.Tests
         {
             var s=Office.Replay(b,391,"000");
             Records.Save(p,s,$"1/{b.cards[2].id}/0");
-            StringAssert.Contains("\"version\":7",File.ReadAllText(p));
+            StringAssert.Contains("\"version\":8",File.ReadAllText(p));
             Assert.AreEqual(0,Records.Load(b,p,out _).Found);
         });
         [Test] public void SheetsFromTheFutureAreRefused()

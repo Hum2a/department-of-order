@@ -98,7 +98,7 @@ namespace Veyr.Tests
         // Every sign, on every day, stands in the Ministry's own letters and loses none of them.
         [UnityTest] public IEnumerator EverySignIsCutFromTheMinistrysLetters()
         {
-            const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+            const string week="1010102120101000010002111001201020110100000000200001110101021111100111200020";
             var book=Records.Open();var words=Records.OpenPhrases();
             int signs=0;float least=9;string smallest="";
             foreach(var scene in new[]{"District_Archive","District_Lantern","District_Iron","Ministry_Lobby","Lift","RecordsOffice"})
