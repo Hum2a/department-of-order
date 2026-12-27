@@ -1,0 +1,17 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+namespace Veyr {
+public class CastAct {
+ public int style;
+ public Expression expression;
+ public Transform tails,finger;
+ public CastDesign.Profile Design=>CastDesign.Of(style);
+ float turnAim,headAim,breath;
+/*METHOD:Plant*/
+        /*METHOD:StandLeg*/
+        // The table is a score, not a shared animation with changed amplitudes.
+        // Each row has a distinct idle, greeting, two talking gestures and a
+        // big reaction. Hands and props never move the planted lower body.
+        /*METHOD:Pose*/
+    }
+}

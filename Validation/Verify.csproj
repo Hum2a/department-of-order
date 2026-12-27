@@ -14,5 +14,7 @@
     <Compile Include="../Assets/DepartmentOfOrder/World/CastLifePlan.cs" />
     <Compile Include="../Assets/DepartmentOfOrder/World/Grips.cs" />
     <Compile Include="../Assets/DepartmentOfOrder/World/PlayerHandsPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastEndingPlan.cs" Link="CastEndingPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastEndingGrip.cs" Link="CastEndingGrip.cs" />
   </ItemGroup>
 </Project>

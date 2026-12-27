@@ -185,6 +185,8 @@ namespace DepartmentOfOrder.Editor
                 int skin=p.Style==10?22:p.Skin;
                 if(sleeves)Loft(skin,n,new(-p.Forearm,wrist*.72f,wrist*.8f),new(-p.Forearm*.70f,wrist*.95f,wrist*.96f),
                     new(-p.Forearm*.48f,wrist*.91f,wrist*.93f));
+                var original=elbow;
+                if(p.Style==6||p.Style==11){Stitch(elbow);original=Joint(elbow,side+"Ending original hand");}
                 float handWidth=p.Style switch {6=>48,9=>79,11=>29,7=>31,_=>39};
                 if(p.Style==9){
                     // The free palm is open and enormous; the other thumb and index
@@ -208,7 +210,7 @@ namespace DepartmentOfOrder.Editor
                     Oval(skin,-s*handWidth*.71f,-p.Forearm-25,29,14,32,18,s*15,7);
                 }
                 PropsInHand(s,p.Forearm);
-                Stitch(elbow);
+                Stitch(original);
                 if(p.Style==10&&s<0){
                     // Only the free index finger is articulated. A tiny event in a
                     // character who refuses the broad gestures everyone else uses.

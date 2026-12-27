@@ -142,6 +142,8 @@ namespace DepartmentOfOrder.Editor
                 Loft(vale?0:20,10,new(-223,60,61),new(-157,61,63));
                 Loft(vale?3:2,10,new(-231,58,57),new(-211,58,59));
                 Oval(3,s*53,-191,4,10,14,14);
+                Stitch(elbow); // The unaltered wrist and props are a separate ending-swappable mesh.
+                var original=Joint(elbow,k+"Ending original hand");
                 int skin=vale?0:12;
                 Oval(skin,0,-257,8,43,55,47);
                 for(int j=0;j<4;j++){
@@ -152,7 +154,7 @@ namespace DepartmentOfOrder.Editor
                 }
                 Oval(skin,-s*33,-259,41,17,43,22,s*16,7);
                 if(!vale&&s>0)Slip(0,-339,50,21,134,1);
-                Stitch(elbow);
+                Stitch(original);
             }
         }
     }
