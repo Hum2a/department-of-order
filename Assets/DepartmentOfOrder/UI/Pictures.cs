@@ -152,7 +152,7 @@ namespace Veyr
                         break;
                     case "text":
                         if (!string.IsNullOrEmpty(op.s))
-                            ui.Type(op.s, ox + op.x * s, oy + op.y * s, op.w * s, op.h * s, Mathf.Max(10, Mathf.RoundToInt(op.px * s)), op.c, true, op.center);
+                            ui.Type(op.s, ox + op.x * s, oy + op.y * s, op.w * s, op.h * s, Letterpress.Nearest(Mathf.Round(op.px * s)), op.c, true, op.center);
                         break;
                 }
             }
