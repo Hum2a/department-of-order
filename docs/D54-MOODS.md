@@ -128,3 +128,9 @@ These are direction notes, not recorded Unity footage. Expressions deliberately 
 | **bell.0**: Finally. Something I can go home to. | Delighted | openHands |
 | **visit.6**: The rails know when I finish. | Exhausted | tiltEar |
 | **scene.day.6**: Hear that? That's four tonnes of bridge, in the key of lunch. | Smug | setForkDown |
+
+## Planned Unity proof (not run yet)
+
+`Veyr.Tests.MoodProof.AllNineBeginAndSettle` loads the real contact scenes for each of the seven plus the actual two counters. It activates the authored visitor for that scene without editing the ledger, uses the real Switchboard cue/Draw/LateUpdate dispatch, and verifies both the face and actor-owned gesture at the start, during real speaking mouth samples, after natural finish, on replay and on skip. Four timed frames per person on the actual contact camera and telephone render target (nine x four x two) go to Builds/D54/Moods. The street camera uses a 45-degree evidence lens at the existing interaction mark, not a newly staged scene. The test mutes only its own Unity listener, while the local cue is synthesized. It does not test subjective audio quality, nor claim a human playthrough.
+
+First source-only offline compile of the PlayMode test failed CS0154 because Switchboard.Volume is setter-only; the corrected test reads the audio source volume and compiles all nine assemblies. Actual PlayMode success, visual clearance and filmstrips remain pending the exclusive Unity slot.
