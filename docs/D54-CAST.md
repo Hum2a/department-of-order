@@ -63,3 +63,17 @@ Compared with the first study: Malk's spine bows back over the ankles, neck and 
 At 720p scripted street mean 1.98 ms / p95 2.62 ms, peak private 730.3 MiB (+17.1 against MENU-FEEL baseline); at 1080p mean 2.33 ms / p95 2.97 ms, peak private 1098.5 MiB (+6.8). These are the offscreen player Review samples on the same reference PC, not a controlled soak or human playthrough. Other agents' workloads may differ. Both are within the stated sample budgets. The first whitespace check flagged Unity-serialized empty YAML values; source checks were clean. Unity also reserialized unrelated Finish materials during PlayMode, which were restored before the clean-source build and not committed.
 
 No full Generate. No change to dialogue, audio, other characters, crowd, or version. The shared Unity slot and next-in-line handoff have been released after the last Review. Claude will combine the branch and run the full combined checking; this is a draft only, no merge or release. The remaining seven are pending Humza's art approval.
+
+## Ensemble, group one — Sable, Voss and Avra
+
+The approved pair is carried from D60-typeface (`32529edf`) untouched. The rest of the cast is rebuilt in two groups, without rebuilding scenes or changing the three crowd types. These first pictures are **software renders of the authored 3D source meshes and facial surfaces**, not Unity frames. They are a checkpoint before engine verification.
+
+[Group one bodies](media/d54-ensemble-group-one-bodies.png) · [Seven expressions each](media/d54-ensemble-group-one-expressions.png) · [60-pixel front/profile silhouette studies](media/d54-ensemble-group-one-cuts.png)
+
+- **Sable:** a small, petulant portrait afloat in medals, a disproportionately elaborate coat, and a sash that announces his own importance. A pinched neutral expression, smug glances and a heavily drooping sulk; his idle is a decoration adjustment, greeting seeks applause, and his two talking gestures display a biscuit and ceremony.
+- **Voss:** the broad, grounded kiln in a working apron, proudly wielding a ladle. Wide cheeks, stronger brows and a forceful mouth; wipe the sleeve, call the room, count and challenge with her forearms. Her apron bears the stains of doing actual work.
+- **Avra:** a drooping long coat and tilted head with a ring of keys visibly pulling one hand low. Uneven eyelids and a mournful resting mouth; he handles his cuff, apologises, then folds into grief.
+
+Source mesh checker at 885f8ea: Sable max 6,542 triangles, Voss 5,454, Avra 5,186 (all below 12,000). Offline Roslyn compilation of Core, Content, Audio, UI, World, Gameplay and Editor passed against locally available Unity references; the first source-list attempt omitted a previous worktree's unrelated mood file and was corrected. These are not any kind of Unity playtest or memory/performance measurement. Group two will follow without changing the approved pair. Antigravity is next after Claude for the single editor slot; the ensemble will only take its turn after them.
+
+The local engine proof will selectively call RebuildGroupOne (Sable/Voss/Avra) and RebuildGroupTwo (Esch/Ilk/Quen/Veil), then EnsembleProof, EditMode, PlayMode, Build, Review and Hands at both resolutions. Compare the clean exact D60 baseline with the final candidate: 1080p street frame budget 16.7ms, seven together +25 MiB peak private memory. All final in-game pictures, identities, input/feet and real memory figures remain pending.
