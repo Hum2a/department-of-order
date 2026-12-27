@@ -48,11 +48,14 @@ namespace Veyr
         int slot=1;
         bool Outside=>area==1||area>=5;
         Chapter Today=>book.At(state.Day);
-        string DistrictName=>Today.area==5?"Lantern Ward":Today.area==6?"Iron Ring":"Archive Quarter";
+        Phrasebook words;
+        string T(string id)=>words.Get(id);
+        string T(string id,params object[] values)=>words.Get(id,values);
+        string DistrictName=>Today.area==5?T("session.lantern-ward"):Today.area==6?T("session.iron-ring"):T("session.archive-quarter");
         bool FirstBrief=>state.Day==1?state.Position<=2:state.Local==1;
         Card Current=>state.Signed ? null : book.cards[state.Position];
         string UseKey=>pad?"A":KeyLabel(UseIndex);
-        string CancelKey=>pad?"B":"Esc";
+        string CancelKey=>pad?"B":T("session.esc");
         public bool Ready=>!busy && quarter;
         public int Location=>area;
 
@@ -70,14 +73,14 @@ namespace Veyr
             earlier=new[]{Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);carbons=Records.OpenCarbons(book);
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);carbons=Records.OpenCarbons(book);
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
             string known=settings;
             foreach(string folder in earlier)if(!File.Exists(known))known=Path.Combine(folder,"campaign-preferences.json");
             try{ if(File.Exists(known)) JsonUtility.FromJsonOverwrite(File.ReadAllText(known),prefs); }
-            catch(Exception){prefs=new Preferences();notice="Unreadable preferences. Defaults restored.";}
+            catch(Exception){prefs=new Preferences();notice=T("session.unreadable-preferences-defaults");}
             prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
             prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
@@ -166,7 +169,7 @@ namespace Veyr
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
             if(area>0)yield return Fade(1,.16f);
             ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
-            ui.Type(next==3?"CIVIC LIFT     /     "+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():"MINISTRY    /    CONTINUITY",320,315,640,90,23,Gold,true,true);
+            ui.Type(next==3?T("session.civic-lift")+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():T("session.ministry-continuity"),320,315,640,90,23,Gold,true,true);
             ui.Veil=0;
             if(area!=next)
             {
@@ -185,7 +188,7 @@ namespace Veyr
             if(area==3)
             {
                 audioBus.Ding();
-                if(quarter.liftFace)quarter.liftFace.text=destination==4?"07     /     RECORDS":"G     /     LOBBY";
+                if(quarter.liftFace)quarter.liftFace.text=destination==4?T("session.07-records"):T("session.g-lobby");
             }
             Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
                 menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);

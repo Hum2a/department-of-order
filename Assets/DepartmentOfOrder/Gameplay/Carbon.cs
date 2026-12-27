@@ -36,7 +36,7 @@ namespace Veyr
             Part(new Vector3(.012f,-.008f,0),new Vector3(.23f,.31f,.004f),5,BlueFinish);
             Part(new Vector3(0,0,-.004f),new Vector3(.215f,.295f,.004f),0,PaperFinish);
             for(int i=0;i<6;i++)Part(new Vector3(i==5?-.035f:0,.09f-i*.034f,-.0065f),new Vector3(i==5?.09f:.16f,.009f,.002f),0,BlueFinish);
-            var t=loose.GetComponent<Target>();t.id="carbon";t.label="Pick up the carbon sheet";
+            var t=loose.GetComponent<Target>();t.id="carbon";t.label=T("carbon.pick-up-the");
             quarter.points=System.Array.FindAll(quarter.points,p=>p);
             System.Array.Resize(ref quarter.points,quarter.points.Length+1);
             quarter.points[quarter.points.Length-1]=t;
@@ -55,22 +55,22 @@ namespace Veyr
         {
             var s=carbons.sheets[sheet];
             bool have=state.Has(s.day);
-            ui.Paper($"THIRD COPY     /     {state.Sheets} OF {book.DayCount}",$"Sheet {s.day}","",0);
+            ui.Paper(T("carbon.third-copy-of",state.Sheets,book.DayCount),T("carbon.sheet",s.day),"",0);
             ui.Box(192,196,898,246,Carbon);ui.Box(186,190,898,246,have?"efe6cf":Dim);
-            string text=have?s.text:s.day>state.Day?"This one hasn't been dropped yet.":s.day<state.Day?"Swept up. The sweepers don't read, or say they don't.":s.hint;
+            string text=have?s.text:s.day>state.Day?T("carbon.this-one-hasnt"):s.day<state.Day?T("carbon.swept-up-the"):s.hint;
             ui.Type(text,210,198,850,230,25,have?Carbon:Cream,true);
-            ui.Choice("Previous sheet",focus,186,454,902,44);
-            ui.Choice("Next sheet",focus,186,504,902,44);
-            ui.Choice(fromFloor?"Put it in your pocket":"Back to the ledger",focus,186,554,902,44);
-            ui.Foot(have?"Typed on a Ministry machine. No signature.":"One sheet is left out each day, somewhere on your way to work.");
+            ui.Choice(T("carbon.previous-sheet"),focus,186,454,902,44);
+            ui.Choice(T("carbon.next-sheet"),focus,186,504,902,44);
+            ui.Choice(fromFloor?T("carbon.put-it-in"):T("carbon.back-to-the"),focus,186,554,902,44);
+            ui.Foot(have?T("carbon.typed-on-a"):T("carbon.one-sheet-is"));
         }
         string Afterword()
         {
             int n=state.Sheets;
-            return n==0?"Ten loose sheets are still lying about the city. Somebody tidier will find them.":
-                n<5?$"Carbon sheets in your pocket: {n}. It isn't enough to prove anything, which is how proof is usually kept here.":
-                n<book.DayCount?$"Carbon sheets in your pocket: {n}. It is nearly a record. The gaps are in your own handwriting.":
-                "Ten carbon sheets. The third copy is complete, and nobody has signed for it.";
+            return n==0?T("carbon.ten-loose-sheets"):
+                n<5?T("carbon.carbon-sheets-in",n):
+                n<book.DayCount?T("carbon.carbon-sheets-in-your",n):
+                T("carbon.ten-carbon-sheets");
         }
         // Somebody who kept every sheet hears what was on them.
         void Colophon()

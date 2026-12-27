@@ -57,10 +57,10 @@ namespace Veyr
             if(verdict==Verdict.Caught)
             {
                 Jolt(4);
-                if(wire.Streak%5==0)Announce(wire.Streak+"  CLEAN  CUTS",false);
+                if(wire.Streak%5==0)Announce(wire.Streak+T("air.clean-cuts"),false);
                 if(wire.Streak>=8&&!praised){praised=true;speech.Cue("air.streak");}
             }
-            else {Jolt(8);Announce("THAT  WORD  WAS  FINE",true);}
+            else {Jolt(8);Announce(T("air.that-word-was"),true);}
             Draw();
         }
         void AirFrame(float dt)
@@ -71,9 +71,9 @@ namespace Veyr
             if(wire.Slips>slipsSeen)
             {
                 slipsSeen=wire.Slips;audioBus.Ring();Jolt(7);
-                if(!flooded)Announce("IT  WENT  OUT",true);
+                if(!flooded)Announce(T("air.it-went-out"),true);
             }
-            if(flooded){Hush();audioBus.Klaxon();Jolt(18);Announce("SWITCHBOARD  FLOODED",true);speech.Cue("air.jam");}
+            if(flooded){Hush();audioBus.Klaxon();Jolt(18);Announce(T("air.switchboard-flooded"),true);speech.Cue("air.jam");}
             if(wire.Rules>rulesSeen){rulesSeen=wire.Rules;audioBus.Call();Jolt(5);}
             audioBus.rush=wire.Left<8?2:1;
             if(wire.Over)
@@ -90,29 +90,29 @@ namespace Veyr
             string cut=pad?"A":UseKey;
             if(rushPhase==0)
             {
-                ui.Paper($"LIVE BROADCAST     /     DAY {state.Day:00}     /     {(prefs.tube==1?"RELAXED":"STANDARD")}",wire.Title,
-                    $"In a moment {wire.By} goes out to the whole city on a short delay. You have the delay button. Cut the words on the list as they cross the needle and let everything else through. The list will grow.",112);
+                ui.Paper(T("air.live-broadcast-day",state.Day,prefs.tube==1?T("air.relaxed"):T("air.standard")),wire.Title,
+                    T("air.in-a-moment",wire.By),112);
                 ui.Box(186,312,902,112,Cream);ui.Box(186,312,9,112,Red);
-                ui.Type("FIRST ON THE LIST",212,318,500,28,16,Red,true);
+                ui.Type(T("air.first-on-the"),212,318,500,28,16,Red,true);
                 ui.Type(wire.Rule(0).text,212,346,560,70,28,Base,true);
-                ui.Box(804,328,262,80,Red);ui.Type(cut+"     CUT",804,328,262,80,34,Cream,true,true);
-                ui.Type(last?"There is no tomorrow to pay you in. Sable would still like to sound his best.":"A clean broadcast is worth up to 2 Cr tomorrow morning, a passable one 1. A disaster is only heard by everybody.",186,432,904,40,18,Teal);
-                ui.Choice("Go live",focus,186,482,902,55);
-                ui.Choice("Let Malk mind the button      /      no bonus",focus,186,543,902,50);
+                ui.Box(804,328,262,80,Red);ui.Type(cut+T("air.cut"),804,328,262,80,34,Cream,true,true);
+                ui.Type(last?T("air.there-is-no"):T("air.a-clean-broadcast"),186,432,904,40,18,Teal);
+                ui.Choice(T("air.go-live"),focus,186,482,902,55);
+                ui.Choice(T("air.let-malk-mind"),focus,186,543,902,50);
                 return;
             }
             if(rushPhase==2)
             {
                 int g=wire.Grade;
-                ui.Paper("LIVE BROADCAST     /     AS HEARD",g==2?"Nothing was said":g==1?"Little was said":"Everything was said",
-                    g==2?"The speech has been praised for its restraint. This is the part people are quoting:":g==1?"A few words escaped. They are being followed. This is the part people are quoting:":
-                    "The city has started writing it on walls. This is the part people are quoting:",62);
+                ui.Paper(T("air.live-broadcast-as"),g==2?T("air.nothing-was-said"):g==1?T("air.little-was-said"):T("air.everything-was-said"),
+                    g==2?T("air.the-speech-has"):g==1?T("air.a-few-words"):
+                    T("air.the-city-has"),62);
                 ui.Box(186,258,904,92,Cream);ui.Box(186,258,9,92,Red);
                 ui.Type("\""+wire.Quote()+"\"",212,262,864,84,25,Base,true);
-                ui.Type($"Cut   {wire.Right}          Got out   {wire.Slips}          Innocent   {wire.Wrong}          Best run   {wire.Best}",186,362,904,42,24,Cream,true);
-                ui.Type(g==0?"No bonus. No penalty either.":last?"It goes on your record. There is no tomorrow to spend it in.":$"Up to {g} Cr more in tomorrow's grant. The purse never holds more than 14.",186,408,904,38,22,Teal,true);
-                ui.Seal(state.Position,stampTime,prefs.calm,g==2?"COMMENDED":g==1?"ACCEPTED":"NOTED");
-                ui.Choice("Back to the docket",focus,186,484,902,58);
+                ui.Type(T("air.cut-got-out",wire.Right,wire.Slips,wire.Wrong,wire.Best),186,362,904,42,24,Cream,true);
+                ui.Type(g==0?T("air.no-bonus-no"):last?T("air.it-goes-on"):T("air.up-to-cr",g),186,408,904,38,22,Teal,true);
+                ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("air.commended"):g==1?T("air.accepted"):T("air.noted"));
+                ui.Choice(T("air.back-to-the"),focus,186,484,902,58);
                 return;
             }
             float now=Time.unscaledTime;
@@ -120,10 +120,10 @@ namespace Veyr
             ui.Box(-1200,-560,3680,1840,"081219c4");
             ui.Box(142,24,996,58,Base);ui.Box(142,24,9,58,hurry?Red:Gold);
             ui.Type(wire.Title.ToUpperInvariant(),168,28,390,50,22,Gold,true);
-            ui.Type($"CUT   {wire.Right}",572,28,140,50,22,Cream,true);
-            ui.Type(wire.Streak>1?$"RUN   {wire.Streak}":"",716,28,140,50,24,Teal,true);
+            ui.Type(T("air.cut-2",wire.Right),572,28,140,50,22,Cream,true);
+            ui.Type(wire.Streak>1?T("air.run",wire.Streak):"",716,28,140,50,24,Teal,true);
             bool blink=prefs.calm||Mathf.Repeat(now,1)<.72f;
-            ui.Box(884,36,136,34,blink?Red:Dim);ui.Type("ON  AIR",884,36,136,34,19,Cream,true,true);
+            ui.Box(884,36,136,34,blink?Red:Dim);ui.Type(T("air.on-air"),884,36,136,34,19,Cream,true,true);
             ui.Type($"{Mathf.CeilToInt(wire.Left):00}",1040,28,84,50,34,hurry?Error:Cream,true,true);
             ui.Box(142,84,996,8,Dim);ui.Box(142,84,996*wire.Left/wire.Length,8,hurry?Error:Gold);
 
@@ -139,7 +139,7 @@ namespace Veyr
                 if(w.Cut)
                 {
                     ui.Box(x+5,top+16,wide-10,tall-32,w.Banned?Base:Red);
-                    ui.Type(w.Banned?"BEEP":"OOPS",x+5,top+16,wide-10,tall-32,30,Cream,true,true);
+                    ui.Type(w.Banned?T("air.beep"):T("air.oops"),x+5,top+16,wide-10,tall-32,30,Cream,true,true);
                     continue;
                 }
                 if(w.Slipped)ui.Box(x+4,top+tall-20,wide-8,7,Red);
@@ -149,13 +149,13 @@ namespace Veyr
             if(wire.Standby>0)
             {
                 ui.Box(-1200,top-6,3680,tall+12,Red);
-                ui.Type("PLEASE  STAND  FOR  THE  ANTHEM",142,top,996,tall,42,Cream,true,true);
+                ui.Type(T("air.please-stand-for"),142,top,996,tall,42,Cream,true,true);
             }
             ui.Box(needle-3,top-30,6,tall+60,Red);ui.Box(needle-15,top-40,30,16,Red);ui.Box(needle-15,top+tall+24,30,16,Red);
-            ui.Type("NEEDLE",needle+22,top-42,120,24,14,Gold,true);
+            ui.Type(T("air.needle"),needle+22,top-42,120,24,14,Gold,true);
 
             // The list on the left, and on the right the public.
-            ui.Type("CUT  THESE",150,326,300,28,17,Gold,true);
+            ui.Type(T("air.cut-these"),150,326,300,28,17,Gold,true);
             for(int k=0;k<wire.Rules;k++)
             {
                 bool fresh=k==wire.Rules-1&&wire.RuleAge<3.4f;
@@ -163,7 +163,7 @@ namespace Veyr
                 ui.Box(150,y,600,45,fresh?Gold:Dim);ui.Box(150,y,7,45,Red);
                 ui.Type(wire.Rule(k).text,170,y,574,45,22,fresh?Base:Cream,true);
             }
-            ui.Type("COMPLAINTS",790,326,300,28,17,Gold,true);
+            ui.Type(T("air.complaints"),790,326,300,28,17,Gold,true);
             for(int i=0;i<Wire.Lines;i++)
             {
                 bool lit=wire.Standby>0||i<wire.Slips%Wire.Lines;
@@ -172,12 +172,12 @@ namespace Veyr
                 ui.Box(x+16+shake,378,48,13,lit?Cream:Line);ui.Box(x+12+shake,384,14,15,lit?Cream:Line);ui.Box(x+54+shake,384,14,15,lit?Cream:Line);
                 ui.Box(x+20,402,40,28,lit?Cream:Line);ui.Box(x+33,409,14,14,lit?Red:Dim);
             }
-            ui.Type("Four lit lines flood the switchboard.",790,455,350,30,16,Muted);
+            ui.Type(T("air.four-lit-lines"),790,455,350,30,16,Muted);
             float shout=now-flashAt;
             if(shout<.9f){ui.Box(420,100,430,46,Base);ui.Type(flash,420,100,430,46,27,flashBad?Error:Gold,true,true);}
             ui.Zone(150,528,988,92);
             ui.Box(150,528,988,92,Red);ui.Box(156,534,976,80,Base);
-            ui.Type(cut+"      CUT  THE  WORD  AT  THE  NEEDLE",156,534,976,80,30,Cream,true,true);
+            ui.Type(cut+T("air.cut-the-word"),156,534,976,80,30,Cream,true,true);
         }
 
         // Harness. The careful hand cuts what the list says. The careless one leans on the button.

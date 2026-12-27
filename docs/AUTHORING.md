@@ -48,7 +48,7 @@ Paths on this page start at the repository root, except `Content/…`, which is 
 | Command | Covers |
 | --- | --- |
 | `dotnet run --project Validation/Verify.csproj` | Docket, tubes, broadcasts and carbon sheets, without Unity. Needs only the .NET 8 SDK. `./tools/Veyr.ps1 Check` runs the same thing. Neither reads Lines.json. |
-| `./tools/Veyr.ps1 EditMode` | The four scripted endings, old saves, Lines.json and the voices. |
+| `./tools/Veyr.ps1 EditMode` | The four scripted endings, old saves, Lines.json, Phrases.json and the voices. |
 | `./tools/Veyr.ps1 PlayMode` | The scenes, including whether every carbon sheet can be reached. |
 | `./tools/Veyr.ps1 Build` | A new player. It records the current commit, so commit first. |
 | `./tools/Veyr.ps1 Review -Height 720` and `-Height 1080` | The built player, four full campaigns and clipped text. It plays the last build, so build again after an edit. |
@@ -74,6 +74,14 @@ The nine characters and Veyr Radio each have an entry in the cast list of `Lines
 ## Intercom lines
 
 Edit `Content/Resources/Lines.json`. Each line requires a stable id, a speaker from the cast list and text of up to 180 characters. A cast entry sets the Windows profile (0 through 5), rate (-4 through 4), pitch (-10 through 10), playback shape (0.75 to 1.25), murmur pitch in hz (70 to 280) and the amounts of tremor, drive, breath and echo. An EditMode test fails if two speakers become too alike or a line is too quiet or loud. `scene.dusk.Borrowed` plays on day one when the night line runs without its own circuit. Scene lines use `scene.*` ids and tube comments use `rush.*` and broadcast comments use `air.*`. The build stops if one is missing. The id is a card id for an incoming line, card id followed by a dot and zero-based option number for a reaction, `visit.N` for a greeting or `end.Ascension`, `end.Consolidation`, `end.Betrayal` or `end.Collapse` for an outcome. Keep lines brief. The text drives both speech and subtitles. The main scene must still make sense with dialogue muted or speech unavailable. Test skip without advancing, rapid replacement, a silent PC and mute with captions.
+
+## Menus, notes and reports
+
+Everything else the interface prints is in `Phrases.json`, one line per phrase: `{"id": "tube.post-cleared", "text": "Post cleared"}`. Edit the text and leave the id alone, because the game finds the phrase by its id.
+
+Numbered gaps such as `{0}` are filled in by the game. `{0:00}` means two digits. A phrase can use its gaps in any order, but it has to keep all of them. `\\n` starts a new line. Spaces at the start or end of a phrase are deliberate, as it is joined to another. `./tools/Veyr.ps1 EditMode` checks for missing, unused and duplicate ids and for lost gaps. `Review` finds text that no longer fits.
+
+Signs built into the streets are still in `Editor/`, and rank names and the forecast under each choice are still in `Core/`.
 
 ## Tube deliveries
 

@@ -12,8 +12,9 @@ namespace Veyr
     public sealed partial class Session
     {
         struct Flight {public Form form;public int tray;public bool ok;public float at;}
-        static readonly string[] Trays={"CEREMONY","WORKS","LEDGER"};
-        static readonly string[] Seals={"SQUARE","DIAMOND","BARS"};
+        string[] trays,seals;
+        string[] Trays=>trays??=new[]{T("tube.ceremony"),T("tube.works"),T("tube.ledger")};
+        string[] Seals=>seals??=new[]{T("tube.square"),T("tube.diamond"),T("tube.bars")};
         static readonly string[] Inks={Red,"2f7f73","3b5f86"};
         TubeBook tubes;
         Rush rush;
@@ -65,13 +66,13 @@ namespace Veyr
             if(ok)
             {
                 audioBus.Blip(rush.Streak);
-                if(rush.Streak%5==0)Announce(rush.Streak+"  IN  A  ROW",false);
+                if(rush.Streak%5==0)Announce(rush.Streak+T("tube.in-a-row"),false);
                 if(rush.Streak>=10&&!praised){praised=true;speech.Cue("rush.streak");}
             }
             else
             {
                 audioBus.Buzz();Jolt(9);
-                Announce("THAT  WAS  "+Trays[rush.Tray(form)],true);
+                Announce(T("tube.that-was")+Trays[rush.Tray(form)],true);
             }
         }
         void RushFrame(float dt)
@@ -81,7 +82,7 @@ namespace Veyr
             bool jam=rush.Tick(dt);
             if(jam)
             {
-                audioBus.Klaxon();Jolt(18);Announce("TUBE  JAM",true);speech.Cue("rush.jam");
+                audioBus.Klaxon();Jolt(18);Announce(T("tube.tube-jam"),true);speech.Cue("rush.jam");
                 formAt=Time.unscaledTime;
             }
             else if(rush.Queue.Count>before)
@@ -118,10 +119,10 @@ namespace Veyr
             SealMark(f.Seal,x+20*scale,y+34*scale,86*scale,Inks[f.Seal],pivot,turn);
             if(scale<.7f)return;
             Set(ui.Type(f.Topic,x+122*scale,y+28*scale,182*scale,54*scale,38,Base,true));
-            Set(ui.Type(f.Fee+"  Cr",x+122*scale,y+82*scale,182*scale,40*scale,27,f.Fee>50?Red:Base,f.Fee>50));
-            Set(ui.Type(Seals[f.Seal]+"   SEAL",x+20*scale,y+130*scale,280*scale,26*scale,16,"4d5b5c",true));
-            if(f.Damp){Set(ui.Box(x+20*scale,y+166*scale,128*scale,40*scale,"3d7fa0"));Set(ui.Type("DAMP",x+20*scale,y+166*scale,128*scale,40*scale,22,Cream,true,true));}
-            if(f.Urgent){Set(ui.Box(x+168*scale,y+166*scale,128*scale,40*scale,Red));Set(ui.Type("URGENT",x+168*scale,y+166*scale,128*scale,40*scale,22,Cream,true,true));}
+            Set(ui.Type(f.Fee+T("tube.cr"),x+122*scale,y+82*scale,182*scale,40*scale,27,f.Fee>50?Red:Base,f.Fee>50));
+            Set(ui.Type(Seals[f.Seal]+T("tube.seal"),x+20*scale,y+130*scale,280*scale,26*scale,16,"4d5b5c",true));
+            if(f.Damp){Set(ui.Box(x+20*scale,y+166*scale,128*scale,40*scale,"3d7fa0"));Set(ui.Type(T("tube.damp"),x+20*scale,y+166*scale,128*scale,40*scale,22,Cream,true,true));}
+            if(f.Urgent){Set(ui.Box(x+168*scale,y+166*scale,128*scale,40*scale,Red));Set(ui.Type(T("tube.urgent"),x+168*scale,y+166*scale,128*scale,40*scale,22,Cream,true,true));}
         }
 
         void DrawRush()
@@ -129,9 +130,9 @@ namespace Veyr
             if(wire!=null){DrawAir();return;}
             if(rushPhase==0)
             {
-                ui.Paper($"PNEUMATIC POST     /     DAY {state.Day:00}     /     {(rush.Length<50?"STANDARD":"RELAXED")}",rush.Title,
-                    $"The tube is about to empty itself onto your desk for {rush.Length:0} seconds. The seal on each form decides its tray, until someone sends an order. The newest order wins.",112);
-                string[] keys=pad?new[]{"D-pad left","D-pad down","D-pad right"}:new[]{"Left   /   "+KeyLabel(2),"Down   /   "+KeyLabel(1),"Right   /   "+KeyLabel(3)};
+                ui.Paper(T("tube.pneumatic-post-day",state.Day,rush.Length<50?T("tube.standard"):T("tube.relaxed")),rush.Title,
+                    T("tube.the-tube-is",rush.Length),112);
+                string[] keys=pad?new[]{T("tube.d-pad-left"),T("tube.d-pad-down"),T("tube.d-pad-right")}:new[]{T("tube.left")+KeyLabel(2),T("tube.down")+KeyLabel(1),T("tube.right")+KeyLabel(3)};
                 for(int i=0;i<3;i++)
                 {
                     float x=186+i*303;
@@ -140,21 +141,21 @@ namespace Veyr
                     ui.Type(Trays[i],x+104,322,184,42,24,Base,true);
                     ui.Type(keys[i],x+104,366,184,38,19,Inks[i],true);
                 }
-                ui.Type(state.Day==book.DayCount?"There is no tomorrow to pay you in. Malk would still like to see it done properly.":"A clean run is worth up to 2 Cr tomorrow morning, a useful one 1. The purse never holds more than 14.",186,432,904,40,18,Teal);
-                ui.Choice("Open the tube",focus,186,482,902,55);
-                ui.Choice("Let Malk sort it      /      no bonus",focus,186,543,902,50);
+                ui.Type(state.Day==book.DayCount?T("tube.there-is-no"):T("tube.a-clean-run"),186,432,904,40,18,Teal);
+                ui.Choice(T("tube.open-the-tube"),focus,186,482,902,55);
+                ui.Choice(T("tube.let-malk-sort"),focus,186,543,902,50);
                 return;
             }
             if(rushPhase==2)
             {
                 int g=rush.Grade;
-                ui.Paper("PNEUMATIC POST     /     RETURN",g==2?"Post cleared":g==1?"Post mostly cleared":"Post distributed",
-                    g==2?"Every form is somewhere it can be denied. The other desks have stopped to stare.":g==1?"The trays are full and only a few of them are arguing. Malk calls it a personal best and doesn't say whose.":
-                    "There are forms in the lamp. The Ministry will call this decentralisation.",96);
-                ui.Type($"Sorted   {rush.Right}          Misfiled   {rush.Wrong}          Best run   {rush.Best}          Jams   {rush.Jams}",186,320,904,50,24,Cream,true);
-                ui.Type(g==0?"No bonus. No penalty either.":state.Day==book.DayCount?"It goes on your record. There is no tomorrow to spend it in.":$"Up to {g} Cr more in tomorrow's grant. The purse never holds more than 14.",186,380,904,42,22,Teal,true);
-                ui.Seal(state.Position,stampTime,prefs.calm,g==2?"COMMENDED":g==1?"ACCEPTED":"NOTED");
-                ui.Choice("Back to the docket",focus,186,484,902,58);
+                ui.Paper(T("tube.pneumatic-post-return"),g==2?T("tube.post-cleared"):g==1?T("tube.post-mostly-cleared"):T("tube.post-distributed"),
+                    g==2?T("tube.every-form-is"):g==1?T("tube.the-trays-are"):
+                    T("tube.there-are-forms"),96);
+                ui.Type(T("tube.sorted-misfiled-best",rush.Right,rush.Wrong,rush.Best,rush.Jams),186,320,904,50,24,Cream,true);
+                ui.Type(g==0?T("tube.no-bonus-no"):state.Day==book.DayCount?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,22,Teal,true);
+                ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
+                ui.Choice(T("tube.back-to-the"),focus,186,484,902,58);
                 return;
             }
             float now=Time.unscaledTime;
@@ -170,15 +171,15 @@ namespace Veyr
             bool hurry=rush.Left<9;
             ui.Box(142,24,996,58,Base);ui.Box(142,24,9,58,hurry?Red:Gold);
             ui.Type(rush.Title.ToUpperInvariant(),168,28,330,50,22,Gold,true);
-            ui.Type($"SORTED   {rush.Right}",512,28,190,50,22,Cream,true);
-            ui.Type(rush.Streak>1?$"RUN   {rush.Streak}":"",706,28,150,50,24,Teal,true);
+            ui.Type(T("tube.sorted",rush.Right),512,28,190,50,22,Cream,true);
+            ui.Type(rush.Streak>1?T("tube.run",rush.Streak):"",706,28,150,50,24,Teal,true);
             ui.Type($"{Mathf.CeilToInt(rush.Left):00}",1040,28,84,50,34,hurry?Error:Cream,true,true);
             ui.Box(142,84,996,8,Dim);ui.Box(142,84,996*rush.Left/rush.Length,8,hurry?Error:Gold);
 
             // The waiting tube. Height, count and colour all carry the pressure.
             bool crowded=rush.Queue.Count>=Rush.Capacity-1;
             ui.Box(150,122,150,348,crowded?Red:Gold);ui.Box(156,128,138,336,Base);
-            ui.Type(crowded?"TUBE  FULL":"TUBE",156,130,138,30,17,crowded?Error:Gold,true,true);
+            ui.Type(crowded?T("tube.tube-full"):T("tube.tube"),156,130,138,30,17,crowded?Error:Gold,true,true);
             for(int i=1;i<rush.Queue.Count;i++)
             {
                 float y=462-i*58;
@@ -199,15 +200,15 @@ namespace Veyr
                 Slip(rush.Queue[0],482,Mathf.Lerp(-40,150,ease),(1-ease)*16+((rush.Right+rush.Wrong)%2==0?1.6f:-1.8f),1);
             }
             // Drawn above the loose paper, because these are the rules.
-            ui.Type("STANDING ORDERS",842,116,296,28,17,Gold,true);
-            if(rush.Orders==0)ui.Type("None yet. Trust the seal.",842,146,296,40,18,Muted);
+            ui.Type(T("tube.standing-orders"),842,116,296,28,17,Gold,true);
+            if(rush.Orders==0)ui.Type(T("tube.none-yet-trust"),842,146,296,40,18,Muted);
             for(int k=0;k<rush.Orders;k++)
             {
                 var o=rush.Order(rush.Orders-1-k);
                 bool fresh=k==0&&rush.OrderAge<3;
                 float y=148+k*106;
                 ui.Box(842,y,296,98,fresh?Gold:Dim);ui.Box(842,y,7,98,Inks[o.tray]);
-                ui.Type(k==0?"NEWEST":"STILL IN FORCE",860,y+4,270,22,14,fresh?Base:Gold,true);
+                ui.Type(k==0?T("tube.newest"):T("tube.still-in-force"),860,y+4,270,22,14,fresh?Base:Gold,true);
                 ui.Type(o.text,860,y+26,270,68,20,fresh?Base:Cream,k==0);
             }
 

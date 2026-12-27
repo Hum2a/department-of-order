@@ -62,50 +62,50 @@ namespace Veyr
             switch(name)
             {
                 case "intro":
-                    beats.Add(new Beat {cue="scene.intro.1",kicker="VEYR      /      07:58",title="Rain, as scheduled",
+                    beats.Add(new Beat {cue="scene.intro.1",kicker=T("curtain.veyr-07-58"),title=T("curtain.rain-as-scheduled"),
                         from=V(-3.4f,17,-15.5f),to=V(-1.2f,8.5f,-14.5f),aim=V(0,21,12),until=V(0,12,10),seconds=6.5f,lens=58});
                     beats.Add(new Beat {cue="scene.intro.2",from=V(-1.35f,1.7f,-6.7f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=5,lens=42});
                     beats.Add(new Beat {cue="scene.intro.3",from=V(2.2f,1.1f,-8.5f),to=V(.5f,2.1f,-6.2f),aim=V(0,9,9),until=V(0,6.4f,8),seconds=5.5f,lens=60});
-                    beats.Add(new Beat {cue="scene.intro.4",kicker="DEPARTMENT OF ORDER",title="Ten days to the chair",
+                    beats.Add(new Beat {cue="scene.intro.4",kicker=T("curtain.department-of-order"),title=T("curtain.ten-days-to"),
                         from=V(0,1.6f,.5f),to=V(0,1.65f,4.4f),aim=V(0,2.6f,8.4f),until=V(0,2.1f,8.4f),seconds=5.5f,lens=52});
                     break;
                 case "morning":
-                    beats.Add(new Beat {cue="scene.day."+state.Day,kicker=$"DAY   {state.Day:00}      /      {DistrictName.ToUpperInvariant()}",title=Today.title,
+                    beats.Add(new Beat {cue="scene.day."+state.Day,kicker=T("curtain.day",state.Day,DistrictName.ToUpperInvariant()),title=Today.title,
                         from=V(-2.4f,1.1f,-14.4f),to=V(-.6f,2.7f,-12.9f),aim=V(1,7,9),until=V(0,4.6f,9),seconds=5.5f,lens=60});
                     beats.Add(new Beat {cue="scene.decree."+state.Day,from=V(1.5f,1.5f,-12.4f),to=V(2.5f,1.45f,-11.1f),aim=V(3.35f,1.4f,-8.6f),until=V(3.35f,1.36f,-8.6f),seconds=4,lens=46});
-                    beats.Add(new Beat {kicker="WAITING IN THE SQUARE",title=Today.visitor,
+                    beats.Add(new Beat {kicker=T("curtain.waiting-in-the"),title=Today.visitor,
                         from=V(-1.5f,1.7f,-6.6f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=2.6f,lens=42});
                     break;
                 case "dusk":
-                    beats.Add(new Beat {cue="scene.dusk."+(state.Day==1&&state.Street==District.NightLine&&state.Flag(book,"power")!=1?"Borrowed":state.Street.ToString()),kicker=$"DAY   {state.Day:00}      /      {state.Clock}",title=ReportName,
+                    beats.Add(new Beat {cue="scene.dusk."+(state.Day==1&&state.Street==District.NightLine&&state.Flag(book,"power")!=1?"Borrowed":state.Street.ToString()),kicker=T("curtain.day",state.Day,state.Clock),title=ReportName,
                         from=V(1.5f,3.4f,2.2f),to=V(.7f,1.9f,-.6f),aim=V(0,3,-12),until=V(0,2.2f,-12),seconds=4.5f,lens=62});
-                    beats.Add(new Beat {speaker=Radio,line="In tonight's bulletin. "+Sentence(book.Headline(state,state.Day))+".",
+                    beats.Add(new Beat {speaker=Radio,line=T("curtain.in-tonights-bulletin")+Sentence(book.Headline(state,state.Day))+".",
                         from=V(2.5f,1.75f,1.9f),to=V(3.15f,1.5f,.45f),aim=V(3.41f,1.4f,-1.22f),until=V(3.41f,1.4f,-1.22f),seconds=3.6f,lens=48});
                     break;
                 case "final":
                     string end="scene."+state.Outcome+".";
-                    beats.Add(new Beat {cue=end+"1",kicker="DAY   10      /      "+state.Clock,title=ReportName,
+                    beats.Add(new Beat {cue=end+"1",kicker=T("curtain.day-10")+state.Clock,title=ReportName,
                         from=V(2.4f,2.9f,4.8f),to=V(0,1.9f,1.3f),aim=V(0,2.4f,-4),until=V(0,2.4f,-3.6f),seconds=5.5f,lens=62});
                     // An acting appointment ends on two banners and nobody between them.
                     if(state.Outcome==Ending.Betrayal)
                         beats.Add(new Beat {cue=end+"2",from=V(.3f,1.35f,1.8f),to=V(0,1.5f,.5f),aim=V(0,1.7f,-3.6f),until=V(0,1.6f,-3.6f),seconds=5,lens=52});
                     else beats.Add(new Beat {cue=end+"2",from=V(.7f,1.5f,-1.2f),to=V(-.5f,1.65f,-2.1f),aim=V(-1.4f,1.7f,-3.9f),until=V(-1.85f,1.6f,-3.9f),seconds=5,lens=46});
-                    beats.Add(new Beat {cue=end+"3",kicker=state.Outcome.ToString().ToUpperInvariant(),title="Ten days. One chair.",
+                    beats.Add(new Beat {cue=end+"3",kicker=state.Outcome.ToString().ToUpperInvariant(),title=T("curtain.ten-days-one"),
                         from=V(0,2.2f,-7),to=V(0,9.5f,-15.4f),aim=V(0,7,9),until=V(0,15,10),seconds=6.5f,lens=60});
                     break;
                 case "carbons":
-                    beats.Add(new Beat {cue="scene.carbons.1",kicker="NIGHT LINE      /      TERMINUS",title="A damp coat",
+                    beats.Add(new Beat {cue="scene.carbons.1",kicker=T("curtain.night-line-terminus"),title=T("curtain.a-damp-coat"),
                         from=V(3.4f,1.5f,-12.6f),to=V(2.2f,1.45f,-11.4f),aim=V(-1,1.3f,-5),until=V(-.4f,1.5f,-5),seconds=5.5f,lens=50});
                     beats.Add(new Beat {cue="scene.carbons.2",from=V(-6.4f,1.8f,-9.4f),to=V(-5.6f,2.6f,-10.2f),aim=V(0,9,9),until=V(0,12,9),seconds=5.5f,lens=58});
-                    beats.Add(new Beat {cue="scene.carbons.3",kicker="THE THIRD COPY",title="For the record",
+                    beats.Add(new Beat {cue="scene.carbons.3",kicker=T("curtain.the-third-copy"),title=T("curtain.for-the-record"),
                         from=V(0,5.7f,-5.2f),to=V(0,9.6f,-8.9f),aim=V(0,5.5f,9),until=V(0,10.5f,9),seconds=8,lens=62});
                     break;
                 case "recap":
                     var recent=new List<string>();
-                    for(int d=Mathf.Max(1,state.Day-3);d<state.Day;d++)recent.Add($"DAY {d:00}      {Sentence(book.Headline(state,d))}");
+                    for(int d=Mathf.Max(1,state.Day-3);d<state.Day;d++)recent.Add(T("curtain.day-2",d,Sentence(book.Headline(state,d))));
                     if(recent.Count==0)break;
-                    beats.Add(new Beat {speaker=Radio,line="Previously in Veyr. "+Sentence(book.Headline(state,state.Day-1))+". It could have been worse. It was then made so.",
-                        kicker="PREVIOUSLY IN VEYR",title="As the record has it",list=recent.ToArray(),still=true,seconds=5});
+                    beats.Add(new Beat {speaker=Radio,line=T("curtain.previously-in-veyr")+Sentence(book.Headline(state,state.Day-1))+T("curtain.it-could-have"),
+                        kicker=T("curtain.previously-in-veyr-2"),title=T("curtain.as-the-record"),list=recent.ToArray(),still=true,seconds=5});
                     break;
             }
             return beats;
@@ -172,7 +172,7 @@ namespace Veyr
         void DrawScene()
         {
             ui.Box(-1200,-560,3680,618,"05090c");ui.Box(-1200,646,3680,700,"05090c");
-            ui.Type($"{UseKey}   Next        {CancelKey}   Skip scene",880,16,374,32,16,Muted,false,true);
+            ui.Type(T("curtain.next-skip-scene",UseKey,CancelKey),880,16,374,32,16,Muted,false,true);
             if(beat==null||beat.title=="")return;
             float x=161,y=beat.list==null?545:398,w=640,h=beat.list==null?88:235;
             ui.Box(x,y,w,h,Base);ui.Box(x,y,6,h,Gold);
@@ -194,7 +194,7 @@ namespace Veyr
         {
             busy=riding=true;nextBeat=leaveScene=false;target=null;Draw();
             bool up=destination==4;
-            string label=up?"RECORDS":"LOBBY";
+            string label=up?T("curtain.records"):T("curtain.lobby");
             float length=testing&&!film?(quickRoute?0:.35f):2.6f,t=0;
             audioBus.Gate();
             while(t<length&&!nextBeat&&!leaveScene)

@@ -7,7 +7,8 @@ namespace Veyr
     public sealed partial class Session
     {
         const int UseIndex=4, RunIndex=5, LogIndex=6, SkipIndex=7, HintsIndex=8;
-        static readonly string[] actions={"Forward","Backwards","Left","Right","Use / confirm","Sprint","Journal","Skip speech","Toggle walking guide"};
+        string[] labels;
+        string[] actions=>labels??=new[]{T("bindings.forward"),T("bindings.backwards"),T("bindings.left"),T("bindings.right"),T("bindings.use-confirm"),T("bindings.sprint"),T("bindings.journal"),T("bindings.skip-speech"),T("bindings.toggle-walking-guide")};
         int listening=-1;
         Key[] DefaultKeys(bool left)=>new[]{
             left?Key.I:Key.W,left?Key.K:Key.S,left?Key.J:Key.A,left?Key.L:Key.D,
@@ -65,11 +66,11 @@ namespace Veyr
             {
                 if(!pressed.wasPressedThisFrame)continue;
                 Key key=pressed.keyCode;
-                if(!Usable(key))notice="Choose a letter, digit, Shift, Tab or Space. Esc cancels.";
+                if(!Usable(key))notice=T("bindings.choose-a-letter");
                 else
                 {
                     int other=Array.IndexOf(prefs.keys,key);
-                    if(other>=0&&other!=listening)notice="Already assigned to "+actions[other]+". Choose another or press Esc.";
+                    if(other>=0&&other!=listening)notice=T("bindings.already-assigned-to")+actions[other]+T("bindings.choose-another-or");
                     else
                     {
                         prefs.keys[listening]=key;listening=-1;notice="";
@@ -82,13 +83,13 @@ namespace Veyr
         void BindingPage()
         {
             ui.Box(200,22,880,642,Base);
-            ui.Type("KEYBOARD     /     PERSONAL ALLOCATION",240,38,790,42,23,Gold,true);
-            ui.Type(listening<0?"Select an action. Arrow keys, Enter and Esc stay available.":"Press a letter, digit, Shift, Tab or Space. Esc cancels.",240,83,796,39,19,Cream);
+            ui.Type(T("bindings.keyboard-personal-allocation"),240,38,790,42,23,Gold,true);
+            ui.Type(listening<0?T("bindings.select-an-action"):T("bindings.press-a-letter"),240,83,796,39,19,Cream);
             for(int i=0;i<actions.Length;i++)
-                ui.Choice(actions[i]+"      /      "+(i==listening?"PRESS A KEY":KeyLabel(i)),focus,240,132+42*i,800,37);
-            ui.Choice("Restore WASD defaults",focus,240,512,800,37);
-            ui.Choice("Restore IJKL defaults",focus,240,554,800,37);
-            ui.Choice("Return to settings",focus,240,596,800,37);
+                ui.Choice(actions[i]+"      /      "+(i==listening?T("bindings.press-a-key"):KeyLabel(i)),focus,240,132+42*i,800,37);
+            ui.Choice(T("bindings.restore-wasd-defaults"),focus,240,512,800,37);
+            ui.Choice(T("bindings.restore-ijkl-defaults"),focus,240,554,800,37);
+            ui.Choice(T("bindings.return-to-settings"),focus,240,596,800,37);
         }
     }
 }

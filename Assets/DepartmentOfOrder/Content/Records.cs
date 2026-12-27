@@ -13,6 +13,13 @@ namespace Veyr
             return book;
         }
 
+        public static Phrasebook OpenPhrases()
+        {
+            var words=JsonUtility.FromJson<Phrasebook>(Resources.Load<TextAsset>("Phrases").text);
+            words.Validate();
+            return words;
+        }
+
         public static TubeBook OpenTubes(Book book)
         {
             var tubes=JsonUtility.FromJson<TubeBook>(Resources.Load<TextAsset>("Tubes").text);
