@@ -78,10 +78,7 @@ namespace Veyr
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
-            string known=settings;
-            foreach(string folder in earlier)if(!File.Exists(known))known=Path.Combine(folder,"campaign-preferences.json");
-            try{ if(File.Exists(known)) JsonUtility.FromJsonOverwrite(File.ReadAllText(known),prefs); }
-            catch(Exception){prefs=new Preferences();notice=T("session.unreadable-preferences-defaults");}
+            LoadPreferences();
             prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
             prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
@@ -122,6 +119,57 @@ namespace Veyr
             Apply();
             yield return Travel(1,false,true);
             if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():ReviewRun());
+        }
+
+        bool ReadPreferences(string path)
+        {
+            if(!File.Exists(path))return false;
+            try
+            {
+                string json=File.ReadAllText(path).Trim();
+                if(json.Length<2||json[0]!='{'||json[json.Length-1]!='}')return false;
+                var loaded=new Preferences();
+                JsonUtility.FromJsonOverwrite(json,loaded);
+                prefs=loaded;
+                return true;
+            }
+            catch(Exception){return false;}
+        }
+
+        string KeepDamagedPreferences(string path)
+        {
+            string keep=path+".damaged";
+            for(int n=1;File.Exists(keep);n++)keep=path+".damaged."+n;
+            try{File.Move(path,keep);return keep;}catch(Exception){return null;}
+        }
+
+        void LoadPreferences()
+        {
+            bool hadPrimary=File.Exists(settings);
+            if(hadPrimary)
+            {
+                if(ReadPreferences(settings))return;
+                string kept=KeepDamagedPreferences(settings);
+                if(ReadPreferences(settings+".bak"))
+                {
+                    if(kept!=null)try{File.Copy(settings+".bak",settings,true);}catch(Exception){}
+                    notice=T("record.recovered");
+                    return;
+                }
+            }
+            else if(ReadPreferences(settings+".bak"))
+            {
+                try{File.Copy(settings+".bak",settings,true);}catch(Exception){}
+                notice=T("record.recovered");
+                return;
+            }
+            foreach(string folder in earlier)
+            {
+                string old=Path.Combine(folder,"campaign-preferences.json");
+                if(ReadPreferences(old)||ReadPreferences(old+".bak"))return;
+            }
+            prefs=new Preferences();
+            if(hadPrimary)notice=T("session.unreadable-preferences-defaults");
         }
 
         void Apply()
