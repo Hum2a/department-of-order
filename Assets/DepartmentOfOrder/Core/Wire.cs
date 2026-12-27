@@ -151,21 +151,35 @@ namespace Veyr
             }
             return flooded;
         }
+        // Zero-based index in Words for Caught and Wasted. None clears the previous match.
+        // An early or late catch can refer to a different word than Current.
+        public int LastCutIndex {get; private set;}=-1;
+
         public Verdict Cut()
         {
+            LastCutIndex=-1;
             if(Over||Standby>0)return Verdict.None;
-            Word hit=null;
+            int current=-1;
             float nearest=float.MaxValue;
-            foreach(var w in words)
+            for(int i=0;i<words.Count;i++)
             {
+                var w=words[i];
+                if(Elapsed>=w.At&&Elapsed<w.End)current=i;
                 if(!w.Banned||w.Cut||w.Slipped||Elapsed<w.At-Early||Elapsed>w.End+Late)continue;
                 float gap=Elapsed<w.At?w.At-Elapsed:Elapsed>w.End?Elapsed-w.End:0;
-                if(gap<nearest){nearest=gap;hit=w;}
+                if(gap<nearest){nearest=gap;LastCutIndex=i;}
             }
-            if(hit!=null){hit.Cut=true;Right++;Streak++;Best=Math.Max(Best,Streak);return Verdict.Caught;}
-            hit=Current;
-            if(hit==null||hit.Cut)return Verdict.None;
-            hit.Cut=true;Wrong++;Streak=0;return Verdict.Wasted;
+            if(LastCutIndex>=0)
+            {
+                words[LastCutIndex].Cut=true;
+                Right++;Streak++;Best=Math.Max(Best,Streak);
+                return Verdict.Caught;
+            }
+            if(current<0||words[current].Cut)return Verdict.None;
+            LastCutIndex=current;
+            words[current].Cut=true;
+            Wrong++;Streak=0;
+            return Verdict.Wasted;
         }
         // The sentence the country will be quoting tomorrow.
         public string Quote()

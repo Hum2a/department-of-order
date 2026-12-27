@@ -225,6 +225,7 @@ foreach(string tactic in new[]{"First","Last","Cash","Loyalty","Services","Trust
 // The broadcast. A clean hand cuts every listed word and nothing else.
 var air=JsonSerializer.Deserialize<AirBook>(File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Speeches.json"),new JsonSerializerOptions{IncludeFields=true});
 air.Validate(book.DayCount);
+WireTargetChecks.Run();
 int speechesRun=0;var heard=new int[4,3];
 foreach(var speech in air.speeches)
 {
