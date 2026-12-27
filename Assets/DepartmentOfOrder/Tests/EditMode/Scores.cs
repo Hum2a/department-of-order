@@ -30,7 +30,8 @@ namespace Veyr.Tests
                     if(band.Loop==cue.sting)Fault("loops the wrong way");
                     float step=0;for(int i=2;i<data.Length;i++)step=Math.Max(step,Math.Abs(data[i]-data[i-2]));
                     for(int side=0;side<2;side++)
-                        if(Math.Abs(data[side]-data[data.Length-2+side])>(cue.sting?1e-3f:step))Fault("clicks where it joins, layer "+layer);
+                        // A sting may open on a bell. It never comes round again, so it only has to end in silence.
+                        if(Math.Abs((cue.sting?0:data[side])-data[data.Length-2+side])>(cue.sting?1e-3f:step))Fault("clicks where it "+(cue.sting?"ends":"joins")+", layer "+layer);
                     if(data.Any(x=>!(Math.Abs(x)<.95f)))Fault("is over full scale, layer "+layer);
                     // Trouble is an extra, not part of the agreed level.
                     if(all==null)all=data;else if(data.Length!=all.Length)Fault("layers differ in length");else if(layer<3)for(int i=0;i<all.Length;i++)all[i]+=data[i];
