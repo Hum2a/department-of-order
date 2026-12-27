@@ -44,6 +44,15 @@ namespace Veyr
         public int Turns {get;private set;}
         public int Layers {get{int n=0;if(now!=null)foreach(float m in now.mix)if(m>.5f)n++;return n;}}
 
+        // The most sound held at once, as Unity keeps it: two channels of floats.
+        public long Paper {get;private set;}
+        void Weigh(Stand seat)
+        {
+            long sum=0;void Add(Stand s){if(s!=null)foreach(var c in s.clips)if(c)sum+=c.samples*8L;}
+            Add(seat);Add(now);Add(next);foreach(var s in leaving)Add(s);foreach(var s in stings.Values)if(s!=seat)Add(s);
+            Paper=Math.Max(Paper,sum);
+        }
+
         // What the scene calls for. Good runs and trouble are 0 to 1.
         public void Perform(string cue,float good=0,float bad=0)
         {
@@ -71,7 +80,7 @@ namespace Veyr
             var band=cue.Write(0);
             s.barFrames=(int)(cue.bar*band.Frame);
             for(int i=0;i<cue.layers;i++)s.clips[i]=AudioClip.Create(cue.id+" "+i,band.Length,2,Band.Rate,false);
-            return s;
+            Weigh(s);return s;
         }
         void Send(List<Stand> stands)
         {

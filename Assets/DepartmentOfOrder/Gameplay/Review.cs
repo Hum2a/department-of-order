@@ -102,7 +102,7 @@ namespace Veyr
             Require(focus==0,"Controller focus");
             InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return null;
-            Press(2);Press(8);Press(UseIndex);
+            Press(2);Press(BindingsRow);Press(UseIndex);
             Require(mode==Mode.Bindings&&listening==UseIndex,"Start rebind");
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
             yield return null;yield return null;
@@ -362,7 +362,7 @@ namespace Veyr
                 if(n==0)
                 {
                     yield return Shot("01-street",180);
-                    Back();Require(mode==Mode.Pause,"Pause");Press(1);Press(6);Press(6);yield return Shot("01-settings");Back();Back();
+                    Back();Require(mode==Mode.Pause,"Pause");Press(1);Press(MotionRow);Press(MotionRow);yield return Shot("01-settings");Back();Back();
                     Require(mode==Mode.Walk && File.Exists(settings),"Resume");
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();

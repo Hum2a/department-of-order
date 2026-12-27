@@ -84,7 +84,7 @@ namespace Veyr
                 case Mode.Title:break;
                 case Mode.Dossier:Show(Mode.Journal,3);break;
                 case Mode.Carbon:if(fromFloor)Show(Mode.Walk);else Show(Mode.Journal,4);break;
-                case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,11);break;
+                case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,BindingsRow);break;
                 case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
                 case Mode.Options:SavePrefs();Show(optionsFrom);break;
@@ -114,6 +114,8 @@ namespace Veyr
             try{Records.Write(settings,JsonUtility.ToJson(prefs));}
             catch(Exception){notice=T("flow.settings-could-not");}
         }
+        // Settings rows that other code needs to find.
+        const int BindingsRow=11,MotionRow=13;
         void Adjust(int d)
         {
             float Cycle(float v,float min,float max,float step)
@@ -136,10 +138,10 @@ namespace Veyr
                 case 8:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
                 case 9:prefs.invert=!prefs.invert;break;
                 case 10:prefs.toggle=!prefs.toggle;break;
-                case 11:Show(Mode.Bindings);return;
+                case BindingsRow:Show(Mode.Bindings);return;
                 case 12:RestoreLayout(!prefs.leftHand);break;
                 // COMFORT (13-14)
-                case 13:prefs.calm=!prefs.calm;break;
+                case MotionRow:prefs.calm=!prefs.calm;break;
                 case 14:prefs.hideHints=!prefs.hideHints;break;
                 // GAME (15)
                 case 15:prefs.tube=(prefs.tube+d+3)%3;break;

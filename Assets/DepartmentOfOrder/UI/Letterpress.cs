@@ -441,6 +441,15 @@ namespace Veyr
             return wide<=w?px:px*w/wide;
         }
         // The first line that lost characters to its box, and the smallest type in use.
+        // The sheets of letters Unity has drawn so far.
+        public string Sheets
+        {
+            get
+            {
+                string Sheet(Font f){var t=f.material.mainTexture;return t?t.width+"x"+t.height:"none";}
+                return "regular "+Sheet(font)+", bold "+Sheet(heavy);
+            }
+        }
         public string Clipped(out float least)
         {
             least=99;Canvas.ForceUpdateCanvases();
