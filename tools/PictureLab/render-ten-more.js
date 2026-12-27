@@ -32,6 +32,12 @@ function opToSvg(op) {
     }
     case 'oval':
       return `<ellipse cx="${op.x}" cy="${op.y}" rx="${op.rx}" ry="${op.ry}" fill="${fill}"/>`;
+    case 'text': {
+      const tx = op.center ? op.x + op.w / 2 : op.x;
+      const anchor = op.center ? 'middle' : 'start';
+      const ty = op.y + op.h / 2 + (op.px || 12) * 0.35;
+      return `<text x="${tx}" y="${ty}" fill="${fill}" font-family="Impact, Arial Narrow, sans-serif" font-size="${op.px || 12}" font-weight="700" text-anchor="${anchor}">${esc(op.s)}</text>`;
+    }
     default:
       return '';
   }
