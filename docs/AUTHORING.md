@@ -47,7 +47,7 @@ Paths on this page start at the repository root, except `Content/…`, which is 
 
 | Command | Covers |
 | --- | --- |
-| `dotnet run --project Validation/Verify.csproj` | Docket, tubes, broadcasts and carbon sheets, without Unity. Needs only the .NET 8 SDK. `./tools/Veyr.ps1 Check` runs the same thing. Neither reads Lines.json. |
+| `dotnet run --project Validation/Verify.csproj` | Docket, tubes, broadcasts, complaints and carbon sheets, without Unity. Needs only the .NET 8 SDK. `./tools/Veyr.ps1 Check` runs the same thing. Neither reads Lines.json. |
 | `./tools/Veyr.ps1 EditMode` | The four scripted endings, old saves, Lines.json, Phrases.json and the voices. |
 | `./tools/Veyr.ps1 PlayMode` | The scenes, including whether every carbon sheet can be reached. |
 | `./tools/Veyr.ps1 Build` | A new player. It records the current commit, so commit first. |

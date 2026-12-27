@@ -1,5 +1,5 @@
 # Department of Order
-## Carbon Copy · Windows x64 · 0.6.1
+## Carbon Copy · Windows x64 · 0.7.0
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -45,7 +45,7 @@ Every morning the Ministry announces one thing it has made worse. Read the notic
 
 ## The tube
 
-Partway through each shift something lands on your desk that isn't a case. On day one it is the tube. After that the tube and the live broadcast take turns, and the campaign seed decides the order.
+Partway through each shift something lands on your desk that isn't a case. On day one it is the tube. On days three, six and nine it is the complaints window. On the other days the tube and the live broadcast share the work, and the campaign seed decides the order.
 
 The pneumatic tube empties onto your desk. Send each form to a tray:
 
@@ -60,6 +60,12 @@ You can click a tray instead. Three standing orders arrive during the run and th
 ## The live broadcast
 
 Somebody goes out live to the whole city and you hold the delay button. Words run along a tape towards a red needle. Press **Use**, Enter, any arrow, a left click or A as a listed word crosses it. Let everything else through. The list starts with one rule and grows to three, and earlier rules stay in force. A cut that is a little early or late still counts. Cutting an innocent word breaks your run. Every fourth word that escapes floods the switchboard and the anthem plays while you wait. Afterwards you read the sentence the public will be quoting. It pays the same bonus as the tube and uses the same Desk rush setting. Relaxed slows the speech by half.
+
+## The complaints window
+
+Six people come to the glass, one at a time, and each wants something small. Read the request, then find the printed excuse that mentions the same thing. If somebody asks about a bench, refuse them with the excuse about the bench. Stamp it with Left, Down or Right, the matching D-pad direction, or a click.
+
+Wait for **STAMP ONE** before you press, about a second after each person arrives. Stamping early, stamping the wrong excuse or ignoring somebody wastes that paper, and a second stamp spoils one you got right. The queue moves on shortly after each stamp. Five or six correct refusals add 2 Cr to tomorrow's grant. Four add 1, if they used all three positions. A poor run costs nothing. Relaxed gives you half as much time again. You can let Malk refuse them instead.
 
 ## The rest of the week
 
