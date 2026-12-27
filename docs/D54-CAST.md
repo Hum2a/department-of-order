@@ -77,3 +77,18 @@ The approved pair is carried from D60-typeface (`32529edf`) untouched. The rest 
 Source mesh checker at 885f8ea: Sable max 6,542 triangles, Voss 5,454, Avra 5,186 (all below 12,000). Offline Roslyn compilation of Core, Content, Audio, UI, World, Gameplay and Editor passed against locally available Unity references; the first source-list attempt omitted a previous worktree's unrelated mood file and was corrected. These are not any kind of Unity playtest or memory/performance measurement. Group two will follow without changing the approved pair. Antigravity is next after Claude for the single editor slot; the ensemble will only take its turn after them.
 
 The local engine proof will selectively call RebuildGroupOne (Sable/Voss/Avra) and RebuildGroupTwo (Esch/Ilk/Quen/Veil), then EnsembleProof, EditMode, PlayMode, Build, Review and Hands at both resolutions. Compare the clean exact D60 baseline with the final candidate: 1080p street frame budget 16.7ms, seven together +25 MiB peak private memory. All final in-game pictures, identities, input/feet and real memory figures remain pending.
+
+## Ensemble, group two — Esch, Ilk, Quen and Veil
+
+[Front/profile bodies](media/d54-ensemble-group-two-bodies.png) · [Seven expressions each](media/d54-ensemble-group-two-expressions.png) · [60px source silhouettes](media/d54-ensemble-group-two-cuts.png) · [All nine at 60px](media/d54-ensemble-nine-cuts.png).
+
+- **Esch:** enormous gentle shoulders, goggles, a heat-marked apron and an unmistakably forked tuning fork; he listens and then presents the note with open hands. Soft heavy lids and a wide, warm smile.
+- **Ilk:** slanted compositor silhouette with visor and a measuring stick. Sideways, keen eyes; she measures the proof, chops a column and swivels the brow.
+- **Quen:** the narrow split-tailed coat, spare limbs, misplaced watch and ticket punch. His eyes and hands are perpetually ahead of the departing tram; a swift salute and impatient ticket punch distinguish him.
+- **Veil:** the unopened envelope. The rigid angled shoulder dog-ear and opposite lower folded corner interrupt his silhouette; a flattened paper cap, paper tucked at the hands, uncomfortably polite small smile even in alarm. He folds invisible paper rather than flails.
+
+A source review found the old Veil outline too similar to a commuter. The reworked asymmetric fold and widened Esch fork in 8e69113 make the 60px line-up more distinct. The nine-person sheet uses the approved pair's actual in-engine standing frames converted to solid masks and the seven original software mesh silhouettes, all scaled to 60 pixels; this is not a new Unity lineup. The engine test will render true black geometry directly.
+
+Final source-mesh estimates: Esch 5,556; Ilk 4,152; Quen 4,292; Veil 3,992 triangles (all below 12,000). All seven use their own profiles, heads, body shapes, hands and scored poses. Source compile against the installed Unity reference assemblies passed all nine C# assemblies including the new EditMode/PlayMode tests (`Builds/EnsembleSyntax.ps1`; only existing Session CS0618 warnings). `dotnet run --project Validation/Verify.csproj` exit 0. Actual engine render, prefab identity/scene override and memory measurements remain pending the agreed queue. The three crowd prefabs, mood/caption files, audio, UI, Pictures, Finale, Aftermath and Curtain are unchanged from 32529edf.
+
+The selective engine commands are `DepartmentOfOrder.Editor.WorldBuilder.RebuildGroupOne` and `RebuildGroupTwo`. Run the corresponding EnsembleProof filters first; then generate the actual nine-person black line-up, complete the full test/build/reviews, and post actual frames. No generated assets or fresh Unity Library were copied into this worktree. No third-party assets.
