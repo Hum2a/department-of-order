@@ -79,6 +79,9 @@ static class EndingActChecks
         Need(Find("Consolidation",7,Actor.Sable).At(53.5f,false).Mood==Face.Delighted&&Find("Consolidation",7,Actor.Malk).At(53.5f,false).Mood==Face.Delighted&&Find("Consolidation",7,Actor.Vale).At(53.5f,false).Mood==Face.Delighted,"last three smiles fade too soon");
         Need(Find("Betrayal",2,Actor.Sable).At(10.35f,false).Right==Hand.Strip,"blind catch at approved ping");
         Need(Find("Betrayal",5,Actor.Malk).At(36.59f,false).Right==Hand.Open&&Find("Betrayal",5,Actor.Malk).At(36.6f,false).Right==Hand.Badge,"badge auto handover");
+        var clerk=Find("Betrayal",4,Actor.NewClerk);
+        Need(clerk.At(25.79f,false).Right==Hand.Open&&clerk.At(25.8f,false).Right==Hand.Badge&&clerk.At(27f,false).Right==Hand.Open,"D90 new clerk real badge contact and release");
+        Need(clerk.At(26f,true).Right==Hand.Badge&&Find("Betrayal",7,Actor.NewClerk).At(50.6f,true).Mood==Face.Neutral,"D90 reduced-motion keen clerk and back hold");
         Need(Find("Collapse",7,Actor.Nima).At(56.1f,true).Mood==Face.Alarmed||Find("Collapse",7,Actor.Nima).At(56.1f,true).Mood==Face.Delighted,"calm flare expression");
         Console.WriteLine($"PASS D67 acting: {people} visible roles, {inserts} insert tracks, {keys} keys, {frames} sampled poses, {leads} eye leads, {holds} protected pauses, {spoken} approved speech samples; reduced stills and shot limits");
     }

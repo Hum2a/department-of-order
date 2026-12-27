@@ -9,6 +9,7 @@ namespace DepartmentOfOrder.Editor
         {
             void ShapeCoat()
             {
+                if(design.Style>=12){EndingCoat();return;}
                 var p=design;
                 float neck=p.HeadY+p.Rows[0].x*p.HeadScale+41;
                 Loft(p.Skin,10,new(neck-111,p.Style==9?72:52,56,p.HeadZ-14),new(neck-12,p.Style==9?78:54,57,p.HeadZ));
@@ -143,6 +144,7 @@ namespace DepartmentOfOrder.Editor
             }
             void OtherLimbs(int s,CastAct act)
             {
+                if(design.Style>=12){EndingLimbs(s);return;}
                 var p=design;
                 string side=s<0?"Left":"Right";
                 var leg=Joint(c.transform,side+"Leg",s*p.HipX,p.Hip,p.HipZ);
