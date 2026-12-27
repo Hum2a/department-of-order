@@ -43,7 +43,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D19 · PRJ-2581 | ed99f7d | Rank, option locks, promotion signs and regressions exercised by campaign scripts and pure tests. | Progression feel. |
 | D20 · PRJ-2582 | 199a6d9 | Ceremony, Works and Ledger affect endings. Eighteen authored rival offers compete for the last case of later shifts. | Check repeated play with people. |
 | D21 · PRJ-2583 | 199a6d9 | The Unwritten, a scheduled chapter per day, grants and two possible bid letters driven by seed and opening response. | Event variation remains compact. |
-| D22 · PRJ-2584 | 199a6d9 | Carry capped at 14, upfront costs enforced. 15,374 zero-credit states and 40,623 budget blocks observed in deterministic sampling. | Scarcity tuning with players. |
+| D22 · PRJ-2584 | 8acb3c7 | Carry capped at 14, upfront costs enforced, no option worse on every count. Always paying the most fell from 34% best endings to 1%. | Scarcity tuning with players. |
 | D23 · PRJ-2585 | 2faf043 | Boot and six additive locations. All exteriors appear in complete routes. Previous evening flags no longer obscure the morning. | Sustained natural-session memory. |
 | D24 · PRJ-2586 | 4d2419f | Callbacks that ignored earlier choices corrected after an independent read. | Repeat read of the new script. |
 | D25 · PRJ-2587 | 2faf043 | Four ten-shift scripts at each size with 44 cases and 32 conversations or signatures. Credits return to title. | Unassisted hour target and subjective quality. |
@@ -51,11 +51,11 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D27 · PRJ-2589 | 76cc494 | Staged opening (24.8 s), mornings, evenings, endings, recap and lift ride. Reduced motion keeps framing only. | Motion comfort. |
 | D28 · PRJ-2590 | 4d2419f | Nothing can land after the tube run ends. Pause explains that a run starts again. | Physical session. Mouse trays not driven automatically. |
 | D29 · PRJ-2591 | f6f88f4 | Frame samples and working sets in OVERTIME. | Visible presentation and sustained profile. Repeated 1080p runs show no memory increase over 0.3.0. |
-| D30 · PRJ-2592 | 1de2d9d | Interface phrases have fixed ids in Phrases.json, checked by a test. Prompts follow the last device in scenes too. | Street signs, including the new ones, rank names and forecasts have no ids. Physical devices. |
+| D30 · PRJ-2592 | e6a6416 | Every interface phrase, sign, prompt, rank, forecast and refusal has a fixed id in Phrases.json. A test changed 373 signs and 54 prompts from the file alone. | Physical devices. No translation exists. |
 | D31 · PRJ-2593 | 4d2419f | 0.4.0, 0.3.1 and 0.3.0 saves copied on request and the originals compared unchanged. | Disk-full and physical power interruption. |
 | D45 · PRJ-2608 | 4d2419f | All 44 cases rewritten to one tone with the same choices and effects. | Player assessment of difficult tradeoffs. |
 | D46 · PRJ-2609 | 1de2d9d | Improvements accumulate in the streets as well as on the lobby board. | Continuity read of the new script. |
-| D47 · PRJ-2610 | b3644f1 | 2,880 simulated broadcasts. Mashing and idling never pay. Bonus capped at 2 Cr a day. | Player balance and natural length. |
+| D47 · PRJ-2610 | 8acb3c7 | 2,880 simulated broadcasts, mashing and idling never pay. 400 campaigns for each of 19 habits. See [Biscuit Fund](BISCUIT-FUND.md). | Player balance and natural length. |
 | D48 · PRJ-2611 | 1de2d9d | Each rule has a physical joke in the street that stays. Walkers slow down from day three. | Whether it is funny. Emotional payoff review. |
 | D49 · PRJ-2612 | 1de2d9d | 103 lines rendered at one level. Falls back to the murmur after a mid-line failure, a damaged library and a missing one. | Listening and loudness pass. |
 | D50 · PRJ-2613 | 1de2d9d | Full campaign and four endings at 720 and 1080. | Disconnected and full physical sessions. |
