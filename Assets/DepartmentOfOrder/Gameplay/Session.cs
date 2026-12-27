@@ -16,7 +16,7 @@ namespace Veyr
         {
             public float dialogue=.8f;
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
-            public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
+            public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand,hideHands;
             public int use;
             public int endings,carbons;    // What this player has seen, across every campaign.
             public int tube;    // 0 standard, 1 relaxed, 2 off.
@@ -99,6 +99,7 @@ namespace Veyr
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
             audioBus=walker.gameObject.AddComponent<Foley>();
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
+            hands=PlayerHands.Create(ui.GetComponent<Canvas>());
             speech=gameObject.AddComponent<Switchboard>();
             LoadMoods();
             booth=new GameObject("Picture telephone").AddComponent<Booth>();
@@ -181,7 +182,7 @@ namespace Veyr
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
-            if(quarter){quarter.Apply(state,prefs.calm,book,words);Remember();}
+            if(quarter){quarter.Apply(state,prefs.calm,book,words);Remember();Populate(false);}
         }
         void SetupInput()
         {
@@ -232,7 +233,7 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();LeaveSheet();
+            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
@@ -323,6 +324,7 @@ namespace Veyr
                 quarter.Speak(line?.speaker,level);
             }
             if(booth){TelephoneMood(speech.Finished?null:line);booth.Speak(level,prefs.calm);}
+            if(hands)hands.SetPageSettled(!ui.Moving&&HandRoom);
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
             eye.Render();

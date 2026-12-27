@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 using static Veyr.Letterpress;
+using Gesture=Veyr.PlayerHandsPlan.Action;
 
 namespace Veyr
 {
@@ -10,7 +11,7 @@ namespace Veyr
         void Show(Mode next,int index=0)
         {
             if(next==Mode.Walk&&openFinaleAfterScene){openFinaleAfterScene=false;next=Mode.Review;index=0;}
-            mode=next;focus=index;
+            var before=mode;mode=next;focus=index;Reach(Gesture.None,false);
             if(next==Mode.Review&&FinaleReview)FinaleEnter();
             string cue=null;
             if(next==Mode.Card)cue=Current.id;
@@ -26,6 +27,8 @@ namespace Veyr
             if(announcer){if(stopped)announcer.Pause();else if(mode==Mode.Rush)announcer.UnPause();else Hush();}
             if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
             Draw();LogScreen();
+            if(next==Mode.Stamp)Reach(Gesture.Stamp,true);
+            else if(next==Mode.Card&&!Current.IsCase&&(before==Mode.Walk||before==Mode.Stamp||before==Mode.Rush))Reach(Gesture.Telephone,true);
         }
         void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
         // Nothing is ever repealed. The list on the staff board only grows.
@@ -39,6 +42,9 @@ namespace Veyr
         {
             if(!target)return;
             audioBus.Key();
+            var gesture=PlayerHandsPlan.ForTarget(target.id,area);
+            if(target.id=="up"&&state.Local==0||target.id=="check"&&state.Local>0)gesture=Gesture.None;
+            bool rings=target.id=="desk";
             switch(target.id)
             {
                 case "door":StartCoroutine(Travel(2));break;
@@ -78,6 +84,8 @@ namespace Veyr
                     break;
                 default:Note(target.label,target.note);break;
             }
+            // The desk rings for itself. Everything else is a hand on the thing in front of you.
+            if(!rings||mode!=Mode.Card)Reach(gesture,mode!=Mode.Walk);
         }
         void Back()
         {
@@ -129,7 +137,7 @@ namespace Veyr
             catch(Exception){notice=T("flow.settings-could-not");}
         }
         // Settings rows that other code needs to find.
-        const int BindingsRow=11,MotionRow=13,DiaryRow=16;
+        const int BindingsRow=11,MotionRow=13,DiaryRow=17;
         void Adjust(int d)
         {
             float Cycle(float v,float min,float max,float step)
@@ -154,11 +162,12 @@ namespace Veyr
                 case 10:prefs.toggle=!prefs.toggle;break;
                 case BindingsRow:Show(Mode.Bindings);return;
                 case 12:RestoreLayout(!prefs.leftHand);break;
-                // COMFORT (13-14)
+                // COMFORT (13-15)
                 case MotionRow:prefs.calm=!prefs.calm;break;
                 case 14:prefs.hideHints=!prefs.hideHints;break;
-                // GAME (15-16)
-                case 15:prefs.tube=(prefs.tube+d+3)%3;break;
+                case 15:prefs.hideHands=!prefs.hideHands;break;
+                // GAME (16-17)
+                case 16:prefs.tube=(prefs.tube+d+3)%3;break;
                 case DiaryRow:ToggleDiary();break;
                 default:Back();return;
             }
@@ -210,7 +219,7 @@ namespace Veyr
                     state=r.State;lastEvent=r.Id;if(state.Outcome!=Ending.Pending)Log("ending",state.Outcome);
                     reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
                     Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
-                    quarter.Apply(state,prefs.calm,book,words);stampTime=Time.unscaledTime;
+                    quarter.Apply(state,prefs.calm,book,words);Populate(false);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);ui.Shout(Outcry(state.Position));break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
@@ -363,27 +372,28 @@ namespace Veyr
                     // Left column: PICTURE + SOUND
                     Group(T("flow.group-picture"),148,96,474);
                     ui.Choice(T("flow.graphics")+(prefs.low?T("flow.low"):T("flow.medium")),focus,148,128,474,40);
-                    ui.Choice(T("flow.field-of-view")+prefs.fov,focus,148,174,474,40);
-                    ui.Choice(T("flow.text-size")+prefs.scale.ToString("P0"),focus,148,220,474,40);
-                    ui.Choice(T("flow.high-contrast")+Yes(prefs.contrast),focus,148,266,474,40);
-                    Group(T("flow.group-sound"),148,324,474);
-                    ui.Choice(T("flow.score")+prefs.score.ToString("P0"),focus,148,356,474,40);
-                    ui.Choice(T("flow.effects")+prefs.fx.ToString("P0"),focus,148,402,474,40);
-                    ui.Choice(T("flow.atmosphere")+prefs.room.ToString("P0"),focus,148,448,474,40);
-                    ui.Choice(T("flow.dialogue")+(prefs.dialogue<.01f?T("flow.muted"):prefs.dialogue.ToString("P0")),focus,148,494,474,40);
+                    ui.Choice(T("flow.field-of-view")+prefs.fov,focus,148,170,474,40);
+                    ui.Choice(T("flow.text-size")+prefs.scale.ToString("P0"),focus,148,212,474,40);
+                    ui.Choice(T("flow.high-contrast")+Yes(prefs.contrast),focus,148,254,474,40);
+                    Group(T("flow.group-sound"),148,343,474);
+                    ui.Choice(T("flow.score")+prefs.score.ToString("P0"),focus,148,374,474,40);
+                    ui.Choice(T("flow.effects")+prefs.fx.ToString("P0"),focus,148,416,474,40);
+                    ui.Choice(T("flow.atmosphere")+prefs.room.ToString("P0"),focus,148,458,474,40);
+                    ui.Choice(T("flow.dialogue")+(prefs.dialogue<.01f?T("flow.muted"):prefs.dialogue.ToString("P0")),focus,148,500,474,40);
                     // Right column: CONTROLS + COMFORT + GAME
                     Group(T("flow.group-controls"),654,96,474);
                     ui.Choice(T("flow.sensitivity")+prefs.sense.ToString("0.00"),focus,654,128,474,40);
-                    ui.Choice(T("flow.invert-look")+Yes(prefs.invert),focus,654,174,474,40);
-                    ui.Choice(T("flow.sprint")+(prefs.toggle?T("flow.toggle"):T("flow.hold")),focus,654,220,474,40);
-                    ui.Choice(T("flow.keyboard-bindings-use")+KeyLabel(UseIndex),focus,654,266,474,40);
-                    ui.Choice(T("flow.switch-to")+(prefs.leftHand?T("flow.wasd"):T("flow.ijkl"))+T("flow.defaults"),focus,654,312,474,40);
-                    Group(T("flow.group-comfort"),654,368,474);
-                    ui.Choice(T("flow.reduced-motion")+Yes(prefs.calm),focus,654,400,474,40);
-                    ui.Choice(T("flow.walking-guide")+Yes(!prefs.hideHints),focus,654,446,474,40);
-                    Group(T("flow.group-game"),654,502,474);
-                    ui.Choice(T("flow.desk-rush")+(prefs.tube==0?T("flow.standard"):prefs.tube==1?T("flow.relaxed-slower-tube"):T("flow.off")),focus,654,534,474,40);
-                    ui.Choice(T("flow.play-log")+Yes(diary!=null),focus,654,580,474,40);
+                    ui.Choice(T("flow.invert-look")+Yes(prefs.invert),focus,654,170,474,40);
+                    ui.Choice(T("flow.sprint")+(prefs.toggle?T("flow.toggle"):T("flow.hold")),focus,654,212,474,40);
+                    ui.Choice(T("flow.keyboard-bindings-use")+KeyLabel(UseIndex),focus,654,254,474,40);
+                    ui.Choice(T("flow.switch-to")+(prefs.leftHand?T("flow.wasd"):T("flow.ijkl"))+T("flow.defaults"),focus,654,296,474,40);
+                    Group(T("flow.group-comfort"),654,343,474);
+                    ui.Choice(T("flow.reduced-motion")+Yes(prefs.calm),focus,654,374,474,40);
+                    ui.Choice(T("flow.walking-guide")+Yes(!prefs.hideHints),focus,654,416,474,40);
+                    ui.Choice(T("flow.your-hands")+Yes(!prefs.hideHands),focus,654,458,474,40);
+                    Group(T("flow.group-game"),654,504,474);
+                    ui.Choice(T("flow.desk-rush")+(prefs.tube==0?T("flow.standard"):prefs.tube==1?T("flow.relaxed-slower-tube"):T("flow.off")),focus,654,535,474,40);
+                    ui.Choice(T("flow.play-log")+Yes(diary!=null),focus,654,577,474,40);
                     // Save & return across the bottom (40px tall so it uses poster letters)
                     ui.Choice(T("flow.save-and-return"),focus,148,624,980,40);
                     break;

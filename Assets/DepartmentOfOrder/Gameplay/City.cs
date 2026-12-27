@@ -57,6 +57,7 @@ namespace Veyr
                 }
                 Require(!Stand(),"Street cleared");
             }
+            yield return LivingAlbum();
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }
