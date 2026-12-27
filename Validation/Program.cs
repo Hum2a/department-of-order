@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Veyr;
 var json = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Docket.json");
 var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { IncludeFields = true });
@@ -8,6 +8,7 @@ GlyphChecks.Run();
 PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 MoodChecks.Run();
+PlayerHandsChecks.Run();
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);
 Require(!Office.File(book, fresh, new FileDecision("report",0)).Accepted);
@@ -420,3 +421,4 @@ void CheckComplaints()
     Reject(() => sample.complaint = "No matching noun here.");
     Console.WriteLine($"PASS {seeds * content.days.Length * 2 * hands.Length} complaints windows, {layouts.Count} answer layouts");
 }
+
