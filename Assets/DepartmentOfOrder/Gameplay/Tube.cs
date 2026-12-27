@@ -236,7 +236,7 @@ namespace Veyr
                 ui.Type(o.text,860,y+26,270,68,20,fresh?Base:Cream,k==0);
             }
 
-            Blurt(420,396,410,64);
+            Blurt(372,396,410,64);
 
             string[] use=pad?new[]{"<","v",">"}:new[]{"<    "+KeyLabel(2),"v    "+KeyLabel(1),KeyLabel(3)+"    >"};
             for(int i=0;i<3;i++)

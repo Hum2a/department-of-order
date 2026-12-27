@@ -84,7 +84,7 @@ namespace Veyr.Tests
                     const string week="0121102011221110001010011011010001111012002000200100100120000111010101101210";
                     var s=Office.Replay(book,391,week,false,"",terms);
                     Records.Save(p,s,"10/close.10/"+week[week.Length-1]);
-                    StringAssert.Contains(terms?"\"version\":6":"\"version\":3",File.ReadAllText(p));
+                    StringAssert.Contains(terms?"\"version\":7":"\"version\":3",File.ReadAllText(p));
                     var back=Records.Load(book,p,out string note);
                     Assert.IsEmpty(note);Assert.AreEqual(terms,back.Biscuits);
                     Assert.AreEqual(s.Services,back.Services);Assert.AreEqual(s.Tension,back.Tension);

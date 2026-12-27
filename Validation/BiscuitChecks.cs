@@ -61,6 +61,16 @@ static class BiscuitChecks
         Fixture("0.4.0-last-day", "0,4,52,69,22,84,68,86,30,65,Blackout,Pending");
         Fixture("format-2-day-one-backup", "0,2,58,71,70,41,34,35,35,35,Morning,Pending");
 
+        // Campaigns with the biscuit rule from before six favours were repriced (d74b227).
+        void Priced(string tape,string expected)
+        {
+            var s=Office.Replay(b,391,tape,earlier:true);
+            Expect(s.Earlier&&s.Biscuits&&State(s)==expected,"earlier prices "+expected);
+        }
+        Priced("0020112000110110100010010010210000000111001001011100101110010001100001000211","2,5,68,65,31,76,50,69,43,70,Jubilee,Ascension");
+        Priced("1000102111200000110011001111001110121000001011000010100021111011100010010000","2,2,50,37,62,62,79,58,56,70,Blackout,Betrayal");
+        Priced("0121102011221110001010011011010001111012002000200100100120000111010101101210","2,2,52,44,51,63,76,70,39,73,NightLine,Consolidation");
+
         // A full campaign on the older generous budget, and a signed day on modern terms
         // with carbon sheets but no biscuit rule. Sheet ownership must not change the score.
         var legacy = Office.Replay(b, 1607, "0010100100200111010011001101210000021000101001011111110100010111100101110000", legacy: true);

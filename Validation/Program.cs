@@ -304,7 +304,7 @@ void CheckComplaints()
         for (int hand = 0; hand < hands.Length; hand++)
         {
             var g = new Grievance(day, seed, relaxed);
-            Require(g.Length == (relaxed ? 60 : 40) && g.Index == 0);
+            Require(g.Length == (relaxed ? 132 : 72) && g.Index == 0);
             int taps = 0;
             for (int i = 0; i < Grievance.Count; i++)
             {
@@ -386,10 +386,10 @@ void CheckComplaints()
     var edge = new Grievance(content.For(1), int.MinValue);
     Require(!edge.Tick(float.NaN) && !edge.Tick(float.PositiveInfinity) && !edge.Tick(-1) && edge.Elapsed == 0);
     Require(edge.Stamp(-1) == StampResult.Waiting && edge.Stamp(3) == StampResult.Waiting);
-    Require(edge.Stamp(0) == StampResult.TooSoon && edge.Tick(25) && edge.Index == 3);
+    Require(edge.Stamp(0) == StampResult.TooSoon && edge.Tick(edge.Length * .6f) && edge.Index == 3);
     Require(edge.ResultAt(1) == StampResult.Missed && edge.Tick(100) && edge.Over);
     var ticks = new Grievance(content.For(10), int.MaxValue);
-    for (int i = 0; i < 2000; i++) ticks.Tick(.02f);
+    for (int i = 0; i < 3600; i++) ticks.Tick(.02f);
     Require(ticks.Over && ticks.Grade == 0);
     // Reject ambiguous matches and length violations without changing the checked-in resource.
     var sample = content.For(1).slips[0];

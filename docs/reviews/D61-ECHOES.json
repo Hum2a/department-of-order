@@ -150,8 +150,8 @@
     "card": "close.3",
     "option": 0,
     "old": "Oren draws a small door around the gap.",
-    "new": "Oren lets the hole to a tenant and keeps the rent.",
-    "why": "The reply draws a small door around the gap; this makes the hole a rented room with Oren collecting the rent."
+    "new": "The tenant's doormat is entered as furniture.",
+    "why": "The new reply already charges rent for the gap; the echo adds a separate furniture filing for the tenant's doormat."
   },
   {
     "card": "close.3",
@@ -486,8 +486,8 @@
     "card": "open.7",
     "option": 0,
     "old": "Pell starts forwarding you the weather.",
-    "new": "Rain now arrives at your desk in the morning post.",
-    "why": "The reply has Pell forwarding you the weather; this makes rain a daily item in your morning post."
+    "new": "A weather bill arrives at your desk each morning.",
+    "why": "The new reply has Pell forwarding rain with postage due; the echo turns the weather into a daily bill rather than repeating the joke."
   },
   {
     "card": "open.7",
@@ -689,8 +689,8 @@
     "card": "open.9",
     "option": 1,
     "old": "Sable frames the hole between two panes of glass.",
-    "new": "Visitors pay to see the frame with nothing in it.",
-    "why": "The reply frames the hole between two panes of glass; this puts the certified absence on paid display."
+    "new": "The empty frame gets its own ticket office.",
+    "why": "The new reply already sells viewings for two credits; the echo adds a ticket office for the empty frame rather than repeating the viewings."
   },
   {
     "card": "folio",
