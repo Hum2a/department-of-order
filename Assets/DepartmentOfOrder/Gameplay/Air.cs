@@ -92,10 +92,10 @@ namespace Veyr
                 ui.Paper(T("air.live-broadcast-day",state.Day,prefs.tube==1?T("air.relaxed"):T("air.standard")),wire.Title,
                     T("air.in-a-moment",wire.By),112);
                 ui.Slip(188,310,900,112,Red,"fffaf0");
-                ui.Type(T("air.first-on-the"),212,318,500,28,16,Red,true);
-                ui.Type(wire.Rule(0).text,212,346,560,70,28,Base,true);
+                ui.Type(T("air.first-on-the"),212,318,500,28,ScaleLabel,Red,true);
+                ui.Type(wire.Rule(0).text,212,346,560,70,ScaleBody,Base,true);
                 ui.Slab(804,326,262,80,Red,12,4);ui.Headline(cut+T("air.cut"),816,336,238,60,40,Cream,.6f,true,2);
-                ui.Type(last?T("air.there-is-no"):T("air.a-clean-broadcast"),186,432,904,40,18,Teal);
+                ui.Type(last?T("air.there-is-no"):T("air.a-clean-broadcast"),186,432,904,40,ScaleNumber,Teal);
                 ui.Choice(T("air.go-live"),focus,186,482,902,55);
                 ui.Choice(T("air.let-malk-mind"),focus,186,543,902,50);
                 return;
@@ -107,9 +107,9 @@ namespace Veyr
                     g==2?T("air.the-speech-has"):g==1?T("air.a-few-words"):
                     T("air.the-city-has"),62,true);
                 ui.Slip(188,256,900,92,Red,"fffaf0");
-                ui.Type("\""+wire.Quote()+"\"",212,262,864,84,25,Base,true);
-                ui.Type(T("air.cut-got-out",wire.Right,wire.Slips,wire.Wrong,wire.Best),186,362,904,42,24,Cream,true);
-                ui.Type(g==0?T("air.no-bonus-no"):last?T("air.it-goes-on"):T("air.up-to-cr",g),186,408,904,38,22,Teal,true);
+                ui.Type("\""+wire.Quote()+"\"",212,262,864,84,ScaleBody,Base,true);
+                ui.Type(T("air.cut-got-out",wire.Right,wire.Slips,wire.Wrong,wire.Best),186,362,904,42,ScaleBody,Cream,true);
+                ui.Type(g==0?T("air.no-bonus-no"):last?T("air.it-goes-on"):T("air.up-to-cr",g),186,408,904,38,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("air.commended"):g==1?T("air.accepted"):T("air.noted"));
                 ui.Choice(T("air.back-to-the"),focus,186,484,902,58);
                 return;
@@ -117,10 +117,10 @@ namespace Veyr
             float now=Time.unscaledTime;
             bool hurry=wire.Left<8;
             RushRoom(wire.Title,hurry,wire.Left/wire.Length);
-            ui.Type(T("air.cut-2",wire.Right),572,28,140,50,22,Cream,true);
+            ui.Type(T("air.cut-2",wire.Right),572,28,140,50,ScaleChoice,Cream,true);
             if(wire.Streak>1){ui.Slab(716,30,146,44,Teal,7,2);ui.Headline(T("air.run",wire.Streak),726,36,126,32,26,Cream,0,true);}
             bool blink=prefs.calm||Mathf.Repeat(now,1)<.72f;
-            ui.Slab(884,34,132,36,blink?Red:Dim,7,2);ui.Type(T("air.on-air"),884,36,136,34,19,Cream,true,true);
+            ui.Slab(884,34,132,36,blink?Red:Dim,7,2);ui.Type(T("air.on-air"),884,36,136,34,ScaleNumber,Cream,true,true);
             Clock(wire.Left,hurry);
 
             // The tape. Anything still to the right of the needle can be stopped.
@@ -135,31 +135,31 @@ namespace Veyr
                 if(w.Cut)
                 {
                     ui.Box(x+5,top+16,wide-10,tall-32,w.Banned?Base:Red);
-                    ui.Type(w.Banned?T("air.beep"):T("air.oops"),x+5,top+16,wide-10,tall-32,30,Cream,true,true);
+                    ui.Type(w.Banned?T("air.beep"):T("air.oops"),x+5,top+16,wide-10,tall-32,ScaleDisplay,Cream,true,true);
                     continue;
                 }
                 if(w.Slipped)ui.Box(x+4,top+tall-20,wide-8,7,Red);
                 if(under)ui.Box(x+2,top+8,wide-4,tall-16,"ffffff");
-                ui.Type(w.Text,x+9,top+4,wide-18,tall-12,40,w.Slipped?Red:Base,true,true);
+                ui.Type(w.Text,x+9,top+4,wide-18,tall-12,ScaleDisplay,w.Slipped?Red:Base,true,true);
             }
             if(wire.Standby>0)
             {
                 ui.Box(-1200,top-6,3680,tall+12,Red);
-                ui.Type(T("air.please-stand-for"),142,top,996,tall,42,Cream,true,true);
+                ui.Type(T("air.please-stand-for"),142,top,996,tall,ScaleDisplay,Cream,true,true);
             }
             ui.Box(needle-3,top-30,6,tall+60,Red);ui.Box(needle-15,top-40,30,16,Red);ui.Box(needle-15,top+tall+24,30,16,Red);
-            ui.Type(T("air.needle"),needle+22,top-42,120,24,14,Gold,true);
+            ui.Type(T("air.needle"),needle+22,top-42,120,24,ScaleCaption,Gold,true);
 
             // The list on the left, and on the right the public.
-            ui.Slab(144,322,300,30,Red,6,2);ui.Type(T("air.cut-these"),160,322,280,30,17,Cream,true);
+            ui.Slab(144,322,300,30,Red,6,2);ui.Type(T("air.cut-these"),160,322,280,30,ScaleLabel,Cream,true);
             for(int k=0;k<wire.Rules;k++)
             {
                 bool fresh=k==wire.Rules-1&&wire.RuleAge<3.4f;
                 float y=356+k*50;
                 ui.Slab(150,y,600,45,fresh?Cream:Dim,6);ui.Slab(150,y,9,45,Red,6);
-                ui.Type(wire.Rule(k).text,170,y,574,45,22,fresh?Base:Cream,true);
+                ui.Type(wire.Rule(k).text,170,y,574,45,ScaleChoice,fresh?Base:Cream,true);
             }
-            ui.Slab(784,322,300,30,Red,6,2);ui.Type(T("air.complaints"),800,322,280,30,17,Cream,true);
+            ui.Slab(784,322,300,30,Red,6,2);ui.Type(T("air.complaints"),800,322,280,30,ScaleLabel,Cream,true);
             for(int i=0;i<Wire.Lines;i++)
             {
                 bool lit=wire.Standby>0||i<wire.Slips%Wire.Lines;
@@ -168,7 +168,7 @@ namespace Veyr
                 ui.Box(x+16+shake,378,48,13,lit?Cream:Line);ui.Box(x+12+shake,384,14,15,lit?Cream:Line);ui.Box(x+54+shake,384,14,15,lit?Cream:Line);
                 ui.Box(x+20,402,40,28,lit?Cream:Line);ui.Box(x+33,409,14,14,lit?Red:Dim);
             }
-            ui.Slab(788,456,346,30,Base,5);ui.Type(T("air.four-lit-lines"),802,456,322,30,16,Cream);
+            ui.Slab(788,456,346,30,Base,5);ui.Type(T("air.four-lit-lines"),802,456,322,30,ScaleCaption,Cream);
             Blurt(420,96,430,50);
             ui.Zone(150,528,988,92);
             ui.Slab(156,534,988,92,Cream,14);ui.Slab(150,528,988,92,Red,14);

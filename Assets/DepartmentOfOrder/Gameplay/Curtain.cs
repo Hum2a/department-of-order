@@ -181,15 +181,15 @@ namespace Veyr
         {
             ui.Poly(Red,-1200,-560,2480,-560,2480,113,-1200,13);ui.Poly("050608",-1200,-560,2480,-560,2480,104,-1200,8);
             ui.Poly(Red,-1200,686,2480,606,2480,1300,-1200,1300);ui.Poly("050608",-1200,694,2480,614,2480,1300,-1200,1300);
-            ui.Type(T("curtain.next-skip-scene",UseKey,CancelKey),880,16,374,32,16,Muted,false,true);
+            ui.Type(T("curtain.next-skip-scene",UseKey,CancelKey),880,16,374,32,ScaleCaption,Muted,false,true);
             if(beat==null||beat.title=="")return;
             float x=161,y=beat.list==null?545:398,w=640,h=beat.list==null?88:235;
             ui.Slip(x,y,w,h);
             ui.Slab(x+8,y-16,w*.72f,30,Red,6,2);
-            ui.Type(beat.kicker,x+24,y-16,w*.72f-30,30,16,Cream,true);
+            ui.Type(beat.kicker,x+24,y-16,w*.72f-30,30,ScaleCaption,Cream,true);
             ui.Headline(beat.title,x+27,y+22,w-50,56,44,Cream,1,false,1,Red);
             if(beat.list==null)return;
-            for(int i=0;i<beat.list.Length;i++)ui.Type(beat.list[i],x+27,y+92+i*44,w-40,40,21,i==beat.list.Length-1?Teal:Muted,true);
+            for(int i=0;i<beat.list.Length;i++)ui.Type(beat.list[i],x+27,y+92+i*44,w-40,40,ScaleChoice,i==beat.list.Length-1?Teal:Muted,true);
         }
 
         IEnumerator Fade(float target,float seconds)
