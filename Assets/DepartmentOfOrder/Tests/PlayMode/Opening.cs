@@ -200,7 +200,9 @@ namespace Veyr.Tests
                         for(int i=0;i<90;i++)yield return null;
                         Assert.IsTrue(w.Waiting,"Did not halt "+gap);
                         Assert.Less(Vector3.Distance(at,w.transform.position),.05f,"Walked into the clerk "+gap);
-                        Assert.Less(Vector3.Distance(w.Sole(true),w.Sole(false)),.45f,"Left standing mid-stride");
+                        // Feet together, or both flat at the end of a whole step, which is how everybody normally stops.
+                        float apart=Vector3.Distance(w.Sole(true),w.Sole(false)),lifted=Mathf.Abs(w.Sole(true).y-w.Sole(false).y);
+                        Assert.IsTrue(apart<.45f||lifted<.005f,$"Left standing mid-stride: {w.name}, feet {apart:F3} m apart, one {lifted*1000:F1} mm up");
                         lens.position=away;float walked=0;var last=w.transform.position;bool turned=false;
                         for(int i=0;i<90;i++){yield return null;walked+=Vector3.Distance(last,w.transform.position);last=w.transform.position;turned|=w.Turning;}
                         Assert.IsTrue(walked>.5f||turned,"Never set off again");
@@ -213,7 +215,9 @@ namespace Veyr.Tests
         {
             yield return SceneManager.LoadSceneAsync("District_Archive",LoadSceneMode.Single);
             yield return null;
-            var person=Object.FindAnyObjectByType<Citizen>();
+            // The background crowd is drawn without a moving mouth. Only named people speak.
+            var person=System.Array.Find(Object.FindObjectsByType<Citizen>(FindObjectsInactive.Exclude),c=>c.maw);
+            Assert.IsNotNull(person,"Nobody here can speak");
             float rest=person.maw.localScale.y;
             for(int i=0;i<30;i++){person.talk=1;yield return null;}
             Assert.Greater(person.maw.localScale.y,rest*3);
