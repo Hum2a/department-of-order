@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Framing','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Framing','Storyboard','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -51,7 +51,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         $process.Refresh()
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
-        if (((Get-Date) - $process.StartTime).TotalMinutes -gt 10) { throw "Player timed out. Inspect process $($process.Id)." }
+        if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { throw "Player timed out. Inspect process $($process.Id)." }
         Start-Sleep -Milliseconds 300
     }
     $marker = if ($Verify) {'DOO FINISH'} else {'DOO preflight frame 60'}
@@ -121,7 +121,7 @@ try {
         $xml = Join-Path $root "Logs/CarbonCopy-$Action.xml"
         $arguments += @('-runTests','-testPlatform',$Action,'-testResults',('"' + $xml + '"'))
     } else {
-        $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank';Framing='FramingCheck.Run'}[$Action]
+        $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank';Framing='FramingCheck.Run';Storyboard='Storyboard.Run'}[$Action]
         $arguments += @('-quit','-executeMethod',"DepartmentOfOrder.Editor.$method")
     }
     $process = Start-Process -FilePath $EditorPath -ArgumentList $arguments -WindowStyle Hidden -PassThru -Wait

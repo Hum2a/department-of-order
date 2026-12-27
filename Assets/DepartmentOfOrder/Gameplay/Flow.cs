@@ -439,7 +439,7 @@ namespace Veyr
                     // the ledger, the dispatch and the choices keep the whole page underneath.
                     float column=hasStampedPic?436:904,ledgerY=hasStampedPic?458:386,noteY=hasStampedPic?494:424,choiceY=hasStampedPic?536:470;
                     ui.Paper(header,chosen.label,reply,hasStampedPic?178:143,true,0,hasStampedPic?436:902);
-                    ui.Type(lastForecast,186,hasStampedPic?374:337,column,hasStampedPic?78:43,ScaleChoice,Teal,true);
+                    ui.Type(hasStampedPic?Letterpress.Fold(lastForecast,26):lastForecast,186,hasStampedPic?374:337,column,hasStampedPic?78:43,ScaleChoice,Teal,true);
                     ui.Slab(182,ledgerY,906,34,Base,5);ui.Type(scores,198,ledgerY,878,34,ScaleNumber,Cream,true);
                     if(!state.Signed&&state.OfferAt(Current))
                         ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,noteY,907,38,ScaleNumber,Gold,true);

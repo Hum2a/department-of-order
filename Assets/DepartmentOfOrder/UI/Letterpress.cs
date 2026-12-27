@@ -12,6 +12,19 @@ namespace Veyr
             Teal="8fd7c4", Error="ff9f84", Muted="b4bbb8", Line="4a5055", Red="c4291c", Shade="000000d8";
         // One shared reading scale (1280x720 reference pixels before user scale).
         public const int ScaleCaption=15, ScaleLabel=17, ScaleNumber=18, ScaleChoice=21, ScaleBody=23, ScaleDisplay=36;
+        // A strip of effects in a narrow column. Lines break between effects, never inside one.
+        public static string Fold(string strip,int width)
+        {
+            var lines=new System.Text.StringBuilder();int run=0;
+            foreach(var part in strip.Split(new[]{"  "},System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                string item=part.Trim();if(item.Length==0)continue;
+                if(run>0&&run+3+item.Length>width){lines.Append('\n');run=0;}
+                if(run>0){lines.Append(" / ");run+=3;}
+                lines.Append(item);run+=item.Length;
+            }
+            return lines.ToString();
+        }
         static bool OnScale(int px)=>px==ScaleCaption||px==ScaleLabel||px==ScaleNumber||px==ScaleChoice||px==ScaleBody||px==ScaleDisplay;
         // A drawing grows and shrinks to fit its page. Its lettering takes the nearest reading size, the smaller of two.
         public static int Nearest(float px)
