@@ -103,6 +103,7 @@ namespace Veyr
             audioBus=walker.gameObject.AddComponent<Foley>();
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
             speech=gameObject.AddComponent<Switchboard>();
+            LoadMoods();
             booth=new GameObject("Picture telephone").AddComponent<Booth>();
             booth.Init(cast,block,wall,trim);
             eye.cullingMask&=~(1<<Booth.Layer);
@@ -268,7 +269,11 @@ namespace Veyr
             // Lips follow the waveform in the scene and on the picture telephone alike.
             var line=speech?speech.Caption:null;
             float level=line==null?0:speech.Mouth;
-            if(quarter&&(!busy||playing))quarter.Speak(line?.speaker,level);
+            if(quarter&&(!busy||playing))
+            {
+                StageMood(line);
+                quarter.Speak(line?.speaker,level);
+            }
             if(booth)booth.Speak(level,prefs.calm);
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();

@@ -6,6 +6,7 @@ book.Validate();
 EchoChecks.Run(book);
 GlyphChecks.Run();
 BiscuitChecks.Run(book);
+MoodChecks.Run();
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);
 Require(!Office.File(book, fresh, new FileDecision("report",0)).Accepted);
