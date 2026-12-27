@@ -226,8 +226,8 @@ namespace Veyr
                 }
                 if (t > 53.7f)
                 {
-                    Add("Clerk face", 7, new Vector3(2.78f, 1.48f, -2.22f), .30f);
-                    Add("New notice", 7, new Vector3(3.41f, 1.34f, -1.80f), .39f);
+                    Add("Clerk face", 7, new Vector3(1.40f, 1.48f, .26f), .30f);
+                    Add("New notice", 7, new Vector3(2.00f, 1.40f, .60f), .39f);
                 }
                 Add("Seal", 7, new Vector3(0f, 4.6f, 7.82f), .82f);
             }
@@ -414,12 +414,15 @@ namespace Veyr
                 Cyl(doorGrille.transform, "Door grille bar", new Vector3(x, 1.35f, 7.88f), .06f, 2.7f, Coal);
             Box(doorGrille.transform, "Door grille top", new Vector3(0, 2.70f, 7.88f), new Vector3(3.1f, .10f, .10f), Brass);
             doorGrille.SetActive(false);
-            // Clerk at the bulletin board, on the square side where the camera can see the notice pasted.
-            clerkExt = Cast(cast, "Reader", ext, new Vector3(2.78f, 0, -2.22f), Quaternion.Euler(0, 45, 0), calm);
+            // Clerk pasting a fresh morning notice on a small square notice board, visible from the pull-back.
+            clerkExt = Cast(cast, "Reader", ext, new Vector3(1.40f, 0f, .26f), Quaternion.Euler(0, 61f, 0), calm);
             clerkExt.SetActive(false);
             notice = new GameObject("New morning notice");
             notice.transform.SetParent(ext, false);
-            notice.transform.localPosition = new Vector3(3.41f, 1.34f, -1.80f);
+            notice.transform.localPosition = new Vector3(2.00f, 1.40f, .60f);
+            Box(notice.transform, "Notice board", new Vector3(0, 0, .035f), new Vector3(1.00f, .64f, .05f), Coal);
+            Box(notice.transform, "Notice post L", new Vector3(-.38f, -.70f, .035f), new Vector3(.07f, 1.40f, .07f), Wood);
+            Box(notice.transform, "Notice post R", new Vector3(.38f, -.70f, .035f), new Vector3(.07f, 1.40f, .07f), Wood);
             Box(notice.transform, "Notice paper", Vector3.zero, new Vector3(.86f, .50f, .025f), Paper);
             Label(notice.transform, "APPLICATIONS OPEN", new Vector3(0, 0, -.03f), .78f, .22f, Quaternion.identity, "0d0f12");
             notice.SetActive(false);
@@ -1046,8 +1049,8 @@ namespace Veyr
             sableDoor.transform.localPosition = new Vector3(0, 0, 8.04f);
             sableDoor.transform.localRotation = Quaternion.Euler(0, 180, 0);
             clerkExt.SetActive(true);
-            clerkExt.transform.localPosition = new Vector3(2.78f, 0, -2.22f);
-            clerkExt.transform.localRotation = Quaternion.Euler(0, 45f, 0);
+            clerkExt.transform.localPosition = new Vector3(1.40f, 0f, .26f);
+            clerkExt.transform.localRotation = Quaternion.Euler(0, 61f, 0);
             float hold = Mathf.Min(t, 57.5f);
             Vector3 sh = QueueShift(hold);
             for (int i = 0; i < queue.Length; i++)
@@ -1064,9 +1067,9 @@ namespace Veyr
             float paste = Smooth(Mathf.Clamp01((hold - 53.8f) / .9f));
             notice.transform.localScale = new Vector3(1f, 1f, 1f) * Mathf.Lerp(.82f, 1f, paste);
             notice.transform.localRotation = Quaternion.Euler(0, 0f, Mathf.Lerp(-5f, 0f, paste));
-            clerkExt.transform.localPosition = new Vector3(2.78f, 0, -2.22f);
+            clerkExt.transform.localPosition = new Vector3(1.40f, 0f, .26f);
             float tap = Pulse(hold, 53.5f, .3f, .5f);
-            clerkExt.transform.localRotation = Quaternion.Euler(0, 45f - 10f * tap, 5f * tap);
+            clerkExt.transform.localRotation = Quaternion.Euler(0, 61f - 10f * tap, 5f * tap);
         }
 
         void ShowInteriorActors(bool sable, bool malk, bool vale, bool outsiderOn, bool desk)
