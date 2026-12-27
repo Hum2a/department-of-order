@@ -62,7 +62,7 @@ These non-spoiler screenshots come from the earlier 0.2.0 Windows build. Switchb
 ## Play locally
 
 > [!NOTE]
-> **Private development preview.** The 0.7.0 Public Hours campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
+> **Private development preview.** The 0.7.1 Public Hours campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
 
 If you have an authorized local ZIP, extract the whole archive to a writable folder and run `DepartmentOfOrder.exe`. Keep the executable and its adjacent data, Mono and runtime libraries together. Choose **New campaign** to begin. If you are working in the source repository, use the build commands below.
 

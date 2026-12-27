@@ -29,7 +29,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D17 · PRJ-2579 | 1343462 | Rush percussion, chimes, klaxon and seal impact added. Speech lines sit within 0.1 dB of each other. | Audible mix, seams and levels. |
 | D35 · PRJ-2596 | 2faf043 | The title gives a goal. Session updates key prompts and the optional guide. Walk HUD directs each transition. | First-time human onboarding. |
 | D36 · PRJ-2597 | b3185d9 | 52,608 legal first-shift paths, three reproducible street results. | Subjective choice balance. |
-| D37 · PRJ-2598 | 1de2d9d | All ten improvements built in their wards and photographed. No shared surfaces. | Human art review. |
+| D37 · PRJ-2598 | 7f964cd | All ten improvements built in their wards and photographed. No shared surfaces. Barriers, umbrellas and queue ropes are now solid, checked by a sweep test. | Human art review. |
 | D38 · PRJ-2599 | df7f411 | Face rig on every generated model, lip sync, and calls that show the speaker. | Human art review. |
 | D39 · PRJ-2600 | 1343462 | Heavier seal, kick, rolling balances and streak feedback. Reduced motion disables the movement. | Human timing and controller feedback. |
 | D40 · PRJ-2601 | 4d2419f | Day One rewritten to the petty-government tone. Contradictions from the independent read fixed. | Second independent read-through. |
@@ -50,16 +50,16 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D26 · PRJ-2588 | 1de2d9d | The guide covers all six gaps from the writer trial. 381 interface phrases can be edited without code. | A second trial with the new guide. |
 | D27 · PRJ-2589 | 76cc494 | Staged opening (24.8 s), mornings, evenings, endings, recap and lift ride. Reduced motion keeps framing only. | Motion comfort. |
 | D28 · PRJ-2590 | fb55c85 | Complaints window on days 3, 6 and 9, driven by keyboard and controller events, paused and graded at both sizes. All 60 complaints fit at 120% text. See [Public Hours](PUBLIC-HOURS.md). | Physical session. Mouse trays not driven automatically. |
-| D29 · PRJ-2591 | f6f88f4 | Frame samples and working sets in OVERTIME. | Visible presentation and sustained profile. Repeated 1080p runs show no memory increase over 0.3.0. |
+| D29 · PRJ-2591 | bd0fcb6 | Frame samples and working sets in OVERTIME. 0.7.1 walks five scenes at the 120 cap with no frame over 16.7 ms at either size. | Visible presentation and sustained profile. Repeated 1080p runs show no memory increase over 0.3.0. |
 | D30 · PRJ-2592 | e6a6416 | Every interface phrase, sign, prompt, rank, forecast and refusal has a fixed id in Phrases.json. A test changed 373 signs and 54 prompts from the file alone. | Physical devices. No translation exists. |
-| D31 · PRJ-2593 | 4d2419f | 0.4.0, 0.3.1 and 0.3.0 saves copied on request and the originals compared unchanged. | Disk-full and physical power interruption. |
+| D31 · PRJ-2593 | 7f964cd | 0.4.0, 0.3.1 and 0.3.0 saves copied on request and the originals compared unchanged. 0.7.1 has its own folder and copies ledgers from four older ones. | Disk-full and physical power interruption. |
 | D45 · PRJ-2608 | 4d2419f | All 44 cases rewritten to one tone with the same choices and effects. | Player assessment of difficult tradeoffs. |
-| D46 · PRJ-2609 | 1de2d9d | Improvements accumulate in the streets as well as on the lobby board. | Continuity read of the new script. |
-| D47 · PRJ-2610 | 8acb3c7 | 2,880 simulated broadcasts, mashing and idling never pay. 400 campaigns for each of 19 habits. See [Biscuit Fund](BISCUIT-FUND.md). | Player balance and natural length. |
+| D46 · PRJ-2609 | 7f964cd | Improvements accumulate in the streets as well as on the lobby board. 0.7.1 takes in Dot's script pass and keeps the day's update beside the biscuit warning. | Continuity read of the new script. |
+| D47 · PRJ-2610 | 7f964cd | 2,880 simulated broadcasts, mashing and idling never pay. 400 campaigns for each of 19 habits. See [Biscuit Fund](BISCUIT-FUND.md). A late bleep no longer silences the next word. | Player balance and natural length. |
 | D48 · PRJ-2611 | 1de2d9d | Each rule has a physical joke in the street that stays. Walkers slow down from day three. | Whether it is funny. Emotional payoff review. |
-| D49 · PRJ-2612 | 1de2d9d | 103 lines rendered at one level. Falls back to the murmur after a mid-line failure, a damaged library and a missing one. | Listening and loudness pass. |
+| D49 · PRJ-2612 | 4cff090 | 103 lines rendered at one level. Falls back to the murmur after a mid-line failure, a damaged library and a missing one. Three wards have their own part. All ten loops join without a click, peaks 0.07 to 0.66. | Listening and loudness pass. |
 | D50 · PRJ-2613 | 1de2d9d | Full campaign and four endings at 720 and 1080. | Disconnected and full physical sessions. |
 | D53 · PRJ-2614 | f6f88f4 | Reviewed 105 captures per size by sheet. Fixed hidden orders, blocked cameras and an empty Betrayal shot. | First-time player and human visual rubric. |
 | D32 · PRJ-2594 | 1de2d9d | 0.6.0 package, source and digests in PETTY-STREETS. | Disconnected verification. Keep private. |
-| D52 · PRJ-2615 | 1de2d9d | Every file matched after extraction and the extracted copy repeated the full 720p run. | Disconnected startup and a second machine. |
+| D52 · PRJ-2615 | bd0fcb6 | Every file matched after extraction and the extracted copy repeated the full 720p run. 0.7.1 repackaged and the extracted copy finished at 720p. | Disconnected startup and a second machine. |
 | D33 · PRJ-2595 | 4d2419f | PLAY, AUTHORING, GAME-DESIGN, README and PETTY-POWER updated. | Distribution rights and owner approval. |
