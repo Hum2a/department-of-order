@@ -1,0 +1,294 @@
+{
+  "pictures": [
+    {
+      "id": "loaf",
+      "title": "01 The ceremonial loaf",
+      "day": 1,
+      "ward": "Archive Quarter",
+      "layout": "right-plate",
+      "evidence": "bite mark + butter smear",
+      "width": 220,
+      "height": 130,
+      "bg": "d9ccae",
+      "border": "0d0f12",
+      "shapes": [
+        { "t": "slab", "x": 8, "y": 8, "w": 204, "h": 114, "c": "f6ecd4", "lean": 3 },
+        { "t": "rect", "x": 20, "y": 96, "w": 180, "h": 18, "c": "0d0f12" },
+        { "t": "oval", "x": 110, "y": 68, "rx": 64, "ry": 36, "c": "0d0f12" },
+        { "t": "oval", "x": 108, "y": 64, "rx": 62, "ry": 34, "c": "e8ac57" },
+        { "t": "rect", "x": 46, "y": 66, "w": 124, "h": 30, "c": "e8ac57" },
+        { "t": "oval", "x": 108, "y": 64, "rx": 30, "ry": 26, "c": "f6ecd4" },
+        { "t": "poly", "c": "0d0f12", "p": [80,46, 136,46, 132,54, 84,54] },
+        { "t": "rect", "x": 92, "y": 58, "w": 8, "h": 5, "c": "0d0f12" },
+        { "t": "rect", "x": 116, "y": 58, "w": 8, "h": 5, "c": "0d0f12" },
+        { "t": "poly", "c": "c4291c", "p": [108,62, 113,70, 103,70] },
+        { "t": "rect", "x": 96, "y": 74, "w": 24, "h": 4, "c": "0d0f12" },
+        { "t": "oval", "x": 88, "y": 71, "rx": 7, "ry": 4, "c": "c4291c" },
+        { "t": "oval", "x": 128, "y": 71, "rx": 7, "ry": 4, "c": "c4291c" },
+        { "t": "oval", "x": 168, "y": 40, "rx": 12, "ry": 12, "c": "d9ccae" },
+        { "t": "oval", "x": 174, "y": 36, "rx": 8, "ry": 8, "c": "f6ecd4" },
+        { "t": "rect", "x": 28, "y": 100, "w": 6, "h": 6, "c": "e8ac57" },
+        { "t": "text", "x": 16, "y": 12, "w": 92, "h": 20, "s": "EX. 01", "px": 13, "c": "c4291c", "center": false }
+      ],
+      "states": [
+        {
+          "option": 0,
+          "tag": "MUSEUM",
+          "shapes": [
+            { "t": "poly", "c": "c4291c", "p": [18,74, 110,92, 202,72, 202,82, 110,102, 18,84] },
+            { "t": "rect", "x": 16, "y": 60, "w": 7, "h": 42, "c": "0d0f12" },
+            { "t": "rect", "x": 197, "y": 58, "w": 7, "h": 44, "c": "0d0f12" },
+            { "t": "slab", "x": 58, "y": 96, "w": 104, "h": 24, "c": "0d0f12", "lean": 5 },
+            { "t": "text", "x": 62, "y": 96, "w": 96, "h": 24, "s": "MUSEUM", "px": 13, "c": "f6ecd4", "center": true }
+          ]
+        },
+        {
+          "option": 1,
+          "tag": "PERMIT",
+          "shapes": [
+            { "t": "poly", "c": "0d0f12", "p": [126,38, 174,38, 166,92, 126,92] },
+            { "t": "poly", "c": "e8ac57", "p": [134,30, 176,30, 168,80, 134,80] },
+            { "t": "oval", "x": 176, "y": 36, "rx": 12, "ry": 12, "c": "f6ecd4" },
+            { "t": "slab", "x": 16, "y": 95, "w": 100, "h": 24, "c": "17594d", "lean": 4 },
+            { "t": "text", "x": 20, "y": 95, "w": 92, "h": 24, "s": "1 SLICE", "px": 13, "c": "f6ecd4", "center": true }
+          ]
+        },
+        {
+          "option": 2,
+          "tag": "COLLATERAL",
+          "shapes": [
+            { "t": "poly", "c": "c4291c", "p": [16,24, 204,88, 198,104, 10,40] },
+            { "t": "slab", "x": 42, "y": 50, "w": 136, "h": 30, "c": "0d0f12", "lean": 6 },
+            { "t": "text", "x": 46, "y": 50, "w": 128, "h": 30, "s": "COLLATERAL", "px": 13, "c": "f6ecd4", "center": true },
+            { "t": "rect", "x": 170, "y": 18, "w": 24, "h": 20, "c": "0d0f12" },
+            { "t": "oval", "x": 182, "y": 18, "rx": 8, "ry": 8, "c": "e8ac57" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salt",
+      "title": "The white mountain",
+      "day": 4,
+      "ward": "Lantern Ward",
+      "layout": "pinned-corner",
+      "evidence": "salt spill + red pencil circle",
+      "width": 220,
+      "height": 130,
+      "bg": "0d0f12",
+      "border": "c4291c",
+      "shapes": [
+        { "t": "rect", "x": 6, "y": 6, "w": 208, "h": 118, "c": "24282d" },
+        { "t": "rect", "x": 0, "y": 100, "w": 220, "h": 30, "c": "17594d" },
+        { "t": "poly", "c": "f6ecd4", "p": [58,100, 162,100, 146,84, 74,84] },
+        { "t": "rect", "x": 76, "y": 32, "w": 68, "h": 68, "c": "f6ecd4" },
+        { "t": "rect", "x": 132, "y": 32, "w": 12, "h": 68, "c": "d9ccae" },
+        { "t": "rect", "x": 88, "y": 18, "w": 44, "h": 16, "c": "f6ecd4" },
+        { "t": "rect", "x": 96, "y": 42, "w": 28, "h": 28, "c": "c4291c" },
+        { "t": "rect", "x": 102, "y": 48, "w": 16, "h": 16, "c": "f6ecd4" },
+        { "t": "rect", "x": 106, "y": 52, "w": 8, "h": 8, "c": "c4291c" },
+        { "t": "rect", "x": 50, "y": 64, "w": 26, "h": 36, "c": "f6ecd4" },
+        { "t": "rect", "x": 144, "y": 64, "w": 26, "h": 36, "c": "d9ccae" },
+        { "t": "oval", "x": 38, "y": 109, "rx": 4, "ry": 3, "c": "f6ecd4" },
+        { "t": "oval", "x": 182, "y": 108, "rx": 5, "ry": 3, "c": "f6ecd4" },
+        { "t": "oval", "x": 170, "y": 114, "rx": 3, "ry": 2, "c": "f6ecd4" },
+        { "t": "oval", "x": 110, "y": 18, "rx": 6, "ry": 6, "c": "c4291c" }
+      ],
+      "states": [
+        {
+          "option": 0,
+          "tag": "MELTED",
+          "shapes": [
+            { "t": "poly", "c": "17594d", "p": [44,62, 82,62, 82,102, 44,102] },
+            { "t": "oval", "x": 62, "y": 98, "rx": 28, "ry": 12, "c": "8fd7c4" },
+            { "t": "poly", "c": "e8ac57", "p": [30,104, 92,104, 82,120, 40,120] },
+            { "t": "slab", "x": 16, "y": 14, "w": 96, "h": 24, "c": "c4291c", "lean": 4 },
+            { "t": "text", "x": 20, "y": 14, "w": 88, "h": 24, "s": "IN SOUP", "px": 13, "c": "f6ecd4", "center": true }
+          ]
+        },
+        {
+          "option": 1,
+          "tag": "TICKETED",
+          "shapes": [
+            { "t": "poly", "c": "c4291c", "p": [12,86, 110,96, 208,86, 208,94, 110,104, 12,94] },
+            { "t": "slab", "x": 124, "y": 14, "w": 82, "h": 28, "c": "e8ac57", "lean": 4 },
+            { "t": "text", "x": 128, "y": 14, "w": 74, "h": 28, "s": "1 Cr", "px": 14, "c": "0d0f12", "center": true }
+          ]
+        },
+        {
+          "option": 2,
+          "tag": "TWIN",
+          "shapes": [
+            { "t": "rect", "x": 166, "y": 44, "w": 36, "h": 56, "c": "f6ecd4" },
+            { "t": "rect", "x": 176, "y": 54, "w": 16, "h": 16, "c": "c4291c" },
+            { "t": "rect", "x": 180, "y": 58, "w": 8, "h": 8, "c": "f6ecd4" },
+            { "t": "slab", "x": 14, "y": 14, "w": 92, "h": 24, "c": "8fd7c4", "lean": 4 },
+            { "t": "text", "x": 18, "y": 14, "w": 84, "h": 24, "s": "LICK #2", "px": 13, "c": "0d0f12", "center": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "title": "The low bell",
+      "day": 6,
+      "ward": "Iron Ring",
+      "layout": "left-margin",
+      "evidence": "brass rivet pin + soot ring",
+      "width": 124,
+      "height": 188,
+      "bg": "24282d",
+      "border": "e8ac57",
+      "shapes": [
+        { "t": "rect", "x": 8, "y": 8, "w": 108, "h": 172, "c": "f6ecd4" },
+        { "t": "rect", "x": 12, "y": 12, "w": 100, "h": 26, "c": "0d0f12" },
+        { "t": "text", "x": 14, "y": 12, "w": 96, "h": 26, "s": "FOUNDRY 7", "px": 12, "c": "e8ac57", "center": true },
+        { "t": "rect", "x": 58, "y": 42, "w": 8, "h": 18, "c": "0d0f12" },
+        { "t": "poly", "c": "0d0f12", "p": [40,60, 84,60, 98,128, 26,128] },
+        { "t": "poly", "c": "e8ac57", "p": [44,62, 80,62, 92,122, 32,122] },
+        { "t": "rect", "x": 22, "y": 120, "w": 80, "h": 10, "c": "0d0f12" },
+        { "t": "oval", "x": 62, "y": 134, "rx": 10, "ry": 10, "c": "0d0f12" },
+        { "t": "oval", "x": 62, "y": 158, "rx": 22, "ry": 16, "c": "f6ecd4" },
+        { "t": "oval", "x": 62, "y": 158, "rx": 10, "ry": 10, "c": "e8ac57" },
+        { "t": "oval", "x": 24, "y": 54, "rx": 5, "ry": 5, "c": "c4291c" }
+      ],
+      "states": [
+        {
+          "option": 0,
+          "tag": "SHIFT",
+          "shapes": [
+            { "t": "poly", "c": "c4291c", "p": [12,86, 26,76, 26,96] },
+            { "t": "poly", "c": "c4291c", "p": [112,86, 98,76, 98,96] },
+            { "t": "slab", "x": 16, "y": 146, "w": 92, "h": 26, "c": "0d0f12", "lean": 4 },
+            { "t": "text", "x": 20, "y": 146, "w": 84, "h": 26, "s": "ON TIME", "px": 13, "c": "8fd7c4", "center": true }
+          ]
+        },
+        {
+          "option": 1,
+          "tag": "ROYAL EGG",
+          "shapes": [
+            { "t": "oval", "x": 62, "y": 158, "rx": 22, "ry": 14, "c": "0d0f12" },
+            { "t": "oval", "x": 62, "y": 158, "rx": 18, "ry": 11, "c": "f6ecd4" },
+            { "t": "oval", "x": 62, "y": 158, "rx": 9, "ry": 9, "c": "e8ac57" },
+            { "t": "slab", "x": 16, "y": 42, "w": 92, "h": 22, "c": "c4291c", "lean": 3 },
+            { "t": "text", "x": 18, "y": 42, "w": 88, "h": 22, "s": "4:00 AM", "px": 12, "c": "f6ecd4", "center": true }
+          ]
+        },
+        {
+          "option": 2,
+          "tag": "SILENT",
+          "shapes": [
+            { "t": "poly", "c": "c4291c", "p": [20,56, 104,134, 96,142, 12,64] },
+            { "t": "poly", "c": "c4291c", "p": [104,56, 20,134, 28,142, 112,64] },
+            { "t": "slab", "x": 18, "y": 146, "w": 88, "h": 26, "c": "0d0f12", "lean": 4 },
+            { "t": "text", "x": 22, "y": 146, "w": 80, "h": 26, "s": "MUTED", "px": 13, "c": "ff9f84", "center": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "title": "A pneumatic heir",
+      "day": 7,
+      "ward": "Lantern Ward",
+      "layout": "bottom-right-tab",
+      "evidence": "brass tag + torn WAIT slip",
+      "width": 220,
+      "height": 130,
+      "bg": "f6ecd4",
+      "border": "0d0f12",
+      "shapes": [
+        { "t": "rect", "x": 10, "y": 10, "w": 200, "h": 110, "c": "24282d" },
+        { "t": "rect", "x": 28, "y": 24, "w": 68, "h": 88, "c": "0d0f12" },
+        { "t": "rect", "x": 32, "y": 28, "w": 28, "h": 82, "c": "e8ac57" },
+        { "t": "rect", "x": 64, "y": 28, "w": 28, "h": 82, "c": "e8ac57" },
+        { "t": "rect", "x": 52, "y": 16, "w": 20, "h": 8, "c": "c4291c" },
+        { "t": "poly", "c": "8fd7c4", "p": [126,112, 126,56, 178,34, 178,48, 140,64, 140,112] },
+        { "t": "rect", "x": 170, "y": 26, "w": 24, "h": 30, "c": "d9ccae" },
+        { "t": "text", "x": 114, "y": 90, "w": 92, "h": 22, "s": "WAIT", "px": 13, "c": "ff9f84", "center": true }
+      ],
+      "states": [
+        {
+          "option": 0,
+          "tag": "SOUP TUBE",
+          "shapes": [
+            { "t": "oval", "x": 182, "y": 36, "rx": 18, "ry": 12, "c": "f6ecd4" },
+            { "t": "oval", "x": 182, "y": 34, "rx": 14, "ry": 7, "c": "c4291c" },
+            { "t": "slab", "x": 104, "y": 82, "w": 94, "h": 26, "c": "17594d", "lean": 4 },
+            { "t": "text", "x": 108, "y": 82, "w": 86, "h": 26, "s": "SOUP SENT", "px": 12, "c": "f6ecd4", "center": true }
+          ]
+        },
+        {
+          "option": 1,
+          "tag": "EMPTY SHAFT",
+          "shapes": [
+            { "t": "rect", "x": 32, "y": 28, "w": 60, "h": 82, "c": "0d0f12" },
+            { "t": "rect", "x": 28, "y": 28, "w": 8, "h": 82, "c": "e8ac57" },
+            { "t": "rect", "x": 88, "y": 28, "w": 8, "h": 82, "c": "e8ac57" },
+            { "t": "poly", "c": "c4291c", "p": [24,62, 100,62, 100,72, 24,72] },
+            { "t": "text", "x": 34, "y": 40, "w": 56, "h": 20, "s": "NONE", "px": 12, "c": "ff9f84", "center": true }
+          ]
+        },
+        {
+          "option": 2,
+          "tag": "MOTORED",
+          "shapes": [
+            { "t": "poly", "c": "8fd7c4", "p": [62,36, 86,68, 72,68, 72,96, 52,96, 52,68, 38,68] },
+            { "t": "slab", "x": 104, "y": 82, "w": 94, "h": 26, "c": "0d0f12", "lean": 4 },
+            { "t": "text", "x": 108, "y": 82, "w": 86, "h": 26, "s": "SORRY!", "px": 13, "c": "8fd7c4", "center": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seal10",
+      "title": "Acting for the city",
+      "day": 10,
+      "ward": "Archive Quarter",
+      "layout": "top-right-stamp",
+      "evidence": "red wax smudge + missing handle",
+      "width": 168,
+      "height": 118,
+      "bg": "f6ecd4",
+      "border": "c4291c",
+      "shapes": [
+        { "t": "oval", "x": 84, "y": 64, "rx": 54, "ry": 44, "c": "c4291c" },
+        { "t": "oval", "x": 84, "y": 64, "rx": 46, "ry": 36, "c": "0d0f12" },
+        { "t": "rect", "x": 62, "y": 42, "w": 44, "h": 44, "c": "f6ecd4" },
+        { "t": "rect", "x": 70, "y": 50, "w": 28, "h": 28, "c": "c4291c" },
+        { "t": "rect", "x": 78, "y": 58, "w": 12, "h": 12, "c": "f6ecd4" },
+        { "t": "poly", "c": "e8ac57", "p": [70,22, 98,22, 90,42, 78,42] },
+        { "t": "oval", "x": 136, "y": 30, "rx": 12, "ry": 12, "c": "c4291c" }
+      ],
+      "states": [
+        {
+          "option": 0,
+          "tag": "ON CANE",
+          "shapes": [
+            { "t": "poly", "c": "0d0f12", "p": [12,24, 152,96, 146,106, 6,34] },
+            { "t": "oval", "x": 126, "y": 98, "rx": 12, "ry": 8, "c": "c4291c" },
+            { "t": "slab", "x": 10, "y": 86, "w": 84, "h": 22, "c": "e8ac57", "lean": 3 },
+            { "t": "text", "x": 12, "y": 86, "w": 80, "h": 22, "s": "ON CANE", "px": 12, "c": "0d0f12", "center": true }
+          ]
+        },
+        {
+          "option": 1,
+          "tag": "DESK BOLT",
+          "shapes": [
+            { "t": "rect", "x": 12, "y": 84, "w": 144, "h": 24, "c": "0d0f12" },
+            { "t": "text", "x": 16, "y": 84, "w": 136, "h": 24, "s": "4:00-4:05", "px": 13, "c": "8fd7c4", "center": true }
+          ]
+        },
+        {
+          "option": 2,
+          "tag": "ARMREST",
+          "shapes": [
+            { "t": "poly", "c": "e8ac57", "p": [58,12, 68,26, 84,8, 100,26, 110,12, 110,32, 58,32] },
+            { "t": "slab", "x": 38, "y": 86, "w": 92, "h": 22, "c": "0d0f12", "lean": 3 },
+            { "t": "text", "x": 40, "y": 86, "w": 88, "h": 22, "s": "ARMREST", "px": 12, "c": "f6ecd4", "center": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

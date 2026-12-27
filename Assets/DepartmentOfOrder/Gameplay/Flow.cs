@@ -265,6 +265,7 @@ namespace Veyr
             }
         }
 
+        Pictures pictures;
         UnityEngine.Object prompted;
         float promptedAt=-9;
         void Draw()
@@ -365,7 +366,10 @@ namespace Veyr
                 case Mode.Card:
                     var c=Current;
                     bool offer=state.OfferAt(c);
+                    if(pictures==null)pictures=Pictures.Load();
+                    bool hasPic=pictures.TryGet(c.id,out var cardPic);
                     ui.Paper(offer?header:c.IsCase?T("flow.desk-04")+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133);
+                    if(hasPic&&cardPic.layout!="right-plate")pictures.Draw(ui,cardPic,false,-1,prefs.calm);
                     if(offer)
                     {
                         ui.Slab(182,282,906,40,Base,6);
@@ -405,9 +409,14 @@ namespace Veyr
                         ui.ChoiceChips((o.rank==2?T("flow.director"):o.rank==1?T("flow.commissioner"):"")+o.label,focus,186,368+i*63,905,59,chips,lead,can);
                     }
                     ui.Choice(c.IsCase?T("flow.stand-up-and"):T("flow.return-to-the"),focus,186,368+c.options.Length*63,905,40);
-                    ui.Foot(offer?T("flow.net-effects-shown"):state.Day>1?PatronLine+T("flow.other-offices-lose"):controls+"       "+(pad?"Y":KeyLabel(LogIndex))+T("flow.journal")); break;
+                    ui.Foot(offer?T("flow.net-effects-shown"):state.Day>1?PatronLine+T("flow.other-offices-lose"):controls+"       "+(pad?"Y":KeyLabel(LogIndex))+T("flow.journal"));
+                    if(hasPic&&cardPic.layout=="right-plate")pictures.Draw(ui,cardPic,false,-1,prefs.calm);
+                    break;
                 case Mode.Stamp:
                     var chosen=state.Decision(book,state.Position-1);
+                    if(pictures==null)pictures=Pictures.Load();
+                    var stampedCard=book.cards[state.Position-1];
+                    int stampedPick=state.Tape[state.Position-1]-'0';
                     ui.Paper(header,chosen.label,reply,143,true);
                     ui.Type(lastForecast,186,337,904,43,22,Teal,true);
                     ui.Slab(182,386,906,34,Base,5);ui.Type(scores,198,386,878,34,18,Cream,true);
@@ -416,6 +425,7 @@ namespace Veyr
                     else if(Alarm&&!state.Signed)ui.Type(Liability,186,424,907,38,18,Error,true);
                     else if(book.Dispatch(state)!="")ui.Type(T("flow.dispatch")+book.Dispatch(state),186,424,907,38,18,Gold);
                     ui.Seal(state.Position,stampTime,prefs.calm);
+                    if(pictures.TryGet(stampedCard.id,out var stampedPic))pictures.Draw(ui,stampedPic,true,stampedPick,prefs.calm);
                     if(FirstBrief&&state.Day>1)Choices(186,470,906,55,Goal(),T("flow.use-the-staff"));
                     else if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?T("flow.read-appraisal"):Goal());
                     else Choices(186,470,906,55,Current.IsCase?T("flow.open-next-case"):T("flow.take-the-call")+Current.speaker,T("flow.stand-up"));
