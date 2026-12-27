@@ -16,19 +16,6 @@ namespace DepartmentOfOrder.Editor
         {
             return Environment.GetEnvironmentVariable(name) ?? "";
         }
-        static void Print(ShotStage stage, Material paper)
-        {
-            foreach (var word in stage.GetComponentsInChildren<Lettering>(true))
-            {
-                if (word.GetComponentInChildren<MeshRenderer>(true)) continue;
-                var mesh = word.canvasRenderer.GetMesh();
-                if (!mesh || mesh.vertexCount == 0) continue;
-                var copy = new GameObject("Printed letters", typeof(MeshFilter), typeof(MeshRenderer));
-                copy.transform.SetParent(word.transform, false);
-                copy.GetComponent<MeshFilter>().sharedMesh = UnityEngine.Object.Instantiate(mesh);
-                copy.GetComponent<MeshRenderer>().sharedMaterial = paper;
-            }
-        }
         public static void Run()
         {
             var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -48,8 +35,6 @@ namespace DepartmentOfOrder.Editor
             string only = Argument("STORY_ONLY"), times = Argument("STORY_TIMES");
             int pick = int.TryParse(Argument("STORY_PICK"), out int n) ? n : 0;
             foreach (var old in Directory.GetFiles(folder, "*.png")) File.Delete(old);
-            // The editor does not send canvases to a camera rendered by hand, so their letters are drawn as plain shapes.
-            var paper = new Material(Shader.Find("UI/Default")); paper.SetFloat("unity_GUIZTestMode", (float)CompareFunction.LessEqual);
             foreach (var plan in plans.endings)
             {
                 if (only != "" && only != plan.id) continue;
@@ -65,7 +50,6 @@ namespace DepartmentOfOrder.Editor
                 {
                     stage.Pose(t);
                     Canvas.ForceUpdateCanvases();
-                    Print(stage, paper);
                     eye.targetTexture = target; eye.Render();
                     RenderTexture.active = target; page.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); page.Apply(); RenderTexture.active = null;
                     File.WriteAllBytes(Path.Combine(folder, $"{plan.id}-{t.ToString("00.0", inv)}.png"), page.EncodeToPNG());
