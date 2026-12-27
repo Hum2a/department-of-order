@@ -1,6 +1,6 @@
 # D54 — the people who wait (design only)
 
-[Three black options for each crowd family, alongside the nine](media/d54-crowd-cuts.png)  
+[Three black options for each crowd family, alongside the nine](media/d54-crowd-cuts.png)
 [Twelve individual paper studies](media/d54-crowd-twelve.png)
 
 These are original two-dimensional cut-paper drawings, not 3D models, Unity captures, textures, new assets for the player or generated imagery. The nine at the top are the earlier source-study silhouettes, included unchanged for scale and contrast. No crowd geometry, scenes, prefab IDs, motion or code was touched.
