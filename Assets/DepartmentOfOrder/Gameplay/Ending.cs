@@ -99,7 +99,7 @@ namespace Veyr
                 ui.Type(page.lossHeading, 648, 465, 450, 27, 20, Red, true);
                 ui.Type(page.loss, 652, 493, 452, 54, 17, Cream);
                 ui.Type(page.remainingHeading, 132, 550, 450, 27, 20, Red, true);
-                ui.Type(page.remaining, 136, 578, 900, 46, 17, Cream);
+                ui.Type(page.remaining, 136, 575, 632, 58, 15, Cream);
                 ui.Type(page.footer, 132, 638, 520, 28, 15, Muted);
                 ui.Choice(T("finale.turn-to-figures"), focus, 790, 604, 352, 44);
                 ui.Choice(T("campaign.stay-in-the"), focus, 790, 654, 352, 42);
@@ -237,7 +237,7 @@ namespace Veyr
                 if (muted) prefs.score = savedScore;
                 audioBus.street = true;
                 if (testing && stage && stage.FramesObserved > 0)
-                    Debug.Log($"DOO ASCENSION STAGE {stage.FramesObserved} frames, worst {stage.WorstFrameMs:F2} ms, allocated {stage.MemoryBefore / 1048576f:F1} to {stage.PeakAllocated / 1048576f:F1} MiB (+{(stage.PeakAllocated - stage.MemoryBefore) / 1048576f:F2})");
+                    Debug.Log($"DOO ASCENSION STAGE {stage.FramesObserved} frames, worst {stage.WorstFrameMs:F2} ms, {stage.SlowFrames} over 16.7 ms, allocated {stage.MemoryBefore / 1048576f:F1} to {stage.PeakAllocated / 1048576f:F1} MiB (+{(stage.PeakAllocated - stage.MemoryBefore) / 1048576f:F2})");
                 if (stage) { stage.Dispose(); stage = null; }
                 ascending = false; ascensionPrompt = ""; playing = false; staging = ""; beat = null;
                 if (state != null && state.Outcome != Ending.Pending) openFinaleAfterScene = true;
@@ -267,6 +267,7 @@ namespace Veyr
                 ui.Veil = 0f;
                 Draw();
                 yield return Shot("20-final-Ascension-" + (i + 1));
+                if (stage) stage.SkipNextFrame();
                 yield return null;
             }
             speech.Skip(); shown = "";
@@ -280,6 +281,7 @@ namespace Veyr
                 ui.Veil = 0f;
                 Draw();
                 yield return Shot("21-ascension-film-" + (f + 1).ToString("00"));
+                if (stage) stage.SkipNextFrame();
             }
             speech.Skip(); ascensionPrompt = ""; ui.Veil = 1f;
         }

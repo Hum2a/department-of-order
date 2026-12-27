@@ -140,7 +140,7 @@ namespace DepartmentOfOrder.Editor
                         {
                             Veyr.Stage.CameraWorld(pair.Key,when,out var pos,out var aim,out float fov);
                             cam.aspect=aspect;cam.fieldOfView=fov;
-                            cam.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(aim-pos,pair.Key==3?Vector3.forward:Vector3.up));
+                            cam.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(aim-pos,pair.Key==3?Vector3.back:Vector3.up));
                             foreach(var target in Veyr.Stage.FrameSubjects(pair.Key,when))
                             {
                                 var right=cam.transform.right*target.radius;

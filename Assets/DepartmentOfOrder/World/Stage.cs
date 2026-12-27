@@ -14,9 +14,9 @@ namespace Veyr
         public const float Total = 62f;
         public static readonly float[] Opens = { 0f, 8f, 16f, 25f, 34f, 42f, 52f, 62f };
         public static readonly Vector3 Interior = new Vector3(0f, -80f, 0f);
-        public static readonly Vector3 MalkSpot = new Vector3(0.40f, 0f, 0.15f);
+        public static readonly Vector3 MalkSpot = new Vector3(-0.42f, 0f, -0.05f);
         public static readonly Vector3 TraySpot = new Vector3(0.72f, 1.10f, -0.02f);
-        public static readonly Vector3 WallSpot = new Vector3(0.10f, 1.43f, -4.69f);
+        public static readonly Vector3 WallSpot = new Vector3(0.10f, 1.43f, -4.87f);
         public static readonly Vector3[] QueueBase = {
             new Vector3(-1.15f, 0f, 2.30f), new Vector3(-1.38f, 0f, 2.85f), new Vector3(-1.18f, 0f, 3.40f),
             new Vector3(-1.40f, 0f, 3.95f), new Vector3(-1.20f, 0f, 4.50f), new Vector3(-1.40f, 0f, 5.05f),
@@ -39,7 +39,7 @@ namespace Veyr
         GameObject sableExt, badgeExt, sableDoor, sableInt, malkInt, valeInt, clerkExt;
         GameObject[] queue = Array.Empty<GameObject>();
         GameObject ticket, trayRemembered, wallRemembered, notice, gate, doorGrille, deskRoot, ledger, inkLine, stampMark;
-        GameObject pen, stampArm, playerHand, thumb, badgeInt, badgeWorn, cup, form, sableHand6, clipboard;
+        GameObject pen, stampArm, playerHand, thumb, badgeInt, badgeWorn, cup, form, clipboard;
         GameObject outsider, badgeOutsider, doorSeal, sealExt;
         Light lightSeal, lightCounter, lightLift, lightCabin, lightDawn, lightSealDoor, lightDoor;
         Transform liftDoorL, liftDoorR, liftIndicator;
@@ -62,11 +62,15 @@ namespace Veyr
         bool built;
         public int FramesObserved { get; private set; }
         public float WorstFrameMs { get; private set; }
+        public int SlowFrames { get; private set; }
         public long MemoryBefore { get; private set; }
         public long PeakAllocated { get; private set; }
         public int CurrentShot { get; private set; }
         public float CurrentTime { get; private set; }
         public bool SignVisible => inkLine && inkLine.activeSelf;
+        int warmup = 2;
+        bool skipNext;
+        public void SkipNextFrame() => skipNext = true;
 
         public GameObject SableInt => sableInt;
         public GameObject MalkInt => malkInt;
@@ -137,10 +141,10 @@ namespace Veyr
             }
             else if (shot == 3)
             {
-                p = new Vector3(0.05f, 2.25f, 0.70f);
-                float u = Smooth(Mathf.Clamp01((t - 16f) / 9f));
-                a = Vector3.Lerp(new Vector3(0.03f, 1.09f, 0.02f), new Vector3(0.03f, 1.22f, -0.55f), u);
-                fov = 42f;
+                p = new Vector3(0.06f, 2.42f, 0.98f);
+                float u = Smooth(Mathf.Clamp01((t - 21.2f) / 3.8f));
+                a = Vector3.Lerp(new Vector3(-0.17f, 1.10f, 0.02f), new Vector3(-0.08f, 1.38f, -0.55f), u);
+                fov = 46f;
             }
             else if (shot == 4)
             {
@@ -200,14 +204,14 @@ namespace Veyr
                 float z = SableDeskZ(t);
                 Add("Sable face", 4, new Vector3(1.80f, 1.48f, z) + Vector3.up * .02f, .32f);
                 Add("Malk face", 4, new Vector3(1.10f, 1.48f, -0.20f), .32f);
-                Add("Remembered wall thing", 4, WallSpot, .36f);
+                Add("Remembered wall thing", 4, WallSpot, .46f);
                 Add("Lift indicator", 4, new Vector3(1.80f, 2.95f, -4.76f), .25f);
             }
             else if (shot == 5)
             {
                 Vector3 vp = ValeWalk(t - 34f);
                 Add("Vale face", 5, vp + Vector3.up * 1.48f, .32f);
-                Add("Door seal", 5, new Vector3(-1.80f, 3.34f, -4.76f), .39f);
+                Add("Door seal", 5, new Vector3(-2.06f, 3.34f, -4.76f), .39f);
                 Add("Applicant badge", 5, new Vector3(-1.67f, 1.72f, -4.72f), .24f);
             }
             else if (shot == 6)
@@ -236,7 +240,7 @@ namespace Veyr
 
         static float SableDeskZ(float t)
         {
-            return Mathf.Lerp(-2.55f, -4.28f, Smooth(Mathf.Clamp01((t - 25f) / 5.0f)));
+            return Mathf.Lerp(-3.05f, -5.48f, Smooth(Mathf.Clamp01((t - 25f) / 5.0f)));
         }
 
         public void Build(Quarter quarter, GameObject[] cast, Phrasebook words, FinaleScenePlace[] remembered, Camera lens, bool calm)
@@ -508,7 +512,7 @@ namespace Veyr
             stampMark.transform.localPosition = new Vector3(-.06f, .030f, -.10f);
             Box(stampMark.transform, "Stamp border", Vector3.zero, new Vector3(.36f, .003f, .13f), Red);
             Box(stampMark.transform, "Stamp paper", new Vector3(0, .001f, 0), new Vector3(.33f, .003f, .10f), Paper);
-            Label(stampMark.transform, "ACTING CLERK", new Vector3(0, .01f, 0), .31f, .085f, Quaternion.Euler(90, 0, 0), "c4291c");
+            Label(stampMark.transform, "ACTING CLERK", new Vector3(0, .01f, 0), .31f, .085f, Quaternion.Euler(0, 180, 0) * Quaternion.Euler(90, 0, 0), "c4291c");
             stampMark.SetActive(false);
 
             // Props for the hand beats; only one shot's props are active at a time.
@@ -541,7 +545,7 @@ namespace Veyr
             citSableInt = sableInt.GetComponent<Citizen>();
             var sb = LocalBounds(sableInt);
             badgeWorn = new GameObject("Worn badge"); badgeWorn.transform.SetParent(sableInt.transform, false);
-            badgeWorn.transform.localPosition = new Vector3(sb.center.x + sb.extents.x * .20f, sb.center.y + sb.extents.y * .22f, sb.max.z * .70f + .03f);
+            badgeWorn.transform.localPosition = new Vector3(sb.center.x + .10f, sb.center.y + .26f, sb.max.z * .85f + .04f);
             Box(badgeWorn.transform, "Worn brass", Vector3.zero, new Vector3(.12f, .085f, .018f), Brass);
             Box(badgeWorn.transform, "Worn warm patch", new Vector3(0, 0, .012f), new Vector3(.045f, .045f, .004f), Lit);
             badgeWorn.SetActive(false);
@@ -564,11 +568,11 @@ namespace Veyr
             Box(deskRoot.transform, "Protruding leg", new Vector3(0, .47f, .26f), new Vector3(.10f, .94f, .22f), Wood);
 
             // Lift on the far wall, right of the frosted entrance, doors and red indicator.
-            Box(inside, "Lift back", new Vector3(1.80f, 1.45f, -5.68f), new Vector3(2.0f, 2.9f, .12f), Coal);
-            Box(inside, "Lift side L", new Vector3(.80f, 1.45f, -5.18f), new Vector3(.10f, 2.9f, 1.0f), Wood);
-            Box(inside, "Lift side R", new Vector3(2.80f, 1.45f, -5.18f), new Vector3(.10f, 2.9f, 1.0f), Wood);
-            Box(inside, "Lift ceiling", new Vector3(1.80f, 2.86f, -5.15f), new Vector3(2.0f, .10f, 1.0f), Lamp);
-            Box(inside, "Lift floor", new Vector3(1.80f, .02f, -5.15f), new Vector3(2.0f, .04f, 1.0f), Tile);
+            Box(inside, "Lift back", new Vector3(1.80f, 1.45f, -5.85f), new Vector3(2.0f, 2.9f, .12f), Coal);
+            Box(inside, "Lift side L", new Vector3(.80f, 1.45f, -5.16f), new Vector3(.10f, 2.9f, 1.38f), Wood);
+            Box(inside, "Lift side R", new Vector3(2.80f, 1.45f, -5.16f), new Vector3(.10f, 2.9f, 1.38f), Wood);
+            Box(inside, "Lift ceiling", new Vector3(1.80f, 2.86f, -5.16f), new Vector3(2.0f, .10f, 1.38f), Lamp);
+            Box(inside, "Lift floor", new Vector3(1.80f, .02f, -5.16f), new Vector3(2.0f, .04f, 1.38f), Tile);
             foreach (float x in new[] { .76f, 2.84f })
                 Box(inside, "Lift jamb", new Vector3(x, 1.42f, -4.79f), new Vector3(.13f, 2.84f, .16f), Brass);
             Box(inside, "Lift lintel", new Vector3(1.80f, 2.84f, -4.79f), new Vector3(2.20f, .14f, .16f), Brass);
@@ -579,7 +583,7 @@ namespace Veyr
             Box(liftDoorL, "Door brass band L", new Vector3(0, -.55f, .047f), new Vector3(.80f, .08f, .02f), Brass);
             Box(liftDoorR, "Door brass band R", new Vector3(0, -.55f, .047f), new Vector3(.80f, .08f, .02f), Brass);
             lightCabin = new GameObject("Lift warm interior").AddComponent<Light>();
-            lightCabin.transform.SetParent(inside, false); lightCabin.transform.localPosition = new Vector3(1.80f, 2.25f, -5.05f);
+            lightCabin.transform.SetParent(inside, false); lightCabin.transform.localPosition = new Vector3(1.80f, 2.25f, -5.20f);
             lightCabin.type = LightType.Point; lightCabin.range = 3.8f; lightCabin.color = new Color(1f, .66f, .35f); lightCabin.intensity = 2.2f;
             liftIndicator = new GameObject("Lift indicator").transform; liftIndicator.SetParent(inside, false);
             Box(liftIndicator, "Indicator box", new Vector3(1.80f, 2.99f, -4.77f), new Vector3(.60f, .24f, .12f), Coal);
@@ -594,6 +598,7 @@ namespace Veyr
             wallRemembered = new GameObject("Remembered wall thing");
             wallRemembered.transform.SetParent(inside, false);
             wallRemembered.transform.localPosition = WallSpot;
+            wallRemembered.transform.localScale = Vector3.one * 1.35f;
             BuildWallMemory(places != null && places.Length > 1 ? places[1] : null, wallRemembered.transform);
 
             // Frosted entrance doors, left of the lift, and the red seal above them.
@@ -606,12 +611,12 @@ namespace Veyr
             foreach (float x in new[] { -2.55f, -2.02f, -1.58f, -1.05f })
                 Box(inside, "Frost handle", new Vector3(x, 1.32f, -4.79f), new Vector3(.05f, .32f, .08f), Brass);
             doorSeal = new GameObject("Door seal"); doorSeal.transform.SetParent(inside, false);
-            doorSeal.transform.localPosition = new Vector3(-1.80f, 3.36f, -4.79f);
+            doorSeal.transform.localPosition = new Vector3(-2.06f, 3.36f, -4.79f);
             Box(doorSeal.transform, "Door seal rim", Vector3.zero, new Vector3(.76f, .52f, .06f), Scarlet);
             Box(doorSeal.transform, "Door seal inner", new Vector3(0, 0, .04f), new Vector3(.64f, .40f, .04f), Red);
             Label(doorSeal.transform, "MCC", new Vector3(0, 0, .07f), .55f, .30f, Quaternion.Euler(0, 180, 0), "f6ecd4");
             lightSealDoor = new GameObject("Door seal light").AddComponent<Light>();
-            lightSealDoor.transform.SetParent(inside, false); lightSealDoor.transform.localPosition = new Vector3(-1.80f, 3.2f, -4.2f);
+            lightSealDoor.transform.SetParent(inside, false); lightSealDoor.transform.localPosition = new Vector3(-2.06f, 3.2f, -4.2f);
             lightSealDoor.type = LightType.Point; lightSealDoor.range = 3.5f; lightSealDoor.color = new Color(1f, .30f, .18f); lightSealDoor.intensity = .9f;
             lightDawn = new GameObject("Frost dawn light").AddComponent<Light>();
             lightDawn.transform.SetParent(inside, false); lightDawn.transform.localPosition = new Vector3(-1.80f, 1.7f, -4.25f);
@@ -637,11 +642,6 @@ namespace Veyr
             Box(clipboard.transform, "Clipboard paper", new Vector3(0, 0, .022f), new Vector3(.23f, .32f, .012f), Paper);
             Box(clipboard.transform, "Clipboard clip", new Vector3(0, .17f, .03f), new Vector3(.14f, .045f, .02f), Brass);
             valeInt.SetActive(false);
-
-            // Sable's small hand acting during the last joke.
-            sableHand6 = new GameObject("Sable hand at counter"); sableHand6.transform.SetParent(inside, false);
-            BuildHand(sableHand6.transform, .20f, false, "Sable hand");
-            sableHand6.SetActive(false);
 
             // Interior fill light.
             Box(inside, "Ceiling strip A", new Vector3(-1.5f, 4.09f, -2.0f), new Vector3(2.6f, .05f, .18f), Lamp);
@@ -763,7 +763,7 @@ namespace Veyr
             if (eye)
             {
                 eye.transform.position = cp;
-                eye.transform.rotation = Quaternion.LookRotation(ca - cp, shot == 3 ? Vector3.forward : Vector3.up);
+                eye.transform.rotation = Quaternion.LookRotation(ca - cp, shot == 3 ? Vector3.back : Vector3.up);
                 eye.fieldOfView = fov;
             }
             Look(shot, t);
@@ -780,7 +780,6 @@ namespace Veyr
             if (form) form.SetActive(false);
             if (deskRoot) deskRoot.SetActive(false);
             if (outsider) outsider.SetActive(false);
-            if (sableHand6) sableHand6.SetActive(false);
             switch (shot)
             {
                 case 1:
@@ -907,7 +906,7 @@ namespace Veyr
             sableInt.transform.localRotation = Quaternion.Euler(0, 0, 0);
             malkInt.transform.localPosition = MalkSpot;
             float lookTray = Pulse(lt, 3.9f, .45f, .65f);
-            malkInt.transform.localRotation = Quaternion.Euler(0, 8f + 26f * lookTray, 0);
+            malkInt.transform.localRotation = Quaternion.Euler(0, 20f + 42f * lookTray, 0);
             badgeWorn.SetActive(false); badgeInt.SetActive(true); pen.SetActive(true); thumb.SetActive(false);
             // Sable puts the badge on the tray.
             float put = Smooth(Mathf.Clamp01((lt - 2.3f) / 1.1f));
@@ -919,8 +918,8 @@ namespace Veyr
             float turn = Smooth(Mathf.Clamp01((lt - 4.1f) / 1.0f));
             ledger.transform.localPosition = new Vector3(-.27f - .04f * turn, 1.11f, -.02f + .06f * turn);
             ledger.transform.localRotation = Quaternion.Euler(0, 12f - 18f * turn, 0);
-            pen.transform.localPosition = Vector3.Lerp(new Vector3(.35f, 1.20f, .22f), new Vector3(-.08f, 1.17f, .18f), Smooth(Mathf.Clamp01((lt - 4.2f) / 1.0f)));
-            pen.transform.localRotation = Quaternion.Euler(18f, 20f, 20f);
+            pen.transform.localPosition = Vector3.Lerp(new Vector3(-.38f, 1.22f, .10f), new Vector3(-.16f, 1.17f, .16f), Smooth(Mathf.Clamp01((lt - 4.2f) / 1.0f)));
+            pen.transform.localRotation = Quaternion.Euler(18f, -20f, -20f);
             pen.SetActive(lt > 4.2f);
             inkLine.SetActive(false); stampMark.SetActive(false); stampArm.SetActive(false); playerHand.SetActive(false);
         }
@@ -935,22 +934,22 @@ namespace Veyr
             bool mark = lt >= 5.2f;
             stampMark.SetActive(mark); inkLine.SetActive(signProgress > 0f);
             inkLine.transform.localScale = new Vector3(Mathf.Clamp01(signProgress), 1f, 1f);
-            // Fist and pen above the page, then along the signature line.
+            // Fist and pen enter from the player's edge, then move along the signature line.
             float into = Smooth(Mathf.Clamp01((lt - .7f) / .8f));
             float writing = Smooth(Mathf.Clamp01(signProgress));
-            Vector3 hover = Vector3.Lerp(new Vector3(-.62f, 1.42f, .38f), new Vector3(-.38f, 1.22f, .24f), into);
-            Vector3 write = new Vector3(-.38f + .22f * writing, 1.15f, .28f - .18f * writing);
+            Vector3 hover = Vector3.Lerp(new Vector3(-.34f, 1.34f, .58f), new Vector3(-.42f, 1.18f, .47f), into);
+            Vector3 write = new Vector3(-.44f + .24f * writing, 1.15f, .45f - .04f * writing);
             float lifting = Smooth(Mathf.Clamp01((lt - 5.55f) / .7f));
-            playerHand.transform.localPosition = Vector3.Lerp(signProgress > 0 ? write : hover, new Vector3(-.64f, 1.34f, .42f), lifting);
-            playerHand.transform.localRotation = Quaternion.Euler(0, 14f - 8f * writing, 0);
-            float stampDown = Pulse(lt, 4.9f, .33f, .45f);
-            stampArm.transform.localPosition = Vector3.Lerp(new Vector3(.28f, 2.22f, .15f), new Vector3(-.37f, 1.12f, -.06f), stampDown);
-            stampArm.transform.localRotation = Quaternion.Euler(18f, 12f, -8f);
+            playerHand.transform.localPosition = Vector3.Lerp(signProgress > 0 ? write : hover, new Vector3(-.20f, 1.30f, .62f), lifting);
+            playerHand.transform.localRotation = Quaternion.Euler(0, 180f + 12f - 8f * writing, 0);
+            float stampDown = Pulse(lt, 4.9f, .28f, .35f);
+            stampArm.transform.localPosition = Vector3.Lerp(new Vector3(-.30f, 2.05f, -.35f), new Vector3(-.49f, 1.21f, -.24f), stampDown);
+            stampArm.transform.localRotation = Quaternion.Euler(0, -15f, 0);
             stampArm.SetActive(lt > 4.85f && lt < 6.0f);
             // Warm badge slides out; Sable's thumb closes over the patch.
             float slide = Smooth(Mathf.Clamp01((lt - 6.1f) / 1.4f));
             Vector3 b0 = TraySpot + new Vector3(0, .055f, 0);
-            Vector3 b1 = new Vector3(-.10f, 1.075f, -.40f);
+            Vector3 b1 = new Vector3(-.24f, 1.10f, -.26f);
             badgeInt.transform.localPosition = Vector3.Lerp(b0, b1, slide) + Vector3.up * (.08f * Pulse(lt, 6.0f, .25f, .4f));
             badgeInt.transform.localRotation = Quaternion.Euler(0, 0, 0);
             float th = Smooth(Mathf.Clamp01((lt - 7.35f) / .45f));
@@ -972,7 +971,7 @@ namespace Veyr
             sableInt.transform.localPosition = new Vector3(sx, 0, sz);
             float lookWall = Pulse(lt, 2.7f, .35f, .75f);
             sableInt.transform.localRotation = Quaternion.Euler(0, 28f * lookWall, 0);
-            deskRoot.transform.localPosition = new Vector3(sx, 0, sz - .70f);
+            deskRoot.transform.localPosition = new Vector3(sx, 0, sz + .50f);
             deskRoot.transform.localRotation = Quaternion.Euler(0, 0, 0);
             malkInt.transform.localPosition = new Vector3(1.10f, 0, -.20f);
             malkInt.transform.localRotation = Quaternion.Euler(0, 150f, 0);
@@ -989,8 +988,7 @@ namespace Veyr
             SetActorsActive(sableInt, false); SetActorsActive(malkInt, false); SetActorsActive(valeInt, true);
             var vp = ValeWalk(lt);
             valeInt.transform.localPosition = vp + Vector3.up * (.010f * Mathf.Abs(Mathf.Sin((lt + .4f) * 6.4f)));
-            float turn = lt < 4.1f ? 90f : Mathf.Lerp(90f, 142f, Smooth(Mathf.Clamp01((lt - 4.1f) / .8f)));
-            valeInt.transform.localRotation = Quaternion.Euler(0, turn, 0);
+            valeInt.transform.localRotation = Quaternion.Euler(0, 90f, 0);
             clock5(lt);
             float climb = Mathf.Clamp01(lt / 4.2f);
             int pips = Mathf.Clamp((int)(climb * 4.99f), 1, 4);
@@ -1015,20 +1013,23 @@ namespace Veyr
             sableInt.transform.localPosition = new Vector3(0, 0, Mathf.Lerp(-1.15f, -.93f, lean));
             sableInt.transform.localRotation = Quaternion.Euler(0, 0, 0);
             malkInt.transform.localPosition = MalkSpot;
-            malkInt.transform.localRotation = Quaternion.Euler(0, 8f + 10f * Pulse(lt, 6.6f, .5f, 1.0f), 0);
+            malkInt.transform.localRotation = Quaternion.Euler(0, 20f + 10f * Pulse(lt, 6.6f, .5f, 1.0f), 0);
             badgeWorn.SetActive(true); badgeInt.SetActive(false); pen.SetActive(false); playerHand.SetActive(false);
             stampArm.SetActive(false); thumb.SetActive(false); inkLine.SetActive(false); stampMark.SetActive(false);
             ledger.transform.localPosition = new Vector3(-.27f, 1.11f, -.02f);
             ledger.transform.localRotation = Quaternion.Euler(0, 0, 0);
-            var worn = sableInt.transform.localPosition + badgeWorn.transform.localPosition +
-                Vector3.up * (.02f * Mathf.Sin(lt * 14f) * Pulse(lt, 2.45f, .15f, .5f));
-            sableHand6.SetActive(true);
             float tap = Pulse(lt, 2.4f, .18f, .55f);
             float offer = Smooth(Mathf.Clamp01((lt - 3.1f) / .8f));
-            Vector3 handPos = Vector3.Lerp(new Vector3(-.58f, 1.16f, -.20f), new Vector3(.12f, 1.11f, -.40f), offer);
-            handPos = Vector3.Lerp(handPos, worn + new Vector3(.04f, -.08f, .05f), tap);
-            sableHand6.transform.localPosition = handPos;
-            sableHand6.transform.localRotation = Quaternion.Euler(0, 15f, 0);
+            float raise = Smooth(Mathf.Clamp01((lt - 1.9f) / .45f));
+            if (citSableInt && citSableInt.armR && citSableInt.handR)
+            {
+                Quaternion chestArm = Quaternion.Euler(-24f - 10f * tap, 0f, -12f);
+                Quaternion offerArm = Quaternion.Euler(-74f, 4f, 6f);
+                citSableInt.armR.localRotation = Quaternion.Slerp(Quaternion.identity, Quaternion.Slerp(chestArm, offerArm, offer), raise);
+                Quaternion chestHand = Quaternion.Euler(-116f - 10f * tap, 0f, 0f);
+                Quaternion offerHand = Quaternion.Euler(-6f, 0f, 0f);
+                citSableInt.handR.localRotation = Quaternion.Slerp(Quaternion.identity, Quaternion.Slerp(chestHand, offerHand, offer), raise);
+            }
             cup.SetActive(true); form.SetActive(true);
             float slide = Smooth(Mathf.Clamp01((lt - 6.9f) / 1.3f));
             Vector3 c0 = new Vector3(-.10f, 1.145f, .10f), c1 = new Vector3(.05f, 1.145f, -.36f);
@@ -1039,7 +1040,6 @@ namespace Veyr
             form.transform.localPosition = new Vector3(Mathf.Lerp(-.16f, .02f, take), .011f + .14f * take, Mathf.Lerp(-.04f, -.42f, take));
             form.transform.localRotation = Quaternion.Euler(0, -8f, 0);
             badgeWorn.transform.localScale = Vector3.one * (1f - .10f * tap);
-            sableHand6.transform.localScale = Vector3.one;
         }
 
         void PoseShot7(float t)
@@ -1119,8 +1119,11 @@ namespace Veyr
         void Update()
         {
             if (!built) return;
+            if (warmup > 0) { warmup--; skipNext = false; return; }
+            if (skipNext) { skipNext = false; return; }
             float ms = Time.unscaledDeltaTime * 1000f;
             if (ms > WorstFrameMs) WorstFrameMs = ms;
+            if (ms > 16.7f) SlowFrames++;
             FramesObserved++;
             if ((FramesObserved & 7) == 0)
             {
