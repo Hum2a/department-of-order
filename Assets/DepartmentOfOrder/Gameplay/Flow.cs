@@ -356,7 +356,7 @@ namespace Veyr
                     if(!fresh)
                     {
                         var prior=Office.Replay(book,state.Seed,state.Tape.Substring(0,page),state.Legacy,
-                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))));
+                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))),state.Biscuits);
                         if(prior.Signed)prior=Office.Advance(book,prior,new StartShift(day)).State;
                         int pick=state.Tape[page]-'0';
                         int credits=Office.File(book,prior,new FileDecision(book.cards[page].id,pick)).State.Credits;

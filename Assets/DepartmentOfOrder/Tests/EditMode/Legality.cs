@@ -26,7 +26,7 @@ namespace Veyr.Tests
                 var b=Records.Open();
                 var s=Office.Replay(b,391,"0000000000000");
                 Records.Save(path,s,"1/report/0");
-                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":3","\"version\":1"));
+                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":6","\"version\":1"));
                 var n=Office.Advance(b,Records.Load(b,path,out _),new StartShift(2));
                 Assert.IsTrue(n.Accepted);
                 Records.Save(path,n.State,n.Id);

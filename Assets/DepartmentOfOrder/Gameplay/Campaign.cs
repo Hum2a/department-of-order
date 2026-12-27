@@ -109,6 +109,8 @@ namespace Veyr
                 string change=tomorrow.Grade>state.Grade?T("campaign.promotion"):tomorrow.Grade<state.Grade?T("campaign.demotion"):T("campaign.posting");
                 if(tomorrow.Credits>0&&state.Commend.Length==state.Day&&state.Commend[state.Day-1]>'0')change=T("campaign.commended")+change;
                 string gossip=state.Day==1?(state.Trust>=48?T("campaign.malk-has-left"):T("campaign.malk-has-begun")):Today.update;
+                if(state.Sulk>0)gossip=T("campaign.no-biscuits-again",state.Sulk);
+                else if(state.Empty)gossip=T("campaign.no-biscuits-tonight",Shift.Tin);
                 news=gossip+"\n"+change+"    /    "+RankName(tomorrow.Grade)+"    /    "+tomorrow.Credits+T("campaign.cr")+book.At(tomorrow.Day).title;
             }
             ui.Type(news,186,368,908,98,21);

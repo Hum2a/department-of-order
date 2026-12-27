@@ -176,7 +176,16 @@ namespace Veyr
             Services < 36 || Stability < 36 || Tension >= 65 ? District.Blackout :
             Loyalty > Services ? District.Jubilee : District.NightLine;
 
-        public Shift(int seed,bool legacy=false) { Seed = seed; Legacy=legacy; }
+        public Shift(int seed,bool legacy=false,bool biscuits=true) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; }
+
+        // Sable's biscuits are bought with whatever is left in the tin at the end of the day. One
+        // evening without them is a warning. After that he takes it out on the city every morning
+        // until somebody leaves enough. Ledgers begun before 0.6.1 keep their old terms.
+        public const int Tin=2;
+        public bool Biscuits { get; }
+        public int Hungry { get; }
+        public bool Empty=>Biscuits&&Credits<Tin;
+        public int Sulk=>Empty?Math.Min(Hungry,2)*3:0;
 
         // The first call and the opening reply determine which of two rival envelopes arrives.
         // This is a rebate after filing. The office must still cover the up-front cost.
@@ -191,7 +200,7 @@ namespace Veyr
             return grant<=0?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
         }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
-        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy)
+        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits)
         {
             Day=prev.Day+1; Tape=prev.Tape;StartIndex=prev.Position;Yesterday=prev.Street;
             // A bad week can cost a grade. A new appropriation always leaves a route back.
@@ -204,13 +213,15 @@ namespace Veyr
             int Carry(int v,int target)=>Clamp((v*9+target)/10);
             Stability=Carry(prev.Stability,50)-3;Loyalty=Carry(prev.Loyalty,45)-4;
             Services=Carry(prev.Services,50)-4;Tension=Carry(prev.Tension,45)+3;Trust=Carry(prev.Trust,50)-3;
+            Hungry=prev.Empty?prev.Hungry+1:0;
+            Loyalty=Clamp(Loyalty-prev.Sulk);Services=Clamp(Services-prev.Sulk);Tension=Clamp(Tension+prev.Sulk);
             Ceremony=Carry(prev.Ceremony,35);Works=Carry(prev.Works,35);Ledger=Carry(prev.Ledger,35);
         }
-        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy)
+        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits)
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
-            Tape = prev.Tape + pick;Commend=prev.Commend;Found=prev.Found;
+            Tape = prev.Tape + pick;Hungry=prev.Hungry;Commend=prev.Commend;Found=prev.Found;
             Cases = prev.Cases + (c.IsCase ? 1 : 0);
             Signed = c.Report;
             int Favor(int v,int p)=>Clamp(v+(o.patron==0?0:o.patron==p?4:-1));
@@ -296,12 +307,12 @@ namespace Veyr
             return s.Keep(found);
         }
 
-        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="")
+        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true)
         {
             if (tape == null || tape.Length > b.cards.Length) throw new FormatException("Invalid ledger length");
             commend??="";
             if(commend.Any(c=>c<'0'||c>'2')||(legacy&&commend.Length>0))throw new FormatException("Invalid tube record");
-            var s = new Shift(seed,legacy);
+            var s = new Shift(seed,legacy,biscuits);
             foreach (char pick in tape)
             {
                 if(s.Signed)s=Advance(b,s.Cite(commend.Substring(0,Math.Min(commend.Length,s.Day))),new StartShift(s.Day+1)).State;

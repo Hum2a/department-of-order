@@ -236,6 +236,11 @@ namespace Veyr
                 Require(mode==Mode.Review && state.Tape==tape.Substring(0,state.Position),"Appraisal");
                 var read=Records.Load(book,file,out string issue);
                 Require(read!=null && issue=="" && read.Day==day && read.Tape==state.Tape,"Restore day "+day);
+                if(state.Empty&&day<10&&filmed.Add(state.Sulk>0?"tin-sulk":"tin-warning"))
+                {
+                    Require(state.Biscuits,"New terms");yield return Shot(state.Sulk>0?"27-tin-sulk":"27-tin-warning");
+                    Debug.Log($"DOO TIN day {day} {state.Credits} Cr, cost {state.Sulk}");
+                }
                 Debug.Log($"DOO DAY {day} {state.Rank} {state.Cases} {DistrictName} {state.Street} {state.Credits} Cr");
                 Press(express?1:0);
                 if(!express)

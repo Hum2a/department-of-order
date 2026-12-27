@@ -11,7 +11,7 @@ namespace Veyr
         string Watch=>state.Stability<35?T("briefing.order-35"):state.Services<29?T("briefing.service-29"):
             state.Tension>=78?T("briefing.heat-78"):state.Loyalty<40?T("briefing.loyalty-40"):
             state.Trust<42 && state.Ceremony>state.Ledger?T("briefing.trust-42"):
-            state.Credits<3?T("briefing.cash-low"):state.Day==10?T("briefing.final-shift"):"";
+            state.Empty&&state.Day<10?T("briefing.biscuits-2"):state.Credits<3?T("briefing.cash-low"):state.Day==10?T("briefing.final-shift"):"";
         string Liability=>state.Stability<35?T("briefing.vale-has-counted"):
             state.Services<29?T("briefing.works-sent-a"):
             state.Tension>=78?T("briefing.the-square-is"):
@@ -21,7 +21,7 @@ namespace Veyr
         void Dossier()
         {
             ui.Paper(T("briefing.irena-vale-strictly"),T("briefing.how-to-inherit"),
-                T("briefing.i-have-listed"),94);
+                state.Biscuits?T("briefing.i-have-listed-2",Shift.Tin):T("briefing.i-have-listed"),94);
             ui.Type(T("briefing.the-city-at"),186,290,904,29,17,Gold,true);
             ui.Type(T("briefing.order-needs-35",state.Stability,state.Services,state.Tension),186,318,904,37,21);
             ui.Type(T("briefing.your-witnesses"),186,362,904,29,17,Gold,true);

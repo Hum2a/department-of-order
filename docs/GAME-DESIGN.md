@@ -19,7 +19,7 @@ First-person walking, inspect props, use desk terminal, meet supervisor, convers
 
 ## Systems
 - Day clock moves with decisions or story scenes, not idle real-time waiting. Pause anywhere.
-- State: day, rank, fictional credits, regime stability, institutional loyalty, city services, tension, rival trust, story flags, seed. Values bounded (0–100 where appropriate). Choices have visible short-term costs and uncertain authored future events; no real-world inference.
+- State: day, rank, fictional credits, regime stability, institutional loyalty, city services, tension, rival trust, story flags, seed. Values bounded (0–100 where appropriate). Two credits have to be left each evening for the Director's biscuits, so paying the most every time is not a safe habit. Choices have visible short-term costs and uncertain authored future events; no real-world inference.
 - State transitions: terminal submits typed command -> deterministic simulation -> domain event -> UI and world observe snapshot. Day ends once quotas/time/explicit finish checked.
 - Rank: Clerk -> Commissioner -> Director. Unlock upgraded offices, new abstract case categories and higher stakes. Demotion/institutional betrayal remain possible.
 - Stories: supervisor Irena Vale offers advancement; clerk Oren Malk questions inconsistency; rival Director Sable presents impossible targets; fictional residents have authored reactions. No real people or real voices.
