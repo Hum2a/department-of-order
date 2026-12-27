@@ -188,8 +188,11 @@ namespace Veyr
 
         // From the third day nobody may walk faster than the Deputy Minister.
         public const int Unhurried=3;
+        // The title shows the square before anybody improved it.
+        [System.NonSerialized] public bool bare;
         public void Improve(int day)
         {
+            if(bare)day=0;
             for(int i=0;i<works.Length;i++)if(works[i])works[i].SetActive(i<day);
         }
 

@@ -182,7 +182,7 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.Apply(state,prefs.calm,book);LeaveSheet();
+            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
