@@ -103,7 +103,7 @@ namespace DepartmentOfOrder.Editor
                 finishes[i]=Keep(m,"Finish"+i+".mat");
             }
             Pattern();
-            people=Enumerable.Range(0,12).Select(MakePerson).ToArray();
+            people=CutPair().Concat(Enumerable.Range(2,10).Select(MakePerson)).ToArray();
         }
         static GameObject Child(Transform p,string name,Vector3 at)
         {

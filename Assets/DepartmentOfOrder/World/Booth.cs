@@ -39,13 +39,14 @@ namespace Veyr
             }
             Slab(new Vector3(0,1.6f,-.75f),new Vector3(2.4f,1.8f,.1f),wall);
             for(int i=-2;i<=2;i++)Slab(new Vector3(i*.3f,1.6f,-.68f),new Vector3(.03f,1.8f,.05f),trim);
-            void Lamp(Vector3 at,Color tint,float power)
+            void Lamp(string job,Vector3 at,Color tint,float power)
             {
-                var l=new GameObject("Key").AddComponent<Light>();l.transform.SetParent(transform,false);
+                var l=new GameObject(job).AddComponent<Light>();l.transform.SetParent(transform,false);
                 l.transform.localPosition=at;l.type=LightType.Point;l.range=3;l.intensity=power;l.color=tint;
             }
-            Lamp(new Vector3(-.7f,2.1f,1),new Color(1,.82f,.62f),2.1f);
-            Lamp(new Vector3(.9f,1.5f,.5f),new Color(.45f,.8f,.84f),1.1f);
+            Lamp("Key",new Vector3(-.68f,2.14f,1.05f),new Color(1,.86f,.7f),1.86f);
+            Lamp("Bounce",new Vector3(.9f,1.5f,.5f),new Color(.45f,.8f,.84f),1.1f);
+            Lamp("Rim",new Vector3(-.44f,2.07f,-.48f),new Color(.56f,.82f,1),2.2f);
             sitters=people;
             Tag(transform);
         }
@@ -65,6 +66,11 @@ namespace Veyr
                 g.transform.localPosition=Vector3.zero;g.transform.localRotation=Quaternion.identity;
                 Tag(g.transform);
                 current=g.GetComponent<Citizen>();current.Sit(lens.transform);
+                var act=g.GetComponent<CounterAct>();
+                float y=act?(act.supervisor?1.706f:1.50f):1.63f;
+                lens.transform.localPosition=act?new Vector3(.095f,y+.046f,1.37f):new Vector3(.1f,1.69f,1.27f);
+                lens.transform.LookAt(transform.position+Vector3.up*y);
+                lens.fieldOfView=act?(act.supervisor?27:26):29;
                 // Drawn at once, or the last caller's face answers for this one.
                 lens.Render();due=Time.unscaledTime+Interval;return true;
             }

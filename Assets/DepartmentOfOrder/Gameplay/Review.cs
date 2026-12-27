@@ -385,7 +385,16 @@ namespace Veyr
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
                 if(n==0)yield return Shot("02-lobby",120);
-                yield return Route(-1.62f,"check",-64);Use();if(n==0)yield return Shot("02-badge");Press();Press();
+                yield return Route(-1.62f,"check",-64);
+                if(n==0)
+                {
+                    Vector3 before=walker.transform.position;
+                    Position(new Vector3(-2.62f,.07f,-1.06f),0,8);
+                    float lens=eye.fieldOfView;
+                    eye.fieldOfView=36;yield return Shot("02-malk");eye.fieldOfView=lens;
+                    Position(before,-64,0);FindTarget();
+                }
+                Use();if(n==0)yield return Shot("02-badge");Press();Press();
                 yield return Route(5.4f,"up");Use();yield return WaitReady();
                 if(n==0)yield return Shot("03-lift");
                 yield return Route(-.68f,"ride");Use();yield return WaitReady();

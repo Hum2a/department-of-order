@@ -18,10 +18,12 @@ namespace Veyr
         float route, ease=1, hold, clock, attention, greeting, gaze, jaw, speech, blink=1.3f, dart;
         Vector2 glance;
         System.Random nerves;
+        CounterAct performer;
 
         void Awake()
         {
             start=transform.position; facing=transform.rotation; clock=route=phase;
+            performer=GetComponent<CounterAct>();
             nerves=new System.Random(name.Length*31+(int)(phase*70));
             var lens=Camera.main??FindAnyObjectByType<Camera>();
             if(lens)visitor=lens.transform;
@@ -135,6 +137,10 @@ namespace Veyr
             greeting=Mathf.Max(0,greeting-dt*1.05f);
             float gesture=calm?0:Mathf.Sin(greeting*Mathf.PI)*attention;
             float face=near?Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-42,42):0;
+            if(performer){
+                performer.Act(this,dt,clock,face,near,weight,swing,bank);
+                return;
+            }
             gaze=Mathf.LerpAngle(gaze,face,1-Mathf.Exp(-6*dt));
             float breathe=calm?0:Mathf.Sin(clock*2.1f);
             // Two unrelated rhythms keep a speaker's hands from looping with the sentence.
