@@ -178,6 +178,7 @@ namespace Veyr
                 else
                 {
                     float t = 0f, prev = 0f;
+                    audioBus.Rig();
                     bool signed = false, signSound = false;
                     float signAt = -1f;
                     ascensionPrompt = "";
@@ -200,7 +201,7 @@ namespace Veyr
                             else
                             {
                                 int shot = Stage.ShotAt(t);
-                                speech.Skip();
+                                speech.Skip(); audioBus.Cut();
                                 if (shot >= 7) { t = Stage.Total; break; }
                                 next = Stage.Opens[shot];
                                 jumped = true;
@@ -217,11 +218,14 @@ namespace Veyr
                                 if (prev < line.start && t >= line.start) speech.Cue(line.id);
                                 if (prev < line.end && t >= line.end && speech.Caption != null && speech.Caption.id == line.id) speech.Skip();
                             }
-                            if (prev < 31.35f && t >= 31.35f) audioBus.Ding();
-                            if (prev < 54.1f && t >= 54.1f) audioBus.Paper();
-                            if (signed && prev < 21.16f && t >= 21.16f) audioBus.Key(true);
+                            audioBus.Follow(prev, t);
                         }
-                        if (signed && !signSound && t >= signAt) { audioBus.Key(); signSound = true; }
+                        // Skipping past the ledger signs it without a sound.
+                        if (signed && !signSound && t >= signAt)
+                        {
+                            if (t < signAt + .5f) { audioBus.Key(); audioBus.Sign(); }
+                            signSound = true;
+                        }
                         float progress = signed ? Mathf.Clamp01((t - signAt) / .8f) : 0f;
                         string wantPrompt = !signed && t >= 17.0f && t < 19.4f ? T("finale.sign-the-ledger") : "";
                         if (wantPrompt != ascensionPrompt) { ascensionPrompt = wantPrompt; Draw(); }
@@ -235,7 +239,7 @@ namespace Veyr
             }
             finally
             {
-                speech.Skip();
+                speech.Skip(); audioBus.Clear();
                 hush = 1f;
                 audioBus.street = true;
                 if (testing && stage && stage.FramesObserved > 0)

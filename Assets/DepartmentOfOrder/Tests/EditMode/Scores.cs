@@ -16,6 +16,19 @@ namespace Veyr.Tests
             return all;
         }
 
+        [Test] public void AscensionSoundsAreInOrderAndInTheirOwnShots()
+        {
+            float last=0;
+            foreach(var c in Foley.Ascension)
+            {
+                Assert.GreaterOrEqual(c.at,last,c.sound);last=c.at;
+                Assert.Less(c.at,Stage.Total,c.sound);Assert.AreEqual(c.shot,Stage.ShotAt(c.at),c.sound+" at "+c.at);
+                Assert.Greater(c.level,0,c.sound);Assert.LessOrEqual(c.level,1,c.sound);
+                // Three seconds of nothing, and one tap.
+                if(c.at>=42&&c.at<45)Assert.AreEqual("badge",c.sound);
+            }
+        }
+
         [Test] public void EveryCueJoinsKeepsItsLevelAndStaysUnderFullScale()
         {
             var faults=new List<string>();
