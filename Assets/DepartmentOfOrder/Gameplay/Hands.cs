@@ -226,7 +226,7 @@ namespace Veyr
                     if(state.Day==1)
                     {
                         // The board itself hangs in the lobby, so its day-one page is laid out here.
-                        Note(T("spot.examine-staff-notices"),T("spot.vacancy-acting-clerk-required")+"\n"+InForce());yield return Shot("31-in-force-first");
+                        Note(T("spot.examine-staff-notices"),T("spot.vacancy-acting-clerk-required")+"\n"+T("flow.improvements-still-in")+":  "+InForce());yield return Shot("31-in-force-first");
                     }
                     Note("Public improvement "+state.Day,"");target=System.Array.Find(quarter.points,p=>p.id=="decree");Use();
                     if(state.Day==3)yield return Shot("31-decree");else yield return Fits("decree");
