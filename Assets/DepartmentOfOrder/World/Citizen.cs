@@ -21,6 +21,7 @@ namespace Veyr
         CounterAct performer;
         CastAct cast;
         CastCrowdAct crowd;
+        internal CastLifeAct life;
 
         void Awake()
         {
@@ -37,6 +38,7 @@ namespace Veyr
         public void SetMood(Expression mood,string gesture)
         {
             if(!performer&&!cast){performer=GetComponent<CounterAct>();cast=GetComponent<CastAct>();}
+            if(life)life.Cue(mood!=Expression.Neutral||!string.IsNullOrEmpty(gesture));
             if(performer)performer.SetMood(mood,gesture);else if(cast)cast.SetMood(mood,gesture);
         }
         public void Sit(Transform lens){visitor=lens;onAir=true;start=transform.position;facing=transform.rotation;}
@@ -161,6 +163,7 @@ namespace Veyr
             greeting=Mathf.Max(0,greeting-dt*1.05f);
             float gesture=calm?0:Mathf.Sin(greeting*Mathf.PI)*attention;
             float face=near?Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-42,42):0;
+            if(life&&life.Step(dt,local))return;
             if(performer){
                 performer.Act(this,dt,clock,face,near,weight,swing,bank);
                 return;

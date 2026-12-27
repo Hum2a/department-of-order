@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType><NuGetAudit>false</NuGetAudit></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/DepartmentOfOrder/Core/*.cs"/>
+    <Compile Include="../../../Assets/DepartmentOfOrder/World/CityPlan.cs"/>
+    <Compile Include="../../../Assets/DepartmentOfOrder/World/CastLifePlaces.cs"/>
+  </ItemGroup>
+</Project>

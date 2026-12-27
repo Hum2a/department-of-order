@@ -23,6 +23,8 @@ namespace Veyr
             authoredGesture=key switch {"idle"=>1,"greet"=>2,"talkA"=>3,"talkB"=>4,"react"=>5,_=>0};
             cueAge=0;nextDraw=0;
         }
+        internal void LifeFace(Expression mood,float blink){Paint(mood,0,0,blink,0,0,0);}
+        internal void LifeGreeting(){listening=false;greet=10;nextDraw=0;}
         public void Rest(Citizen c)
         {
             c.maw.localScale=new Vector3(1,.35f,1);

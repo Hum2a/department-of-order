@@ -42,6 +42,9 @@ namespace Veyr
             gesture=key switch {"idle"=>1,"greet"=>2,"talkA"=>3,"talkB"=>4,"react"=>5,_=>0};
             beatTime=0;due=0;
         }
+        // Wordless street beats use the existing face; do not overwrite caption moods.
+        internal void LifeFace(Expression mood,float blink){Paint(mood,0,0,blink,0,0,0);}
+        internal void LifeGreeting(){wasNear=false;entered=10;due=0;}
         public void Rest(Citizen c)
         {
             c.maw.localScale=new Vector3(1,.35f,1);
