@@ -15,15 +15,24 @@ Writing and logic half only. Nobody has staged these in Unity; Humza approves th
 | 16-25 | Counter insert, same lobby. Your hands, Oren Malk, Sable's hand. | You sign; Oren stamps ACTING CLERK across the old DIRECTOR line. You slide the warm badge out; Sable's thumb closes over the warm patch. | Top-down locked insert, tilting up 15 degrees. | Amber lamp; red ink. | Cue; stamp thud; pen scratch. | - |
 | 25-34 | Lobby, lift doors. Sable (now wearing the badge), Oren Malk, you POV. | Sable backs his old desk into the lift. It fills the cabin; one leg catches the closing doors before they shut on it. | Static 62 mm from the counter; lift framed between the grille bars. | Amber lift interior; red floor indicator. | Cue; desk scrape; lift bell. | Sable `scene.Ascension.2` (0:28-0:32): "They've moved my desk into the lift. It's very well connected." |
 | 34-42 | Grille and frosted entrance doors. Vale crosses with a clipboard; a new applicant (citizen extra) waits outside. | Oren opens a fresh ledger to page one. The outsider lifts a brass badge to the glass. The lift indicator climbs. | Locked POV; rack focus from lift to the frosted doors. | Amber lamp warms; full dawn outside; red seal. | Cue reaches the key change and ends at 0:42; door rattle. | Vale `scene.Ascension.3` (0:37-0:41): "Day eleven. There's someone at the grille who says the badge is theirs." |
-| 42-52 | Grille counter. Sable, Oren Malk, you POV. | No music. Sable leans in; silence 3 s. He taps the warm badge, then holds out his hand. You slide the spare cup through the grille; Sable takes it and the first form. | Locked grille close, 46 mm; no move. | Amber lamp; blue dawn at his back. | Lobby hum, rain; silence 0:42-0:45. | **Preferred B** (0:45-0:50) - see the joke below. |
+| 42-52 | Grille counter. Sable, Oren Malk, you POV. | No music. Sable leans in; silence 3 s. He taps the warm badge, then holds out his hand. You slide the spare cup through the grille; Sable takes it and the first form. | Locked grille close, 46 mm; no move. | Amber lamp; blue dawn at his back. | Lobby hum, rain; silence 0:42-0:45. | **Preferred A** (0:45-0:50) - see the jokes below. |
 | 52-62 | Ministry steps, outside. New queue of citizen extras; Sable small behind the grille. | A clerk pastes the new morning notice over the bulletin. The queue shuffles forward on the wet steps. Camera pulls back out through the bars, past the seal, into the square. | Slow reverse dolly through the grille and doors to a wide low exterior. | Full amber sunrise; red seal and long queue. | Ambient rain, paper, feet; no music. | Radio (new, 0:56-1:00): "Applications are open early. The chair is occupied. Bring a pen." |
 
-**Last joke, with silence before it.** Silence 0:42-0:45.
+**Remembered things on screen.** Three places, each always matched from a saved choice (so every full campaign shows three remembered things in this ending); data is `Finale.Stage(...)` from `Finales.json`.
 
-- **A:** Sable: "How long do I act as clerk?" Oren, stamping: "Until we find someone. Or until you find the exit."
-- **B (preferred):** Sable: "And my desk?" Oren, not looking up: "It's in the lift. Very well connected."
+| Place and frame | Shot, position, time | Chosen by saved choice | If nothing matches |
+|---|---|---|---|
+| Grille tray, lower left | Shot 2; left edge of tray, lower-left foreground; 8 s | `copy.0` a thick promotion file with a carbon sheet sticking out; `copy.1` a carbon copy carrying two signatures | Plain brass tray with a blank form |
+| Wall beside the lift, right third | Shot 4; right third, on the wall beside the lift; 9 s | `chair.0` a new brass door plate polished to read DIRECTOR; `chair.1` Vale's fern in a brass pot on the lift ledge; `chair.2` a small sign reading ADVANCE FARES ONLY | Plain coat hook with no coat |
+| Third person in the wet-steps queue | Shot 7; lower-left third, third from the front; 6 s | `call.3.0` a long blank audit ticket held to the chest; `call.3.1` a March ticket with a birthday overprint held up to the rain | Plain folded queue ticket |
 
-**New to build:** interior camera position behind the grille; desk-in-lift pose (existing desk and lift); badge close-up and warm patch; spare cup and grille tray; citizen extras for the steps queue; new line Radio "Applications are open early. The chair is occupied. Bring a pen."; new shots use existing Sable, Vale and Malk models.
+**Last joke, with silence before it.** Silence 0:42-0:45. Three new versions; none reuses the desk/lift line.
+
+- **A (preferred):** Sable: "And the biscuits?" Oren: "The tin's for the Director. You'll be buying them now." (Pays off the daily two-credit biscuit tin.)
+- **B:** Sable, holding the warm badge: "It's warm." Oren: "The chair is warmer. You've got the badge." (Pays off the warm badge and Venn's warm chair.)
+- **C:** Sable: "Do they rise for me now?" Oren: "They rise for the chair. You're allowed to stand near it." (Pays off Radio's "All rise for the Director" and the chair.)
+
+**New to build:** interior camera position behind the grille; desk-in-lift pose (existing desk and lift); badge close-up and warm patch; spare cup and grille tray; citizen extras for the steps queue; stage props: thick promotion file/carbon sheet, extra signed carbon, brass DIRECTOR plate, potted fern, ADVANCE FARES ONLY sign, blank audit ticket, overprinted March ticket; new line Radio "Applications are open early. The chair is occupied. Bring a pen."; new shots use existing Sable, Vale and Malk models.
 
 ---
 
@@ -41,6 +50,14 @@ Writing and logic half only. Nobody has staged these in Unity; Humza approves th
 | 36-46 | Office door, corridor. Sable, Vale, Oren Malk. | Silence 3 s. Sable puts a hand on the handle; the door does not move. Vale opens her other hand: a fourth, smaller key on a red ribbon. Oren looks at the camera. | Locked symmetrical medium-wide, 50 mm. | Amber sconces; red ribbon key glint. | Silence 0:36-0:39; clock, distant lift cable. | **Preferred A** (0:39-0:44) - see the joke below. |
 | 46-54 | Records corridor, facing the locked office door. Vale, Sable, Oren Malk face camera; the door is behind them. | Camera reverse-dollies slowly away; the corridor doors behind camera lock one after another. The three stand in a row with closed fists; the seal plaque catches red light. | Slow reverse dolly down the corridor, centred. | Amber falling to dim; red seal; blue window. | Clock, rain, one last far click; no music. | - |
 
+**Remembered things on screen.** Three places, each always matched from a saved choice; data is `Finale.Stage(...)` from `Finales.json`.
+
+| Place and frame | Shot, position, time | Chosen by saved choice | If nothing matches |
+|---|---|---|---|
+| Desk top, left of the keys | Shot 1; lower-left foreground on the desk; 7 s | `key.0` a ring of commemorative keys beside the three brass keys; `key.1` a wax impression in a saucer with a candle stub | Plain paperclip on the blotter |
+| Records office door plate, upper left | Shot 3; on the door plate, upper-left corner of frame; 8 s | `plate.0` a brass door plate with room left for a longer title; `plate.1` a door plate missing its decorative letters; `plate.2` a door plate with a tiny hinge above the vowels | Plain blank door plate |
+| Window sill at the corridor end, right third | Shot 4; right third of frame, on the sill; 8 s | `rent.0` a coin slot fitted to the window latch; `rent.1` one grey shirt drying on a line beyond the glass; `rent.2` an umbrella stand on the sill with one small flag | Bare sill with a dusty key impression |
+
 **Last joke, with silence before it.** Silence 0:36-0:39.
 
 - **A (preferred, existing `end.Consolidation`):** Vale holds up the fourth key. "Three keys. One lock. Guess who keeps the spare."
@@ -48,7 +65,7 @@ Writing and logic half only. Nobody has staged these in Unity; Humza approves th
 
 Both are petty; A lets Vale win the last line and leaves the spare unexplained.
 
-**New to build:** brass plate with three keyholes (and one spare key on a red ribbon); three brass key props if none exists; corridor doors closing/triple-lock animation; window shutter wave on the existing street model; new line for version B only; existing Vale, Sable, Malk, desk, lamp, lift/window sets.
+**New to build:** brass plate with three keyholes (and one spare key on a red ribbon); three brass key props if none exists; corridor doors closing/triple-lock animation; window shutter wave on the existing street model; stage props: commemorative key ring, wax impression/saucer/candle stub, paperclip, three door-plate variants, window coin slot, hanging grey shirt, umbrella stand with flag; new line for version B only; existing Vale, Sable, Malk, desk, lamp, lift/window sets.
 
 ---
 
@@ -66,6 +83,14 @@ Both are petty; A lets Vale win the last line and leaves the spare unexplained.
 | 38-48 | Under the banners, steps. Sable, Malk, new clerk small in background. | Silence 3 s. The banners hang completed; the gap between them is empty. Sable steps back to study the gap; Malk shakes out your folded strip and lets it fall. The new clerk takes your place between the banners. | Long lens, slow push in through the gap; tall symmetrical. | Hard sun; red banners frame the dark doorway. | Silence 0:38-0:41; wind, flag snap, distant tram. | **Preferred A** (0:41-0:46) - see the joke below. |
 | 48-58 | Low at the foot of the steps. Two banners, gap, puddle; new clerk's warm badge tiny in the gap. | Camera cranes slowly up the red cloth. Your name strip lies in the puddle; the new clerk's shoes stop between the banners. The top of the tower and white sky fill the frame. | Slow vertical crane up between the banners, 85 mm. | Hard white sky; saturated red; wet reflection. | Wind, cloth snap, footsteps; no music. | - |
 
+**Remembered things on screen.** Three places, each always matched from a saved choice; data is `Finale.Stage(...)` from `Finales.json`.
+
+| Place and frame | Shot, position, time | Chosen by saved choice | If nothing matches |
+|---|---|---|---|
+| Collection tin on the bottom step, lower right | Shot 3; lower-right foreground on the bottom step; 6 s | `key.0` a ring of commemorative keys dropped in the collection tin; `key.1` a wax impression and a candle end in the collection tin | Blank slip in the collection tin |
+| Bulletin board at far right edge | Shot 7; far right edge of frame on the board; 10 s | `press.0` a corrected ward nameplate pinned on the board; `press.1` a notice whose headline fills the whole sheet | Blank notice pinned on the board |
+| Passer-by at right edge, waist height | Shot 5; right edge of frame, waist height, in the hand; 4 s | `call.5.0` a blank invoice flapping in the passer-by's hand; `call.5.1` a folded newspaper with your ear in the margin | Plain folded newspaper |
+
 **Last joke, with silence before it.** Silence 0:38-0:41.
 
 - **A (preferred):** Sable, studying the empty gap: "We left your name off the banners. The printer charges by the letter."
@@ -73,7 +98,7 @@ Both are petty; A lets Vale win the last line and leaves the spare unexplained.
 
 A gives the petty official excuse for the blank space; B is cleverer but needs two beats and slows the last image.
 
-**New to build:** two long red banners, hoist ropes and blank/name-strip cloths; folding paper name strip; brass collection tin; new clerk citizen extra (existing citizen model, dark coat); long-lens exterior track/crane camera moves; new version-B line if chosen; existing Sable, Malk, square, steps, badge, cup.
+**New to build:** two long red banners, hoist ropes and blank/name-strip cloths; folding paper name strip; brass collection tin; new clerk citizen extra (existing citizen model, dark coat); long-lens exterior track/crane camera moves; stage props: commemorative keys/wax impression/candle end, ward nameplate, oversized headline notice, blank invoice, newspaper with ear; new version-B line if chosen; existing Sable, Malk, square, steps, badge, cup.
 
 ---
 
@@ -91,6 +116,14 @@ A gives the petty official excuse for the blank space; B is cleverer but needs t
 | 37-48 | Back to locked wide lane. Nima, long queue of silhouettes. | Silence 3 s; only rain and a hiss in the firepot. Nima lifts a cup, pauses, sets it down and taps the stack of forms. The minister signs again and takes the cup. | Locked wide one-point frame, 35 mm. | One ember, orange; everything else near black. | Silence 0:37-0:40; rain, fire hiss, pen, paper. | **Preferred A** (0:40-0:46) - see the joke below. |
 | 48-60 | Same locked wide lane, same place. Nima, queue, black tower. | The ember shrinks to a coal. Its light finds Nima's face and a queue of black silhouettes reaching to the tower. One raindrop hisses on the coal. Hold the frame to black. | Locked wide one-point frame; no move; slow fade last 2 s. | Single red-orange point; black everywhere else. | Rain, small fire hiss, no music, no voices. | - |
 
+**Remembered things on screen.** Three places, each always matched from a saved choice; data is `Finale.Stage(...)` from `Finales.json`.
+
+| Place and frame | Shot, position, time | Chosen by saved choice | If nothing matches |
+|---|---|---|---|
+| Counter beside the firepot, lower left | Shot 1; lower-left foreground on the counter; 8 s | `salt.0` a gritty salt model of the Ministry beside the pot; `salt.1` a small velvet rope around the salt cellar on the counter; `salt.2` two identical little salt towers on the counter | Bare patch on the counter beside the pot |
+| Queue post, right third | Shot 3; right third of frame, on the queue post; 8 s | `call.7.0` a tiny roof-council summons nailed to the queue post; `call.7.1` a menu card with OPTIONAL crossed out in butter | Blank queue card on the post |
+| Third person in the queue, centre-right | Shot 4; centre-right, in the third person's hand; 6 s | `call.6.0` a paper ticket printed HERE, AT LAST held under a thumb; `call.6.1` a paper ticket printed DELAYED BY RECORDS held under a thumb | Plain folded ticket |
+
 **Last joke, with silence before it.** Silence 0:37-0:40.
 
 - **A (preferred):** Nima, sliding a cup and a second blank form across the counter: "Hot water! One signature a cup. The cup is another signature."
@@ -98,7 +131,7 @@ A gives the petty official excuse for the blank space; B is cleverer but needs t
 
 A is one small concrete charge and a clean final transaction; B needs the smell-queue memory to land.
 
-**New to build:** corner/overlay sign MINISTERS AT THE BACK; a close-up pot/cup/form counter setup at the existing firepot; minister extras in dark coats using the existing citizen model; blackout lighting rig for lane lamps, windows and tower seal; new lines for Radio "The grid has no current left." (drawn from the existing phrase wording), and last-joke A or B; existing Nima, firepot, lane, tower, queue sign, cups, pot.
+**New to build:** corner/overlay sign MINISTERS AT THE BACK; a close-up pot/cup/form counter setup at the existing firepot; minister extras in dark coats using the existing citizen model; blackout lighting rig for lane lamps, windows and tower seal; stage props: salt Ministry model, velvet rope/salt cellar, two little salt towers, roof-council summons, OPTIONAL menu card, HERE AT LAST and DELAYED BY RECORDS paper tickets; new lines for Radio "The grid has no current left." (drawn from the existing phrase wording), and last-joke A or B; existing Nima, firepot, lane, tower, queue sign, cups, pot.
 
 ---
 

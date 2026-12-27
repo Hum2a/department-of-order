@@ -41,7 +41,8 @@
                    "figuresHeading":  32,
                    "figuresNote":  120,
                    "figureLabel":  28,
-                   "figureValue":  32
+                   "figureValue":  32,
+                   "stageText":  96
                },
     "endings":  [
                     {
@@ -970,5 +971,267 @@
                               "always":  true,
                               "text":  "The city lost the week it had before you arrived. It kept the receipt."
                           }
-                      ]
+                      ],
+    "stages":  [
+                   {
+                       "ending":  "Ascension",
+                       "place":  "Grille tray, lower-left foreground",
+                       "shot":  "Shot 2",
+                       "where":  "On the grille tray at the left edge",
+                       "seconds":  8,
+                       "fallback":  "A plain brass tray with a blank form.",
+                       "things":  [
+                                      {
+                                          "card":  "copy",
+                                          "option":  0,
+                                          "thing":  "A thick promotion file with a carbon sheet sticking out."
+                                      },
+                                      {
+                                          "card":  "copy",
+                                          "option":  1,
+                                          "thing":  "A carbon copy carrying two signatures."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Ascension",
+                       "place":  "Wall beside the lift, right third",
+                       "shot":  "Shot 4",
+                       "where":  "On the wall beside the lift, right third",
+                       "seconds":  9,
+                       "fallback":  "A plain coat hook with no coat.",
+                       "things":  [
+                                      {
+                                          "card":  "chair",
+                                          "option":  0,
+                                          "thing":  "A new brass door plate polished to read DIRECTOR."
+                                      },
+                                      {
+                                          "card":  "chair",
+                                          "option":  1,
+                                          "thing":  "Vale\u0027s fern in a brass pot on the lift ledge."
+                                      },
+                                      {
+                                          "card":  "chair",
+                                          "option":  2,
+                                          "thing":  "A small sign reading ADVANCE FARES ONLY."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Ascension",
+                       "place":  "Third person in the wet-steps queue, lower left",
+                       "shot":  "Shot 7",
+                       "where":  "In the lower-left third, third person from the front",
+                       "seconds":  6,
+                       "fallback":  "A plain folded queue ticket.",
+                       "things":  [
+                                      {
+                                          "card":  "call.3",
+                                          "option":  0,
+                                          "thing":  "A long blank audit ticket held against the chest."
+                                      },
+                                      {
+                                          "card":  "call.3",
+                                          "option":  1,
+                                          "thing":  "A March ticket with a birthday overprint held up to the rain."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Consolidation",
+                       "place":  "Desk top, left of the keys",
+                       "shot":  "Shot 1",
+                       "where":  "On the desk, lower-left foreground",
+                       "seconds":  7,
+                       "fallback":  "A plain paperclip on the blotter.",
+                       "things":  [
+                                      {
+                                          "card":  "key",
+                                          "option":  0,
+                                          "thing":  "A ring of commemorative keys beside the three brass keys."
+                                      },
+                                      {
+                                          "card":  "key",
+                                          "option":  1,
+                                          "thing":  "A wax impression in a saucer with a candle stub."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Consolidation",
+                       "place":  "Records office door plate, upper left",
+                       "shot":  "Shot 3",
+                       "where":  "On the door plate above the corridor door, upper left",
+                       "seconds":  8,
+                       "fallback":  "A plain blank door plate.",
+                       "things":  [
+                                      {
+                                          "card":  "plate",
+                                          "option":  0,
+                                          "thing":  "A brass door plate with room left for a longer title."
+                                      },
+                                      {
+                                          "card":  "plate",
+                                          "option":  1,
+                                          "thing":  "A door plate missing its decorative letters."
+                                      },
+                                      {
+                                          "card":  "plate",
+                                          "option":  2,
+                                          "thing":  "A door plate with a tiny hinge above the vowels."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Consolidation",
+                       "place":  "Window sill at the corridor end, right third",
+                       "shot":  "Shot 4",
+                       "where":  "On the sill of the end window, right third",
+                       "seconds":  8,
+                       "fallback":  "A bare sill with a dusty key impression.",
+                       "things":  [
+                                      {
+                                          "card":  "rent",
+                                          "option":  0,
+                                          "thing":  "A coin slot fitted to the window latch."
+                                      },
+                                      {
+                                          "card":  "rent",
+                                          "option":  1,
+                                          "thing":  "One grey shirt drying on a line beyond the glass."
+                                      },
+                                      {
+                                          "card":  "rent",
+                                          "option":  2,
+                                          "thing":  "An umbrella stand on the sill with one small flag."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Betrayal",
+                       "place":  "Collection tin on the bottom step, lower right",
+                       "shot":  "Shot 3",
+                       "where":  "On the bottom step, lower-right foreground",
+                       "seconds":  6,
+                       "fallback":  "A blank slip in the collection tin.",
+                       "things":  [
+                                      {
+                                          "card":  "key",
+                                          "option":  0,
+                                          "thing":  "A ring of commemorative keys dropped in the collection tin."
+                                      },
+                                      {
+                                          "card":  "key",
+                                          "option":  1,
+                                          "thing":  "A wax impression and a candle end in the collection tin."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Betrayal",
+                       "place":  "Bulletin board at far right edge",
+                       "shot":  "Shot 7",
+                       "where":  "On the bulletin board, far right edge",
+                       "seconds":  10,
+                       "fallback":  "A blank notice pinned on the board.",
+                       "things":  [
+                                      {
+                                          "card":  "press",
+                                          "option":  0,
+                                          "thing":  "A corrected ward nameplate pinned on the board."
+                                      },
+                                      {
+                                          "card":  "press",
+                                          "option":  1,
+                                          "thing":  "A notice whose headline fills the whole sheet."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Betrayal",
+                       "place":  "Passer-by at right edge, waist height",
+                       "shot":  "Shot 5",
+                       "where":  "In the passer-by\u0027s hand at the right edge, waist height",
+                       "seconds":  4,
+                       "fallback":  "A plain folded newspaper.",
+                       "things":  [
+                                      {
+                                          "card":  "call.5",
+                                          "option":  0,
+                                          "thing":  "A blank invoice flapping in the passer-by\u0027s hand."
+                                      },
+                                      {
+                                          "card":  "call.5",
+                                          "option":  1,
+                                          "thing":  "A folded newspaper with your ear in the margin."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Collapse",
+                       "place":  "Counter beside firepot, lower left",
+                       "shot":  "Shot 1",
+                       "where":  "On the counter beside the firepot, lower-left foreground",
+                       "seconds":  8,
+                       "fallback":  "A bare patch on the counter beside the pot.",
+                       "things":  [
+                                      {
+                                          "card":  "salt",
+                                          "option":  0,
+                                          "thing":  "A gritty salt model of the Ministry beside the pot."
+                                      },
+                                      {
+                                          "card":  "salt",
+                                          "option":  1,
+                                          "thing":  "A small velvet rope around the salt cellar on the counter."
+                                      },
+                                      {
+                                          "card":  "salt",
+                                          "option":  2,
+                                          "thing":  "Two identical little salt towers on the counter."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Collapse",
+                       "place":  "Queue post, right third",
+                       "shot":  "Shot 3",
+                       "where":  "On the queue post, right third",
+                       "seconds":  8,
+                       "fallback":  "A blank queue card on the post.",
+                       "things":  [
+                                      {
+                                          "card":  "call.7",
+                                          "option":  0,
+                                          "thing":  "A tiny roof-council summons nailed to the queue post."
+                                      },
+                                      {
+                                          "card":  "call.7",
+                                          "option":  1,
+                                          "thing":  "A menu card with OPTIONAL crossed out in butter."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Collapse",
+                       "place":  "Third person in the queue, centre-right",
+                       "shot":  "Shot 4",
+                       "where":  "In the third person\u0027s hand in the queue, centre-right",
+                       "seconds":  6,
+                       "fallback":  "A plain folded ticket.",
+                       "things":  [
+                                      {
+                                          "card":  "call.6",
+                                          "option":  0,
+                                          "thing":  "A paper ticket printed HERE, AT LAST held under a thumb."
+                                      },
+                                      {
+                                          "card":  "call.6",
+                                          "option":  1,
+                                          "thing":  "A paper ticket printed DELAYED BY RECORDS held under a thumb."
+                                      }
+                                  ]
+                   }
+               ]
 }

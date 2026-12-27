@@ -8,6 +8,7 @@ static class FinaleChecks
     const string Path = "Assets/DepartmentOfOrder/Content/Resources/Finales.json";
     static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
     static int checks;
+    static int stagePlaces, stageRemembered, stageMismatchTests;
 
     static void Require(bool ok, string what)
     {
@@ -32,6 +33,7 @@ static class FinaleChecks
             case "duplicate text": copy.memories[1].text = copy.memories[0].text; break;
             case "overlong label": copy.labels.footer = new string('x', copy.limits.footer + 1); break;
             case "missing card": copy.memories[0].card = "not.a.card"; break;
+            case "stage unknown card": copy.stages[0].things[0].card = "not.a.card"; break;
             default: throw new Exception("unknown tamper " + what);
         }
         bool threw = false;
@@ -305,6 +307,60 @@ static class FinaleChecks
         var distinct = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var line in pageLines)
             Require(distinct.Add(Norm(line)), where + "two page lines say the same thing: " + line);
+
+        CheckStages(book, s, f, where);
+    }
+
+    static void CheckStages(Book book, Shift s, FinalesBook f, string where)
+    {
+        var places = Finale.Stage(book, s, f);
+        Require(places != null && places.Length == 3, where + "expected exactly three remembered places on screen");
+        int remembered = 0;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var p in places)
+        {
+            stagePlaces++;
+            Require(p.ending == s.Outcome.ToString(), where + "stage place has wrong ending");
+            Word(p.place, f.limits.stageText, where + "stage place");
+            Word(p.shot, f.limits.stageText, where + "stage shot");
+            Word(p.where, f.limits.stageText, where + "stage where");
+            Word(p.thing, f.limits.stageText, where + "stage thing " + p.place);
+            Require(p.seconds > 0 && p.seconds <= 30f, where + "stage seconds for " + p.place);
+            Require(seen.Add(p.place), where + "same place twice: " + p.place);
+            Require(Finale.Matches(book, s, p), where + "stage thing does not match the saved choice: " + p.place);
+            var spec = f.stages.FirstOrDefault(x => x != null && x.ending == p.ending && x.place == p.place);
+            Require(spec != null && spec.shot == p.shot && spec.where == p.where && Math.Abs(spec.seconds - p.seconds) < 0.0001f,
+                where + "stage place differs from Finales.json: " + p.place);
+            if (p.remembered)
+            {
+                remembered++;
+                stageRemembered++;
+                var rule = spec.things.FirstOrDefault(t => t.card == p.card && t.option == p.option && t.thing == p.thing);
+                Require(rule != null, where + "remembered stage thing has no rule: " + p.place);
+                Require(IsChosen(book, s, p.card, p.option), where + "remembered stage thing is not a saved choice: " + p.place);
+            }
+            else
+            {
+                Require(p.thing == spec.fallback && p.card == "" && p.option == -1,
+                    where + "fallback used when a thing matched, or fallback text is wrong: " + p.place);
+            }
+        }
+        Require(remembered >= 3, where + "fewer than three remembered things on screen (" + remembered + ")");
+
+        // A returned stage thing whose choice was not made must fail Finale.Matches.
+        var real = places.FirstOrDefault(p => p.remembered);
+        Require(real != null, where + "no remembered stage thing to tamper");
+        if (real != null)
+        {
+            var opts = book.cards[Finale.CardIndex(book, real.card)].options;
+            var bad = new FinaleScenePlace
+            {
+                ending = real.ending, place = real.place, shot = real.shot, where = real.where, seconds = real.seconds,
+                thing = real.thing, remembered = true, card = real.card, option = (real.option + 1) % opts.Length
+            };
+            Require(!Finale.Matches(book, s, bad), where + "a stage thing that does not match the save was accepted");
+            stageMismatchTests++;
+        }
     }
 
     public static void Run(Book book)
@@ -315,12 +371,14 @@ static class FinaleChecks
         MustReject(raw, "duplicate text");
         MustReject(raw, "overlong label");
         MustReject(raw, "missing card");
+        MustReject(raw, "stage unknown card");
         Console.WriteLine("PASS finale copy: 4 endings, 3 departments, " + finales.memories.Length + " memory rules, " +
                           finales.worst.Length + " worst rules, " + finales.losses.Length + " loss rules, " + finales.lossFallbacks.Length +
-                          " loss fallbacks; 3 tampered copies rejected");
+                          " loss fallbacks, " + finales.stages.Length + " remembered stage places; 4 tampered copies rejected");
 
         var seen = new Dictionary<Ending, int>();
         int campaigns = 0, pages = 0, memoryCount = 0, maxMemory = 0;
+        Shift sampleAscension = null;
         var rng = new Random(5719);
         for (int n = 0; n < 2048 && (n < 512 || seen.Count < 4); n++)
         {
@@ -329,6 +387,7 @@ static class FinaleChecks
             seen.TryGetValue(done.Outcome, out int count);
             seen[done.Outcome] = count + 1;
             CheckPage(book, done, finales, ref maxMemory, ref memoryCount, ref pages);
+            if (done.Outcome == Ending.Ascension && sampleAscension == null) sampleAscension = done;
             campaigns++;
         }
         Require(seen.Count == 4 && seen.ContainsKey(Ending.Ascension) && seen.ContainsKey(Ending.Consolidation) &&
@@ -347,6 +406,21 @@ static class FinaleChecks
                 oldPages++;
             }
         }
+        // When no stage rule matches, the place must show its fallback and still pass Matches.
+        Require(sampleAscension != null, "no Ascension sample for the fallback check");
+        var wall = finales.stages.First(p => p.ending == "Ascension" && p.place.StartsWith("Wall beside the lift"));
+        var originalThings = wall.things;
+        int ascChosen = sampleAscension.Flag(book, wall.things[0].card);
+        wall.things = wall.things.Where(t => t.option != ascChosen).ToArray();
+        var fallbackPlaces = Finale.Stage(book, sampleAscension, finales);
+        var fallbackPlace = fallbackPlaces.First(p => p.place == wall.place);
+        Require(!fallbackPlace.remembered && fallbackPlace.card == "" && fallbackPlace.option == -1 &&
+                fallbackPlace.thing == wall.fallback, "stage fallback did not show when nothing matched");
+        Require(Finale.Matches(book, sampleAscension, fallbackPlace), "stage fallback failed Finale.Matches");
+        wall.things = originalThings;
+
+        Console.WriteLine($"PASS finale stages: {pages * 3} stage placements across {pages} pages ({stageRemembered} remembered from saved choices, 0 fallbacks on full saves); " +
+                          $"{stageMismatchTests} tampered placements rejected by Finale.Matches; no-match fallback test passed");
         Console.WriteLine($"PASS finales: {campaigns} complete campaigns ({seen[Ending.Ascension]} Ascension, {seen[Ending.Consolidation]} Consolidation, " +
                           $"{seen[Ending.Betrayal]} Betrayal, {seen[Ending.Collapse]} Collapse) plus {oldPages} legacy/earlier-rule campaigns; " +
                           $"{pages} pages deterministic, memories matched saved choices ({memoryCount} memories, max {maxMemory} chars), lengths fit, exact figures match");

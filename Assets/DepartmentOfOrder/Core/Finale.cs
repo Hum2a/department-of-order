@@ -45,7 +45,29 @@ namespace Veyr
     [Serializable] public sealed class FinaleLimits
     {
         public int kicker, title, rankLine, heading, epitaph, memory, worst, loss, remaining, footer;
-        public int figuresHeading, figuresNote, figureLabel, figureValue;
+        public int figuresHeading, figuresNote, figureLabel, figureValue, stageText;
+    }
+
+    [Serializable] public sealed class FinaleStageThing
+    {
+        public string card, thing;
+        public int option;
+    }
+
+    [Serializable] public sealed class FinaleStagePlace
+    {
+        public string ending, place, shot, where, fallback;
+        public float seconds;
+        public FinaleStageThing[] things;
+    }
+
+    // Plain data for staging: what stands where, and which saved choice put it there.
+    [Serializable] public sealed class FinaleScenePlace
+    {
+        public string ending, place, shot, where, thing, card;
+        public int option;
+        public float seconds;
+        public bool remembered;
     }
 
     [Serializable] public sealed class FinaleLabels
@@ -68,6 +90,7 @@ namespace Veyr
         public FinaleWorstRule[] worst;
         public FinaleLossRule[] losses;
         public FinaleLossFallback[] lossFallbacks;
+        public FinaleStagePlace[] stages;
 
         static readonly string[] OutcomeIds = { "Ascension", "Consolidation", "Betrayal", "Collapse" };
         static readonly string[] MemoryKinds = { "improvement", "wrong", "promise", "cost" };
@@ -77,11 +100,11 @@ namespace Veyr
             if (book == null || book.cards == null || book.cards.Length == 0)
                 throw new FormatException("Finales requires a docket");
             if (labels == null || limits == null || endings == null || departments == null || memories == null ||
-                worst == null || losses == null || lossFallbacks == null)
+                worst == null || losses == null || lossFallbacks == null || stages == null)
                 throw new FormatException("Finales.json is incomplete");
             foreach (int n in new[]{limits.kicker,limits.title,limits.rankLine,limits.heading,limits.epitaph,limits.memory,
                 limits.worst,limits.loss,limits.remaining,limits.footer,limits.figuresHeading,limits.figuresNote,
-                limits.figureLabel,limits.figureValue})
+                limits.figureLabel,limits.figureValue,limits.stageText})
                 if (n <= 0 || n > 512) throw new FormatException("Finale limit must be between 1 and 512");
 
             var seenText = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -187,6 +210,37 @@ namespace Veyr
                     throw new FormatException("Loss fallback thresholds must be 0..100");
                 Unique(f.text, limits.loss, "loss fallback " + f.id);
             }
+
+            // Three remembered places per ending, each with a small set of consequences and a fallback.
+            foreach (var id in OutcomeIds)
+            {
+                int count = 0;
+                var places = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var p in stages)
+                {
+                    if (p == null || p.ending != id) continue;
+                    count++;
+                    if (string.IsNullOrWhiteSpace(p.place) || !places.Add(p.place))
+                        throw new FormatException("Finale stage places need unique names in " + id);
+                    Word(p.place, limits.stageText, "stage place");
+                    Word(p.shot, limits.stageText, "stage shot");
+                    Word(p.where, limits.stageText, "stage where");
+                    Word(p.fallback, limits.stageText, "stage fallback " + p.place);
+                    if (!(p.seconds > 0f && p.seconds <= 30f)) throw new FormatException("Stage seconds must be 0.1..30 for " + p.place);
+                    if (p.things == null || p.things.Length < 2 || p.things.Length > 4)
+                        throw new FormatException("Stage place needs 2 to 4 things: " + p.place);
+                    var choices = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var t in p.things)
+                    {
+                        if (t == null || !choices.Add(t.card + "." + t.option))
+                            throw new FormatException("Stage things need distinct choices: " + p.place);
+                        ValidChoice(book, t.card, t.option, "stage " + p.place);
+                        Word(t.thing, limits.stageText, "stage thing " + p.place);
+                    }
+                }
+                if (count != 3) throw new FormatException("Finale needs exactly three remembered places for " + id);
+            }
+            if (stages.Length != OutcomeIds.Length * 3) throw new FormatException("Finale stages must have 12 places");
         }
 
         static void ValidChoice(Book book, string card, int option, string where)
@@ -431,6 +485,51 @@ namespace Veyr
                 figuresNote = labels.figuresNote,
                 figures = figures.ToArray()
             };
+        }
+
+        // Plain data a scene can read: three places for this ending, the thing in each from the
+        // saved choices (or the place's fallback when nothing matches), and the choice it came from.
+        public static FinaleScenePlace[] Stage(Book book, Shift state, FinalesBook copy)
+        {
+            if (book == null) throw new ArgumentNullException(nameof(book));
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            if (copy == null) throw new ArgumentNullException(nameof(copy));
+            if (state.Outcome == Ending.Pending)
+                throw new ArgumentException("A finale needs a finished shift", nameof(state));
+            if (copy.stages == null) throw new InvalidOperationException("Finales stages are missing");
+            string id = state.Outcome.ToString();
+            var result = new List<FinaleScenePlace>();
+            foreach (var p in copy.stages)
+            {
+                if (p == null || p.ending != id) continue;
+                FinaleStageThing hit = null;
+                if (p.things != null)
+                    foreach (var t in p.things)
+                        if (t != null && Chosen(book, state, t.card, t.option)) { hit = t; break; }
+                if (hit != null)
+                    result.Add(new FinaleScenePlace
+                    {
+                        ending = id, place = p.place, shot = p.shot, where = p.where, seconds = p.seconds,
+                        thing = hit.thing, remembered = true, card = hit.card, option = hit.option
+                    });
+                else
+                    result.Add(new FinaleScenePlace
+                    {
+                        ending = id, place = p.place, shot = p.shot, where = p.where, seconds = p.seconds,
+                        thing = p.fallback, remembered = false, card = "", option = -1
+                    });
+            }
+            return result.ToArray();
+        }
+
+        // False if a remembered stage thing does not come from the saved choice it names.
+        public static bool Matches(Book book, Shift state, FinaleScenePlace place)
+        {
+            if (book == null || state == null || place == null) return false;
+            if (state.Outcome == Ending.Pending || place.ending != state.Outcome.ToString()) return false;
+            if (string.IsNullOrWhiteSpace(place.thing) || string.IsNullOrWhiteSpace(place.place)) return false;
+            if (!place.remembered) return place.card == "" && place.option == -1;
+            return Chosen(book, state, place.card, place.option);
         }
 
         static FinaleFigure Figure(string label, string value) => new FinaleFigure { label = label, value = value };
