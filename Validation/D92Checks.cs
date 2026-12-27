@@ -66,10 +66,24 @@ static class D92Checks
             "both scene input and normal pages update the active device every frame");
     }
 
+    static void BoothSame()
+    {
+        string booth = Game("World/Booth.cs");
+        Require(!booth.Contains("Substring("), "Booth.Same no longer allocates substrings");
+        string same = Method(booth, "bool FamilyMatches(");
+        Require(same.Length > 0 && same.Contains("LastIndexOf(' ')") && same.Contains("string.CompareOrdinal("),
+            "family comparison uses ordinal offsets");
+        Require(same.Contains("person==null||speaker==null") && same.Contains("length==speaker.Length-b"),
+            "family comparison keeps the null and length checks");
+        Require(booth.Contains("public static bool Same(string person,string speaker)=>FamilyMatches(person,speaker)"),
+            "Same delegates to the allocation-free comparison");
+    }
+
     public static void Run()
     {
         SettingsRecovery();
         ControllerPrompts();
-        Console.WriteLine($"PASS D92: {checks} checks (settings recovery, live controller prompts)");
+        BoothSame();
+        Console.WriteLine($"PASS D92: {checks} checks (settings recovery, live controller prompts, allocation-free Booth.Same)");
     }
 }
