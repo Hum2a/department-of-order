@@ -89,8 +89,8 @@ var fresh=(float[])mix.Clone();foreach(var p in played)if(!props.ContainsValue(p
 var speech=new float[mix.Length];var ends=new List<(float from,float to,string id)>();
 foreach(var l in spoken)
 {
-    var line=script.lines.First(x=>x.id==l.id);var d=Gibberish.Speak(line.text,script.cast.First(x=>x.name==line.speaker));
-    int n=Math.Min(d.Length,(int)((l.end-l.start)*Voice.Rate));if(n<d.Length)Console.WriteLine($"{l.id} is {(float)d.Length/Voice.Rate:F2} s long and is stopped after {l.end-l.start:F2}");ends.Add((l.start,l.start+(float)n/Voice.Rate,l.id));
+    var line=script.lines.First(x=>x.id==l.id);var d=Gibberish.Speak(line.text,script.cast.First(x=>x.name==line.speaker),l.end-l.start);
+    int n=Math.Min(d.Length,(int)((l.end-l.start)*Voice.Rate));if(n<d.Length)Fault($"{l.id} is {(float)d.Length/Voice.Rate:F2} s long and is cut after {l.end-l.start:F2}");ends.Add((l.start,l.start+(float)n/Voice.Rate,l.id));
     for(int i=0;i<(int)((float)n/Voice.Rate*Rate);i++){int k=(int)(l.start*Rate)+i;if(k<speech.Length)speech[k]+=d[Math.Min(n-1,(int)((long)i*Voice.Rate/Rate))]*Dialogue;}
 }
 Console.WriteLine("\nspeech at default volumes          speaks until   new foley under the words, loudest fifth of a second");

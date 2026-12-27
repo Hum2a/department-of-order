@@ -18,7 +18,7 @@ namespace Veyr
         Line pending,working;
         Take playing;
         Task<Take> job;
-        float cuedAt,startedAt,expected;
+        float cuedAt,startedAt,expected,room;
         bool warned;
         public Line Caption {get; private set;}
         public int Processed {get; private set;}
@@ -71,17 +71,18 @@ namespace Veyr
             foreach(var who in data.cast)cast.Add(who.name,who);
             foreach(var line in data.lines)script.Add(line.id,line);
         }
-        public void Cue(string id)
+        // A staged scene can say how many seconds the line has, and the voice hurries to fit.
+        public void Cue(string id,float room=0)
         {
             if(string.IsNullOrEmpty(id)||!script.TryGetValue(id,out var line)){Skip();return;}
-            Begin(line);
+            Begin(line,room);
         }
         // Decision-dependent copy, read by a member of the cast. The caption keeps every word.
         public void Say(string speaker,string text)=>Begin(new Line {id="live",speaker=speaker,text=text});
-        void Begin(Line line)
+        void Begin(Line line,float room=0)
         {
             Skip();
-            Caption=line;cuedAt=Time.unscaledTime;expected=1.1f+line.text.Length*.056f;
+            Caption=line;this.room=room;cuedAt=Time.unscaledTime;expected=1.1f+line.text.Length*.056f;
             if(source.volume>0&&cast.ContainsKey(line.speaker))pending=line;
         }
         public void Skip(){Silence();Caption=null;}
@@ -95,9 +96,9 @@ namespace Veyr
         void OnDestroy(){Silence();}
 
         // The only place a line becomes sound. A recorded performance for one id would replace it here.
-        static Take Render(Line line,Cast who)
+        static Take Render(Line line,Cast who,float room)
         {
-            var data=Gibberish.Speak(line.text,who);
+            var data=Gibberish.Speak(line.text,who,room);
             return new Take {data=data,mouth=Voice.Envelope(data)};
         }
 
@@ -135,8 +136,8 @@ namespace Veyr
             }
             if(pending==null)return;
             var next=working=pending;pending=null;
-            var who=cast[next.speaker];
-            job=Task.Run(()=>Render(next,who));
+            var who=cast[next.speaker];float space=room;
+            job=Task.Run(()=>Render(next,who,space));
         }
     }
 }

@@ -52,7 +52,7 @@ namespace Veyr
         bool FinaleBack()
         {
             if (!FinaleReview || finalePage == 0) return false;
-            finalePage = 0; audioBus.Paper(); Draw(); return true;
+            finalePage = 0; focus = 0; audioBus.Paper(); Draw(); return true;
         }
 
         void FinaleChoose()
@@ -60,13 +60,13 @@ namespace Veyr
             if (!FinaleReview) return;
             if (finalePage == 0)
             {
-                if (focus == 0) { finalePage = 1; audioBus.Paper(); Draw(); }
+                if (focus == 0) { finalePage = 1; focus = 0; audioBus.Paper(); Draw(); }
                 else Show(Mode.Walk);
             }
             else
             {
                 if (focus == 0) Colophon();
-                else if (focus == 1) { finalePage = 0; audioBus.Paper(); Draw(); }
+                else if (focus == 1) { finalePage = 0; focus = 0; audioBus.Paper(); Draw(); }
                 else Show(Mode.Walk);
             }
         }
@@ -169,6 +169,7 @@ namespace Veyr
             float muteAt = 42f - Mathf.Clamp(savedScore / .8f + .15f, .15f, 1.5f);
             bool muted = false;
             bool live = !testing || keyTest || film;
+            float began = Time.realtimeSinceStartup;
             try
             {
                 if (!live)
@@ -215,7 +216,7 @@ namespace Veyr
                         {
                             foreach (var line in AscensionLines)
                             {
-                                if (prev < line.start && t >= line.start) speech.Cue(line.id);
+                                if (prev < line.start && t >= line.start) speech.Cue(line.id, line.end - line.start);
                                 if (prev < line.end && t >= line.end && speech.Caption != null && speech.Caption.id == line.id) speech.Skip();
                             }
                             audioBus.Follow(prev, t);
@@ -255,6 +256,7 @@ namespace Veyr
                     Look();
                 }
             }
+            Log("scene", "final", state.Day, (int)((Time.realtimeSinceStartup - began) * 1000), OnOff(leaveScene));
         }
 
         string lastCaption = "";

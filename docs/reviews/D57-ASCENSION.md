@@ -89,7 +89,7 @@ Length, peak and loudness are of the sound itself, before its level in the table
 - **One-shots share one source and the hum has another.** Advancing a shot, skipping or leaving stops the one-shots at once. Moments that were jumped over are never played. Skipping past the ledger no longer plays the signing tick in the lift shot.
 - **Voices:** at default volumes every new sound is at least 9 dB under the voice while words are being said. A player who raises Effects and lowers Dialogue can change that.
 - **Silence, 42.4 to 44.6 s:** -42.9 dBFS at default volumes, hum only.
-- **Existing lines that are cut short (not changed here):** the generated voice for `scene.Ascension.1` lasts 5.59 s and is stopped after 4.20; `.2` lasts 5.93 s and is stopped after 4.20; `.6` lasts 5.65 s and is stopped after 4.80. The approved timings were left alone.
+- **Voices fit their captions:** `scene.Ascension.1`, `.2` and `.6` used to be cut off. A staged scene now tells the voice how many seconds it has, and the voice speaks faster at the same pitch. Timings and words are unchanged.
 
 Measured without Unity by `dotnet run --project tools/FoleyLab -- <folder outside the repository>`, 0 faults. It runs the real `Foley` code against a small stand-in for the engine, checks the table, the levels, the loop join, the skips and the clean-up, and writes each sound and the whole scene as WAV. **None of this has been heard, or run in Unity, yet.** The results under Checks are from before these sounds were added.
 

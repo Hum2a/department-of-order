@@ -755,7 +755,7 @@ namespace Veyr
             {
                 var emission = rain.emission;
                 emission.enabled = shot == 1 && oldRain;
-                if (emission.enabled) emission.rateOverTime = Mathf.Lerp(1900f, 0f, Smooth(Mathf.Clamp01(t / 4.8f)));
+                if (emission.enabled) emission.rateOverTime = Mathf.Lerp(calm ? 0f : 1900f, 0f, Smooth(Mathf.Clamp01(t / 4.8f)));
             }
             if (inside.gameObject.activeSelf != inner) inside.gameObject.SetActive(inner);
             if (ext.gameObject.activeSelf != !inner) ext.gameObject.SetActive(!inner);
@@ -766,7 +766,7 @@ namespace Veyr
                 eye.transform.rotation = Quaternion.LookRotation(ca - cp, shot == 3 ? Vector3.back : Vector3.up);
                 eye.fieldOfView = fov;
             }
-            Look(shot, t);
+            Look(shot, t, calm);
             if (sableInt) sableInt.SetActive(false);
             if (malkInt) malkInt.SetActive(false);
             if (valeInt) valeInt.SetActive(false);
@@ -806,7 +806,7 @@ namespace Veyr
             }
         }
 
-        void Look(int shot, float t)
+        void Look(int shot, float t, bool calm)
         {
             var cam = eye;
             Color sky;
@@ -854,7 +854,7 @@ namespace Veyr
                     q.sun.color = new Color(.64f, .78f, 1f); q.sun.intensity = Mathf.Lerp(.36f, .70f, u);
                     q.sun.transform.rotation = Quaternion.Euler(8f, 26f, 0f);
                 }
-                if (lightSeal) lightSeal.intensity = SealFlicker(t);
+                if (lightSeal) lightSeal.intensity = SealFlicker(t, calm);
                 if (lightDoor) lightDoor.intensity = .3f;
             }
             else
@@ -875,11 +875,11 @@ namespace Veyr
             }
         }
 
-        static float SealFlicker(float t)
+        static float SealFlicker(float t, bool calm)
         {
             if (t < .8f) return 0f;
             float on = Mathf.Clamp01((t - .8f) / .9f);
-            float flick = t < 2.2f ? (Mathf.Sin(t * 27f) * .5f + .5f > .34f ? 1f : .25f) : 1f;
+            float flick = !calm && t < 2.2f ? (Mathf.Sin(t * 27f) * .5f + .5f > .34f ? 1f : .25f) : 1f;
             return 2.7f * on * flick;
         }
 

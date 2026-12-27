@@ -23,7 +23,7 @@ namespace Veyr
             (21.16f,3,"stamp",     .83f,false),
             (25.00f,4,"drag",      .80f,false),
             (31.35f,4,"bell",     1.00f,false),
-            (31.60f,4,"knock",     .46f,false),     // Doors, leg. Sable is still talking.
+            (31.60f,4,"knock",     .40f,false),     // Doors, leg. Sable is still talking.
             (32.35f,4,"knock",     .95f,false),     // Doors, leg.
             (32.95f,4,"knock",     .60f,false),     // Doors. Leg.
             (33.30f,4,"give up",   .60f,false),
