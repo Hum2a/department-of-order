@@ -25,6 +25,8 @@ namespace DepartmentOfOrder.Editor
         }
         [MenuItem("Veyr/People/Rebuild all seven remaining cast only")]
         public static void RebuildRest(){RebuildGroupOne();RebuildGroupTwo();}
+        // Every person and nothing else: no scene, street or set is touched.
+        public static void RebuildPeople(){RebuildPair();RebuildRest();RebuildCrowd();AssetDatabase.SaveAssets();Debug.Log("DOO PEOPLE rebuilt");}
         static GameObject MakeRestPerson(int style)
         {
             var mat=AssetDatabase.LoadAssetAtPath<Material>(Root+"CounterInk.mat");
