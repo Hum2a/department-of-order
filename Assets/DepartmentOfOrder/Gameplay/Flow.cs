@@ -414,7 +414,7 @@ namespace Veyr
                     if(!state.Signed&&state.OfferAt(Current))
                         ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,424,907,38,18,Gold,true);
                     else if(Alarm&&!state.Signed)ui.Type(Liability,186,424,907,38,18,Error,true);
-                    else if(state.Position>3) ui.Type(T("flow.dispatch")+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
+                    else if(book.Dispatch(state)!="")ui.Type(T("flow.dispatch")+book.Dispatch(state),186,424,907,38,18,Gold);
                     ui.Seal(state.Position,stampTime,prefs.calm);
                     if(FirstBrief&&state.Day>1)Choices(186,470,906,55,Goal(),T("flow.use-the-staff"));
                     else if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?T("flow.read-appraisal"):Goal());

@@ -141,10 +141,10 @@ static class Program
                 Record(ev, $"stamp-reply:{c.id}", s.Decision(book, s.Position - 1).reply, c.id, pick, s.Position - 1);
                 bool offer = !s.Signed && s.OfferAt(book.cards[s.Position]);
                 bool alarm = Alarm(s) && !s.Signed;
-                if (!offer && !alarm && s.Position > 3)
+                if (!offer && !alarm && book.Dispatch(s) != "")
                 {
                     int di = s.Position - 4;
-                    Record(ev, $"dispatch:after:{book.cards[s.Position - 1].id}", s.Decision(book, di).echo,
+                    Record(ev, $"dispatch:after:{book.cards[s.Position - 1].id}", book.Dispatch(s),
                         book.cards[di].id, s.Tape[di] - '0', di);
                 }
                 // Optional source Note (Flow.cs:67) once per day after the day's topic is chosen;
@@ -157,10 +157,10 @@ static class Program
                         book.cards[ti].id, s.Tape[ti] - '0', ti);
                 }
             }
-            if (s.Day >= 2 && s.Day <= 9)
+            if (s.Day >= 2 && s.Day <= 9 && book.Evening(s) != "")
             {
-                int ei = s.Position - 2;
-                Record(ev, $"evening:day{s.Day}", s.Decision(book, ei).echo, book.cards[ei].id, s.Tape[ei] - '0', ei);
+                int ei = s.Position - 1;
+                Record(ev, $"evening:day{s.Day}", book.Evening(s), book.cards[ei].id, s.Tape[ei] - '0', ei);
             }
             if (day < book.DayCount)
             {

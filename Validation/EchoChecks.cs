@@ -47,6 +47,48 @@ static class EchoChecks
                 throw new FormatException($"Echo repeats a reply: {pair.Value} repeats {replyKey}: {pair.Key}");
     }
 
+    // The dispatch line and the evening may only carry a reaction nobody else tells, and only once.
+    static void ToldOnce(Book book)
+    {
+        int told = 0;
+        for (int game = 0; game < 40; game++)
+        {
+            var s = new Shift(7 + game * 61);
+            var news = new HashSet<string>();
+            var others = new HashSet<string>();
+            void Tell(string line)
+            {
+                if (line == "") return;
+                told++;
+                if (!news.Add(line)) throw new FormatException("Told twice in one campaign: " + line);
+            }
+            while (true)
+            {
+                if (s.Signed)
+                {
+                    if (s.Day > 1 && s.Day < book.DayCount) Tell(book.Evening(s));
+                    if (s.Day == book.DayCount) break;
+                    s = Office.Advance(book, s, new StartShift(s.Day + 1)).State;
+                }
+                var c = book.cards[s.Position];
+                others.Add(book.Context(s).Trim());
+                for (int k = 0; ; k++)
+                {
+                    var r = Office.File(book, s, new FileDecision(c.id, (k + game + s.Position) % c.options.Length));
+                    if (!r.Accepted) { if (k >= c.options.Length) throw new Exception("No way past " + c.id); continue; }
+                    s = r.State; break;
+                }
+                Tell(book.Dispatch(s));
+                int topic = s.Flag(book, book.At(s.Day).topic);
+                if (topic >= 0) others.Add(book.cards.First(x => x.id == book.At(s.Day).topic).options[topic].echo);
+            }
+            foreach (var line in news)
+                if (others.Contains(line)) throw new FormatException("A briefing or visitor also tells: " + line);
+        }
+        if (told < 40 * 20) throw new Exception("Dispatches have gone quiet: " + told);
+        Console.WriteLine($"PASS reactions told once: {told / 40} dispatch and evening lines a campaign, none repeated");
+    }
+
     public static void Run(Book book)
     {
         Check(book);
@@ -67,6 +109,7 @@ static class EchoChecks
         finally { a.echo = oldA; b.echo = oldB; }
         Check(book);
         Console.WriteLine($"PASS echo uniqueness: {echoes} echoes, {sentences} echo sentences, no echo repeats another echo or any reply (2 tamper checks)");
+        ToldOnce(book);
     }
 
     static void MustFail(Book book, string what)

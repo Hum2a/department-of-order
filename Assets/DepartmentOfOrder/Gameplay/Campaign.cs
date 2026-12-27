@@ -59,7 +59,8 @@ namespace Veyr
                 District.Jubilee=>T("campaign.the-cabinet-rates"),
                 _=>T("campaign.works-has-enough")
             };
-            return line+"  "+state.Decision(book,state.Position-2).echo;
+            string news=book.Evening(state);
+            return news==""?line:line+"  "+news;
         }
 
         string RankName(int grade)=>grade==2?T("rank.director"):grade==1?T("rank.commissioner"):T("rank.clerk");
