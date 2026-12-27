@@ -158,7 +158,7 @@ namespace Veyr
         {
             foreach(var a in new[]{move,aim,act,menu,log,run})a?.Dispose();
         }
-        void OnDestroy(){DisposeInput();Time.timeScale=1;
+        void OnDestroy(){CloseDiary("quit");DisposeInput();Time.timeScale=1;
             if(proofSurface){proofSurface.Release();Destroy(proofSurface);}
             if(!testing){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
 
@@ -181,7 +181,7 @@ namespace Veyr
                 }
                 yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
-                area=next;quarter=FindAnyObjectByType<Quarter>();
+                area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
             }
             quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
@@ -295,7 +295,7 @@ namespace Veyr
             Device(k,g,mouse);
             if(down(prefs.keys[HintsIndex])&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
             if(speech.Caption!=null&&(down(prefs.keys[SkipIndex])||(g!=null&&g.buttonWest.wasPressedThisFrame)))
-            {speech.Skip();Draw();return;}
+            {Log("voice-skipped",state.Day);speech.Skip();Draw();return;}
             bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
             if(escape){Back();return;}
             if(log.WasPressedThisFrame() && (mode==Mode.Walk||mode==Mode.Journal||mode==Mode.Card))
