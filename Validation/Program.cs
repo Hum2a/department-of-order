@@ -285,6 +285,8 @@ carbon.Validate(book);
 
 // D57. The four finales: remembered choices, personnel file and exact figures.
 FinaleChecks.Run(book);
+// D57 round 7. The three remaining finales as shot data, and the Ascension proof fixture.
+ShotChecks.Run(book);
 
 // D28. Solve from the visible words, before the window reveals its answer.
 CheckComplaints();
