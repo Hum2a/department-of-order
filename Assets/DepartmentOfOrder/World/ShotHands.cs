@@ -30,22 +30,29 @@ namespace Veyr
             new Grasp(Bet, 2, "Sable", false, "ACTING CLERK name strip", 10.35f, 11.15f),
             // Held in front of the sleeve, or the sleeve is all anybody reads.
             new Grasp(Bet, 3, "Sable", false, "Sable folded name strip", 15.9f, 17.2f, new Vector3(0, -.11f, -.15f)),
-            new Grasp(Bet, 4, "Malk", false, "Warm badge", 22.3f, 25.6f, new Vector3(0, .03f, -.05f)),
-            new Grasp(Bet, 4, "Malk", true, Cup, 22, 30, new Vector3(0, .02f, -.07f)),
-            new Grasp(Bet, 5, "Malk", true, Cup, 30, 38, new Vector3(0, .02f, -.07f)),
-            new Grasp(Bet, 5, "Malk", false, "Your warm badge", 37.1f, 38, new Vector3(0, .03f, -.05f)),
-            new Grasp(Bet, 6, "Malk", true, Cup, 38, 48, new Vector3(0, .02f, -.07f)),
-            new Grasp(Bet, 6, "Malk", false, "Malk folded name strip", 42.2f, 43.3f, new Vector3(0, -.08f, -.1f)),
+            new Grasp(Bet, 4, "Malk", true, "Warm badge", 22.3f, 25.6f, new Vector3(0, .03f, -.05f)),
+            new Grasp(Bet, 4, "Malk", false, Cup, 22, 30, new Vector3(0, .02f, -.07f)),
+            new Grasp(Bet, 5, "Malk", false, Cup, 30, 38, new Vector3(0, .02f, -.07f)),
+            new Grasp(Bet, 5, "Malk", true, "Your warm badge", 37.1f, 38, new Vector3(0, .03f, -.05f)),
+            new Grasp(Bet, 6, "Malk", false, Cup, 38, 48, new Vector3(0, .02f, -.07f)),
+            new Grasp(Bet, 6, "Malk", true, "Malk folded name strip", 42.2f, 43.3f, new Vector3(0, -.08f, -.1f)),
             new Grasp(Col, 3, "QueueA", false, "Taken cup", 18.3f, 24, new Vector3(0, .03f, -.06f)),
             new Grasp(Col, 4, "QueueA", false, "Second cup slid out", 27.8f, 32, new Vector3(0, .03f, -.06f)),
             new Grasp(Col, 6, "Nima", true, "Nima lifted cup", 37, 42.2f, new Vector3(0, .03f, -.07f))
         };
+
+        // On these steps Malk's visitor stands to Malk's left, so the performance is played the other way round.
+        bool Mirrored(Body body, int shot) => plan.id == Bet && shot >= 4 && shot <= 6 && body.role == CastEndingPlan.Actor.Malk;
+        // At the firepot the written performance reaches everything by itself.
+        bool Alone(Body body, int shot) => plan.id == Col && (shot == 1 || shot == 7) && body.scored && body.role == CastEndingPlan.Actor.Nima;
 
         // Which hand the written performance keeps busy just then, if it is only one of them.
         bool? Busy(Body body, int shot, float t)
         {
             if (!body.scored || CastEndingPlan.Find(plan.id, shot, body.role) is not { HandsOnly: false }) return null;
             if (!CastEndingPlan.TryPose(plan.id, shot, body.role, t, false, out var pose)) return null;
+            if (plan.id == Col && shot == 6) return true;
+            if (Mirrored(body, shot)) pose = pose.Mirrored();
             bool l = Free(pose.Left), r = Free(pose.Right);
             return l == r ? (bool?)null : r;
         }
@@ -58,7 +65,7 @@ namespace Veyr
                 if (g.ending != plan.id || g.shot != number) continue;
                 Prop p = null; Part who = null;
                 foreach (var item in s.props) if (item.thing.name == g.prop) p = item;
-                foreach (var part in s.parts) if (part.thing.cast == g.cast) who = part;
+                foreach (var part in s.parts) if (who == null && part.thing.cast == g.cast) who = part;
                 if (who == null) throw new InvalidOperationException(g.cast + " is not here to hold " + g.prop);
                 if (p == null)
                 {

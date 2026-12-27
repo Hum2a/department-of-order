@@ -56,7 +56,7 @@ namespace Veyr
             insert.transform.localScale=Vector3.one*scale;
             insert.gameObject.SetActive(false);result.Insert=insert;return result;
         }
-        public static bool Apply(Citizen c,string ending,int shot,Actor actor,float seconds,bool calm)
+        public static bool Apply(Citizen c,string ending,int shot,Actor actor,float seconds,bool calm,bool mirrored=false)
         {
             if(!c)return false;
             var track=CastEndingPlan.Find(ending,shot,actor);
@@ -67,7 +67,7 @@ namespace Veyr
             act.Init(c,actor);
             if(act.lastEnding!=ending||act.lastShot!=shot||act.lastCalm!=calm||seconds<act.lastTime)act.hasFace=false;
             act.lastEnding=ending;act.lastShot=shot;act.lastTime=seconds;act.lastCalm=calm;
-            act.Paint(actor,pose);return true;
+            act.Paint(actor,mirrored?pose.Mirrored():pose);return true;
         }
         void Paint(Actor role,CastEndingPlan.Pose p)
         {

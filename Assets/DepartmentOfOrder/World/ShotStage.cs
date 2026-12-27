@@ -28,6 +28,8 @@ namespace Veyr
             public Transform upper, fore;
             public float upperLength, foreLength;
             public Vector3 foreAxis;
+            public Quaternion upperRest, foreRest;
+            public bool stretched;
         }
         sealed class Body
         {
@@ -192,7 +194,7 @@ namespace Veyr
             name.IndexOf("shadow", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("steam", StringComparison.OrdinalIgnoreCase) >= 0 ||
             name.IndexOf("sheen", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("flare", StringComparison.OrdinalIgnoreCase) >= 0 ||
             name.EndsWith("cuff") || name.EndsWith("sleeve") || (name.StartsWith("Red banner") && name.IndexOf(" fold", StringComparison.Ordinal) > 0) ||
-            name == "Saucer" || name == "Candle stub" || name == "Desk lamp glow";
+            name == "Ladle handle" || name == "Ladle bowl" || name == "Saucer" || name == "Candle stub" || name == "Desk lamp glow";
 
         Scene BuildScene(ShotFrame shot, int number)
         {
@@ -378,6 +380,7 @@ namespace Veyr
                 bool left = Where(th, middle).x > Where(part.thing, middle).x;
                 if (th.name.IndexOf("left", StringComparison.Ordinal) > 0) left = false;
                 if (th.name.IndexOf("right", StringComparison.Ordinal) > 0) left = true;
+                if (Alone(part.body, Array.IndexOf(plan.shots, s.plan) + 1)) return true;
                 bool? acted = Busy(part.body, Array.IndexOf(plan.shots, s.plan) + 1, middle);
                 if (acted.HasValue) { part.reaches.Add(new Reach { hand = th, left = acted.Value, opens = opens, shuts = shuts }); return true; }
                 foreach (var other in part.reaches) if (other.left == left && other.opens < shuts - .05f && opens < other.shuts - .05f) left = !left;
@@ -529,6 +532,8 @@ namespace Veyr
         {
             if (CurrentShot < 1) return;
             var s = scenes[CurrentShot - 1];
+            // Not everybody has an animation to put an arm down again.
+            foreach (var body in company.Values) { Relax(body, body.left); Relax(body, body.right); }
             foreach (var part in s.parts)
             {
                 var body = part.body;
@@ -558,12 +563,21 @@ namespace Veyr
             if (!body.scored || body.still) return;
             bool written = CastEndingPlan.Find(plan.id, CurrentShot, body.role) is { HandsOnly: false };
             if (body.citizen.enabled == written) body.citizen.enabled = !written;
-            if (written) CastEndingAct.Apply(body.citizen, plan.id, CurrentShot, body.role, t, calm);
+            if (written) CastEndingAct.Apply(body.citizen, plan.id, CurrentShot, body.role, t, calm, Mirrored(body, CurrentShot));
+        }
+
+        static void Relax(Body body, Limb l)
+        {
+            if (!l.stretched) return;
+            l.stretched = false;
+            if (Application.isPlaying && !body.still) return;
+            l.upper.localRotation = l.upperRest; l.fore.localRotation = l.foreRest;
         }
 
         static void Stretch(Transform root, Limb l, Vector3 target, float weight, float outward)
         {
             Quaternion upper = l.upper.localRotation, fore = l.fore.localRotation;
+            if (!l.stretched) { l.stretched = true; l.upperRest = upper; l.foreRest = fore; }
             Vector3 shoulder = l.upper.position, way = target - shoulder;
             float far = Mathf.Clamp(way.magnitude, Mathf.Abs(l.upperLength - l.foreLength) + .02f, l.upperLength + l.foreLength - .004f);
             way.Normalize();

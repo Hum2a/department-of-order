@@ -24,6 +24,9 @@ namespace Veyr
             public readonly Hand Left,Right;
             public Pose(V body,V head,V armL,V armR,V elbowL,V elbowR,float eyeX,float eyeY,Face mood,Hand left,Hand right,float talk=0)
             {Body=body;Head=head;ArmL=armL;ArmR=armR;ElbowL=elbowL;ElbowR=elbowR;EyeX=eyeX;EyeY=eyeY;Mood=mood;Left=left;Right=right;Talk=talk;}
+            // The same acting for somebody whose partner stands on the other side.
+            public Pose Mirrored()=>new(Body,Head,new V(ArmR.X,-ArmR.Y,-ArmR.Z),new V(ArmL.X,-ArmL.Y,-ArmL.Z),
+                new V(ElbowR.X,-ElbowR.Y,-ElbowR.Z),new V(ElbowL.X,-ElbowL.Y,-ElbowL.Z),EyeX,EyeY,Mood,Right,Left,Talk);
             internal Pose Speaking(float amount)=>new(Body,Head,ArmL,ArmR,ElbowL,ElbowR,EyeX,EyeY,Mood,Left,Right,amount);
         }
         public readonly struct Key
