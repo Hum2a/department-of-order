@@ -43,7 +43,7 @@ static class D92Checks
             "primary and last-good .bak are tried");
         Require(load.Contains("KeepDamagedPreferences(settings)") && load.Contains("File.Copy(settings+\".bak\",settings,true)"),
             "damaged primary is kept aside and the good copy restored");
-        Require(load.Contains("record.recovered") && load.Contains("session.unreadable-preferences-defaults"),
+        Require(load.Contains("session.preferences-recovered") && load.Contains("session.unreadable-preferences-defaults"),
             "recovery and fallback warnings remain");
         Require(load.Contains("Path.Combine(folder,\"campaign-preferences.json\")") && load.Contains("old+\".bak\""),
             "older-folder preferences and their backups are still read-only fallbacks");

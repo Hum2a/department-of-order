@@ -153,14 +153,14 @@ namespace Veyr
                 if(ReadPreferences(settings+".bak"))
                 {
                     if(kept!=null)try{File.Copy(settings+".bak",settings,true);}catch(Exception){}
-                    notice=T("record.recovered");
+                    notice=T("session.preferences-recovered");
                     return;
                 }
             }
             else if(ReadPreferences(settings+".bak"))
             {
                 try{File.Copy(settings+".bak",settings,true);}catch(Exception){}
-                notice=T("record.recovered");
+                notice=T("session.preferences-recovered");
                 return;
             }
             foreach(string folder in earlier)
