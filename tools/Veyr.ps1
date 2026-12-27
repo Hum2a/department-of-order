@@ -95,7 +95,7 @@ if ($Action -in 'Package','ExtractReview') {
     [void][IO.Directory]::CreateDirectory($stage)
     Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
         Copy-Item -Destination $stage -Recurse
-    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md,docs/NOTICES.md -Destination $stage
+    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md,docs/NOTICES.md,docs/IBM-PLEX-LICENSE.txt -Destination $stage
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
     Get-FileHash $zip,(Join-Path $stage 'DepartmentOfOrder.exe') | Format-List
