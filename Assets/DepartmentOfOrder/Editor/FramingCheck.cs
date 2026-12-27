@@ -6,7 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Veyr.EditorTools
+namespace DepartmentOfOrder.Editor
 {
     // Checks Curtain.cs camera beats (start, middle, end) across 16:9, 16:10, and 21:9
     // to verify sign text bounds and subjects stay inside the slashed-bar safe area and
@@ -51,6 +51,12 @@ namespace Veyr.EditorTools
                 from=new Vector3(2.4f,1.4f,-9.4f), to=new Vector3(0.4f,2.3f,-7.2f), aim=new Vector3(0,8.2f,9), until=new Vector3(0,6.2f,8), lens=62 },
             new ShotSpec { id="intro-4", scenePath="Assets/DepartmentOfOrder/Scenes/MinistryLobby.unity",
                 from=new Vector3(0,1.75f,-0.8f), to=new Vector3(0,1.72f,2.2f), aim=new Vector3(0,2.5f,8.4f), until=new Vector3(0,2.15f,8.4f), lens=56 },
+            new ShotSpec { id="morning-0", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+                from=new Vector3(-2.6f,1.25f,-14.8f), to=new Vector3(-0.5f,2.6f,-13.1f), aim=new Vector3(0.6f,6.4f,9), until=new Vector3(0,4.6f,9), lens=62 },
+            new ShotSpec { id="morning-1", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+                from=new Vector3(2.2f,2.1f,-15.2f), to=new Vector3(0.4f,2.4f,-12.8f), aim=new Vector3(-0.5f,5.6f,9), until=new Vector3(0,4.6f,9), lens=62 },
+            new ShotSpec { id="morning-2", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
+                from=new Vector3(-0.8f,3.1f,-15.6f), to=new Vector3(0.3f,2,-12.5f), aim=new Vector3(0,5.2f,9), until=new Vector3(0,4.6f,9), lens=62 },
             new ShotSpec { id="morning-decree", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
                 from=new Vector3(1.9f,1.52f,-12.6f), to=new Vector3(2.75f,1.48f,-11.35f), aim=new Vector3(3.35f,1.42f,-8.6f), until=new Vector3(3.35f,1.4f,-8.6f), lens=50, subjectName="PUBLIC IMPROVEMENT" },
             new ShotSpec { id="dusk-1", scenePath="Assets/DepartmentOfOrder/Scenes/ArchiveQuarter.unity",
@@ -70,7 +76,8 @@ namespace Veyr.EditorTools
             var sb = new StringBuilder();
             int fails = 0, d57 = 0;
             var prev = SceneManager.GetActiveScene().path;
-            var go = new GameObject("FramingCheckCam");
+            // Kept out of the scene, or opening the first one would delete it.
+            var go = new GameObject("FramingCheckCam") { hideFlags = HideFlags.HideAndDontSave };
             var cam = go.AddComponent<Camera>();
             try
             {
@@ -106,7 +113,7 @@ namespace Veyr.EditorTools
                                     var vp = cam.WorldToViewportPoint(corner);
                                     if (vp.z > 0 && InSafeArea(new Vector2(vp.x, vp.y), true)) inside++;
                                 }
-                                if (inside > 0 && inside < 8)
+                                if (inside < 8 && (inside > 0 || !string.IsNullOrEmpty(s.subjectName)))
                                 {
                                     string tag = s.outOfScopeD57 ? "D57-REPORT" : "FAIL";
                                     sb.AppendLine($"[{tag}] {s.id} ({name}, t={u:0.0}): '{tm.text.Replace('\n', ' ')}' partially clipped ({inside}/8 corners in safe area)");

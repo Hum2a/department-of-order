@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Framing','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -121,11 +121,11 @@ try {
         $xml = Join-Path $root "Logs/CarbonCopy-$Action.xml"
         $arguments += @('-runTests','-testPlatform',$Action,'-testResults',('"' + $xml + '"'))
     } else {
-        $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank'}[$Action]
+        $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank';Framing='FramingCheck.Run'}[$Action]
         $arguments += @('-quit','-executeMethod',"DepartmentOfOrder.Editor.$method")
     }
     $process = Start-Process -FilePath $EditorPath -ArgumentList $arguments -WindowStyle Hidden -PassThru -Wait
-    (Select-String '^DOO |error CS[0-9]+|warning CS[0-9]+|^Build completed' $log).Line |
+    (Select-String '^DOO |^\[(FAIL|BLOCKED|D57-REPORT)\]|error CS[0-9]+|warning CS[0-9]+|^Build completed' $log).Line |
         Where-Object { $_ } | ForEach-Object { $_.Replace($root,'<project>').Replace($root.Replace('\','/'),'<project>') } |
         Tee-Object -FilePath "$log.summary"
     if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/CarbonCopy-$Action.log and Hub activation." }
