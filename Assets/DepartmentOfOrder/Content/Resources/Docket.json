@@ -215,7 +215,7 @@
       "link": "key",
       "options": [
         {"label":"Write a dedication to Vale","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Vale pins your dedication over Venn's.","echo":"Vale pins your dedication over Venn's."},
-        {"label":"Give Pell a carbon copy","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell folds it into a small and accurate house.","echo":"Pell folds it into a small and accurate house."}
+        {"label":"Give Pell a carbon copy","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell folds it into a small and accurate house. Rent is due on Friday.","echo":"Pell folds it into a small and accurate house. Rent is due on Friday."}
       ]
     },
     {
@@ -262,7 +262,7 @@
       "body": "Rusk Veil prints for the Unwritten. 'Our tickets are blank. Surely they match any date you care to mention.'",
       "link": "fare",
       "options": [
-        {"label":"Exhibit one in the audit hall","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The auditors take turns reading it aloud.","echo":"The auditors take turns reading it aloud."},
+        {"label":"Exhibit one in the audit hall","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The auditors take turns reading it aloud. Two find spelling mistakes.","echo":"The auditors take turns reading it aloud. Two find spelling mistakes."},
         {"label":"Overprint the Director's birthday","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every ticket is now valid for one day in March. Rusk thanks you for providing an edition date.","echo":"Rusk thanks you for providing an edition date."}
       ]
     },
@@ -298,7 +298,7 @@
       "body": "'I found a minute you haven't used,' says Malk. 'I can carry it forward or leave a little hole in the accounts.'",
       "link": "sleep",
       "options": [
-        {"label":"Keep the hole for me","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren draws a small door around the gap.","echo":"Oren draws a small door around the gap."},
+        {"label":"Keep the hole for me","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren draws a small door around the gap and charges it rent.","echo":"Oren draws a small door around the gap and charges it rent."},
         {"label":"Balance the account","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger bills you for the thank-you telegram.","echo":"Ledger bills you for the thank-you telegram."}
       ]
     },
@@ -382,7 +382,7 @@
       "body": "'A good deputy keeps a second napkin,' says Sable, handing you his. 'For the sum that won't wash off.'",
       "link": "bill",
       "options": [
-        {"label":"Charge it to the cabinet","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Sable tips himself for attending.","echo":"Sable tips himself for attending."},
+        {"label":"Charge it to the cabinet","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Sable tips himself ten percent for attending.","echo":"Sable tips himself ten percent for attending."},
         {"label":"Offer my sleeve instead","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The stain looks a little like a seal.","echo":"The stain looks a little like a seal."}
       ]
     },
@@ -442,8 +442,8 @@
       "body": "Pell spots the same lock on Venn's desk drawer. Inside sits an old seal with the words ACTING FOR. Four thousand requests were refused because nobody could find it. Nobody had asked Venn.",
       "link": "key",
       "options": [
-        {"label":"Put it on display","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Portrait painters form a deputation about the word ACTING.","echo":"Portrait painters form a deputation about the word ACTING."},
-        {"label":"Enter the seal as collateral","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger lends you a drawer. The knob is extra.","echo":"Ledger lends you a drawer. The knob is extra."}
+        {"label":"Put it on display","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Portrait painters strike over the word ACTING. It ruins the chin.","echo":"Portrait painters strike over the word ACTING. It ruins the chin."},
+        {"label":"Enter the seal as collateral","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger rents you a drawer. Opening it is extra.","echo":"Ledger rents you a drawer. Opening it is extra."}
       ]
     },
     {
@@ -550,7 +550,7 @@
       "body": "'The dangerous bit is when it looks finished,' says Taro. 'Where do you want the first casting to cool?'",
       "link": "hammer",
       "options": [
-        {"label":"In the station hall","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Travellers thaw their gloves on your legacy.","echo":"Travellers thaw their gloves on your legacy."},
+        {"label":"In the station hall","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Travellers warm their pies on your legacy. Pies now need a permit.","echo":"Travellers warm their pies on your legacy. Pies now need a permit."},
         {"label":"In the Ledger strongroom","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The books are pleasantly warm for a week. The station hall is told about it.","echo":"The books are pleasantly warm for a week."}
       ]
     },
@@ -562,7 +562,7 @@
       "body": "'They have left me the penthouse,' Pell says. 'As you know, it has never been troubled by walls. I should like an address.'",
       "link": "seals",
       "options": [
-        {"label":"Offer the address of my desk","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell starts forwarding you the weather.","echo":"Pell starts forwarding you the weather."},
+        {"label":"Offer the address of my desk","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell starts forwarding you the rain. Postage is due.","echo":"Pell starts forwarding you the rain. Postage is due."},
         {"label":"Register it as a minor palace","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Sable issues a warrant for a smaller throne.","echo":"Sable issues a warrant for a smaller throne."}
       ]
     },
@@ -599,7 +599,7 @@
       "body": "'I have a hungry building and a small pot,' says Nima. 'Half the cabinet comes just to smell it cooking. Give me a place at the table.'",
       "link": "course",
       "options": [
-        {"label":"Seat Nima on the roof council","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Pell has to move the chimney to hold a vote.","echo":"Pell has to move the chimney to hold a vote."},
+        {"label":"Seat Nima on the roof council","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Pell has to move the chimney to hold a vote. Two wards miss supper.","echo":"Pell has to move the chimney to hold a vote. Two wards miss supper."},
         {"label":"Give her the Director's menu","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Nima underlines the word OPTIONAL in butter.","echo":"Nima underlines the word OPTIONAL in butter."}
       ]
     },
@@ -721,7 +721,7 @@
       "link": "coat",
       "options": [
         {"label":"Give him the whole window","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The Director wipes a circle in the steam.","echo":"The Director wipes a circle in the steam."},
-        {"label":"Charge the fare to his estate","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger quietly opens a new book.","echo":"Ledger quietly opens a new book."}
+        {"label":"Charge the fare to his estate","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger quietly opens a new book for his sighs.","echo":"Ledger quietly opens a new book for his sighs."}
       ]
     },
     {
@@ -733,7 +733,7 @@
       "link": "proof",
       "options": [
         {"label":"Give her the night press","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The gears begin turning in the cellar.","echo":"The gears begin turning in the cellar."},
-        {"label":"Certify the absence","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Sable frames the hole between two panes of glass.","echo":"Sable frames the hole between two panes of glass."}
+        {"label":"Certify the absence","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Sable frames the hole between two panes of glass. Viewings cost two credits.","echo":"Sable frames the hole between two panes of glass. Viewings cost two credits."}
       ]
     },
     {
@@ -769,7 +769,7 @@
       "link": "jar",
       "options": [
         {"label":"Borrow it for a day","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Rusk takes a receipt for one unspoiled future.","echo":"Rusk takes a receipt for one unspoiled future."},
-        {"label":"Commission a facsimile","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk prints an expensive and very good blank.","echo":"Ilk prints an expensive and very good blank."}
+        {"label":"Commission a facsimile","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk prints an expensive and very good blank. The watermark says NO.","echo":"Ilk prints an expensive and very good blank. The watermark says NO."}
       ]
     },
     {
@@ -818,7 +818,7 @@
       "link": "coat",
       "options": [
         {"label":"Ask him to witness the last day","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren places the spare cup between you.","echo":"Oren places the spare cup between you."},
-        {"label":"Send the badge upstairs","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The Director's office sends back a length of ribbon.","echo":"The Director's office sends back a length of ribbon."}
+        {"label":"Send the badge upstairs","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The Director's office sends back a length of ribbon. No biscuit.","echo":"The Director's office sends back a length of ribbon. No biscuit."}
       ]
     },
     {
@@ -854,7 +854,7 @@
       "body": "'You will have noticed that I never promised you my seat,' says Sable. 'I was rather hoping you would be the last to notice.'",
       "link": "close.9",
       "options": [
-        {"label":"Let Malk take the minutes","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The Director asks for a glass of water.","echo":"The Director asks for a glass of water."},
+        {"label":"Let Malk take the minutes","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The Director asks for a glass of water. Safely lukewarm.","echo":"The Director asks for a glass of water. Safely lukewarm."},
         {"label":"Give Sable the first word","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Sable thanks his chair. At length.","echo":"Sable thanks his chair. At length."}
       ]
     },
@@ -881,7 +881,7 @@
       "options": [
         {"label":"In the name of the Director","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Sable stands. So do two other people.","echo":"Sable stands. So do two other people."},
         {"label":"By authority of the three wards","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The market bell answers the press.","echo":"The market bell answers the press."},
-        {"label":"Under my own hand","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":0,"trustBefore":2,"reply":"Your signature dries before anyone can add a word.","echo":"Your signature dries before anyone can add a word."}
+        {"label":"Under my own hand","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":0,"trustBefore":2,"reply":"Your signature dries before anyone can add a word. It is larger than Sable's.","echo":"Your signature dries before anyone can add a word. It is larger than Sable's."}
       ]
     },
     {
