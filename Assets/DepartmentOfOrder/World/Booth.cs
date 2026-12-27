@@ -10,7 +10,7 @@ namespace Veyr
         public const int Layer=31;
         const float Interval=1f/18;
         Camera lens;
-        Light key,rim;
+        Light key,rim,bounce;
         GameObject[] sitters;
         Citizen current;
         float due;
@@ -46,7 +46,7 @@ namespace Veyr
                 l.transform.localPosition=at;l.type=LightType.Point;l.range=3;l.intensity=power;l.color=tint;return l;
             }
             key=Lamp("Key",new Vector3(-.68f,2.14f,1.05f),new Color(1,.86f,.7f),1.86f);
-            Lamp("Bounce",new Vector3(.9f,1.5f,.5f),new Color(.45f,.8f,.84f),1.1f);
+            bounce=Lamp("Bounce",new Vector3(.9f,1.5f,.5f),new Color(.45f,.8f,.84f),1.1f);
             rim=Lamp("Rim",new Vector3(-.44f,2.07f,-.48f),new Color(.56f,.82f,1),2.2f);
             // A barn door keeps the rim off the wall behind the pen.
             rim.type=LightType.Spot;rim.spotAngle=83;rim.innerSpotAngle=54;
@@ -72,7 +72,8 @@ namespace Veyr
                 Tag(g.transform);
                 current=g.GetComponent<Citizen>();current.Sit(lens.transform);
                 var act=g.GetComponent<CounterAct>();
-                rim.enabled=act;
+                var cast=g.GetComponent<CastAct>();
+                rim.enabled=act||cast;
                 key.transform.localPosition=act?new Vector3(-.68f,2.14f,1.05f):new Vector3(-.7f,2.1f,1);
                 key.color=act?new Color(1,.86f,.7f):new Color(1,.82f,.62f);
                 key.intensity=act?1.72f:2.1f;
@@ -81,11 +82,26 @@ namespace Veyr
                 // Give the pen its own space on the right of the tube.
                 lens.transform.LookAt(transform.position+new Vector3(act&&act.supervisor?-.033f:0,y,0));
                 lens.fieldOfView=act?(act.supervisor?31:27):29;
+                if(cast){
+                    var p=cast.Design;
+                    float offset=p.Style==8?-.19f:0;
+                    lens.transform.localPosition=new Vector3(offset+.035f,p.LensY+.034f,p.LensDistance);
+                    lens.transform.LookAt(transform.position+new Vector3(offset,p.LensY,0));
+                    lens.fieldOfView=p.LensFov;
+                    key.transform.localPosition=new Vector3(-.63f,p.LensY+.38f,1.05f);
+                    key.color=new Color(1,.88f,.75f);key.intensity=1.86f;
+                    bounce.transform.localPosition=new Vector3(.72f,p.LensY-.13f,.68f);
+                    rim.transform.localPosition=new Vector3(-.45f,p.LensY+.34f,-.39f);
+                }else{
+                    bounce.transform.localPosition=new Vector3(.9f,1.5f,.5f);
+                    rim.transform.localPosition=new Vector3(-.44f,2.07f,-.48f);
+                }
                 // Drawn at once, or the last caller's face answers for this one.
                 lens.Render();due=Time.unscaledTime+Interval;return true;
             }
             return false;
         }
+        public void SetMood(Expression mood,string gesture){if(current)current.SetMood(mood,gesture);}
         public void Speak(float level,bool calm){if(current){current.talk=level;current.calm=calm;}}
         void LateUpdate()
         {
