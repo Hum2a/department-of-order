@@ -284,6 +284,14 @@ namespace Veyr
             return Voice.Shape(who.chime?Chime(data):data,who);
         }
         // One word of a broadcast, with no habits, no closing fall and nothing before the sound.
-        public static float[] Say(string word,Cast who)=>Voice.Level(Sing(Compose(word,who,true),who,(int)(Hash(word)&0x7FFFFFF)));
+        // It is spoken faster or slower to fill its place on the tape, so the pitch never changes.
+        public static float[] Say(string word,Cast who,float seconds)
+        {
+            var sounds=Compose(word,who,true);float total=0;
+            foreach(var s in sounds)total+=s.length;
+            float pace=total<=0?1:Math.Min(1.15f,seconds/total);
+            for(int i=0;i<sounds.Count;i++){var s=sounds[i];s.length*=pace;sounds[i]=s;}
+            return Voice.Level(Sing(sounds,who,(int)(Hash(word)&0x7FFFFFF)));
+        }
     }
 }

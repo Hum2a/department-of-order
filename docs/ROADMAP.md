@@ -327,3 +327,20 @@
 - Depends on: D32, D52.
 - Scope: Provide screenshots, trailer shot list (in-engine capture only unless approved), copy, fictional content note, platform/license review and release checklist. No publishing, purchases or paid distribution without approval.
 - Acceptance: All assets have recorded provenance; owner receives tested executable and launch package; no public release until authorized.
+
+## Polish round
+
+Added on 27 December 2026 from a review of what still feels unfinished. Projects holds the full prompt for each. All are initially assigned to Dot, except D55, which Humza gave to Claude.
+
+| Ticket | Work | Priority | Order |
+| --- | --- | --- | --- |
+| D54 · PRJ-2617 | Redesign the whole cast | High | Any time. Scenes and portraits benefit from it. |
+| D55 · PRJ-2618 | Gibberish voices | High | See [Gibberish voices](GIBBERISH.md) |
+| D56 · PRJ-2619 | Full original score | High | After D55, so the mix has its voices |
+| D57 · PRJ-2620 | Four different finales | High | Better after D54 and D56 |
+| D58 · PRJ-2621 | Illustrated case files and more city changes | High | After D60 |
+| D59 · PRJ-2622 | Reframe cameras and arrivals | Medium | Any time |
+| D60 · PRJ-2623 | Reading typeface and empty pages | Medium | Before D58 |
+| D61 · PRJ-2624 | Stop repeated lines | Medium | After the echo tool on `opencode/D46-echoes` |
+| D62 · PRJ-2625 | Icon, opening and credits | Medium | Any time |
+| D63 · PRJ-2626 | Five new people play it all | High | One session early, the rest after D54 to D56 |

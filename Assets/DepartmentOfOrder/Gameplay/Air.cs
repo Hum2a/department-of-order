@@ -25,9 +25,8 @@ namespace Veyr
             rushPhase=0;praised=false;flashAt=-9;spoken=-1;rulesSeen=1;slipsSeen=0;
             // Each word is spoken alone, in the official language, so a cut really is a hole.
             var who=System.Array.Find(Switchboard.Load().cast,c=>c.name==day.voice);
-            var lines=new string[wire.Words.Count];
-            for(int i=0;i<lines.Length;i++)lines[i]=wire.Words[i].Text;
-            takes=Task.Run(()=>System.Array.ConvertAll(lines,t=>Gibberish.Say(t,who)));
+            var words=new System.Collections.Generic.List<Word>(wire.Words).ToArray();
+            takes=Task.Run(()=>System.Array.ConvertAll(words,w=>Gibberish.Say(w.Text,who,w.Length+.05f)));
             Show(Mode.Rush);speech.Cue("air.start");Draw();
         }
         void Hush()
@@ -45,8 +44,6 @@ namespace Veyr
             var data=takes.Result[i];
             announcer.clip=AudioClip.Create("Word",data.Length,1,Voice.Rate,false);
             announcer.clip.SetData(data,0);
-            // Fit the syllables into the space the word has on the tape.
-            announcer.pitch=Mathf.Clamp(data.Length/(Voice.Rate*(wire.Words[i].Length+.1f)),.85f,1.5f);
             announcer.volume=prefs.dialogue*.8f;announcer.Play();sounding=i;
         }
 
