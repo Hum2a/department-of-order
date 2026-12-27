@@ -180,7 +180,7 @@ namespace Veyr.Tests
                             c.transform.localRotation=Quaternion.Euler(0,angle,0);
                             var bounds=ShapeBounds(c);
                             var centre=booth.transform.InverseTransformPoint(bounds.center);
-                            lens.transform.localPosition=new Vector3(centre.x,centre.y,Mathf.Max(2.6f,bounds.size.y/(2*Mathf.Tan(19*Mathf.Deg2Rad))+.9f));
+                            lens.transform.localPosition=new Vector3(centre.x,centre.y,Mathf.Max(2.6f,Mathf.Max(bounds.size.y,bounds.size.x*2)/(2*Mathf.Tan(19*Mathf.Deg2Rad))+1.12f));
                             lens.transform.localRotation=Quaternion.Euler(0,180,0);
                             Capture(lens,full,name+"-standing-"+angle);
                         }
