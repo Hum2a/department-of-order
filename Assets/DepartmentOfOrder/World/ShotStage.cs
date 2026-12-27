@@ -84,6 +84,7 @@ namespace Veyr
 
         public int CurrentShot { get; private set; }
         public float CurrentTime { get; private set; }
+        public float HandTime { get; private set; }
         public int FramesObserved { get; private set; }
         public float WorstFrameMs { get; private set; }
         public int SlowFrames { get; private set; }
@@ -120,15 +121,23 @@ namespace Veyr
         }
 
         // ---- sets and props ----
+        static bool Shines(string name)
+        {
+            foreach (string word in new[] { "lamp", "sconce", "shade", "ember", "glow", "fire", "seal" })
+                if (name.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
         Material Ink(string hex, bool glows, string name = "")
         {
-            string kind = glows ? "glow" : name.IndexOf("uddle", StringComparison.Ordinal) >= 0 ? "water" :
+            string kind = glows ? Shines(name) ? "lamp" : "glow" : name.IndexOf("uddle", StringComparison.Ordinal) >= 0 ? "water" :
                 name.StartsWith("Wet") || name.StartsWith("Lane floor") ? "wet" :
                 name.IndexOf("key", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("Brass", StringComparison.OrdinalIgnoreCase) >= 0 ? "brass" : "";
             string id = hex + kind;
             if (inks.TryGetValue(id, out var m)) return m;
             m = new Material(q.palette[glows ? 10 : kind == "brass" ? 5 : 2]) { name = "Stage " + id };
             ColorUtility.TryParseHtmlString(hex.StartsWith("#") ? hex : "#" + hex, out var c);
+            // Lamps are drawn brighter than paper so the lens blooms round them.
+            if (kind == "lamp") c = new Color(c.r * 1.7f, c.g * 1.7f, c.b * 1.7f, 1);
             m.SetColor("_BaseColor", c);
             if (kind == "water") m.SetFloat("_Smoothness", .94f);
             else if (kind == "wet") m.SetFloat("_Smoothness", .72f);
@@ -229,7 +238,8 @@ namespace Veyr
         {
             var p = new Prop { thing = th, made = new Vector3(th.w, th.h, th.d) };
             p.root = new GameObject(th.name).transform; p.root.SetParent(parent, false);
-            p.root.localPosition = new Vector3(th.x, th.y, th.z); p.root.localRotation = Quaternion.Euler(0, th.yaw, 0);
+            bool flat = th.name.IndexOf("in the puddle", StringComparison.Ordinal) > 0;
+            p.root.localPosition = new Vector3(th.x, flat ? .03f : th.y, th.z); p.root.localRotation = flat ? Quaternion.Euler(90, 7, 0) : Quaternion.Euler(0, th.yaw, 0);
             p.moves = th.keys != null && th.keys.Length > 0;
             p.falls = p.moves && th.role == "name";
             if (th.rememberedKey != "")
@@ -393,11 +403,13 @@ namespace Veyr
 
         static bool Speaks(string family, string cast) => family.Length > 0 && (cast == "Nima" ? family.StartsWith("Nima") : family.EndsWith(cast));
 
-        public void Pose(float t)
+        public void Pose(float t) => Pose(t, t);
+        // The second clock belongs to your own hand, which may be ahead of everybody else.
+        public void Pose(float t, float hand)
         {
             if (!built) return;
             int shot = ShotAt(plan, t);
-            CurrentTime = t;
+            CurrentTime = t; HandTime = hand;
             if (shot != CurrentShot)
             {
                 CurrentShot = shot;
@@ -413,6 +425,7 @@ namespace Veyr
             var s = scenes[shot - 1];
             Aim(s, t);
             Mix(s, t);
+            float clock = t; if (shot == plan.handShot) t = hand;
             foreach (var p in s.props)
             {
                 bool on = Shown(p.thing, t);
@@ -437,6 +450,7 @@ namespace Veyr
                 }
                 p.cloth?.Hang(t, calm);
             }
+            t = clock;
             foreach (var part in s.parts) Stand(s, part, t);
             foreach (var puff in s.puffs) puff.Rise(t, Shown(puff.thing, t), eye.transform.rotation);
             Weather(s, t);
@@ -518,6 +532,7 @@ namespace Veyr
                 }
                 foreach (var r in part.reaches)
                 {
+                    if (CurrentShot == plan.handShot) t = HandTime;
                     float weight = Mathf.Clamp01((t - r.opens) / .28f) * Mathf.Clamp01((r.shuts - t) / .28f);
                     if (weight <= 0) continue;
                     Stretch(body.go.transform, r.left ? body.left : body.right, transform.TransformPoint(Where(r.hand, t)), Shots.Smooth(weight), r.left ? -1 : 1);

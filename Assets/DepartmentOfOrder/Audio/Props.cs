@@ -65,13 +65,16 @@ namespace Veyr
             s%=.15f;return Mathf.Sin((3650*s-4200*s*s)*Mathf.PI*2)*Bump(s,0,.1f);
         }
 
-        public void Rig()
+        public void Rig(string ending="Ascension")
         {
             Clear();
+            scene=ending;
             props=new Dictionary<string,AudioClip>();
-            foreach(string name in new[]{"last rain","wet step","wet stair","scrape","gulp","pen","drag","knock","give up","clipboard",
-                "rattle","glass","badge","cup","morning","shuffle"})props.Add(name,Prop(name));
+            foreach(var c in Table(scene))
+                if(c.sound!="stamp"&&c.sound!="bell"&&c.sound!="paper"&&!props.ContainsKey(c.sound))props.Add(c.sound,More(c.sound));
+            if(scene=="Ascension")props.Add("pen",Prop("pen"));
             hands=gameObject.AddComponent<AudioSource>();hands.playOnAwake=false;
+            if(scene!="Ascension"){lobby=Loop(Ground());return;}
             float air=0;
             lobby=Loop(Bed("Lobby",6,false,(t,n)=>{
                 air+=(n-air)*.06f;
@@ -177,13 +180,24 @@ namespace Veyr
         }
 
         // Everything due in this frame. A moment that was skipped is never due.
-        public void Follow(float from,float to)
+        public void Follow(float from,float to,float after=-1,float until=-1)
         {
-            foreach(var c in Ascension)
-                if(c.at>=from&&c.at<to)hands.PlayOneShot(Prepared(c.sound),(c.air?ambience:effects)*c.level);
+            foreach(var c in Table(scene))
+                if(!(c.at>after&&c.at<=until))
+                    if(c.at>=from&&c.at<to)hands.PlayOneShot(Prepared(c.sound),(c.air?ambience:effects)*c.level);
+            if(scene!="Ascension")
+            {
+                wet=scene=="Betrayal"?0:scene=="Collapse"&&to>=55.2f&&to<57?.4f:1;room=Presence(to);return;
+            }
             // Rain stops with the picture. The lobby is all there is once the anthem has gone, and there is not much of it.
             wet=1-Mathf.SmoothStep(0,1,to/4.8f);
             room=to<8||to>=52?0:to<41.4f?1:.6f;
+        }
+        // Sounds your own hand makes keep time with the hand, not the clock.
+        public void Hand(float from,float to,float after,float until)
+        {
+            foreach(var c in Table(scene))
+                if(c.at>after&&c.at<=until&&c.at>=from&&c.at<to)hands.PlayOneShot(Prepared(c.sound),effects*c.level);
         }
         AudioClip Prepared(string sound)=>sound=="stamp"?thump:sound=="bell"?bell:sound=="paper"?rustle:props[sound];
         public void Sign()=>hands.PlayOneShot(props["pen"],effects*.55f);
@@ -199,7 +213,7 @@ namespace Veyr
             if(!hands)return;
             hands.Stop();lobby.Stop();Destroy(lobby.clip);Destroy(hands);Destroy(lobby);
             foreach(var clip in props.Values)Destroy(clip);
-            hands=lobby=null;props=null;wet=1;
+            hands=lobby=null;props=null;wet=1;room=0;
         }
     }
 }

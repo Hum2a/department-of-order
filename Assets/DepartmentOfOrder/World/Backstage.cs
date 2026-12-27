@@ -56,15 +56,7 @@ namespace Veyr
             hidden.Add(g); g.SetActive(false);
         }
 
-        public Material RainInk
-        {
-            get
-            {
-                if (!rain) return null;
-                var r = rain.GetComponent<ParticleSystemRenderer>();
-                return r ? r.sharedMaterial : null;
-            }
-        }
+        public Material RainInk => q.rain;
 
         public void Restore()
         {

@@ -490,6 +490,9 @@ namespace Veyr
             if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
             else yield return CampaignRun(fall,Ending.Collapse,false);
             yield return AscensionLiveCheck();
+            yield return ShotsLiveCheck(Ending.Consolidation,"0121102011221110001010011011010001111012002000200100100120000111010101101210",false);
+            yield return ShotsLiveCheck(Ending.Betrayal,"1000102111200000110011001111001110121000001011000010100021111011100010010000",false);
+            yield return ShotsLiveCheck(Ending.Collapse,fall,true);
             Debug.Log($"DOO TEXT nothing clipped, smallest {smallest:F1} page pixels");
             Unfolded();
             Debug.Log("DOO FINISH");

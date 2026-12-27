@@ -79,7 +79,7 @@ namespace Veyr
                 SetFog(9, 60);
                 if (sun)
                 {
-                    sun.enabled = true; sun.shadows = LightShadows.Soft; sun.color = Paint("fff0d2"); sun.intensity = 1.75f;
+                    sun.enabled = true; sun.shadows = LightShadows.Soft; sun.color = Paint("fff0d2"); sun.intensity = 2.5f;
                     // Low, hard and over your left shoulder: long shadows run away from you, up the steps.
                     sun.transform.rotation = Quaternion.Euler(33, 32, 0);
                 }
@@ -263,6 +263,12 @@ namespace Veyr
         void Dress(Scene s, int number)
         {
             var root = s.root.transform;
+            if (plan.id == Bet && number == 7)
+            {
+                // Rain left over from every other day.
+                foreach (var (x, z, r) in new[] { (-.35f, 1.95f, 1.25f), (.42f, 1.62f, .72f), (-1.12f, 2.28f, .66f), (.10f, 2.45f, .80f) })
+                    Rod(root, "Puddle", new Vector3(x, .006f + r * .004f, z), r * 1.5f, .006f, "6f93ab");
+            }
             if (plan.id != Col) return;
             var pot = new Vector3(-1.5f, 1.50f, .06f);
             if (number != 5) s.puffs.Add(Wisps(root, pot, number == 7 ? new ShotThing { visibleTo = 57.4f } : Always, 6, new Color(1, .62f, .20f, .85f), .30f, .24f, 1.5f, true));
@@ -281,7 +287,9 @@ namespace Veyr
                 var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
                 for (int i = 0; i < 130; i++)
                 {
-                    float x = (float)luck.NextDouble() * 5.2f - 2.6f, y = (float)luck.NextDouble() * tall, z = -1.6f + (float)luck.NextDouble() * 12;
+                    float x = (float)luck.NextDouble() * 5.2f - 2.6f, y = (float)luck.NextDouble() * tall, z = -.4f + (float)luck.NextDouble() * 13;
+                    // The stall has a roof, as far as anybody can tell from under it.
+                    if (x < .25f && z < 1.1f) z += 2;
                     float len = .16f + .2f * (float)luck.NextDouble();
                     for (int copy = 0; copy < 2; copy++)
                     {

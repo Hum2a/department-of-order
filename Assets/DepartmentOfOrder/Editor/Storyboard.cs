@@ -34,6 +34,7 @@ namespace DepartmentOfOrder.Editor
             var copy = JsonUtility.FromJson<FinalesBook>(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/DepartmentOfOrder/Content/Resources/Finales.json").text);
             string only = Argument("STORY_ONLY"), times = Argument("STORY_TIMES");
             int pick = int.TryParse(Argument("STORY_PICK"), out int n) ? n : 0;
+            foreach (var old in Directory.GetFiles(folder, "*.png")) File.Delete(old);
             foreach (var plan in plans.endings)
             {
                 if (only != "" && only != plan.id) continue;
@@ -48,6 +49,7 @@ namespace DepartmentOfOrder.Editor
                 foreach (float t in when)
                 {
                     stage.Pose(t);
+                    Canvas.ForceUpdateCanvases();
                     eye.targetTexture = target; eye.Render();
                     RenderTexture.active = target; page.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); page.Apply(); RenderTexture.active = null;
                     File.WriteAllBytes(Path.Combine(folder, $"{plan.id}-{t.ToString("00.0", inv)}.png"), page.EncodeToPNG());
