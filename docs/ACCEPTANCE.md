@@ -69,3 +69,4 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D59 · PRJ-2622 | 1584078 | Framing check over the staged camera beats, in the full Windows run. | Human review of the shots. |
 | D60 · PRJ-2623 | 1584078 | IBM Plex Mono for reading text, coloured stat chips, grouped Settings. Wide gaps close up, and the run fails if a row of short items breaks in two. Nothing clipped at either size or at 120 percent. | One set of sizes and a fitting pass on every screen. The title menu lost its poster letters when it gained a row. |
 | D61 · PRJ-2624 | 1584078 | Echoes no longer repeat a reply's own sentences. Full campaign and four endings at 720 and 1080. | Continuity read by a player. |
+| D62 · PRJ-2625 | 1584078 | Five-page credits form opened from the title and the ending, every page captured at both sizes. Missing notices and changed pages are refused by the checks. | Name, AI wording, icon and startup logo need Humza. |

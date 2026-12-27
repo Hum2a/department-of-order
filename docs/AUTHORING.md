@@ -94,3 +94,7 @@ Edit `Content/Resources/Carbons.json`. There is one sheet per day with a scene n
 ## Live broadcasts
 
 Edit `Content/Resources/Speeches.json`. There is one speech for each of days two to ten, with a title, a `by` phrase that completes "In a moment … goes out to the whole city", a `voice` from the cast list, three parts and three rules. Rule one starts with part one, rule two with part two and so on. A rule has a kind (`word`, `starts` or `long`), a capitalised `value` or a letter count in `over`, and text of up to 64 characters. Each rule must catch at least three words. `{trams|pigeons}` lets the campaign seed choose one, so any choice has to make sense. `./tools/Veyr.ps1 Check` plays 2,880 broadcasts with a prompt, a late, a mashing and an idle hand and prints how long each speech lasts.
+
+## Change the credits
+
+Edit `Content/Resources/Credits.json`. Each page has a title of at most 30 letters and up to three entries. A label holds 18 letters and its text 190. The checks fail if a page leaves out the owner, the AI assistants, the Unity notice or the typeface licence. The list of what must stay is in `Core/CreditForm.cs`.
