@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.Json;
 using Veyr;
 
 namespace ShotLab;
@@ -8,7 +7,6 @@ namespace ShotLab;
 internal static class Program
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-    static readonly JsonSerializerOptions JsonOpts = new() { IncludeFields = true, ReadCommentHandling = JsonCommentHandling.Skip };
 
     static int Main(string[] args)
     {
@@ -29,9 +27,9 @@ internal static class Program
             else if (args[i] == "--step" && i + 1 < args.Length) step = float.Parse(args[++i], Inv);
             else { Console.Error.WriteLine("unknown option " + args[i]); return 2; }
         }
-        var book = JsonSerializer.Deserialize<ShotBook>(File.ReadAllText(input), JsonOpts);
-        if (book == null) { Console.Error.WriteLine("could not read " + input); return 1; }
-        book.Validate();
+        ShotBook book;
+        try { book = Shots.Load(File.ReadAllText(input)); book.Validate(); }
+        catch (Exception ex) { Console.Error.WriteLine("shot file rejected: " + ex.Message); return 3; }
         Directory.CreateDirectory(outDir);
         if (frames) Directory.CreateDirectory(Path.Combine(outDir, "frames"));
         int failed = 0;
@@ -54,12 +52,12 @@ internal static class Program
     static string BuildReport(ShotEnding e, List<ShotFinding> findings, float step)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"{e.id.ToUpperInvariant()} — {e.title}");
+        sb.AppendLine($"{e.id.ToUpperInvariant()} - {e.title}");
         sb.AppendLine($"Start: {e.feelingStart}");
         sb.AppendLine($"Turn: {e.feelingTurn}");
         sb.AppendLine($"Last: {e.feelingLast}");
-        sb.AppendLine($"Moment: {e.momentTitle} — {e.moment}");
-        sb.AppendLine($"Hand action: \"{e.handPrompt}\" at {e.handStart:0.0}-{e.handEnd:0.0} s (auto {e.handAuto:0.0} s, shot {e.handShot}) — {e.handMeaning}");
+        sb.AppendLine($"Moment: {e.momentTitle} - {e.moment}");
+        sb.AppendLine($"Hand action: \"{e.handPrompt}\" at {e.handStart:0.0}-{e.handEnd:0.0} s (auto {e.handAuto:0.0} s, shot {e.handShot}) - {e.handMeaning}");
         sb.AppendLine($"Camera: {e.cameraStyle}");
         sb.AppendLine($"Light: {e.lightPromise}");
         sb.AppendLine("Remembered:");
@@ -69,10 +67,17 @@ internal static class Program
         foreach (var s in e.shots)
         {
             float t = Math.Clamp(s.calmAt, s.start, s.end - .001f);
-            sb.AppendLine($"  S{s.order} @ {string.Format(Inv, "{0:0.0}", t)} s [{((string.IsNullOrWhiteSpace(s.lighting) ? "any" : s.lighting))}]: {Shots.ReadLight(s, t).Describe()}");
+            sb.AppendLine($"  S{s.order} @ {t.ToString("0.0", Inv)} s [{(string.IsNullOrWhiteSpace(s.lighting) ? "any" : s.lighting)}]: {Shots.ReadLight(s, t).Describe()}");
+            if (s.faces != null && s.faces.Length > 0)
+                foreach (var fc in s.faces)
+                    sb.AppendLine("     Face: " + Shots.ReadFaceCheck(e, s, fc).Describe());
+            else if (!string.IsNullOrWhiteSpace(s.wideReason))
+                sb.AppendLine("     Wide: \"" + s.wideReason + "\"");
+            if (s.beats != null && s.beats.Length > 0)
+                sb.AppendLine("     Beats: " + string.Join(" | ", s.beats.Select(b => $"{b.t.ToString("0.0", Inv)} {b.what}")));
         }
-        sb.AppendLine($"Scan: every {step:0.0} s, from the same data the sheet draws.");
-        if (findings.Count == 0) sb.AppendLine("Findings: none — no face, remembered object, sign, watch prop or lighting promise failed.");
+        sb.AppendLine($"Scan: every {step:0.0} s, plus each required face at the exact moment that counts; same data the sheet draws.");
+        if (findings.Count == 0) sb.AppendLine("Findings: none - no hidden/cut/covered sign, remembered object or watch prop, no light promise, face below 70 px or unlit face failed.");
         else
         {
             sb.AppendLine($"Findings ({findings.Count}):");
@@ -90,7 +95,6 @@ internal static class Program
 
     static string Esc(string s) => (s ?? "").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
     static string P(double v) => v.ToString("0.##", Inv);
-    static string Hex(ShotRgb c) => c.Hex;
 
     static List<string> Wrap(string text, int maxChars)
     {
@@ -112,6 +116,9 @@ internal static class Program
         return lines;
     }
 
+    static int FaceCheckCount(ShotEnding e) => e.shots.Sum(s => s.faces == null ? 0 : s.faces.Length);
+    static int WideCount(ShotEnding e) => e.shots.Count(s => (s.faces == null || s.faces.Length == 0) && !string.IsNullOrWhiteSpace(s.wideReason));
+
     static string BuildSheet(ShotEnding ending, List<ShotFinding> findings)
     {
         const double cols = 5;
@@ -129,11 +136,10 @@ internal static class Program
         var sb = new StringBuilder();
         sb.Append($"<svg xmlns='http://www.w3.org/2000/svg' width='{P((float)sheetW)}' height='{P((float)sheetH)}' viewBox='0 0 {P((float)sheetW)} {P((float)sheetH)}' font-family='Consolas, \"Courier New\", monospace'>");
         sb.Append($"<rect width='100%' height='100%' fill='#e7dfcf'/>");
-        // Header
         sb.Append($"<rect x='0' y='0' width='{P((float)sheetW)}' height='{P(headerH - 10)}' fill='#14191d'/>");
         sb.Append($"<rect x='0' y='{P(headerH - 14)}' width='{P((float)sheetW)}' height='6' fill='#d3392b'/>");
-        sb.Append($"<text x='{gap}' y='38' font-size='30' font-weight='700' fill='#f6ecd4'>{Esc(ending.id.ToUpperInvariant())} — {Esc(ending.title)}</text>");
-        sb.Append($"<text x='{P((float)(sheetW - gap))}' y='38' text-anchor='end' font-size='14' fill='#b9ad98'>{ending.shots.Length} shots · {ending.duration:0} s · one picture every 2 s · 16:9</text>");
+        sb.Append($"<text x='{gap}' y='38' font-size='30' font-weight='700' fill='#f6ecd4'>{Esc(ending.id.ToUpperInvariant())} \u2014 {Esc(ending.title)}</text>");
+        sb.Append($"<text x='{P((float)(sheetW - gap))}' y='38' text-anchor='end' font-size='14' fill='#b9ad98'>{ending.shots.Length} shots \u00b7 {ending.duration:0} s \u00b7 one picture every 2 s \u00b7 16:9</text>");
         double hy = 68;
         void HeaderLine(string label, string value, string color = "#f6ecd4")
         {
@@ -143,14 +149,14 @@ internal static class Program
         HeaderLine("START", ending.feelingStart);
         HeaderLine("TURN ", ending.feelingTurn);
         HeaderLine("LAST ", ending.feelingLast);
-        HeaderLine("MOMENT", ending.momentTitle + " — " + ending.moment, "#f6ecd4");
-        HeaderLine("HAND ", $"\"{ending.handPrompt}\" at {ending.handStart:0.0}-{ending.handEnd:0.0} s (auto {ending.handAuto:0.0} s, shot {ending.handShot}) — {ending.handMeaning}", "#f6ecd4");
-        // Small findings line in header
-        string findText = findings.Count == 0 ? "Auto checks at 0.5 s: no hidden/cut/small faces, remembered things or covered signs." : $"Auto checks: {findings.Count} finding group(s). See {ending.id}.report.txt.";
+        HeaderLine("MOMENT", ending.momentTitle + " \u2014 " + ending.moment, "#f6ecd4");
+        HeaderLine("HAND ", $"\"{ending.handPrompt}\" at {ending.handStart:0.0}-{ending.handEnd:0.0} s (auto {ending.handAuto:0.0} s, shot {ending.handShot}) \u2014 {ending.handMeaning}", "#f6ecd4");
+        string findText = findings.Count == 0
+            ? $"Auto checks: hidden/cut/covered targets, light promise, {FaceCheckCount(ending)} required face(s) >= 70 px and lit at the moment that counts; {WideCount(ending)} wide shot(s) opt out with a reason."
+            : $"Auto checks: {findings.Count} finding group(s). See {ending.id}.report.txt.";
         sb.Append($"<text x='{gap}' y='{P(headerH - 28)}' font-size='13' fill='{((findings.Count == 0) ? "#9fd2b0" : "#ff9b8e")}'>{Esc(findText)}</text>");
-        sb.Append($"<text x='{P((float)(sheetW - gap))}' y='{P(headerH - 28)}' text-anchor='end' font-size='12' fill='#b9ad98'>ShotLab · visual shot sheet</text>");
+        sb.Append($"<text x='{P((float)(sheetW - gap))}' y='{P(headerH - 28)}' text-anchor='end' font-size='12' fill='#b9ad98'>ShotLab \u00b7 visual shot sheet</text>");
 
-        // 2-second grid
         double y0 = headerH + 26;
         for (int i = 0; i < count; i++)
         {
@@ -166,21 +172,19 @@ internal static class Program
                 sb.Append($"<circle cx='{P((float)(x + 18))}' cy='{P((float)(y + 18))}' r='12' fill='#c62d22' stroke='#f6ecd4' stroke-width='2'/>");
                 sb.Append($"<text x='{P((float)(x + 18))}' y='{P((float)(y + 23))}' text-anchor='middle' font-size='16' font-weight='700' fill='#f6ecd4'>!</text>");
             }
-            // label
             double ly = y + frameH + 8;
             var line = ending.LineAt(t);
             sb.Append($"<text x='{P((float)x)}' y='{P((float)(ly + 16))}' font-size='21' font-weight='700' fill='#942e26'>{T(t)}</text>");
-            sb.Append($"<text x='{P((float)(x + frameW))}' y='{P((float)(ly + 15))}' text-anchor='end' font-size='11' fill='#6f6658'>shot {frame.order} · {frame.end - frame.start:0} s</text>");
-            string text = line != null ? $"{line.speaker}: \"{line.text}\"" : (!string.IsNullOrWhiteSpace(ending.handPrompt) && ending.PromptAt(t) ? $"[Use] {ending.handPrompt}" : "— no spoken line —");
+            sb.Append($"<text x='{P((float)(x + frameW))}' y='{P((float)(ly + 15))}' text-anchor='end' font-size='11' fill='#6f6658'>shot {frame.order} \u00b7 {frame.end - frame.start:0} s{(frame.faces != null && frame.faces.Length > 0 ? " \u00b7 face " + frame.faces.Length : (string.IsNullOrWhiteSpace(frame.wideReason) ? "" : " \u00b7 wide"))}</text>");
+            string text = line != null ? $"{line.speaker}: \"{line.text}\"" : (!string.IsNullOrWhiteSpace(ending.handPrompt) && ending.PromptAt(t) ? $"[Use] {ending.handPrompt}" : "\u2014 no spoken line \u2014");
             var wrapped = Wrap(text, 55);
             for (int k = 0; k < Math.Min(2, wrapped.Count); k++)
                 sb.Append($"<text x='{P((float)x)}' y='{P((float)(ly + 36 + k * 17))}' font-size='13.5' fill='{(line != null || ending.PromptAt(t) ? "#22282c" : "#8a8174")}'>{Esc(wrapped[k])}</text>");
         }
 
-        // Reduced-motion still row
         double calmY = y0 + rows * (frameH + labelH + gap) + 18;
         sb.Append($"<rect x='{gap}' y='{P((float)calmY)}' width='{P((float)(sheetW - 2 * gap))}' height='3' fill='#b9ad98'/>");
-        sb.Append($"<text x='{gap}' y='{P((float)(calmY + 26))}' font-size='18' font-weight='700' fill='#14191d'>REDUCED MOTION — one held camera still for every shot</text>");
+        sb.Append($"<text x='{gap}' y='{P((float)(calmY + 26))}' font-size='18' font-weight='700' fill='#14191d'>REDUCED MOTION \u2014 one held camera still for every shot</text>");
         sb.Append($"<text x='{P((float)(sheetW - gap))}' y='{P((float)(calmY + 26))}' text-anchor='end' font-size='12' fill='#6f6658'>camera, light, actors and sound still move; the frame holds</text>");
         double sy0 = calmY + 44;
         for (int i = 0; i < ending.shots.Length; i++)
@@ -207,7 +211,6 @@ internal static class Program
         double sx = w / 1280.0, sy = h / 720.0;
         sb.Append($"<g transform='translate({P((float)x)},{P((float)y)}) scale({P((float)sx)},{P((float)sy)})'>");
         sb.Append($"<clipPath id='{clip}'><rect x='0' y='0' width='1280' height='720'/></clipPath><g clip-path='url(#{clip})'>");
-        // sky
         var sky = light.sky;
         var top = new ShotRgb(Math.Min(1, sky.r * 1.10f + .03f), Math.Min(1, sky.g * 1.10f + .03f), Math.Min(1, sky.b * 1.10f + .03f));
         var bot = new ShotRgb(sky.r * .78f, sky.g * .78f, sky.b * .80f);
@@ -215,7 +218,7 @@ internal static class Program
         sb.Append($"<defs><linearGradient id='{gid}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top.Hex}'/><stop offset='1' stop-color='{bot.Hex}'/></linearGradient></defs>");
         sb.Append($"<rect x='0' y='0' width='1280' height='720' fill='url(#{gid})'/>");
 
-        // Collect polygons and sign text, sort far to near.
+        // Polygons and sign text, sorted far to near.
         var items = new List<(float z, int order, string svg)>();
         var focal = (720 * .5f) / cam.tanHalf;
         int seq = 0;
@@ -231,9 +234,10 @@ internal static class Program
             if (!ok || pts.Count < 3) continue;
             float z = zsum / pts.Count;
             var poly = new StringBuilder();
-            poly.Append($"<polygon points='");
+            poly.Append("<polygon points='");
             for (int i = 0; i < pts.Count; i++) poly.Append($"{(i == 0 ? "" : " ")}{P(pts[i].x)},{P(pts[i].y)}");
-            poly.Append($"' fill='{f.color.Hex}' stroke='#000000' stroke-opacity='0.12' stroke-width='1'/>");
+            if (f.soft) poly.Append($"' fill='{f.color.Hex}' stroke='none'/>");
+            else poly.Append($"' fill='{f.color.Hex}' stroke='#000000' stroke-opacity='0.10' stroke-width='0.8'/>");
             items.Add((z, seq++, poly.ToString()));
         }
         foreach (var thing in shot.things)
@@ -252,8 +256,8 @@ internal static class Program
             if (pxW <= 1 || pxH <= 1) continue;
             var lines = (thing.text ?? "").Split('\n');
             int longest = Math.Max(1, lines.Max(l => l.Length));
-            float fs = Math.Min(pxH * .60f, pxW * .88f / (longest * .62f));
-            if (fs < 4) fs = 4;
+            float fs = Math.Min(pxH * .86f / lines.Length, pxW * .88f / (longest * .62f));
+            if (fs < 3) fs = 3;
             var tx = new StringBuilder();
             tx.Append($"<text x='{P(cx)}' y='{P(cy)}' text-anchor='middle' font-family='Consolas, \"Courier New\", monospace' font-weight='700' font-size='{P(fs)}' fill='{(string.IsNullOrWhiteSpace(thing.ink) ? "#f6ecd4" : thing.ink)}'>");
             float lh = fs * 1.08f;
@@ -261,11 +265,10 @@ internal static class Program
             for (int i = 0; i < lines.Length; i++)
                 tx.Append($"<tspan x='{P(cx)}' y='{P(startY + i * lh)}' dominant-baseline='central'>{Esc(lines[i])}</tspan>");
             tx.Append("</text>");
-            items.Add((depth - .02f, seq++, tx.ToString()));
+            items.Add((depth - .03f, seq++, tx.ToString()));
         }
         foreach (var it in items.OrderByDescending(q => q.z).ThenBy(q => q.order)) sb.Append(it.svg);
 
-        // Black bars and live UI overlays, same shapes the checker subtracts.
         sb.Append("<polygon points='0,0 1280,0 1280,40 0,52' fill='#050608'/>");
         sb.Append("<polygon points='0,52 1280,40 1280,44 0,56' fill='#d3392b'/>");
         sb.Append("<polygon points='0,650 1280,632 1280,720 0,720' fill='#050608'/>");
@@ -282,14 +285,12 @@ internal static class Program
         var line = ending.LineAt(t);
         if (line != null)
         {
-            // Speaker picture tile.
             sb.Append("<rect x='4' y='528' width='112' height='184' fill='#15262e' stroke='#d3392b' stroke-width='5'/>");
             sb.Append("<circle cx='60' cy='580' r='25' fill='#c99772'/><rect x='28' y='608' width='64' height='62' fill='#35506b'/>");
             sb.Append("<polygon points='30,628 60,610 90,628 90,650 30,650' fill='#b32d22'/>");
             sb.Append("<rect x='4' y='672' width='112' height='40' fill='#c62d22'/>");
             string shortName = line.speaker.Replace("Director ", "").Replace("Veyr ", "");
             sb.Append($"<text x='60' y='697' text-anchor='middle' font-size='11' font-weight='700' fill='#f6ecd4'>{Esc(shortName.ToUpperInvariant())}</text>");
-            // Caption strip.
             sb.Append("<rect x='118' y='654' width='1030' height='54' fill='#1b2025' stroke='#f6ecd4' stroke-width='2'/>");
             sb.Append("<rect x='118' y='654' width='224' height='54' fill='#c62d22'/>");
             sb.Append($"<text x='134' y='688' font-size='20' font-weight='700' fill='#f6ecd4'>{Esc(line.speaker.ToUpperInvariant())}</text>");
@@ -303,7 +304,7 @@ internal static class Program
     static string SingleFrameSvg(ShotEnding ending, float t)
     {
         var sb = new StringBuilder();
-        sb.Append($"<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' viewBox='0 0 1280 720' font-family='Consolas, \"Courier New\", monospace'>");
+        sb.Append("<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' viewBox='0 0 1280 720' font-family='Consolas, \"Courier New\", monospace'>");
         DrawFrame(sb, ending, t, 0, 0, 1280, 720, out _);
         sb.Append("</svg>");
         return sb.ToString();
