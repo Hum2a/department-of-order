@@ -30,7 +30,7 @@
 Three offices want three incompatible things. Walk the Ministry, read the fine print, bargain with rivals, stamp a decision, and see what happens outside when the paperwork catches up with the city. Advancement is the goal. Maintaining the fiction of order is the problem.
 
 <p align="center">
-  <img src="docs/media/ministry-exterior.jpg" alt="Actual campaign screenshot: a concrete Ministry tower, a red marquee and tram tracks in the Archive Quarter." width="100%">
+  <img src="docs/media/ministry-exterior.jpg" alt="Actual campaign screenshot: the Ministry tower, its red banner and a bulletin board in the Archive Quarter." width="100%">
   <br><i>Archive Quarter · actual 0.2.0 campaign capture</i>
 </p>
 
@@ -62,7 +62,7 @@ These non-spoiler screenshots come from the earlier 0.2.0 Windows build. Switchb
 ## Play locally
 
 > [!NOTE]
-> **Private development preview.** The 0.8.0 Public Hours campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
+> **Private development preview.** The 0.8.1 Public Hours campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
 
 If you have an authorized local ZIP, extract the whole archive to a writable folder and run `DepartmentOfOrder.exe`. Keep the executable and its adjacent data, Mono and runtime libraries together. Choose **New campaign** to begin. If you are working in the source repository, use the build commands below.
 
@@ -92,11 +92,12 @@ The Unity project lives at the repository root. Use an existing licensed Editor 
 ./tools/Veyr.ps1 Review -Height 1080
 ./tools/Veyr.ps1 Review -Height 720
 ./tools/Veyr.ps1 Hands -Height 720
+./tools/Veyr.ps1 Soak -Height 720
 ./tools/Veyr.ps1 Package
 ./tools/Veyr.ps1 ExtractReview -Height 720
 ```
 
-Build produces `Builds/CarbonCopy`. With the existing Visual C++ x64 toolchain and Windows SDK, it also compiles the optional local speech bridge. Without them the build still works: dialogue becomes a wordless murmur and the captions carry the words. Review runs the real player privately in batch mode with D3D11, muted audio and a separate verification ledger. The game renders its camera and UI into an offscreen texture, reports timings and saves PNGs and replay ledgers inside Evidence-1080 or Evidence-720. This checks scene rendering and game logic. Window presentation, human pacing, physical devices and listening need a separate review. Keep private logs in Logs. Hands plays the first day with only virtual keyboard input, then with only a virtual controller, at the largest text size. Package stages the local archive only, excluding captures, backups and symbols. Use the package command once per clean build revision. ExtractReview unpacks that archive into an unused local folder, compares every file to the stage and runs the same synthetic route checks from the extracted copy. Keep the staging folder unchanged.
+Build produces `Builds/CarbonCopy`. With the existing Visual C++ x64 toolchain and Windows SDK, it also compiles the optional local speech bridge. Without them the build still works: dialogue becomes a wordless murmur and the captions carry the words. Review runs the real player privately in batch mode with D3D11, muted audio and a separate verification ledger. The game renders its camera and UI into an offscreen texture, reports timings and saves PNGs and replay ledgers inside Evidence-1080 or Evidence-720. This checks scene rendering and game logic. Window presentation, human pacing, physical devices and listening need a separate review. Keep private logs in Logs. Hands plays the first day with a virtual mouse and walking keys, then only a virtual keyboard, then only a virtual controller, at the largest text size. Soak goes round the finished city for a few minutes and fails if memory piles up. Package stages the local archive only, excluding captures, backups and symbols. Use the package command once per clean build revision. ExtractReview unpacks that archive into an unused local folder, compares every file to the stage and runs the same synthetic route checks from the extracted copy. Keep the staging folder unchanged.
 
 After changing the generator, run `./tools/Veyr.ps1 Generate`, check the six layout hashes and review the diff. Unity may change internal object IDs. Never hand-edit generated scenes. For content changes, use the [docket inspector](docs/AUTHORING.md).
 
