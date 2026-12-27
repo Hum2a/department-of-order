@@ -47,7 +47,7 @@
       "title": "03    Rain from below",
       "body": "The reading room is flooding. The reservoir beneath it was certified DRY by the Director's nephew, so there can't be any water. Readers with wet feet are being fined for contradicting a nephew.",
       "options": [
-        {"label":"Reclassify the room as a bath","cost":-2,"stability":-5,"loyalty":3,"services":-6,"tension":7,"trust":0,"reply":"The city gains a public bath. Nobody was told to bring a towel, so there is a fine for that. The custodian is issued a whistle.","echo":"The books swelled so much the doors stayed open."},
+        {"label":"Reclassify the room as a bath","cost":-2,"stability":-5,"loyalty":1,"loyaltyBefore":2,"services":-6,"tension":7,"trust":0,"reply":"The city gains a public bath. Nobody was told to bring a towel, so there is a fine for that. The custodian is issued a whistle.","echo":"The books swelled so much the doors stayed open."},
         {"label":"Lease a pump to the custodian","cost":4,"stability":6,"loyalty":-1,"services":7,"tension":-4,"trust":0,"reply":"The pump is approved to remove an unspecified dryness. The first thing it recovers is a refusal to fund the pump.","echo":"The reading room opened with a shelf of curled atlases."}
       ]
     },
@@ -537,7 +537,7 @@
       "body": "Every new casting needs an official mark, right down to the buckets. Three patrons offer the use of their hammers.",
       "link": "span",
       "options": [
-        {"label":"Pick the long ceremonial hammer","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every girder carries a miniature sun. So does every bucket, which is why they leak.","echo":"Every girder carries a miniature sun."},
+        {"label":"Pick the long ceremonial hammer","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":2,"loyaltyBefore":2,"services":-3,"tension":3,"trust":-1,"reply":"Every girder carries a miniature sun. So does every bucket, which is why they leak.","echo":"Every girder carries a miniature sun."},
         {"label":"Pick the worn Works stamp","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Taro stamps the last one twice, for luck. The spelling mistake becomes compulsory in schools.","echo":"Taro stamps the last one twice, for luck."},
         {"label":"Commission a personal hallmark","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger keeps the die for your estate. Every bucket in the Ring now thanks you by name.","echo":"Ledger keeps the die for your estate."}
       ]
@@ -574,7 +574,7 @@
       "body": "The estate's rent book has sprouted a family tree. Its branches reach twelve kitchens, and any kitchen it touches owes the estate a dinner. The Director has asked to be an heir on Fridays.",
       "link": "rent",
       "options": [
-        {"label":"Auction the naming rights","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"The tree becomes the National Elm of Ledger. Residents are required to water the paperwork.","echo":"The tree becomes the National Elm of Ledger."},
+        {"label":"Auction the naming rights","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":0,"trustBefore":2,"reply":"The tree becomes the National Elm of Ledger. Residents are required to water the paperwork.","echo":"The tree becomes the National Elm of Ledger."},
         {"label":"Join the kitchens by a gallery","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The smell of onions acquires a right of way. Anybody not crying is asked for a permit.","echo":"The smell of onions acquires a right of way."},
         {"label":"Create a hereditary office","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Every new steward must now call you cousin and bring a cake. You send back the ones with raisins.","echo":"Every new steward must now call you cousin."}
       ]
@@ -829,7 +829,7 @@
       "body": "The succession seal lost its handle on Tuesday, so nothing since then has been legal. Nobody is to mention it. It can be mounted on a cane, a public desk or the arm of the Director's chair.",
       "link": "seals",
       "options": [
-        {"label":"Fit it to the cane","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Each step leaves a small red sun. Anybody you walk past is approved, whatever they wanted.","echo":"Each step leaves a small red sun."},
+        {"label":"Fit it to the cane","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":2,"loyaltyBefore":2,"services":-3,"tension":3,"trust":-1,"reply":"Each step leaves a small red sun. Anybody you walk past is approved, whatever they wanted.","echo":"Each step leaves a small red sun."},
         {"label":"Bolt it to the public desk","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima brings the first paper for stamping. The desk will be open daily from four until five past.","echo":"Nima brings the first paper for stamping."},
         {"label":"Fit it to my armrest","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger enters your chair as a permanent expense. Applicants must crouch slightly, for the angle.","echo":"Ledger enters your chair as a permanent expense."}
       ]
@@ -866,7 +866,7 @@
       "body": "Three offices have sent bills for one chair. The wood, the polish and the privilege of sitting. They were to be paid out of the school milk. The milk has raised no objection.",
       "link": "quorum",
       "options": [
-        {"label":"Pay for the privilege","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Ceremony removes the rope. The milk is thanked for its service.","echo":"Ceremony removes the rope."},
+        {"label":"Pay for the privilege","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":0,"loyaltyBefore":2,"services":-1,"tension":2,"trust":1,"reply":"Ceremony removes the rope. The milk is thanked for its service.","echo":"Ceremony removes the rope."},
         {"label":"Pay the joiners","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Works tightens the last screw. The children get their milk after all, in a commemorative thimble.","echo":"Works tightens the last screw."},
         {"label":"Accept Ledger's valuation","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger locks away the original invoice. The milk is reclassified as furniture.","echo":"Ledger locks away the original invoice."}
       ]
@@ -881,7 +881,7 @@
       "options": [
         {"label":"In the name of the Director","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Sable stands. So do two other people.","echo":"Sable stands. So do two other people."},
         {"label":"By authority of the three wards","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The market bell answers the press.","echo":"The market bell answers the press."},
-        {"label":"Under my own hand","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Your signature dries before anyone can add a word.","echo":"Your signature dries before anyone can add a word."}
+        {"label":"Under my own hand","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":0,"trustBefore":2,"reply":"Your signature dries before anyone can add a word.","echo":"Your signature dries before anyone can add a word."}
       ]
     },
     {

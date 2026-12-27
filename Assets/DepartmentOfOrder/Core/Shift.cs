@@ -61,7 +61,7 @@ namespace Veyr
                 foreach (var o in c.options)
                     if ((day<3 && o.rank>0) || (day<7 && o.rank>1) || o.patron<0||o.patron>3||o.rank<0||o.rank>2||string.IsNullOrWhiteSpace(o.label) || string.IsNullOrWhiteSpace(o.reply) ||
                         string.IsNullOrWhiteSpace(o.echo) || o.cost < -20 || o.cost > 20 ||
-                        new[]{o.stability,o.loyalty,o.services,o.tension,o.trust}.Any(i=>i < -30 || i > 30))
+                        new[]{o.stability,o.loyalty,o.services,o.tension,o.trust,o.Loyalty(true),o.Trust(true)}.Any(i=>i < -30 || i > 30))
                         throw new FormatException("Invalid resolution " + c.id);
                 if (c.Report && c.IsCase)throw new FormatException("Unsigned report "+c.id);
                 if (c.IsCase) n++;
@@ -113,13 +113,17 @@ namespace Veyr
         public string label, reply, echo;
         public int patron, rank;
         public int cost, stability, loyalty, services, tension, trust;
+        // What this was worth on top in a ledger begun before the price of flattery was reviewed.
+        public int loyaltyBefore, trustBefore;
+        public int Loyalty(bool earlier)=>loyalty+(earlier?loyaltyBefore:0);
+        public int Trust(bool earlier)=>trust+(earlier?trustBefore:0);
         // Without a phrasebook the names are the plain ones used in logs and validation.
-        public string Forecast(int rebate=0,int heat=0,int trustBonus=0,Phrasebook words=null)
+        public string Forecast(int rebate=0,int heat=0,int trustBonus=0,Phrasebook words=null,bool earlier=false)
         {
             var parts = new List<string>();
             void Add(string id, string plain, int value) { if (value != 0) parts.Add((words==null?plain:words.Get(id)) + " " + value.ToString("+0;-0")); }
-            Add("effect.credits","Cr",-cost+rebate); Add("effect.order","Order",stability); Add("effect.loyalty","Loyalty",loyalty);
-            Add("effect.services","Services",services); Add("effect.heat","Heat",tension+heat); Add("effect.trust","Trust",trust+trustBonus);
+            Add("effect.credits","Cr",-cost+rebate); Add("effect.order","Order",stability); Add("effect.loyalty","Loyalty",Loyalty(earlier));
+            Add("effect.services","Services",services); Add("effect.heat","Heat",tension+heat); Add("effect.trust","Trust",Trust(earlier)+trustBonus);
             if(patron==1)Add("patron.ceremony","Ceremony",4);else if(patron==2)Add("patron.works","Works",4);else if(patron==3)Add("patron.ledger","Ledger",4);
             return string.Join("    ", parts);
         }
@@ -178,7 +182,10 @@ namespace Veyr
             Services < 36 || Stability < 36 || Tension >= 65 ? District.Blackout :
             Loyalty > Services ? District.Jubilee : District.NightLine;
 
-        public Shift(int seed,bool legacy=false,bool biscuits=true) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; }
+        public Shift(int seed,bool legacy=false,bool biscuits=true,bool earlier=false) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; Earlier=earlier||!Biscuits; }
+
+        // A ledger keeps the prices it was begun with, so a saved week never changes behind the player.
+        public bool Earlier { get; }
 
         // Sable's biscuits are bought with whatever is left in the tin at the end of the day. One
         // evening without them is a warning. After that he takes it out on the city every morning
@@ -196,13 +203,13 @@ namespace Veyr
         public string Preview(Card card,int index,Phrasebook words=null)
         {
             var o=card.options[index];
-            if(!OfferAt(card))return o.Forecast(words:words);
+            if(!OfferAt(card))return o.Forecast(words:words,earlier:Earlier);
             int grant=index==Bid?3:0;
-            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2,words);
+            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2,words,Earlier);
             return grant<=0?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
         }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
-        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits)
+        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
         {
             Day=prev.Day+1; Tape=prev.Tape;StartIndex=prev.Position;Yesterday=prev.Street;
             // A bad week can cost a grade. A new appropriation always leaves a route back.
@@ -219,7 +226,7 @@ namespace Veyr
             Loyalty=Clamp(Loyalty-prev.Sulk);Services=Clamp(Services-prev.Sulk);Tension=Clamp(Tension+prev.Sulk);
             Ceremony=Carry(prev.Ceremony,35);Works=Carry(prev.Works,35);Ledger=Carry(prev.Ledger,35);
         }
-        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits)
+        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
@@ -231,10 +238,10 @@ namespace Veyr
             bool offered=prev.OfferAt(c), paid=offered && prev.Bid==pick;
             Credits = Clamp(prev.Credits - o.cost+(paid?3:0));
             Stability = Clamp(prev.Stability + o.stability);
-            Loyalty = Clamp(prev.Loyalty + o.loyalty);
+            Loyalty = Clamp(prev.Loyalty + o.Loyalty(Earlier));
             Services = Clamp(prev.Services + o.services);
             Tension = Clamp(prev.Tension + o.tension+(paid?2:0));
-            Trust = Clamp(prev.Trust + o.trust+(offered&&!paid?2:0));
+            Trust = Clamp(prev.Trust + o.Trust(Earlier)+(offered&&!paid?2:0));
         }
         public Option Decision(Book book, int i) => book.cards[i].options[Tape[i]-'0'];
         public int Flag(Book book, string id)
@@ -309,12 +316,12 @@ namespace Veyr
             return s.Keep(found);
         }
 
-        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true)
+        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true,bool earlier=false)
         {
             if (tape == null || tape.Length > b.cards.Length) throw new FormatException("Invalid ledger length");
             commend??="";
             if(commend.Any(c=>c<'0'||c>'2')||(legacy&&commend.Length>0))throw new FormatException("Invalid tube record");
-            var s = new Shift(seed,legacy,biscuits);
+            var s = new Shift(seed,legacy,biscuits,earlier);
             foreach (char pick in tape)
             {
                 if(s.Signed)s=Advance(b,s.Cite(commend.Substring(0,Math.Min(commend.Length,s.Day))),new StartShift(s.Day+1)).State;
