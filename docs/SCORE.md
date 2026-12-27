@@ -38,7 +38,7 @@ Stings: promotion, demotion, morning, evening, perfect duty, disaster. A change 
 
 ## How it behaves
 
-- A page of one second is written on a low-priority thread and handed to Unity. Music begins once four seconds are ready. Only the current piece is kept.
+- A page of one second is written on a low-priority thread and handed to Unity. Music begins once four seconds are ready. Each part keeps only the next eight seconds, on a reel that goes round, so a tune is written as it plays. Keeping whole tunes took 69 MiB. Writing them costs 5 to 25 thousandths of a second for each second of sound on the reference PC, measured outside Unity.
 - Layers join and leave on a bar line. A change of place fades over about a bar.
 - Streets and the office resume at the start of the phrase where they were left. Duties and endings start from the top.
 - Speech, stamps, klaxons and stings push the music down and it comes back by itself. Pausing lowers it.

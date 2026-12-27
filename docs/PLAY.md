@@ -91,6 +91,10 @@ If the player will not start, check that you extracted all files and inspect Pla
 
 Calls, greetings, reactions, scenes and closing lines are spoken. When the person calling has a face, the picture telephone at the lower left shows it and the lips follow the sound. Nine recurring people and Veyr Radio each have their own pitch, pace and tone. They speak the official language of Veyr, which nobody has understood for thirty years. The caption gives the meaning. The voices are made by the game and sound the same on every computer. By default Tab or X dismisses a line without choosing anything. You do not need to install anything.
 
+## Playtesting
+
+For a first-time player session, use the [one-page host guide](playtest/HOST-GUIDE.md) and the other pages in the [playtest kit](playtest/HOST-GUIDE.md): observation sheet, ten-question interview, consent note, optional [play log](playtest/PLAY-LOG.md) and [steps for another PC](playtest/ANOTHER-PC.md). The [review kit](REVIEW-KIT.md) keeps the capture notes. The play log is a design only and is not in this build.
+
 ## Limits
 
 The campaign remains under review. The city uses three compact exteriors and the same Ministry interiors. English text only. The nine primary keyboard actions can be reassigned. Camera arrows, menu safety keys and controller buttons use fixed bindings. The music and effects are synthesized in Unity. People on foot stop when you are in their way, but nobody is solid and you can still walk through them. Automatic checks use a virtual keyboard and controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.

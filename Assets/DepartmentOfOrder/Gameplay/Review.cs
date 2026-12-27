@@ -12,6 +12,18 @@ namespace Veyr
     // Opt-in standalone acceptance run. No network or player ledger access.
     public sealed partial class Session
     {
+#if UNITY_EDITOR
+        // PlayMode uses the player's actual eyes and volume stack. Skip the title
+        // and route, without opening a new ledger or capturing the desktop cursor.
+        public IEnumerator VisitCounterForProof(bool upstairs)
+        {
+            testing=true;
+            yield return Travel(upstairs?4:2);
+            Position(new Vector3(-2.62f,.07f,-1.06f),0,upstairs?4:8);
+            eye.fieldOfView=36;
+            FindTarget();
+        }
+#endif
         string evidence;
         bool failed, keyTest, quickRoute;
         float smallest=99;
@@ -102,7 +114,7 @@ namespace Veyr
             Require(focus==0,"Controller focus");
             InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return null;
-            Press(2);Press(8);Press(UseIndex);
+            Press(2);Press(BindingsRow);Press(UseIndex);
             Require(mode==Mode.Bindings&&listening==UseIndex,"Start rebind");
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
             yield return null;yield return null;
@@ -259,6 +271,26 @@ namespace Veyr
                 Require(area==Today.area&&quarter.look==state.Street,"Return to street");
                 Require(quarter.headline.text==book.Headline(state,state.Day),"Street headline");
                 if(day==10)yield return Shot("14-square-"+outcome);
+                if(day==10&&outcome==Ending.Ascension)
+                {
+                    // The existing proclamation brings both signatories onto the square.
+                    // Only the review camera moves. Keep their actual poses and lighting.
+                    var here=walker.transform.position;
+                    float oldYaw=yaw,oldPitch=pitch,fov=eye.fieldOfView;
+                    foreach(var person in quarter.finals[(int)outcome].GetComponentsInChildren<Citizen>()){
+                        var actor=person.GetComponent<CounterAct>();
+                        if(!actor)continue;
+                        var focusPoint=person.transform.position+Vector3.up*(actor.supervisor?1f:.88f);
+                        var offset=actor.supervisor?new Vector3(.50f,.07f,2.55f):new Vector3(-1.72f,.07f,1.79f);
+                        var spot=person.transform.position+offset;
+                        var look=Quaternion.LookRotation(focusPoint-(spot+Vector3.up*1.63f)).eulerAngles;
+                        Position(spot,look.y,look.x);FindTarget();
+                        eye.fieldOfView=actor.supervisor?47:44;
+                        yield return Shot("14-standing-"+person.name);
+                    }
+                    eye.fieldOfView=fov;
+                    Position(here,oldYaw,oldPitch);FindTarget();
+                }
                 if(complete)
                 {
                     var origin=walker.transform.position;
@@ -362,12 +394,21 @@ namespace Veyr
                 if(n==0)
                 {
                     yield return Shot("01-street",180);
-                    Back();Require(mode==Mode.Pause,"Pause");Press(1);Press(6);Press(6);yield return Shot("01-settings");Back();Back();
+                    Back();Require(mode==Mode.Pause,"Pause");Press(1);Press(MotionRow);Press(MotionRow);yield return Shot("01-settings");Back();Back();
                     Require(mode==Mode.Walk && File.Exists(settings),"Resume");
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
                 if(n==0)yield return Shot("02-lobby",120);
-                yield return Route(-1.62f,"check",-64);Use();if(n==0)yield return Shot("02-badge");Press();Press();
+                yield return Route(-1.62f,"check",-64);
+                if(n==0)
+                {
+                    Vector3 before=walker.transform.position;
+                    Position(new Vector3(-2.62f,.07f,-1.06f),0,8);
+                    float lens=eye.fieldOfView;
+                    eye.fieldOfView=36;yield return Shot("02-malk");eye.fieldOfView=lens;
+                    Position(before,-64,0);FindTarget();
+                }
+                Use();if(n==0)yield return Shot("02-badge");Press();Press();
                 yield return Route(5.4f,"up");Use();yield return WaitReady();
                 if(n==0)yield return Shot("03-lift");
                 yield return Route(-.68f,"ride");Use();yield return WaitReady();

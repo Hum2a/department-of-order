@@ -1,5 +1,7 @@
 # D47 · Where the hour goes
 
+> Update, 27 December 2026: each broadcast now lasts 2.8 seconds longer, or 4.2 in relaxed mode. The tables below predate that. See [Fair broadcast](D47-FAIR-BROADCAST.md).
+
 [PRJ-2610](https://projects.humza.website/issues/PRJ-2610) · Estimates from `8acb3c7`. No timed playtest.
 
 **Put the complaints window in the existing duty slot on shifts 3, 6 and 9.** Keep one result and one possible commendation per day. Keep the first tube and first broadcast. The resulting sequences for the four menu seeds are `P B W P B W B P W P` and `P B W B P W P B W B` (post, broadcast, window). That gives three chances to learn the activity, two shifts apart between appearances, and leaves day ten for the last familiar duty and the vote.

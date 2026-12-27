@@ -55,6 +55,13 @@ namespace Veyr
             return carbons;
         }
 
+        public static CreditForm OpenCredits()
+        {
+            var form=Sheet<CreditForm>("Credits");
+            form.Validate();
+            return form;
+        }
+
         [Serializable] sealed class Record
         {
             public int version, seed, day, found;

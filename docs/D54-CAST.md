@@ -1,0 +1,65 @@
+# D54 · The people who sign
+
+These are acting choices drawn from the 107 cues in Lines, the 76 cards and ten visits in Docket, and the incidental dialogue in Phrases at db756ed. The last seven are paper studies only.
+
+| Clerk or caller | What they want and what they hide | Cut selected from [the sheet](media/d54-cuts.svg) |
+| --- | --- | --- |
+| Irena Vale | She wants the next Director to owe her the chair and hides how hard she bit the pencil when Venn slipped out of the book. | B. A nib balanced on its point, from the swept crest through the underlined shoulders to the ink skirt. She can cross out a career by lifting one brow. |
+| Oren Malk | He wants a witness on every carbon and hides that he still gets the second cup out. | C. A doubled question mark, spectacles first and feet last. A fan of triplicates escapes every time he gathers himself. |
+| Director Sable | He wants the whole city to hear his egg is ready and hides that he keeps the screws for the next nameplate. | A. A little head in a scallop of honours so large it needs another person to clap for him. |
+| Sera Ilk | She wants tomorrow's lead before five and hides that she has kept nine fingers clean in case it needs changing. | C. A visor and a composition stick form the two jaws of a sideways measuring tool. |
+| Lio Quen | He wants seven uninterrupted minutes and hides the part of his lunch that made it into first class. | B. A running split tail with one heel perpetually missing the platform. |
+| Pell Avra | He wants an address and hides the return tag of the only garment he owns. | A. The ring bites a crescent of daylight out of his low side and pulls the seams down with it. |
+| Nima Voss | She wants the cooks seated at the table and hides the cost of a pension counted in spoons. | C. A squat kiln with a wide planted base and one raised ladle that can call the whole room to order. |
+| Rusk Veil | He wants to be paid for what goes unwritten and hides the first red mark on his last innocent sheet. | B. The sharp corner of an unopened envelope, even the cap folded down flat. |
+| Taro Esch | He wants a note that means home time and hides how often he checks a finished bridge by ear. | A. A low listening head between two great shoulders with a narrow fork sticking out like an aerial. |
+
+The thirteen strokes of a signature are optional. The nervous pause before it is compulsory.
+
+## The two people behind the counter
+
+Vale's pen goes through her hair. The three citations on her lapel are for keeping the citations aligned. She checks her cuff, barely acknowledges you, indicates where to sign with one gloved finger and wipes the proposition away with the other hand. For the first time in her career, an alarm gets both elbows off the desk.
+
+Malk signs his own receipt in triplicate. One copy has found its way round to his back. He peers down to check the copy, flinches when you arrive, offers the slip, then remembers the countersignature. Alarm pulls him back between his sleeves.
+
+The telephone and counter use the same sculpt. The eyelids cut off the irises, the brows move independently, and the existing speech level drives width, teeth and jaw opening. Reduced motion keeps the speaking poses and removes the overshoot, idle business and breathing. Their old route speeds and planted ankles are unchanged.
+
+## Shape and expression studies
+
+These are **software renders of the authored geometry** under a simple light. Each portrait is shown at 240 × 288 in the original image. The standing studies show the rest pose at eight angles. The game adds perspective, the telephone backing, the scene lights, a planted stance and performance. Judge the final lighting from Unity captures separately.
+
+[Both expression rows](media/d54-study-expressions.png) · [Vale turnaround](media/d54-study-vale.png) · [Malk turnaround](media/d54-study-malk.png)
+
+## How to check this pair
+
+Start at the existing scenes and use **Veyr → People → Rebuild Vale and Malk only**. This writes the two original prefab paths, their component meshes and the shared ink material and swatches. The editor checks the object, transform and Citizen IDs against the existing assets. Leave the scene generator alone.
+
+In PlayMode, run `Veyr.Tests.CounterProof`. The first counter visit uses the lobby. The second uses Records. The test frames through the game camera, samples both arms at three speech beats and checks settling with reduced motion. Its input is a synthetic speech level. The telephone test uses Boot's live tube at native resolution, followed by the same models in a standing turn. The PNGs go to `Builds/D54`. The standalone Review route adds `02-malk` alongside `05-portrait`. Check that the spectacle rims clear the pupils, Vale's eyes stay lit under her fringe, fingers clear the desk, and the paper stack stays put.
+
+## D54 approval-pair evidence (27 December)
+
+Player source `d12b1b5314d251138bd8044c8bf6885f8409e212`. Actual Windows standalone Review screenshots, 1920 x 1080:
+
+| | Counter | Telephone | Standing |
+| --- | --- | --- | --- |
+| Irena Vale | [counter](media/d54-vale-counter.png) | [call](media/d54-vale-call.png) | [standing](media/d54-vale-standing.png) |
+| Oren Malk | [counter](media/d54-malk-counter.png) | [call](media/d54-malk-call.png) | [standing](media/d54-malk-standing.png) |
+
+The standing shots are the scripted day-ten square, with the original crowd and HUD. Malk's knees are partly behind the interaction prompt. Use the isolated in-engine turnarounds for the entire silhouettes: [Vale](media/d54-unity-vale-turn.png), [Malk](media/d54-unity-malk-turn.png), and [all 14 actual 240 x 288 phone expressions](media/d54-unity-expressions.png).
+
+Compared with the first study: Malk's spine bows back over the ankles, neck and spectacles project forward and the knees bend; Vale's narrowed belt enhances the nib outline. All seven Vale head meshes have viewport clearance (minimum 7.1% at suspicious). Both prefabs preserve their root/transform/Citizen IDs, original meta GUIDs, and all 12 scene instance overrides; no scenes or other prefabs changed. Malk 9,860 and Vale 7,996 triangles (limits 12,000). The old route gait test sampled 2,403 planted points, worst drift 0.002 mm; 5/5 pedestrians yielded.
+
+| Guarded command | Result |
+| --- | --- |
+| selective RebuildPair with 2 Unity workers | exit 0; both meshes and original links |
+| CounterProof via PlayMode filter | exit 0, 2/2; 40 PNGs verified; 14 native portraits |
+| `dotnet run --project Validation/Verify.csproj` | exit 0 |
+| `tools/Veyr.ps1 EditMode` | exit 0, 62/62 |
+| `tools/Veyr.ps1 PlayMode` | exit 0, 21/21 |
+| `tools/Veyr.ps1 Build` | first attempt stalled after package registration (no output for nearly 7 min); stopped only our process, exit -1. Retry same BuildRunner.BuildWindows with explicit `-job-worker-count 2`, Windows bridge, exit 0; 108,302,414 bytes, 0 errors. Existing obsolete API warnings in Session.cs. |
+| `tools/Veyr.ps1 Review -Height 720` | exit 0, all four ten-day endings, DOO FINISH, nothing clipped |
+| `tools/Veyr.ps1 Review -Height 1080` | exit 0, all four ten-day endings, DOO FINISH, nothing clipped |
+
+At 720p scripted street mean 1.98 ms / p95 2.62 ms, peak private 730.3 MiB (+17.1 against MENU-FEEL baseline); at 1080p mean 2.33 ms / p95 2.97 ms, peak private 1098.5 MiB (+6.8). These are the offscreen player Review samples on the same reference PC, not a controlled soak or human playthrough. Other agents' workloads may differ. Both are within the stated sample budgets. The first whitespace check flagged Unity-serialized empty YAML values; source checks were clean. Unity also reserialized unrelated Finish materials during PlayMode, which were restored before the clean-source build and not committed.
+
+No full Generate. No change to dialogue, audio, other characters, crowd, or version. The shared Unity slot and next-in-line handoff have been released after the last Review. Claude will combine the branch and run the full combined checking; this is a draft only, no merge or release. The remaining seven are pending Humza's art approval.

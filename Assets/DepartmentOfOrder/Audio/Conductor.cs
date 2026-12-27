@@ -10,6 +10,9 @@ namespace Veyr
     // second at a time on a quiet thread, and the first few seconds are enough to begin.
     public sealed partial class Foley
     {
+        // A tune is written a few seconds ahead of the needle, round and round the same short reel.
+        // Whole tunes took 69 MiB.
+        public const int Reel=8*Band.Rate;
         sealed class Page {public int layer,at;public float[] sound;}
         sealed class Stand
         {
@@ -17,8 +20,10 @@ namespace Veyr
             public AudioClip[] clips;
             public AudioSource[] parts;
             public float[] mix,goal;
-            public int[] written;
-            public int from,bar=-1,barFrames;
+            public long[] written;public long work;
+            public int from,bar=-1,barFrames,length,last;
+            public long heard;      // Frames played since it came in.
+            public int Place=>(int)((from+heard)%length);
             public float level=1;
             public bool started;
             public volatile bool dropped;
@@ -44,6 +49,15 @@ namespace Veyr
         public int Turns {get;private set;}
         public int Layers {get{int n=0;if(now!=null)foreach(float m in now.mix)if(m>.5f)n++;return n;}}
 
+        // The most sound held at once: finished sound as Unity keeps it, and the copyists' desks.
+        public long Held {get;private set;}
+        void Weigh(Stand seat)
+        {
+            long sum=0;void Add(Stand s){if(s==null)return;sum+=System.Threading.Interlocked.Read(ref s.work);foreach(var c in s.clips)if(c)sum+=c.samples*8L;}
+            Add(seat);Add(now);Add(next);foreach(var s in leaving)Add(s);foreach(var s in stings.Values)if(s!=seat)Add(s);
+            Held=Math.Max(Held,sum);
+        }
+
         // What the scene calls for. Good runs and trouble are 0 to 1.
         public void Perform(string cue,float good=0,float bad=0)
         {
@@ -67,11 +81,11 @@ namespace Veyr
 
         Stand Seat(Cue cue,int from)
         {
-            var s=new Stand{cue=cue,from=from,clips=new AudioClip[cue.layers],mix=new float[cue.layers],goal=new float[cue.layers],written=new int[cue.layers]};
+            var s=new Stand{cue=cue,from=from,clips=new AudioClip[cue.layers],mix=new float[cue.layers],goal=new float[cue.layers],written=new long[cue.layers]};
             var band=cue.Write(0);
-            s.barFrames=(int)(cue.bar*band.Frame);
-            for(int i=0;i<cue.layers;i++)s.clips[i]=AudioClip.Create(cue.id+" "+i,band.Length,2,Band.Rate,false);
-            return s;
+            s.barFrames=(int)(cue.bar*band.Frame);s.length=band.Length;
+            for(int i=0;i<cue.layers;i++)s.clips[i]=AudioClip.Create(cue.id+" "+i,cue.sting?band.Length:Reel,2,Band.Rate,false);
+            Weigh(s);return s;
         }
         void Send(List<Stand> stands)
         {
@@ -84,10 +98,11 @@ namespace Veyr
             {
                 int layers=s.cue.layers;var bands=new Band[layers];
                 for(int i=0;i<layers;i++){if(s.dropped)return;bands[i]=s.cue.Write(i);bands[i].Begin(s.from);}
-                int length=bands[0].Length;
-                for(int done=0;done<length;)
+                long desk=0;foreach(var b in bands)desk+=b.Work;System.Threading.Interlocked.Exchange(ref s.work,desk);
+                bool once=s.cue.sting;int length=bands[0].Length;
+                for(int done=0;!once||done<length;)
                 {
-                    int at=(s.from+done)%length,count=Math.Min(Band.Rate,Math.Min(length-at,length-done));
+                    int at=done,count=once?Math.Min(Band.Rate,length-done):Band.Rate;
                     for(int i=0;i<layers;i++)
                     {
                         s.room.Wait();if(s.dropped)return;
@@ -96,15 +111,18 @@ namespace Veyr
                         if(count<Band.Rate||!spare.TryDequeue(out sound))sound=new float[count*2];
                         bands[i].Read(sound,count);s.pages.Enqueue(new Page{layer=i,at=at,sound=sound});
                     }
-                    done+=count;
+                    done+=count;if(!once&&done==Reel)done=0;
                 }
             }
             catch(Exception e){s.fault=e;}
+            finally{System.Threading.Interlocked.Exchange(ref s.work,0);}
         }
         void Turn(Stand s)
         {
             if(s.fault!=null){Debug.LogException(s.fault);s.fault=null;}
-            if(!s.pages.TryDequeue(out var p))return;
+            // Never write over what is about to be heard. A full reel leaves the copyist waiting.
+            if(!s.pages.TryPeek(out var p)||(!s.cue.sting&&s.written[p.layer]+Band.Rate>s.heard+Reel))return;
+            s.pages.TryDequeue(out p);
             s.clips[p.layer].SetData(p.sound,p.at);s.written[p.layer]+=p.sound.Length/2;s.room.Release();
             if(p.sound.Length==Band.Rate*2&&spare.Count<6)spare.Enqueue(p.sound);
         }
@@ -137,12 +155,12 @@ namespace Veyr
             if(waiting&&(now==null||now.level<.4f))
             {
                 if(now!=null)leaving.Add(now);
-                now=next;next=null;Turns++;
+                now=next;next=null;Turns++;Weigh(now);
                 now.parts=new AudioSource[now.cue.layers];double start=AudioSettings.dspTime+.06;
                 for(int i=0;i<now.parts.Length;i++)
                 {
                     var a=now.parts[i]=gameObject.AddComponent<AudioSource>();
-                    a.playOnAwake=false;a.loop=true;a.volume=0;a.priority=20;a.clip=now.clips[i];a.timeSamples=now.from;a.PlayScheduled(start);
+                    a.playOnAwake=false;a.loop=true;a.volume=0;a.priority=20;a.clip=now.clips[i];a.PlayScheduled(start);
                 }
                 Debug.Log($"DOO MUSIC {now.cue.id} from {(float)now.from/Band.Rate:F0} s");
             }
@@ -156,13 +174,16 @@ namespace Veyr
                 if(s.level>0)continue;
                 // Streets and offices are picked up where they were left, at the top of a phrase.
                 int phrase=s.barFrames*8;
-                if(s.cue.layers==1&&s.clips[0].length>60)places[s.cue.id]=s.parts[0].timeSamples/phrase*phrase%s.clips[0].samples;
+                if(s.cue.layers==1&&s.length>60*Band.Rate)places[s.cue.id]=s.Place/phrase*phrase%s.length;
                 Strike(s);leaving.RemoveAt(i);
             }
         }
         void Balance(Stand s,float dt)
         {
-            int bar=s.parts[0].timeSamples/s.barFrames;
+            int needle=s.parts[0].timeSamples,moved=(needle-s.last+Reel)%Reel;
+            // The needle can be reported a hair behind where it was.
+            if(moved<Reel-Band.Rate/2){s.heard+=moved;s.last=needle;}
+            int bar=s.Place/s.barFrames;
             if(bar!=s.bar)
             {
                 bool first=s.bar<0;s.bar=bar;

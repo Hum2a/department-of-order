@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -414,8 +415,26 @@ namespace Veyr
             set.rectTransform.localRotation=Quaternion.Euler(0,0,tilt);
             return set.rectTransform;
         }
+        // The wide gaps between items were set for a face with narrow spaces. In typewriter letters they are twice as wide.
+        public static string Closed(string line)
+        {
+            if(line.IndexOf("   ",StringComparison.Ordinal)<0)return line;
+            var kept=new System.Text.StringBuilder(line.Length);
+            for(int i=0;i<line.Length;)
+            {
+                if(line[i]!=' '){kept.Append(line[i++]);continue;}
+                int n=0;while(i<line.Length&&line[i]==' '){n++;i++;}
+                kept.Append(' ',n<3?n:Mathf.Min(3,n/2));
+            }
+            return kept.ToString();
+        }
+        // Rows of short items, which are meant to stay on one line.
+        readonly HashSet<string> strips=new HashSet<string>();
         public RectTransform Type(string line,float x,float y,float w,float h,int px,string c=Cream,bool bold=false,bool center=false)
         {
+            string set=Closed(line);
+            if(audit&&!ReferenceEquals(set,line)&&h<2.4f*px*size)strips.Add(set);
+            line=set;
             if(Pale(x+w/2,y+h/2))c=Printed(c);
             Weigh(line,x+w/2,y+h/2,c,px>=24||(bold&&px>=19));
             var t=Element<Text>(x,y,w,h,c);
@@ -441,6 +460,15 @@ namespace Veyr
             return wide<=w?px:px*w/wide;
         }
         // The first line that lost characters to its box, and the smallest type in use.
+        // The sheets of letters Unity has drawn so far.
+        public string Sheets
+        {
+            get
+            {
+                string Sheet(Font f){var t=f.material.mainTexture;return t?t.width+"x"+t.height:"none";}
+                return "regular "+Sheet(font)+", bold "+Sheet(heavy);
+            }
+        }
         public string Clipped(out float least)
         {
             least=99;Canvas.ForceUpdateCanvases();
@@ -455,6 +483,7 @@ namespace Veyr
                     var set=t.cachedTextGenerator;
                     least=Mathf.Min(least,set.fontSizeUsedForBestFit/t.pixelsPerUnit);
                     if(set.characterCountVisible<t.text.TrimEnd().Length)return t.text;
+                    if(audit&&set.lineCount>1&&strips.Contains(t.text))return "(row broke in two) "+t.text;
                     if(audit&&set.lineCount>1&&t.text.IndexOf('\n')<0&&OneLine(t,t.resizeTextMaxSize,t.rectTransform.rect.width)>set.fontSizeUsedForBestFit/t.pixelsPerUnit+1)Folded.Add(t.text);
                 }
             return faint;

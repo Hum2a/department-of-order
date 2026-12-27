@@ -196,6 +196,13 @@ namespace Veyr
             Require(state.Day==2&&state.Local==0&&Records.Load(book,file,out _).Day==2,"Second morning by hand");
             yield return Tap(new Hand{back=true});Require(mode==Mode.Pause,"Pause by hand");
             yield return PickRow(3);yield return Settled();Require(mode==Mode.Title,"Title by hand");
+            // The credits open from the title, turn by row and by direction, and hand the title back.
+            yield return PickRow(4);yield return Settled();Require(mode==Mode.Form&&sheet==0,"Credits by hand");
+            yield return PickRow(0);Require(sheet==1,"Next credits page");
+            yield return PickRow(1);Require(sheet==0,"Previous credits page");
+            for(int i=0;i<form.pages.Length;i++)TurnForm(1);
+            Require(sheet==form.pages.Length-1,"Last credits page");
+            yield return Tap(new Hand{back=true});Require(mode==Mode.Title&&focus==4,"Credits closed by hand");
             Debug.Log($"DOO HANDS {tag} first day, {presses} presses, {Time.realtimeSinceStartup-began:F0} s");
         }
         IEnumerator HandsRush(string tag)
@@ -303,6 +310,7 @@ namespace Veyr
             mode=Mode.Review;Draw();yield return Shot(set+"tin-sulk");
             mode=Mode.Dossier;Draw();yield return Shot(set+"brief");
             mode=Mode.Credits;focus=0;Draw();yield return Shot(set+"credits");
+            mode=Mode.Form;for(sheet=0;sheet<form.pages.Length;sheet++){Draw();yield return Shot(set+"form-"+(sheet+1));}sheet=0;
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot(set+"title-record");
         }
         // Ten seconds of walking in each scene on the last evening, with every improvement built, at the
@@ -402,6 +410,8 @@ namespace Veyr
             mode=Mode.Title;focus=0;prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();
             yield return Shot("30-title");
             board=InputSystem.AddDevice<Keyboard>();hand=InputSystem.AddDevice<Mouse>();
+            Require(diary==null&&Directory.GetFiles(Path.GetDirectoryName(settings),"play-log-*").Length==0,"The play log is on before anybody asked");
+            ToggleDiary();Require(diary!=null,"The play log would not open");
             yield return HandsDay("mouse");
             InputSystem.RemoveDevice(hand);InputSystem.RemoveDevice(board);hand=null;
             board=InputSystem.AddDevice<Keyboard>();
@@ -420,6 +430,13 @@ namespace Veyr
             yield return Patrol();
             Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
             Unfolded();
+            string kept=Path.Combine(Path.GetDirectoryName(settings),diaryName);
+            Require(diary!=null,"The play log stopped");CloseDiary("off");Log("place",1);
+            string told=File.ReadAllText(kept);int entries=PlayLog.Check(told);
+            foreach(string part in new[]{"\tscreen\t","\tchoice\t","\tgame\t","\tscene\t","\tplace\t"})Require(told.Contains(part),"The play log has no"+part.Replace('\t',' '));
+            Require(told.TrimEnd().EndsWith("reason=off"),"The play log ran on after it was closed");
+            Debug.Log($"DOO DIARY {entries} entries, {new FileInfo(kept).Length/1024} KiB");
+            Debug.Log($"DOO MEMORY music at most {audioBus.Held/1048576} MiB, letters {ui.Sheets}, scripts {System.GC.GetTotalMemory(false)/1048576} MiB");
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }

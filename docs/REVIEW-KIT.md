@@ -38,13 +38,15 @@ Use only original in-engine footage from an approved build. Treat the PNGs below
 
 ## Human review sheet
 
-Record the exact build revision, preset, resolution, input device and elapsed minutes. Keep personal identifiers and system logs out of the repo. Note the first hesitation and let the player find their own route.
+For first-time player sessions use the D63 playtest kit instead of the old six-prompt sheet:
 
-1. From a fresh slot, can a player identify the chair they want and reach a real decision within a minute? Record when they meet Malk and how they find the lift.
-2. Play through the first appraisal and bulletin. Time this separately from menus or interruptions. Can the player explain what changed outside and why? Record any place the camera, architecture or prompt misled them.
-3. Try the journal after leaving a case. Compare a street contact before and after the lead ruling. Check the price and actual balance on one accepted and one refused envelope. Watch for a repeated dominant tactic or a reaction that contradicts the ruling.
-4. Complete one run with no shortcuts required by the observer. Record total active time, use of the staff pass, any dull stretches, one surprising consequence and whether the last signature felt earned. One hour is a design target.
-5. Check mouse comfort, keyboard-only and gamepad navigation, thumbstick drift, holding and toggling sprint, muted caption flow, speech skip, sensitivity and maximum text scale. Listen through a score loop, busy desk and quiet street. Check pronunciation and relative levels. Report any footsteps that slide or props that clip.
-6. With a separate, owner-approved offline test setup, extract afresh, start, close and Continue. Check settings and recovery without touching another player's files. A hidden rendering pass cannot establish this result.
+- [One-page host guide](playtest/HOST-GUIDE.md) - set-up, 30-second introduction, what to watch, silence and the three-minute help rule.
+- [Observation sheet](playtest/OBSERVATION-SHEET.md) - timed laughs, confusion, sighs, skipped text, questions and host help.
+- [Ten-question interview](playtest/INTERVIEW.md) - open questions first, no leading questions.
+- [Consent note](playtest/CONSENT.md) - what is noted, stopping, ages, no names and optional recording rules.
+- [Play log](playtest/PLAY-LOG.md): off by default, a plain local file, no personal data.
+- [Open on another PC](playtest/ANOTHER-PC.md) - exact extraction, offline and unsigned-build steps.
+
+The older sheet's checks are folded into the host guide and interview: first-minute orientation, first appraisal and bulletin, journal and envelope consequences, total active time and dull stretches, mouse/keyboard/controller comfort, captions, sound and a fresh offline extraction. Record the build revision, preset, resolution, input device and elapsed minutes on every sheet; keep personal identifiers and system logs out of the repository. Playtest notes use Player A-E only, and no answer is ever made up or inferred by an agent.
 
 Before any release, reconcile [the notice checklist](NOTICES.md), [the asset register](ART-LICENSES.md) and the exact package inventory. Confirm runtime and platform eligibility, rights for all audio uses, distribution channel, store disclosures, age rating, pricing, support contact and owner approval. D44 remains open pending the actual player review.
