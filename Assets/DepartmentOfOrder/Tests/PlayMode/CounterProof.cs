@@ -125,17 +125,26 @@ namespace Veyr.Tests
                         try{
                             camera.Render();camera.Render();Save(screen,name+"-desk-"+h);
                             if(h!=1080)continue;
-                            var heads=new HashSet<Quaternion>();var arms=new HashSet<Quaternion>();
+                            var heads=new HashSet<Quaternion>();
+                            var arms=new HashSet<(Quaternion,Quaternion)>();
                             for(int frame=0;frame<130;frame++){
                                 c.talk=.5f+.45f*Mathf.Sin(frame*.36f);
                                 yield return null;
                                 if(frame!=13&&frame!=55&&frame!=120)continue;
-                                heads.Add(c.head.localRotation);arms.Add(c.handR.localRotation);
+                                heads.Add(c.head.localRotation);
+                                arms.Add((c.handL.localRotation,c.handR.localRotation));
                                 camera.Render();Save(screen,name+"-speaking-"+frame);
                             }
                             Assert.AreEqual(3,heads.Count);Assert.AreEqual(3,arms.Count);
                             c.talk=0;
-                            for(int j=0;j<60;j++)yield return null;
+                            // Quiet mode should settle without an idle pulse.
+                            c.calm=true;
+                            for(int j=0;j<110;j++)yield return null;
+                            var coat=c.coat.localRotation;
+                            var head=c.head.localRotation;
+                            for(int j=0;j<50;j++)yield return null;
+                            Assert.Less(Quaternion.Angle(coat,c.coat.localRotation),.1f);
+                            Assert.Less(Quaternion.Angle(head,c.head.localRotation),.1f);
                         } finally {camera.targetTexture=null;screen.Release();Object.Destroy(screen);}
                     }
                 } finally {Time.captureDeltaTime=old;}

@@ -66,6 +66,8 @@ namespace DepartmentOfOrder.Editor
             {
                 vale=supervisor;ink=mat;name=vale?"Vale":"Malk";
                 c=new GameObject(name).AddComponent<Citizen>();
+                // Citizen also uses posture to calculate the legacy route speed.
+                c.posture=vale?-1:3;c.brow=vale?9:-4;
             }
             static Vector3 P(float x,float y,float z)=>new Vector3(x,y,z);
             static Transform Joint(Transform parent,string key,float x=0,float y=0,float z=0)
