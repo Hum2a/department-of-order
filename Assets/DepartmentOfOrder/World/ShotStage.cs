@@ -15,6 +15,8 @@ namespace Veyr
 
         sealed class Prop
         {
+            public Body holder;
+            public Grasp grasp;
             public ShotThing thing;
             public Transform root, body, label;
             public Vector3 made;
@@ -220,6 +222,7 @@ namespace Veyr
                     var lamp = Light(s.root.transform, l.at, l.color, l.power, l.range, l.from, l.to, l.shade, l.waver);
                     lamp.flare = l.flare; s.lamps.Add(lamp);
                 }
+            Lend(s, number);
             Dress(s, number);
             s.root.SetActive(false);
             return s;
@@ -249,7 +252,8 @@ namespace Veyr
                 Recall(p.body, th, number);
                 return p;
             }
-            if (th.type == "cylinder")
+            if (th.name == Cup) Mug(p, th);
+            else if (th.type == "cylinder")
                 p.body = Rod(p.root, th.name, Vector3.zero, th.radius * 2, th.h, th.color, null, th.emissive).transform;
             else if (th.type == "box" && (th.name == "Red banner L" || th.name == "Red banner R"))
             {
@@ -263,6 +267,8 @@ namespace Veyr
                 p.body = Box(p.root, th.name, Vector3.zero, new Vector3(th.w, th.h, th.type == "sign" ? Mathf.Max(.02f, th.d) : th.d), th.color, null, th.emissive).transform;
             if (th.type == "sign" && !string.IsNullOrEmpty(th.text))
                 p.label = Words(p.root, th.text, new Vector3(0, 0, -Mathf.Max(.02f, th.d) * .5f - .006f), th.w, th.h, string.IsNullOrEmpty(th.ink) ? Contrast(th.color) : th.ink);
+            // A card needs something to stand on.
+            if (th.name.StartsWith("Counter sign")) Box(p.root, "Sign stick", new Vector3(0, -th.h * .5f - .14f, .02f), new Vector3(.03f, .3f, .03f), "6e452b", null, false);
             return p;
         }
 
@@ -372,6 +378,8 @@ namespace Veyr
                 bool left = Where(th, middle).x > Where(part.thing, middle).x;
                 if (th.name.IndexOf("left", StringComparison.Ordinal) > 0) left = false;
                 if (th.name.IndexOf("right", StringComparison.Ordinal) > 0) left = true;
+                bool? acted = Busy(part.body, Array.IndexOf(plan.shots, s.plan) + 1, middle);
+                if (acted.HasValue) { part.reaches.Add(new Reach { hand = th, left = acted.Value, opens = opens, shuts = shuts }); return true; }
                 foreach (var other in part.reaches) if (other.left == left && other.opens < shuts - .05f && opens < other.shuts - .05f) left = !left;
                 part.reaches.Add(new Reach { hand = th, left = left, opens = opens, shuts = shuts });
                 return true;
@@ -535,12 +543,13 @@ namespace Veyr
                 }
                 foreach (var r in part.reaches)
                 {
-                    if (CurrentShot == plan.handShot) t = HandTime;
-                    float weight = Mathf.Clamp01((t - r.opens) / .28f) * Mathf.Clamp01((r.shuts - t) / .28f);
+                    float when = CurrentShot == plan.handShot ? HandTime : t;
+                    float weight = Mathf.Clamp01((when - r.opens) / .28f) * Mathf.Clamp01((r.shuts - when) / .28f);
                     if (weight <= 0) continue;
-                    Stretch(body.go.transform, r.left ? body.left : body.right, transform.TransformPoint(Where(r.hand, t)), Shots.Smooth(weight), r.left ? -1 : 1);
+                    Stretch(body.go.transform, r.left ? body.left : body.right, transform.TransformPoint(Where(r.hand, when)), Shots.Smooth(weight), r.left ? -1 : 1);
                 }
             }
+            Carry(s, CurrentShot == plan.handShot ? HandTime : t);
         }
 
         // The named cast follow a written performance. The set keeps their marks, their steps and whatever they reach for.
