@@ -158,6 +158,7 @@ namespace Veyr
         IEnumerator PlayAscension()
         {
             EnsureFinales();
+            FileCitations();
             var places = Finale.Stage(book, state, finalesBook);
             mode = Mode.Scene; playing = true; ascending = true; nextBeat = false; leaveScene = false;
             staging = "final"; stagings++; Time.timeScale = 1; audioBus.paused = false;

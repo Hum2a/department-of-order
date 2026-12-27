@@ -29,6 +29,24 @@ namespace Veyr.Tests
             }
         }
 
+        [Test] public void PlannedEndingSoundsAreInOrderAndInTheirOwnShots()
+        {
+            var plans=Shots.Load(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Shots").text);
+            foreach(var id in new[]{"Consolidation","Betrayal","Collapse"})
+            {
+                var plan=plans.Find(id);float last=0;bool hand=false;
+                Assert.AreNotSame(Foley.Ascension,Foley.Table(id));
+                foreach(var c in Foley.Table(id))
+                {
+                    string where=id+" "+c.sound+" at "+c.at;
+                    Assert.GreaterOrEqual(c.at,last,where);last=c.at;Assert.Less(c.at,plan.duration,where);
+                    Assert.AreEqual(c.shot,ShotStage.ShotAt(plan,c.at),where);Assert.That(c.level,Is.GreaterThan(0).And.LessThanOrEqualTo(1),where);
+                    hand|=c.at>plan.handStart&&c.at<=plan.handAuto;
+                }
+                Assert.IsTrue(hand,id+" gives your hand no sound");
+            }
+        }
+
         [Test] public void EveryKnockIsTheLiftDoorsHittingTheLeg()
         {
             int knocks=0;

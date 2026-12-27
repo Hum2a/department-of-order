@@ -142,8 +142,13 @@ static class ShotChecks
             strips++;
         }
         var coll = book.Find("Collapse")!;
-        foreach (int n in new[] { 1, 2, 3, 4, 6, 7 })
-            Require(coll.shots[n - 1].camera.All(c => Math.Abs(c.x - 0.06f) < .001f && Math.Abs(c.y - 1.60f) < .001f && Math.Abs(c.z + 2.65f) < .001f), $"Collapse shot {n} camera should stay locked on the same close frame");
+        // Approved 27 December: the lane may not be watched from one spot for a minute. Every shot opens somewhere new.
+        for (int n = 2; n <= 7; n++)
+        {
+            var was = coll.shots[n - 2].camera[^1]; var now = coll.shots[n - 1].camera[0];
+            Require(Math.Abs(was.x - now.x) + Math.Abs(was.y - now.y) + Math.Abs(was.z - now.z) > .4f, $"Collapse shot {n} opens where the last one ended");
+        }
+        Require(coll.shots[6].things.Count(t => t.name.StartsWith("Queue ")&&t.type=="person") >= 15, "The raindrop should light a long queue");
         var cons = book.Find("Consolidation")!;
         Require(cons.shots[1].camera.All(c => Math.Abs(c.x) < .001f && Math.Abs(c.y - 3.05f) < .001f), "Consolidation overhead insert camera should stay locked");
 

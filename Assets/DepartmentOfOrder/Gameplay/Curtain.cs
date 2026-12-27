@@ -51,6 +51,8 @@ namespace Veyr
             yield return "scene.Ascension.4";
             yield return "scene.Ascension.5";
             yield return "scene.Ascension.6";
+            yield return "scene.Betrayal.4";
+            yield return "scene.Collapse.4";
         }
 
         static string Sentence(string headline)
@@ -133,6 +135,7 @@ namespace Veyr
         IEnumerator Play(string name)
         {
             if(name=="final"&&state.Outcome==Ending.Ascension){yield return PlayAscension();yield break;}
+            if(name=="final"&&state.Outcome!=Ending.Pending){yield return PlayShots(state.Outcome);yield break;}
             var beats=Script(name);
             if(beats.Count==0)yield break;
             staging=name;if(name=="morning"&&!promoted)audioBus.Sting("morning");else if(name=="dusk")audioBus.Sting("evening");

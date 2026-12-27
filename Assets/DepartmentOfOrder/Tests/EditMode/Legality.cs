@@ -92,14 +92,20 @@ namespace Veyr.Tests
                 File.Move(p,p+".tmp");
                 Assert.AreEqual("0",Records.Load(b,p,out var note).Tape);
                 Assert.IsNotEmpty(note);
-                File.Move(p+".tmp",p+".bak");
+                // The rescued copy outlives a save that fails on its way out, and becomes the backup of one that works.
+                using(File.Open(p+".new",FileMode.Create,FileAccess.ReadWrite,FileShare.None))
+                    Assert.Throws<IOException>(()=>Records.Save(p,Office.Replay(b,391,"00"),"1/brief/0"));
+                Assert.AreEqual("0",Records.Load(b,p,out _).Tape);
+                Records.Save(p,Office.Replay(b,391,"00"),"1/brief/0");
+                Assert.AreEqual("00",Records.Load(b,p,out _).Tape);Assert.IsFalse(File.Exists(p+".tmp"));
+                Assert.IsTrue(File.Exists(p+".bak"));
                 File.WriteAllText(p,"incomplete");
                 Records.Save(p,Office.Replay(b,391,"01"),"1/brief/1",true);
                 Assert.AreEqual("01",Records.Load(b,p,out _).Tape);
                 File.WriteAllText(p,"incomplete");
                 Assert.AreEqual("0",Records.Load(b,p,out _).Tape);
             }
-            finally{File.Delete(p);File.Delete(p+".bak");File.Delete(p+".tmp");}
+            finally{File.Delete(p);File.Delete(p+".bak");File.Delete(p+".tmp");File.Delete(p+".new");}
         }
 
         // Written by the real earlier players during their own verification runs, not by this code.
