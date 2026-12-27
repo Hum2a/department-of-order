@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 701d7d0638729b349a036a86597467a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Veyr.World::Veyr.Citizen
+  hem: {fileID: 5858428858685685197}
   coat: {fileID: 5991415879945509719}
   head: {fileID: 3232850885463696856}
   left: {fileID: 192295339496875742}
@@ -297,6 +298,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8043778726054609848, guid: 7c946bbe62908424091710b87b2ed598, type: 3}
   m_PrefabInstance: {fileID: 4609969702586011043}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5858428858685685197 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7977199872592359534, guid: 7c946bbe62908424091710b87b2ed598, type: 3}
+  m_PrefabInstance: {fileID: 4609969702586011043}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d09b7d9d95b04440aad66f18abec9dcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Veyr.World::Veyr.CastHemRig
 --- !u!4 &5991415879945509719 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7844197404616857332, guid: 7c946bbe62908424091710b87b2ed598, type: 3}
