@@ -1,9 +1,43 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text;
 
 namespace Veyr
 {
+    // Shared copy audits used by the validators: compare the sentence the player reads with the
+    // rule fields the simulation actually applies.
+    internal static class CopyCheck
+    {
+        public static string[] Tokens(string text)
+        {
+            var list = new List<string>();
+            if (text == null) return list.ToArray();
+            var word = new StringBuilder();
+            foreach (char ch in text)
+            {
+                if (char.IsLetterOrDigit(ch)) word.Append(char.ToUpperInvariant(ch));
+                else if (word.Length > 0) { list.Add(word.ToString()); word.Clear(); }
+            }
+            if (word.Length > 0) list.Add(word.ToString());
+            return list.ToArray();
+        }
+        public static bool Has(string[] tokens, string value) => value != null && tokens.Contains(value.ToUpperInvariant());
+        public static bool HasSequence(string[] tokens, params string[] sequence)
+        {
+            for (int i = 0; i + sequence.Length <= tokens.Length; i++)
+            {
+                bool ok = true;
+                for (int j = 0; j < sequence.Length; j++)
+                    if (tokens[i + j] != sequence[j]) { ok = false; break; }
+                if (ok) return true;
+            }
+            return false;
+        }
+        public static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    }
+
     // The mid-shift post. Forms fall out of the pneumatic tube and belong in one of three
     // trays. The seal decides, until an order says otherwise. The newest order wins.
     [Serializable] public sealed class TubeOrder
@@ -29,19 +63,40 @@ namespace Veyr
     [Serializable] public sealed class TubeBook
     {
         public TubeDay[] days;
+        static readonly string[] TrayNames={"CEREMONY","WORKS","LEDGER"};
+        static readonly string[] SealNames={"SQUARE","DIAMOND","BARS"};
+        static bool TextMatches(TubeOrder o)
+        {
+            var tokens=CopyCheck.Tokens(o.text);
+            if(o.tray<0||o.tray>TrayNames.Length-1||!tokens.Contains(TrayNames[o.tray]))return false;
+            switch(o.kind)
+            {
+                case "topic": return CopyCheck.Has(tokens,o.value);
+                case "damp": return tokens.Contains("DAMP");
+                case "urgent": return tokens.Contains("URGENT");
+                case "fee": return CopyCheck.HasSequence(tokens,"OVER",CopyCheck.Number(o.over));
+                case "seal": return o.over>=0&&o.over<SealNames.Length&&tokens.Contains(SealNames[o.over]);
+                default: return false;
+            }
+        }
         public void Validate(int count)
         {
             if(days==null||days.Length!=count)throw new FormatException("One tube delivery per shift");
             foreach(var d in days)
             {
+                if(d==null)throw new FormatException("Incomplete tube delivery");
                 if(string.IsNullOrWhiteSpace(d.title)||d.topics==null||d.topics.Length!=5||d.topics.Distinct().Count()!=5||
                     d.topics.Any(t=>string.IsNullOrWhiteSpace(t)||t.Length>9)||d.orders==null||d.orders.Length!=3)
                     throw new FormatException("Incomplete tube delivery "+d.title);
                 foreach(var o in d.orders)
+                {
+                    if(o==null)throw new FormatException("Missing tube order in "+d.title);
                     if(string.IsNullOrWhiteSpace(o.text)||o.text.Length>64||o.tray<0||o.tray>2||
                         !new[]{"topic","fee","damp","urgent","seal"}.Contains(o.kind)||
-                        (o.kind=="topic"&&!d.topics.Contains(o.value))||(o.kind=="seal"&&(o.over<0||o.over>2||o.over==o.tray)))
+                        (o.kind=="topic"&&!d.topics.Contains(o.value))||(o.kind=="seal"&&(o.over<0||o.over>2||o.over==o.tray))||
+                        (o.kind=="fee"&&(o.over<0||o.over>88))||!TextMatches(o))
                         throw new FormatException("Bad tube order "+o.text);
+                }
             }
         }
     }
@@ -63,12 +118,12 @@ namespace Veyr
         readonly TubeDay day;
         readonly Random rng;
         readonly bool relaxed;
-        float due=.6f;
+        double due=.6, clock;
         public readonly List<Form> Queue=new List<Form>();
         public float Length=>relaxed?60:40;
         public float Elapsed {get; private set;}
         public float Left=>Math.Max(0,Length-Elapsed);
-        public bool Over=>Elapsed>=Length;
+        public bool Over=>clock>=Length;
         public int Right {get; private set;}
         public int Wrong {get; private set;}
         public int Streak {get; private set;}
@@ -104,23 +159,42 @@ namespace Veyr
                 if(Newest==null||rng.Next(2)==0||Newest.Covers(f))break;
             }
             Queue.Add(f);
+            Spawned++;
         }
-        // Returns true on the tick that jams the tube.
+        internal int Spawned {get; private set;}
+        // Returns true when this tick jams the tube. Time is carried across frames and every due
+        // arrival or jam up to the new clock is processed, so the same total time gives the same
+        // arrivals and jams at any frame rate.
         public bool Tick(float dt)
         {
-            if(Over)return false;
-            Elapsed=Math.Min(Length,Elapsed+dt);
-            // Nothing lands on a desk that can no longer answer.
-            if(Over)return false;
-            while(Orders<day.orders.Length&&Elapsed>=arrivals[Orders]*Length)Orders++;
-            if(Queue.Count==0)due=Math.Min(due,.12f);
-            due-=dt;
-            if(due>0)return false;
-            float u=Elapsed/Length;
-            due=relaxed?3.3f:2.2f-1.05f*u;
-            if(Queue.Count<Capacity){Add();return false;}
-            var keep=Queue[0];Queue.Clear();Queue.Add(keep);
-            Jams++;Streak=0;return true;
+            if(Over||!(dt>0)||float.IsInfinity(dt))return false;
+            double target=Math.Min((double)Length,clock+dt);
+            if(Queue.Count==0)due=Math.Min(due,.12);
+            bool jammed=false;
+            while(clock<target)
+            {
+                double next=clock+due;
+                // Nothing lands on a desk that can no longer answer: an event at or after Length is skipped.
+                if(next>target||next>=Length)
+                {
+                    due-=(target-clock);
+                    clock=target;
+                    break;
+                }
+                clock=next;
+                while(Orders<day.orders.Length&&clock>=arrivals[Orders]*Length)Orders++;
+                double u=clock/Length;
+                due=relaxed?3.3:2.2-1.05*u;
+                if(Queue.Count<Capacity)Add();
+                else
+                {
+                    var keep=Queue[0];Queue.Clear();Queue.Add(keep);
+                    Jams++;Streak=0;jammed=true;
+                }
+            }
+            while(Orders<day.orders.Length&&clock>=arrivals[Orders]*Length)Orders++;
+            Elapsed=(float)clock;
+            return jammed;
         }
         public bool Sort(int tray)
         {

@@ -30,18 +30,63 @@ namespace Veyr
     {
         public AirDay[] speeches;
         public AirDay For(int day)=>Array.Find(speeches,s=>s.day==day);
+        static bool RuleTextMatches(AirRule r)
+        {
+            var tokens=CopyCheck.Tokens(r.text);
+            if(r.kind=="word")return CopyCheck.Has(tokens,r.value);
+            if(r.kind=="starts")return CopyCheck.HasSequence(tokens,"STARTING","WITH",r.value)||CopyCheck.HasSequence(tokens,"BEGINNING","WITH",r.value);
+            if(r.kind=="long")return CopyCheck.HasSequence(tokens,"OVER",CopyCheck.Number(r.over));
+            return false;
+        }
+        static void CheckPart(string part,int day)
+        {
+            if(string.IsNullOrWhiteSpace(part))throw new FormatException("Empty speech part on day "+day);
+            if(part[0]==' '||part[part.Length-1]==' '||part.Contains("  ")||part.Any(c=>char.IsWhiteSpace(c)&&c!=' '))
+                throw new FormatException("Bad spacing in speech on day "+day);
+            for(int i=0;i<part.Length;i++)
+            {
+                if(part[i]=='}')throw new FormatException("Stray brace in speech on day "+day);
+                if(part[i]!='{')continue;
+                int end=part.IndexOf('}',i);
+                if(end<0)throw new FormatException("Open brace in speech on day "+day);
+                foreach(string choice in part.Substring(i+1,end-i-1).Split('|'))
+                {
+                    if(string.IsNullOrWhiteSpace(choice)||choice[0]==' '||choice[choice.Length-1]==' '||choice.Contains("  ")||choice.Any(c=>char.IsWhiteSpace(c)&&c!=' '))
+                        throw new FormatException("Bad choice in speech on day "+day);
+                    if(!choice.Any(char.IsLetterOrDigit))throw new FormatException("Empty word choice in speech on day "+day);
+                }
+                i=end;
+            }
+            foreach(string token in part.Split(' '))
+                if(token.Length==0||!token.Any(char.IsLetterOrDigit))throw new FormatException("Empty word in speech on day "+day);
+        }
+        // Structure and spacing shared by Validate and the Wire constructor (the constructor also
+        // accepts minimal fixtures with no title or rule text, as long as the arrays are sound).
+        internal static void CheckStructure(AirDay s)
+        {
+            if(s==null)throw new FormatException("Missing speech");
+            if(s.parts==null||s.parts.Length!=3||s.rules==null||s.rules.Length!=3)
+                throw new FormatException("Incomplete speech");
+            for(int p=0;p<3;p++)CheckPart(s.parts[p],s.day);
+            foreach(var r in s.rules)
+            {
+                if(r==null)throw new FormatException("Missing broadcast rule");
+                if(!(r.kind=="long"&&r.over>=5&&r.over<=10||(r.kind=="word"||r.kind=="starts")&&!string.IsNullOrEmpty(r.value)&&r.value==r.value.ToUpperInvariant()))
+                    throw new FormatException("Bad broadcast rule");
+            }
+        }
         public void Validate(int count)
         {
             if(speeches==null||speeches.Length!=count-1)throw new FormatException("One speech per shift after the first");
             for(int i=0;i<speeches.Length;i++)
             {
                 var s=speeches[i];
-                if(s.day!=i+2||string.IsNullOrWhiteSpace(s.title)||string.IsNullOrWhiteSpace(s.by)||string.IsNullOrWhiteSpace(s.voice)||
-                    s.parts==null||s.parts.Length!=3||s.parts.Any(string.IsNullOrWhiteSpace)||s.rules==null||s.rules.Length!=3)
-                    throw new FormatException("Incomplete speech "+s.title);
+                if(s==null)throw new FormatException("Incomplete speech");
+                if(s.day!=i+2||string.IsNullOrWhiteSpace(s.title)||string.IsNullOrWhiteSpace(s.by)||string.IsNullOrWhiteSpace(s.voice))
+                    throw new FormatException("Incomplete speech "+(s.title??""));
+                CheckStructure(s);
                 foreach(var r in s.rules)
-                    if(string.IsNullOrWhiteSpace(r.text)||r.text.Length>64||
-                        !(r.kind=="long"&&r.over>=5&&r.over<=10||(r.kind=="word"||r.kind=="starts")&&!string.IsNullOrEmpty(r.value)&&r.value==r.value.ToUpperInvariant()))
+                    if(string.IsNullOrWhiteSpace(r.text)||r.text.Length>64||!RuleTextMatches(r))
                         throw new FormatException("Bad broadcast rule "+r.text);
                 // Every rule has to earn its place, whichever words the seed picks.
                 for(int seed=0;seed<12;seed++)
@@ -97,6 +142,7 @@ namespace Veyr
 
         public Wire(AirDay day,int seed,bool relaxed=false)
         {
+            AirBook.CheckStructure(day);
             this.day=day;
             var rng=new Random(seed);
             float slow=relaxed?1.5f:1,t=1.6f;
@@ -106,6 +152,7 @@ namespace Veyr
                 starts[part]=t;
                 foreach(string raw in Fill(day.parts[part],rng).Split(' '))
                 {
+                    if(raw.Length==0||!raw.Any(char.IsLetterOrDigit))throw new FormatException("Empty word in broadcast on day "+day.day);
                     var key=new string(raw.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
                     float length=(.2f+.052f*key.Length)*slow;
                     words.Add(new Word {Text=raw,Key=key,Part=part,At=t,Length=length,
@@ -125,6 +172,7 @@ namespace Veyr
                 int end;
                 if(text[i]!='{'||(end=text.IndexOf('}',i))<0){result.Append(text[i++]);continue;}
                 var choices=text.Substring(i+1,end-i-1).Split('|');
+                if(choices.Any(string.IsNullOrWhiteSpace))throw new FormatException("Empty choice in broadcast");
                 result.Append(choices[rng.Next(choices.Length)]);i=end+1;
             }
             return result.ToString();
@@ -136,7 +184,7 @@ namespace Veyr
         // Returns true on the tick that floods the switchboard.
         public bool Tick(float dt)
         {
-            if(Over)return false;
+            if(Over||!(dt>0)||float.IsInfinity(dt))return false;
             if(Standby>0){Standby=Math.Max(0,Standby-dt);return false;}
             Elapsed=Math.Min(Length,Elapsed+dt);
             while(Rules<3&&Elapsed>=starts[Rules]-1.5f)Rules++;
