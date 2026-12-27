@@ -47,6 +47,7 @@ namespace DepartmentOfOrder.Editor
                     var p=design;
                     c.coat=Joint(c.transform,"Breath");
                     c.head=Joint(c.coat,"Gaze",0,p.HeadY,p.HeadZ);
+                    c.head.localScale=Vector3.one*p.HeadScale;
                     c.maw=Joint(c.head,"Opening");
                     var performance=c.gameObject.AddComponent<CastAct>();
                     performance.style=p.Style;
@@ -57,6 +58,7 @@ namespace DepartmentOfOrder.Editor
                     performance.features.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                     ShapeCoat();
                     Stitch(c.coat);
+                    if(p.Style==7)ShapeTails(performance);
                     OtherLimbs(-1);OtherLimbs(1);
                     performance.Rest(c);
                     const int budget=12000;

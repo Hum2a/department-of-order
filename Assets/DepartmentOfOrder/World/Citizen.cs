@@ -139,9 +139,11 @@ namespace Veyr
                 left.localPosition=new Vector3(left.localPosition.x,height,0);
                 right.localPosition=new Vector3(right.localPosition.x,height,0);
             }
-            bool tailored=performer||cast;
-            Plant(left,shinL,footL,cycle,stride,weight,tailored);
-            Plant(right,shinR,footR,cycle+.5f,stride,weight,tailored);
+            if(cast)cast.Plant(cycle,weight,this);
+            else {
+                Plant(left,shinL,footL,cycle,stride,weight,performer);
+                Plant(right,shinR,footR,cycle+.5f,stride,weight,performer);
+            }
             float swing=Mathf.Cos(cycle*2*Mathf.PI)*weight;
             Vector3 local=visitor?transform.InverseTransformPoint(visitor.position):Vector3.back;
             bool near=onAir||local.z>.1f && local.sqrMagnitude<25 && Mathf.Abs(local.x)<local.z*1.8f;

@@ -84,7 +84,7 @@ namespace Veyr
                 lens.fieldOfView=act?(act.supervisor?31:27):29;
                 if(cast){
                     var p=cast.Design;
-                    float offset=p.Style==8?.14f:0;
+                    float offset=p.Style==8?-.19f:0;
                     lens.transform.localPosition=new Vector3(offset+.035f,p.LensY+.034f,p.LensDistance);
                     lens.transform.LookAt(transform.position+new Vector3(offset,p.LensY,0));
                     lens.fieldOfView=p.LensFov;

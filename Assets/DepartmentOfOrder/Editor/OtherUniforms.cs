@@ -10,12 +10,13 @@ namespace DepartmentOfOrder.Editor
             void ShapeCoat()
             {
                 var p=design;
-                float neck=p.HeadY+p.Rows[0].x+41;
+                float neck=p.HeadY+p.Rows[0].x*p.HeadScale+41;
                 Loft(p.Skin,10,new(neck-111,p.Style==9?72:52,56,p.HeadZ-14),new(neck-12,p.Style==9?78:54,57,p.HeadZ));
+                int bodyStart=v.Count;
                 switch(p.Style)
                 {
                     case 5: // Two measuring jaws: the coat narrows and then kicks sideways.
-                        Loft(19,16,new(679,197,122,-18,-36),new(789,183,125,-15,-24),
+                        Loft(19,16,new(585,206,180,-12,-36),new(620,213,183,-15,-36),new(789,183,157,-15,-24),
                             new(1014,118,105,4),new(1181,149,117,21),new(1371,186,125,38),
                             new(1431,107,90,47),new(1465,67,59,69));
                         Fold(18,42,P(-148,1364,155),P(-21,1425,150),P(1,1101,130));
@@ -26,31 +27,29 @@ namespace DepartmentOfOrder.Editor
                         for(int i=0;i<4;i++)Rod(i%2==0?18:16,P(52+i*22,1170,168),P(56+i*22,1261-i*10,164),8,8,6);
                         Fold(2,15,P(-185,1090,86),P(-25,1114,138),P(4,1005,161),P(-145,972,136));
                         for(int i=0;i<3;i++)Rod(18,P(-139,1068-i*18,147),P(-34,1090-i*18,166),3,3,5);
-                        Rod(3,P(0,875,136),P(8,1093,134),5,5);
+                        Rod(3,P(0,875,153),P(8,1093,134),5,5);
+                        Loft(18,16,new(587,207,181,-12,-36),new(609,212,183,-13,-36));
                         break;
                     case 6: // Nima is a stove, broad from the ground with a solid work apron.
-                        Loft(6,18,new(583,294,167,-10),new(705,316,204,-2),new(906,306,218,4),
+                        Loft(6,18,new(432,295,233,-9),new(480,312,238,-9),new(705,316,239,-2),new(906,306,218,4),
                             new(1120,298,209,13),new(1295,316,153),new(1378,110,106,17));
-                        Loft(22,16,new(537,278,185,15),new(637,289,210,17),new(899,279,232,34),
+                        Loft(22,16,new(408,296,233,22),new(464,301,239,22),new(899,279,232,34),
                             new(1081,242,219,38));
                         Fold(22,16,P(-119,1313,173),P(120,1313,173),P(221,1035,258),P(-214,1035,258));
                         for(int s=-1;s<=1;s+=2){
-                            Fold(16,22,P(s*94,1370,63),P(s*122,1380,63),P(s*152,1117,252),P(s*120,1117,252));
-                            Fold(22,52,P(s*92,925,268),P(s*234,923,242),P(s*238,744,247),P(s*91,758,265));
-                            Rod(4,P(s*90,935,276),P(s*236,930,253),5,5,7);
+                            Fold(22,18,P(s*94,1370,63),P(s*122,1380,63),P(s*152,1185,231),P(s*120,1185,231));
                         }
-                        for(int i=0;i<4;i++){
-                            float x=-143+i*83,y=686+(i%2)*107;
-                            Oval(4,x,y,237+((i%2)*16),25+i*5,19+i*4,7,15*(i-2),7);
-                        }
-                        Loft(16,14,new(1062,280,238,19),new(1094,281,228,15));
-                        Fold(3,13,P(-28,1102,257),P(28,1102,257),P(25,1055,260),P(-25,1055,260));
+                        Fold(22,23,P(-180,822,250),P(185,822,250),P(185,610,258),P(-180,610,258));
+                        Rod(4,P(-180,821,278),P(185,821,278),5,5,7);
+                        Rod(4,P(-175,604,281),P(180,604,281),5,5,7);
+                        Loft(4,16,new(410,297,234,22),new(430,299,237,22));
+                        Loft(22,14,new(1062,280,248,19),new(1094,281,239,15));
+
                         break;
                     case 7: // The last tram, a split tail always trying to overtake its owner.
-                        Loft(19,16,new(918,184,109,-10),new(1116,137,92,11),new(1265,126,99,24),
+                        Loft(19,16,new(918,184,156,-10),new(945,184,151,-6),new(1116,137,92,11),new(1265,126,99,24),
                             new(1461,164,112,42),new(1564,173,106,24),new(1626,76,69,32));
                         for(int s=-1;s<=1;s+=2){
-                            Fold(19,68,P(s*28,1129,-67),P(s*159,1082,-49),P(s*217,708,-203),P(s*106,788,-164));
                             Fold(18,18,P(s*44,1618,83),P(s*184,1533,92),P(s*16,1269,126));
                             Rod(21,P(s*15,1283,129),P(s*163,1529,95),5,5,6);
                         }
@@ -58,59 +57,63 @@ namespace DepartmentOfOrder.Editor
                         Loft(29,12,new(934,112,47,137,140),new(1008,116,58,147,139),new(1113,100,50,136,120));
                         Fold(21,9,P(65,1112,190),P(217,1077,187),P(178,1010,210),P(74,1041,210));
                         Oval(3,148,1038,224,16,12,8,0,8);
+                        Loft(18,16,new(920,185,157,-10),new(943,185,151,-6));
                         break;
                     case 8: // The key keeper: everything falls lower on the loaded side.
-                        Loft(4,16,new(412,190,105,-45,-41),new(691,222,136,-27,-36),new(874,173,151,-33,-21),
+                        Loft(4,16,new(365,224,220,54,-41),new(410,231,225,55,-41),new(691,239,249,40,-36),new(874,191,208,13,-21),
                             new(1076,147,145,-61),new(1258,174,168,-71),new(1389,192,163,-23),
                             new(1462,104,114,44),new(1487,74,77,75));
                         // The folded collar follows the head forward. The hem is visibly asymmetric.
                         Fold(16,61,P(-101,1483,92),P(-201,1356,126),P(-28,1128,114),P(-16,1374,155));
                         Fold(4,42,P(79,1483,105),P(190,1398,118),P(84,1131,126),P(38,1387,167));
-                        Fold(16,31,P(-199,705,-15),P(-21,736,99),P(-24,417,87),P(-171,369,-9));
-                        Fold(29,21,P(-163,1314,121),P(-129,1294,148),P(-211,706,118),P(-222,692,114));
+                        Fold(16,31,P(-212,705,7),P(-21,736,225),P(-24,417,267),P(-186,369,215));
+                        Fold(29,21,P(-163,1314,121),P(-129,1294,148),P(-211,706,180),P(-222,692,168));
                         for(int i=0;i<6;i++){
                             float x=-27+i%2*11,y=1112-i*81;
-                            Oval(16,x,y,139+(i>2?15:0),14,14,7,0,8);
+                            Oval(16,x,y,i>2?254:163,14,14,7,0,8);
                         }
+                        Loft(16,16,new(367,225,221,54,-41),new(390,230,224,55,-41));
                         break;
                     case 9: // The vulnerable head inside a wall of worker's shoulders.
-                        Loft(17,18,new(675,314,162,-13),new(876,318,205,-10),new(1080,286,219,-7),
+                        Loft(17,18,new(594,314,202,-13),new(642,318,222,-10),new(876,318,235,-10),new(1080,286,219,-7),
                             new(1335,331,233,-4),new(1536,352,188,-29),new(1595,243,163,-24),new(1620,96,109,12));
-                        Loft(16,16,new(575,289,185,21),new(705,306,210,23),new(1070,288,247,35),new(1308,244,220,35));
-                        Fold(16,29,P(-140,1503,158),P(136,1503,158),P(215,1200,251),P(-217,1201,251));
+                        Loft(16,16,new(1012,292,225,21),new(1043,296,231,23),new(1230,278,232,27),new(1308,244,220,35));
+                        Fold(16,25,P(-199,1519,155),P(198,1519,155),P(257,1310,216),P(-257,1310,216));
                         for(int s=-1;s<=1;s+=2){
                             Fold(4,37,P(s*125,1585,76),P(s*184,1572,112),P(s*188,1226,269),P(s*132,1215,269));
                             Oval(3,s*162,1215,271,20,13,10,0,8);
                         }
-                        Fold(4,40,P(-114,988,286),P(121,989,280),P(131,771,272),P(-132,778,279));
-                        for(int i=0;i<6;i++){
-                            float x=-181+i*71,y=671+(i%3)*83;
+                        Fold(4,28,P(-201,982,240),P(-43,989,256),P(-27,813,274),P(-193,814,262));
+                        for(int i=0;i<3;i++){
+                            float x=65+i*49,y=920-i*75;
                             Oval(4,x,y,241+(i%2)*20,21+i,28-i,6,(i-2)*9,8);
                             Rod(15,P(x-12,y-7,253),P(x+9,y+13,251),3,2,5);
                         }
+                        Loft(16,18,new(596,315,203,-13),new(625,317,219,-11));
+                        for(int i=bodyStart;i<v.Count;i++)v[i]=Vector3.Scale(v[i],new Vector3(1.15f,1.13f,1.08f));
                         break;
-                    case 10: // The unopened letter, each flap interrupts the other.
-                        Loft(22,16,new(586,249,117,-18),new(837,236,151,-11),
-                            new(1077,173,132,0),new(1318,217,138,9),new(1458,237,111,-11),new(1515,99,79));
-                        Fold(27,42,P(-415,1570,73),P(31,1412,117),P(226,1192,139),P(-188,1133,138));
-                        // A stiff dog-ear projects above and beyond his left sleeve.
-                        Fold(2,23,P(-415,1570,73),P(-353,1194,96),P(-188,1133,138));
-                        Rod(29,P(-415,1570,100),P(-188,1133,153),4,4,6);
-                        Fold(2,52,P(210,1360,147),P(247,1325,110),P(-177,899,163),P(-212,1019,157));
-                        Fold(27,32,P(-183,1103,168),P(-13,1181,165),P(345,652,134),P(132,782,166),P(-79,907,179));
-                        Fold(2,24,P(345,652,134),P(150,848,161),P(197,584,67));
-                        Fold(2,53,P(-203,893,-67),P(197,893,-67),P(-191,577,-109));
-                        Rod(29,P(-198,955,186),P(155,1326,168),3,3,7);
-                        Rod(15,P(-214,700,126),P(-36,897,179),4,4,7);
-                        // A single untouched proof.
-                        Fold(2,11,P(104,1218,196),P(181,1286,177),P(208,1147,190),P(124,1096,204));
+                    case 10: // The whole letter: shallow shell, folded lapels, one sealed diagonal.
+                        Loft(22,12,new(508,264,138,-1,33),new(542,270,145,-1,29),
+                            new(845,244,158,-5,14),new(1080,204,118,-2,0),new(1318,226,112,-3,-6),
+                            new(1458,245,96,-9,-13),new(1515,96,65,-4,0));
+                        // Corners are extensions of the same shell, not a second oversize kite.
+                        Fold(22,35,P(-362,1515,16),P(-228,1355,79),P(-208,1130,103),P(-198,1410,-48));
+                        Fold(27,15,P(-362,1515,45),P(-103,1440,93),P(29,1110,139),P(-222,1240,108));
+                        Fold(2,14,P(211,1442,91),P(108,1469,100),P(-203,905,151),P(-244,1120,121));
+                        Fold(22,20,P(-239,1104,118),P(207,1340,103),P(304,523,132),P(-212,540,145));
+                        Fold(27,13,P(-241,1100,143),P(-5,846,168),P(304,523,151),P(248,780,154));
+                        Rod(29,P(-240,1100,159),P(-5,846,183),4,4,7);
+                        Rod(15,P(-5,846,183),P(304,523,164),3,3,7);
+                        Rod(27,P(-212,540,145),P(304,523,145),7,7,7);
+                        Rod(16,P(23,847,187),P(23,847,197),25,25,14);
+                        Rod(7,P(23,847,197),P(23,847,201),19,19,12);
                         break;
                     case 11: // Small person, indecently magnificent coat. The honours make the silhouette.
-                        Loft(24,20,new(429,304,165,-14),new(608,357,219,-7),new(799,330,214,7),
-                            new(1025,297,225,6),new(1151,281,169,3),new(1192,107,101,28));
+                        Loft(24,20,new(95,459,273,-14),new(139,471,278,-13),new(608,386,269,-7),new(799,350,247,7),
+                            new(1025,330,225,6),new(1151,318,169,3),new(1244,105,101,28));
                         for(int s=-1;s<=1;s+=2){
-                            Oval(6,s*258,1138,-1,119,111,164,-s*24,14);
-                            Oval(24,s*303,1080,-4,90,96,150,-s*14,12);
+                            Oval(6,s*293,1138,-1,138,116,164,-s*24,14);
+                            Oval(24,s*336,1080,-4,113,112,150,-s*14,12);
                             Fold(3,107,P(s*221,1204,119),P(s*373,1162,111),P(s*310,1085,161),P(s*207,1122,174));
                             for(int i=0;i<3;i++)Rod(3,P(s*(243+i*25),1139,171),P(s*(254+i*24),1084,174),5,5,7);
                             Fold(0,36,P(s*65,1220,87),P(s*198,1139,181),P(0,914,232));
@@ -119,7 +122,8 @@ namespace DepartmentOfOrder.Editor
                         Fold(7,12,P(-217,1131,195),P(-158,1171,203),P(-18,1008,245),P(-80,968,247));
                         Fold(7,12,P(-80,968,247),P(-18,1008,245),P(105,866,252),P(43,824,252));
                         Fold(7,12,P(43,824,252),P(105,866,252),P(228,697,239),P(154,661,246));
-                        Loft(3,18,new(579,353,230,6),new(596,354,229,6));
+                        Loft(3,20,new(106,462,275,-14),new(127,468,278,-13));
+                        Loft(16,20,new(95,459,273,-14),new(105,463,274,-14));
                         for(int i=0;i<5;i++){
                             float x=92+(i%3)*49,y=1096-(i/3)*61;
                             Fold(21,13,P(x-13,y+15,232),P(x+13,y+16,232),P(x+11,y-18,241),P(x-11,y-19,241));
@@ -128,6 +132,15 @@ namespace DepartmentOfOrder.Editor
                         Fold(3,15,P(-81,939,252),P(-54,969,252),P(-26,941,252),P(-53,911,252));
                         break;
                 }
+            }
+            void ShapeTails(CastAct act)
+            {
+                act.tails=Joint(c.coat,"Trailing cloth",0,1100,0);
+                for(int s=-1;s<=1;s+=2){
+                    Fold(19,48,P(s*28,29,-67),P(s*159,-18,-49),P(s*240,-397,-232),P(s*106,-312,-164));
+                    Rod(18,P(s*240,-397,-232),P(s*106,-312,-164),5,5,7);
+                }
+                Stitch(act.tails);
             }
             void OtherLimbs(int s)
             {
@@ -157,22 +170,24 @@ namespace DepartmentOfOrder.Editor
                     new(18,ankle+2,ankle*1.18f,12),new(p.Style==7?108:61,ankle,ankle));
                 for(int i=0;i<3;i++)Rod(p.Trim,P(-ankle*.48f,10+i*7,bootlen-i*11),P(ankle*.48f,10+i*7,bootlen-i*11),3,3,5);
                 Stitch(foot);
-                float au=p.Style switch {6=>100,9=>104,11=>84,7=>47,8=>66,5=>53,_=>64};
-                float wrist=p.Style switch {6=>76,9=>79,11=>42,7=>36,5=>39,_=>47};
+                float au=p.Style switch {6=>108,9=>136,11=>104,7=>47,8=>66,5=>53,_=>64};
+                float wrist=p.Style switch {6=>76,9=>103,11=>62,7=>36,5=>39,_=>47};
                 Loft(p.Coat,n,new(-p.ArmLength-22,wrist*.94f,wrist),
-                    new(-p.ArmLength*.55f,au*.78f,au*.89f),new(39,au,au*1.12f));
+                    new(-p.ArmLength*.55f,au*.78f,au*.89f),new(24,au,au*1.02f));
+                // Round cloth around the true joint, continuous in every arm rotation.
+                Oval(p.Coat,0,0,0,au*1.10f,au*1.02f,au*1.09f,0,12);
                 Oval(p.Coat,0,-p.ArmLength,0,wrist,wrist,wrist,0,8);
                 Stitch(arm);
                 bool sleeves=p.Style==6||p.Style==9;
-                Loft(p.Coat,n,new(-p.Forearm*(sleeves?.40f:1.02f),wrist,wrist),
+                Loft(p.Coat,n,new(-p.Forearm*(sleeves?.40f:p.Style==11?1.22f:1.02f),wrist,wrist),
                     new(-p.Forearm*.22f,au*.72f,au*.78f),new(23,wrist,wrist));
                 Loft(p.Trim,n,new(-p.Forearm*(sleeves?.52f:.93f),wrist+5,wrist+4),
                     new(-p.Forearm*(sleeves?.34f:.81f),wrist+7,wrist+5));
                 int skin=p.Style==10?22:p.Skin;
                 if(sleeves)Loft(skin,n,new(-p.Forearm,wrist*.72f,wrist*.8f),new(-p.Forearm*.70f,wrist*.95f,wrist*.96f),
                     new(-p.Forearm*.48f,wrist*.91f,wrist*.93f));
-                float handWidth=p.Style switch {6=>48,9=>54,11=>29,7=>31,_=>39};
-                Oval(skin,0,-p.Forearm-28,9,handWidth,46,handWidth*.9f,0,9);
+                float handWidth=p.Style switch {6=>48,9=>79,11=>29,7=>31,_=>39};
+                Oval(skin,0,-p.Forearm-28,9,handWidth,p.Style==9?70:46,handWidth*.9f,0,9);
                 {
                     for(int j=0;j<3;j++)
                         Rod(skin,P(-s*4,-p.Forearm-34,handWidth*.8f-j*handWidth*.65f),
@@ -186,10 +201,10 @@ namespace DepartmentOfOrder.Editor
             {
                 float y=-end-31;
                 switch(design.Style){
-                    case 5 when s<0: // a composing stick clutches a line of tomorrow's news
-                        Fold(18,65,P(-44,y+30,20),P(164,y+30,20),P(161,y-24,19),P(-44,y-24,19));
-                        Fold(22,9,P(-13,y+55,60),P(161,y+56,61),P(158,y+16,63),P(-17,y+15,62));
-                        for(int i=0;i<5;i++)Rod(29,P(i*29,y+34,66),P(i*29+12,y+34,66),3,3,5);
+                    case 5 when s<0: // An overlong typesetter's ruler, raised between clerk and visitor.
+                        Fold(3,21,P(-23,y,-80),P(21,y,-80),P(21,y,349),P(-23,y,349));
+                        Fold(21,6,P(-15,y+14,-68),P(16,y+14,-68),P(16,y+14,337),P(-15,y+14,337));
+                        for(int i=0;i<16;i++)Rod(29,P(-13,y+19,-58+i*24),P(i%4==0?10:0,y+19,-58+i*24),2,2,5);
                         break;
                     case 6 when s>0: // raised enormous ladle
                         Rod(16,P(-49,y+3,39),P(284,y+43,67),15,18,10);
@@ -209,20 +224,23 @@ namespace DepartmentOfOrder.Editor
                         Rod(18,P(0,-end+70,64),P(-4,-end+50,64),3,2,5);
                         break;
                     case 8 when s<0: // the absurd ring of keys pulls an entire sleeve
-                        Loop(3,-38,y-89,40,83,8,24);
+                        Loop(3,-65,y-181,59,166,11,28);
                         for(int i=0;i<6;i++){
-                            float a=(i-2.5f)*.37f,x=-38+76*Mathf.Sin(a),z=40+i*4,j=y-89-74*Mathf.Cos(a);
-                            Rod(3,P(x,j,z),P(x-14+i*3,j-98-i*8,z+8),7,7,7);
-                            Fold(3,11,P(x-15,j-78-i*8,z+16),P(x+18,j-78-i*8,z+16),P(x+17,j-96-i*8,z+16),
-                                P(x+5,j-96-i*8,z+16),P(x+5,j-111-i*8,z+16),P(x-15,j-111-i*8,z+16));
+                            float a=(i-2.5f)*.37f,x=-65+154*Mathf.Sin(a),z=59+i*4,j=y-181-151*Mathf.Cos(a);
+                            Rod(3,P(x,j,z),P(x-14+i*3,j-126-i*8,z+8),7,7,7);
+                            Fold(3,11,P(x-15,j-106-i*8,z+16),P(x+18,j-106-i*8,z+16),P(x+17,j-124-i*8,z+16),
+                                P(x+5,j-124-i*8,z+16),P(x+5,j-139-i*8,z+16),P(x-15,j-139-i*8,z+16));
                         }
                         break;
                     case 9 when s<0: // his fork is a musical prop, not a weapon
+                        int forkStart=v.Count;
                         Rod(15,P(40,y-20,43),P(-112,y+25,50),11,11,8);
                         Rod(15,P(-112,y+25,50),P(-168,y-16,73),12,12,8);
                         Rod(15,P(-112,y+25,50),P(-168,y+106,73),12,12,8);
                         Rod(15,P(-168,y-16,73),P(-335,y+10,87),12,11,8);
                         Rod(15,P(-168,y+106,73),P(-335,y+132,87),12,11,8);
+                        // Turn the fork over in the palm so the note reaches his ear.
+                        for(int i=forkStart;i<v.Count;i++)v[i]=new Vector3(-v[i].x,2*y*.001f-v[i].y,v[i].z);
                         break;
                     case 10 when s>0: // one clean fold held very still
                         Fold(2,5,P(-43,y+44,35),P(80,y+42,38),P(84,y-67,44),P(-33,y-68,44));
