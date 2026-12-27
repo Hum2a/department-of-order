@@ -410,6 +410,8 @@ namespace Veyr
             mode=Mode.Title;focus=0;prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();
             yield return Shot("30-title");
             board=InputSystem.AddDevice<Keyboard>();hand=InputSystem.AddDevice<Mouse>();
+            Require(diary==null&&Directory.GetFiles(Path.GetDirectoryName(settings),"play-log-*").Length==0,"The play log is on before anybody asked");
+            ToggleDiary();Require(diary!=null,"The play log would not open");
             yield return HandsDay("mouse");
             InputSystem.RemoveDevice(hand);InputSystem.RemoveDevice(board);hand=null;
             board=InputSystem.AddDevice<Keyboard>();
@@ -428,6 +430,12 @@ namespace Veyr
             yield return Patrol();
             Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
             Unfolded();
+            string kept=Path.Combine(Path.GetDirectoryName(settings),diaryName);
+            Require(diary!=null,"The play log stopped");CloseDiary("off");Log("place",1);
+            string told=File.ReadAllText(kept);int entries=PlayLog.Check(told);
+            foreach(string part in new[]{"\tscreen\t","\tchoice\t","\tgame\t","\tscene\t","\tplace\t"})Require(told.Contains(part),"The play log has no"+part.Replace('\t',' '));
+            Require(told.TrimEnd().EndsWith("reason=off"),"The play log ran on after it was closed");
+            Debug.Log($"DOO DIARY {entries} entries, {new FileInfo(kept).Length/1024} KiB");
             Debug.Log($"DOO MEMORY music at most {audioBus.Held/1048576} MiB, letters {ui.Sheets}, scripts {System.GC.GetTotalMemory(false)/1048576} MiB");
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
