@@ -79,4 +79,3 @@ $cg.Dispose()
 $screen=[IO.Path]::Combine([IO.Path]::GetDirectoryName($Output),"d68-hands-720p.png")
 $sheet.Save((Join-Path (Get-Location) $screen),[Drawing.Imaging.ImageFormat]::Png)
 $sheet.Dispose();$font.Dispose();$small.Dispose()
-
