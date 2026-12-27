@@ -211,6 +211,7 @@ namespace Veyr
         }
         Vector3 entry;
         int lateGround;
+        bool dropped;
         bool Grounded(Vector3 at)
         {
             walker.enabled=false;
@@ -238,7 +239,7 @@ namespace Veyr
             {
                 // There is nothing down there. Start again from the door.
                 Debug.Log($"DOO GROUND fell from {start}, floor under the door {Grounded(entry)}, walker {walker.enabled}, floors {FindObjectsByType<BoxCollider>(FindObjectsSortMode.None).Length}, scenes {SceneManager.sceneCount}");
-                if(testing)Require(false,"Fell through the floor");
+                if(testing&&!dropped)Require(false,"Fell through the floor");
                 Position(entry,yaw,0);return;
             }
             stepDistance+=Vector3.ProjectOnPlane(walker.transform.position-start,Vector3.up).magnitude;

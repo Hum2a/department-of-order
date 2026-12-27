@@ -41,6 +41,11 @@ namespace Veyr
                 yield return Route(6.1f,"door");
                 Require(walker.transform.position.y>-.1f,"No floor in a new campaign "+n);
             }
+            // And if it ever happens again, the clerk is put back at the door and walks on.
+            yield return Travel(1);
+            dropped=true;Position(new Vector3(0,-3,0),0,0);Walk(Vector2.up,Vector2.zero,true);dropped=false;
+            Require((walker.transform.position-entry).magnitude<.01f&&mode==Mode.Walk,"Put back at the door");
+            yield return Route(6.1f,"door");Debug.Log("DOO GROUND a dropped clerk was put back and reached the door");
             quickRoute=false;
             Debug.Log($"DOO ARRIVALS 120 and 60 new campaigns, ground late {lateGround} times");
             for(int lap=1;lap<=laps;lap++)
