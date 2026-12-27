@@ -26,7 +26,7 @@ namespace DepartmentOfOrder.Editor
         [MenuItem("Veyr/People/Rebuild all seven remaining cast only")]
         public static void RebuildRest(){RebuildGroupOne();RebuildGroupTwo();}
         // Every person and nothing else: no scene, street or set is touched.
-        public static void RebuildPeople(){RebuildPair();RebuildRest();RebuildCrowd();AssetDatabase.SaveAssets();Debug.Log("DOO PEOPLE rebuilt");}
+        public static void RebuildPeople(){RebuildPair();RebuildRest();RebuildCrowd();RebuildEndingExtras();AssetDatabase.SaveAssets();Debug.Log("DOO PEOPLE rebuilt");}
         static GameObject MakeRestPerson(int style)
         {
             var mat=AssetDatabase.LoadAssetAtPath<Material>(Root+"CounterInk.mat");
@@ -63,7 +63,7 @@ namespace DepartmentOfOrder.Editor
                     if(p.Style==7)ShapeTails(performance);
                     OtherLimbs(-1,performance);OtherLimbs(1,performance);
                     performance.Rest(c);
-                    const int budget=12000;
+                    int budget=p.Style>=13?3800:12000;
                     // Leave room for the largest speaking expression.
                     if(total+128>budget)throw new InvalidOperationException($"{name}: {total} triangles exceed the {budget} budget");
                     var path=Root+name+".prefab";
@@ -79,6 +79,7 @@ namespace DepartmentOfOrder.Editor
             }
             void ShapeHead()
             {
+                if(design.Style>=12){EndingHead();return;}
                 var p=design;
                 var rows=new Ring[p.Rows.Length];
                 for(int i=0;i<rows.Length;i++){var r=p.Rows[i];rows[i]=new(r.x,r.y,r.z,r.w);}

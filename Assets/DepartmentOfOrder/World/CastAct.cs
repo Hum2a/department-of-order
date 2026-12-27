@@ -25,7 +25,7 @@ namespace Veyr
         void Start()
         {
             var c=GetComponent<Citizen>();
-            if(c.onAir)return;
+            if(c.onAir||style>=12)return;
             var light=new GameObject("Paper bounce").AddComponent<Light>();
             light.transform.SetParent(transform,false);
             light.transform.localPosition=new Vector3(.39f,Design.HeadY*.001f+.14f,.82f);
@@ -98,13 +98,14 @@ namespace Veyr
                 sal=gesture==2?u:0;idle=gesture==1?u:0;
                 a=gesture==3?u:0;b=gesture==4?u:0;react=gesture==5?u:0;
             }else if(quiet){sal=near&&talk<=.02f?1:0;idle=0;a=talk>.02f&&first?1:0;b=talk>.02f&&!first?1:0;}
-            if(gesture==0&&expression==Expression.Alarmed)react=Max(react,quiet?1:Hold(beatTime,.16f));
+            if(style>=13){sal=idle=a=b=react=0;}
+            if(gesture==0&&expression==Expression.Alarmed&&style<13)react=Max(react,quiet?1:Hold(beatTime,.16f));
             float accent=Max(Max(a,b),Max(react,sal));
             eyes=Lerp(eyes,gaze,1-Exp(-28*dt));
             headAim=LerpAngle(headAim,eyes,1-Exp(-speed*8*dt));
             turnAim=LerpAngle(turnAim,headAim,1-Exp(-speed*4.2f*dt));
             hands=Lerp(hands,accent,1-Exp(-speed*8*dt));
-            breath=quiet?0:Sin(clock*(style==7?2.6f:style==11?1.1f:1.9f));
+            breath=quiet?0:Sin(clock*(style==7?2.6f:style==11?1.1f:style>=15?.8f:1.9f));
             float follow=quiet?0:Ease(beatTime*speed,0,style==6?.18f:.07f,style==6?.10f:.02f,style==9?.46f:.22f)*accent;
             Pose(c,weight,swing,bank,sal,idle,a,b,react,follow);
 
@@ -114,7 +115,8 @@ namespace Veyr
             // Esch listens with his eyes closed; this is not a different face model.
             if(style==9)close=Max(close,b*.98f);
             Expression state=expression;
-            if(gesture==0&&state==Expression.Neutral&&near&&entered<.37f){
+            if(style==13||style==14){if(state==Expression.Neutral)state=Expression.Exhausted;}
+            if(gesture==0&&state==Expression.Neutral&&near&&entered<.37f&&style<13){
                 if(style==5||style==10)state=Expression.Suspicious;
                 else if(style==7||style==11)state=Expression.Alarmed;
             }
@@ -237,6 +239,24 @@ namespace Veyr
                     r=-swing*3-15-23*sal-118*a-28*b-31*react;
                     rr=17+12*sal+32*a-3*b+49*react;ry=17*a;er=-48+22*sal+29*a-32*b+17*react;fz=12;
                     break;
+                case 12: // Painfully keen new official, jacket pressed, chin up; no villain sneer.
+                    pitch=-3+3*walk+3*a;roll=-1+swing*2;hx-=3+4*a;hy-=yaw*.3f;
+                    l=swing*21-6-34*a-12*sal;lr=-12-11*a;el=-23-31*a;
+                    r=-swing*21-10-39*b-23*sal;rr=12+11*b;er=-30-42*b-34*sal;break;
+                case 13: // Elder at the front of the cold queue, scarf gathered at chest.
+                    pitch=15+walk*3;roll=-4+breath*1.4f;hx+=9;hy=-5;hz=9;
+                    l=-28+swing*6;lr=-8;ly=9;el=-83;ez=20;
+                    r=-22-swing*6;rr=8;ry=-7;er=-77;fz=-16;break;
+                case 14: // Thin commuter folded over his own warm hands; patient, not defeated.
+                    pitch=19+walk*2;roll=10-breath*1.2f;hx+=12;hy=8;hz=-12;
+                    l=-38+swing*4;lr=-12;ly=8;el=-59;ez=10;
+                    r=-31-swing*4;rr=12;ry=-8;er=-62;fz=-10;break;
+                case 15: // Stocky worker straightens the lower seam without fuss. Stage owns props and placement.
+                    pitch=5+walk*3;hx-=10;hy=-9;l=-70+breath*4;lr=-24;el=-43-breath*3;
+                    r=-84-breath*4;rr=24;er=-31+breath*2;break;
+                case 16: // Tall worker presses the upper edge, one slow glance to the other worker.
+                    pitch=7+walk*2;roll=-3;hx-=12;hy=11+breath*2;l=-91-breath*3;lr=-20;el=-30;
+                    r=-65+breath*3;rr=22;er=-48-breath*3;break;
             }
             if(c.onAir){
                 // Deliberately let the telephone aperture crop wide theatrical limbs,
