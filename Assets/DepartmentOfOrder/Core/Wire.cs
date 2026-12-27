@@ -114,9 +114,14 @@ namespace Veyr
     {
         public const int Lines=4;
         const float Early=.2f,Late=.24f,Stand=1.7f;
+        // Seconds before a new part starts that its rule is shown, and the pause between parts.
+        // Both scale by the relaxed speed factor, so the rule is on screen leadIn seconds before
+        // its first word at either speed and RuleAge counts from that reveal.
+        internal const float DefaultLead=3.3f, DefaultGap=3.3f;
         readonly AirDay day;
         readonly List<Word> words=new List<Word>();
         readonly float[] starts=new float[3];
+        readonly float slow,lead,gap;
         int next;
         public IReadOnlyList<Word> Words=>words;
         public float Length {get;}
@@ -136,19 +141,20 @@ namespace Veyr
         public string Voice=>day.voice;
         public int Rules {get; private set;}=1;
         public AirRule Rule(int i)=>day.rules[i];
-        public float RuleAge=>Elapsed-(starts[Rules-1]-1.5f);
+        public float RuleAge=>Elapsed-(starts[Rules-1]-lead*slow);
         float Accuracy=>Right+Wrong+Slips==0?0:(float)Right/(Right+Wrong+Slips);
         public int Grade=>Accuracy>=.85f&&Jams==0?2:Accuracy>=.6f?1:0;
 
-        public Wire(AirDay day,int seed,bool relaxed=false)
+        public Wire(AirDay day,int seed,bool relaxed=false):this(day,seed,relaxed,DefaultLead,DefaultGap){}
+        internal Wire(AirDay day,int seed,bool relaxed,float leadIn,float partGap)
         {
             AirBook.CheckStructure(day);
-            this.day=day;
+            this.day=day;lead=leadIn;gap=partGap;slow=relaxed?1.5f:1;
             var rng=new Random(seed);
-            float slow=relaxed?1.5f:1,t=1.6f;
+            float t=1.6f;
             for(int part=0;part<3;part++)
             {
-                if(part>0)t+=1.9f*slow;
+                if(part>0)t+=gap*slow;
                 starts[part]=t;
                 foreach(string raw in Fill(day.parts[part],rng).Split(' '))
                 {
@@ -187,7 +193,7 @@ namespace Veyr
             if(Over||!(dt>0)||float.IsInfinity(dt))return false;
             if(Standby>0){Standby=Math.Max(0,Standby-dt);return false;}
             Elapsed=Math.Min(Length,Elapsed+dt);
-            while(Rules<3&&Elapsed>=starts[Rules]-1.5f)Rules++;
+            while(Rules<3&&Elapsed>=starts[Rules]-lead*slow)Rules++;
             bool flooded=false;
             // A late thumb still counts, so a word is only judged once it is out of reach.
             while(next<words.Count&&Elapsed>words[next].End+Late)

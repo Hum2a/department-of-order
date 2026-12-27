@@ -283,6 +283,7 @@ carbon.Validate(book);
 // D28. Solve from the visible words, before the window reveals its answer.
 CheckComplaints();
 GuardChecks.Run();
+BroadcastChecks.Run();
 void CheckComplaints()
 {
     var raw = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Grievances.json");
