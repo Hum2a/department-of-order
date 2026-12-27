@@ -16,14 +16,8 @@ const p = (pts, c) => ({ t: 'poly', p: pts, c });
 const o = (x, y, rx, ry, c) => ({ t: 'oval', x, y, rx, ry, c });
 const tx = (x, y, w, h, c, str, px = 11, center = true) => ({ t: 'text', x, y, w, h, c, s: str, px, center });
 
-// Subtle late-game wear: crooked tape patch + extra seal corner for Days 8-10
-const wear = (w, h, level) => {
-  const out = [];
-  if (level >= 1) out.push(p([w - 22, -2, w + 2, 16, w - 2, 22, w - 26, 4], R)); // red tape strip
-  if (level >= 2) out.push(o(18, h - 16, 12, 12, U), o(18, h - 16, 8, 8, G));   // crowded wax seal
-  if (level >= 3) out.push(p([-2, 14, 24, -2, 30, 5, 4, 21], G));              // extra corner patch
-  return out;
-};
+// No cookie-cutter stickers! Each day 6-10 picture now carries its own unique diegetic wear inside its shapes.
+const wear = () => [];
 
 const person = (cx, by, h, c, hat = 'cap', arm = 'down') => {
   const sc = h / 36;
@@ -68,32 +62,42 @@ const d71 = [
     ]
   },
 
-  // 2. hammer — Day 6: three patrons' hammers over leaking bucket
+  // 2. hammer — Day 6: unmistakable galvanized metal bucket punched leaking by ceremonial hammer
   {
     id: 'hammer', day: 6, ward: 'Ring', title: 'A tune for the books',
     layout: 'right-plate', evidence: 'Stamped leaking iron bucket',
-    joke: 'An oversized ceremonial hammer stamps a royal mark so hard it punches a leak right through an iron bucket.',
+    joke: 'An oversized ceremonial hammer stamps a royal sun-mark so hard it punches a leak right through a metal bucket.',
     width: 170, height: 114, bg: A, border: K,
     shapes: [
-      r(58, 54, 54, 46, D), o(85, 54, 27, 8, M), o(85, 54, 22, 5, E),
-      // giant hammer above
-      r(78, 8, 10, 40, U), r(52, 10, 62, 18, G),
-      // tiny drip leaking out of sun-mark
-      o(85, 76, 8, 8, G), r(83, 86, 4, 18, T),
-      ...wear(170, 114, 1)
+      // curved wire bail handle arcing over the bucket rim
+      p([52, 54, 58, 28, 112, 28, 118, 54, 113, 54, 108, 33, 62, 33, 57, 54], D),
+      // unmistakable flared trapezoidal metal bucket body
+      p([52, 54, 118, 54, 108, 102, 62, 102], M),
+      p([52, 54, 118, 54, 114, 62, 56, 62], D),
+      o(85, 54, 33, 7, K), o(85, 54, 28, 4.5, T), // water surface visible inside rim!
+      // giant ceremonial hammer crashing onto bucket front
+      p([106, 6, 152, 24, 146, 38, 100, 20], G),
+      p([118, 22, 134, 62, 124, 66, 108, 26], U),
+      // sun-mark hole + arcing water jet pouring out!
+      o(85, 80, 9, 9, G), o(85, 80, 4.5, 4.5, K),
+      p([85, 84, 52, 100, 32, 114, 48, 114, 66, 98], T)
     ],
     states: [
       { option: 0, tag: 'SUN LEAK', shapes: [
-        o(85, 76, 12, 12, R), o(85, 76, 6, 6, G),
-        r(82, 88, 6, 24, T), o(85, 110, 24, 5, T)
+        o(85, 80, 12, 12, R), o(85, 80, 6, 6, K),
+        p([85, 82, 40, 102, 14, 114, 52, 114, 72, 98], T),
+        o(48, 110, 42, 6, T)
       ]},
       { option: 1, tag: 'DOUBLE STAMP', shapes: [
-        r(34, 64, 44, 28, R), r(92, 64, 44, 28, R),
-        r(40, 72, 32, 4, C), r(98, 72, 32, 4, C), r(40, 82, 22, 4, C), r(98, 82, 22, 4, C)
+        // ink smudge & double-printed slanted error marks
+        p([30, 62, 82, 56, 86, 88, 34, 94], R),
+        p([86, 68, 138, 62, 142, 94, 90, 100], R),
+        r(38, 68, 36, 4, C), r(94, 74, 36, 4, C), r(38, 79, 26, 4, C), r(94, 85, 26, 4, C)
       ]},
       { option: 2, tag: 'PERSONAL DIE', shapes: [
-        r(58, 54, 54, 46, D), r(66, 64, 38, 26, G), r(72, 70, 26, 14, K), r(78, 74, 14, 6, G),
-        ...person(28, 104, 42, K, 'top', 'up')
+        p([52, 54, 118, 54, 108, 102, 62, 102], M),
+        r(64, 68, 42, 24, G), r(70, 74, 30, 12, K), r(76, 77, 18, 6, G),
+        ...person(26, 108, 44, K, 'top', 'up')
       ]}
     ]
   },
@@ -209,8 +213,14 @@ const d71 = [
         r(70, 30, 46, 42, C), o(93, 51, 10, 10, R), r(68, 28, 50, 4, K)
       ]},
       { option: 1, tag: 'MARKET STOP', shapes: [
-        o(136, 30, 12, 12, G), r(132, 26, 8, 4, E),
-        p([93, 51, 136, 30, 132, 26, 89, 47], R)
+        // tiny tram carrying a steaming soup pot looping TWICE around the Ministry hub!
+        o(93, 51, 44, 44, R), o(93, 51, 38, 38, C),
+        o(93, 51, 28, 28, E), o(93, 51, 22, 22, C),
+        o(93, 51, 10, 10, R),
+        r(118, 22, 42, 22, E), r(124, 27, 10, 8, G), r(138, 27, 10, 8, G),
+        // steaming soup pot strapped onto tram roof
+        r(128, 10, 22, 12, K), o(139, 10, 11, 4, G), r(132, 2, 3, 7, M), r(140, 0, 3, 8, M),
+        o(124, 45, 4, 4, K), o(154, 45, 4, 4, K)
       ]},
       { option: 2, tag: 'ETERNAL LOOP', shapes: [
         o(93, 51, 44, 44, R), o(93, 51, 38, 38, C),
@@ -238,13 +248,24 @@ const d71 = [
     ],
     states: [
       { option: 0, tag: 'PEG: EXPECTED', shapes: [
-        r(56, 8, 52, 14, C), r(60, 12, 44, 6, R)
+        // tailored wool coat on brass peg with bright red dangling tag
+        r(56, 6, 52, 14, C), r(60, 10, 44, 6, R),
+        p([58, 18, 106, 18, 122, 92, 42, 92], E),
+        p([72, 18, 92, 18, 82, 42], C),
+        p([36, 54, 62, 46, 66, 66, 40, 74], R),
+        r(46, 56, 12, 3, C), r(46, 63, 8, 3, C)
       ]},
       { option: 1, tag: 'SHORT SLEEVES', shapes: [
         r(0, 0, 164, 118, C),
-        p([58, 18, 106, 18, 120, 90, 44, 90], E),
-        p([40, 62, 56, 52, 60, 68, 44, 78], R),
-        r(18, 66, 40, 6, G)
+        // tailored green coat with left sleeve snipped off by GIANT tailor's shears!
+        r(74, 10, 16, 8, G),
+        p([58, 18, 106, 18, 120, 92, 44, 92], E),
+        p([58, 18, 42, 52, 52, 56, 66, 26], E),
+        p([106, 18, 122, 62, 112, 66, 98, 26], E),
+        p([40, 56, 48, 80, 38, 84, 30, 60], E), // snipped falling cuff!
+        o(20, 46, 8, 8, G), o(20, 64, 8, 8, G),
+        p([26, 48, 62, 58, 60, 64, 24, 54], M),
+        p([26, 62, 62, 52, 60, 46, 24, 56], M)
       ]}
     ]
   },
@@ -264,15 +285,25 @@ const d71 = [
     ],
     states: [
       { option: 0, tag: 'ODD ONLY', shapes: [
+        // even right page blacked out, leaving a couple separated across the gutter!
         r(92, 18, 70, 78, K),
-        r(24, 68, 32, 12, G)
+        r(24, 24, 48, 4, K), r(24, 32, 42, 4, K),
+        ...person(48, 88, 34, E, 'cap', 'out'),
+        ...person(126, 88, 34, C, 'bowler', 'out'),
+        r(82, 14, 12, 86, R)
       ]},
       { option: 1, tag: 'TWO-SIDED', shapes: [
-        r(92, 18, 70, 78, C), r(102, 30, 48, 4, E), r(102, 42, 48, 4, E), r(102, 54, 48, 4, E),
-        o(88, 56, 14, 14, T)
+        // both pages cleanly filled and joined by a twin green binding ribbon above the couple!
+        r(92, 18, 70, 78, C), r(102, 26, 48, 4, E), r(102, 34, 48, 4, E), r(102, 42, 48, 4, E),
+        r(24, 52, 130, 7, T),
+        ...person(64, 94, 26, K, 'cap', 'out'),
+        ...person(112, 94, 26, E, 'bowler', 'out')
       ]},
       { option: 2, tag: 'APPENDIX SEAL', shapes: [
-        r(110, 40, 56, 62, G), r(116, 46, 44, 50, C), o(138, 72, 12, 12, R)
+        // towering multi-tabbed appendix stacked taller than the ledger itself!
+        r(96, 6, 66, 94, U), r(102, 12, 54, 82, C),
+        r(162, 18, 12, 14, G), r(162, 38, 12, 14, R), r(162, 58, 12, 14, E),
+        o(129, 54, 16, 16, R), o(129, 54, 10, 10, G)
       ]}
     ]
   },
@@ -304,19 +335,25 @@ const d71 = [
     ]
   },
 
-  // 10. quorum — Day 9: empty parliament chair & lonely cushion
+  // 10. quorum — Day 9: empty chair + cushion while annoyed crowd presses faces to barred gallery window!
   {
     id: 'quorum', day: 9, ward: 'Central', title: 'A quorum of one',
     layout: 'right-plate', evidence: 'Chair and cushion only',
-    joke: 'With the public gallery locked shut, the lower chamber sends only a chair and the upper sends only a cushion.',
+    joke: 'Inside the grand chamber sit only a chair and a cushion while annoyed citizens peer through the locked barred gallery above.',
     width: 170, height: 114, bg: E, border: G,
     shapes: [
-      r(0, 84, 170, 30, U),
-      // lonely chair left
-      r(28, 34, 34, 36, G), r(24, 66, 42, 10, G), r(28, 76, 6, 16, K), r(56, 76, 6, 16, K),
-      // lonely cushion right
-      o(124, 72, 26, 14, R), o(124, 68, 18, 8, P),
-      ...wear(170, 114, 3)
+      // barred locked public gallery window along top wall with crowd peering in!
+      r(14, 8, 142, 32, D),
+      ...person(36, 40, 26, C, 'cap', 'down'),
+      ...person(68, 40, 26, P, 'bowler', 'down'),
+      ...person(102, 40, 26, C, 'cap', 'down'),
+      ...person(134, 40, 26, M, 'bowler', 'down'),
+      r(14, 8, 142, 4, K), r(14, 36, 142, 4, K),
+      r(44, 8, 3, 32, K), r(84, 8, 3, 32, K), r(124, 8, 3, 32, K),
+      r(0, 86, 170, 28, U),
+      // lone chair (lower house) & lone velvet cushion (upper house)
+      r(28, 50, 34, 28, G), r(24, 74, 42, 8, G), r(28, 82, 6, 14, K), r(56, 82, 6, 14, K),
+      o(124, 78, 26, 12, R), o(124, 74, 18, 7, P)
     ],
     states: [
       { option: 0, tag: 'CREAK TAX', shapes: [

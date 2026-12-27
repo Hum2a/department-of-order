@@ -70,8 +70,18 @@ for (const pic of deck.pictures || []) {
   }
 }
 
+const required44 = [
+  'loaf','salt','bell','lift','seal10',
+  'glass','power','chair','stair','spoon','plate','casting','jar','glass8','press',
+  'minutes','seats','ink','ribbon','rent','draft','key','dial','fare','sleep','whistle','course','bill','proof','seals','carbon',
+  'span','hammer','lease','awning','platform','route','coat','folio','margin','quorum','minute10','ledger10','name10'
+];
+for (const reqId of required44) {
+  if (!seen.has(reqId)) fail(`Missing required case picture: ${reqId}`);
+}
+
 if (errors > 0) {
   console.error(`FAILED: ${errors} error(s) in Pictures.json.`);
   process.exit(1);
 }
-console.log(`PASS: ${deck.pictures.length} pictures verified against Docket.json (all options covered, geometry valid).`);
+console.log(`PASS: ${deck.pictures.length} pictures verified against Docket.json (all 44 required cases present, all options covered, geometry valid).`);
