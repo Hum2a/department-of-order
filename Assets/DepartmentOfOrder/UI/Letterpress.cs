@@ -31,7 +31,7 @@ namespace Veyr
             r.anchoredPosition=centre+(Vector2)(spin*(r.anchoredPosition-centre));
             r.localRotation=spin*Quaternion.Euler(0,0,own);
         }
-        Font font;
+        Font font,heavy;
         public float size=1;
         public bool contrast;
         RectTransform ink, stamp;
@@ -264,7 +264,7 @@ namespace Veyr
                 p.SetParent(root,false);p.sizeDelta=Vector2.zero;return p;
             }
             old=Page();page=Page();
-            font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font=Resources.Load<Font>("Type/IBMPlexMono-Regular");heavy=Resources.Load<Font>("Type/IBMPlexMono-Bold");
             Hang();
         }
         // A separate layer above the page. Used for scene and doorway fades.
@@ -419,7 +419,7 @@ namespace Veyr
             if(Pale(x+w/2,y+h/2))c=Printed(c);
             Weigh(line,x+w/2,y+h/2,c,px>=24||(bold&&px>=19));
             var t=Element<Text>(x,y,w,h,c);
-            t.font=font;t.fontStyle=bold ? FontStyle.Bold : FontStyle.Normal;
+            t.font=bold?heavy:font;t.lineSpacing=.9f;
             t.text=line;t.supportRichText=false;t.alignment=center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;
             t.resizeTextForBestFit=true;t.resizeTextMinSize=10;
@@ -575,7 +575,7 @@ namespace Veyr
             Shape(x-13,y+13,w,h,Base,Trim(0));
             Shape(x,y,w,h,c,Trim(0));
         }
-        // Crisp stat chips under a choice: shape (▲/▼) + sign + colour so size and direction read at a glance.
+        // Crisp stat chips under a choice: arrow + sign + colour so size and direction read at a glance.
         public void ChoiceChips(string label,int focus,float x,float y,float w,float h,IList<StatChip> chips,string note="",bool allowed=true)
         {
             int n=hits.Count,first=active;hits.Add(new Rect(x,y,w,h));
@@ -612,27 +612,29 @@ namespace Veyr
             float cx=x+64,cy=y+h*.52f,ch=Mathf.Max(22,h*.4f);
             if(note.Length>0)
             {
-                float nw=Mathf.Clamp(note.Length*8.8f*size+20,88,240);
+                float nw=Mathf.Clamp(note.Length*9.6f*size+20,88,250);
                 Slab(cx,cy,nw,ch,on?Cream:Error,4);
                 Type(note,cx+8,cy,nw-16,ch,ScaleCaption,Base,true,true);
                 cx+=nw+8;
             }
             // Every effect is shown. A crowded row narrows its chips instead of losing the last one.
-            float Wide(StatChip c)=>Mathf.Clamp((c.text.Length+2)*8.6f*Mathf.Lerp(1,size,.65f)+18,74,176);
+            float Wide(StatChip c)=>Mathf.Clamp(c.text.Length*10.4f*Mathf.Lerp(1,size,.65f)+30,74,190);
             float room=x+w-10-cx,all=0,fit;
             foreach(var c in chips)all+=Wide(c)+7;
             fit=Mathf.Min(1,room/Mathf.Max(1,all));
             for(int i=0;i<chips.Count;i++)
             {
                 var chp=chips[i];
-                string prefix=chp.warn?"! ":chp.gain?"▲ ":"▼ ";
-                string txt=prefix+chp.text;
+                string txt=chp.warn?"! "+chp.text:chp.text;
                 float cw=(Wide(chp)+7)*fit-7;
                 string bg=chp.warn?Gold:on?(chp.big?Base:Cream):(chp.big?(chp.gain?"17594d":Red):Dim);
                 string fg=chp.warn?Base:on?(chp.big?(chp.gain?Teal:Error):Base):(chp.big?Cream:(chp.gain?Teal:Error));
                 if(chp.big)Slab(cx-1,cy-2,cw+2,ch+3,on?Base:(chp.gain?Teal:Red),4);
                 Slab(cx,cy,cw,ch,bg,4);
-                Type(txt,cx+6,cy,cw-12,ch,chp.big?ScaleNumber:ScaleLabel,fg,true,true);
+                // Up for better, down for worse, so colour is never the only sign.
+                float point=chp.warn?0:11,mid=cy+ch/2;
+                if(!chp.warn)Poly(fg,cx+7,mid+(chp.gain?4.5f:-4.5f),cx+7+point/2,mid+(chp.gain?-5:5),cx+7+point,mid+(chp.gain?4.5f:-4.5f),cx+7+point/2,mid+(chp.gain?4.5f:-4.5f));
+                Type(txt,cx+7+point,cy,cw-12-point,ch,chp.big?ScaleNumber:ScaleLabel,fg,true,true);
                 cx+=cw+7;
             }
             rows.Add((first,words,active));

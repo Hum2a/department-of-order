@@ -8,6 +8,7 @@ Reconcile this worksheet with the actual shipped file list before owner review. 
 | Mono runtime and managed libraries | Actual emitted assembly list | MonoBleedingEdge and Managed | Verify each redistributed notice |
 | Unity packages | Packages/packages-lock.json | Resolved package LICENSE and Third Party Notices files | Filter by code included in player |
 | Project writing, models and synthesis | Git source revision in source.txt | Docket, Editor, Audio and scenes | Original work recorded in ART-LICENSES |
+| IBM Plex Mono Regular and Bold | UI/Resources/Type, commit in ART-LICENSES | IBM-PLEX-LICENSE.txt, copied into the package | SIL OFL 1.1. Unmodified. Owner review required |
 | Other components | Exact binary manifest | Reconcile additions with the local archive | No other asset packs selected |
 
 For each entry record exact component, version, copyright holder, original source, modifications, license file, required notice, intended distribution channel, person reviewing and review date. Do not include license activation information, machine or account identifiers or private logs. Approval of an internal build does not authorize distribution.
