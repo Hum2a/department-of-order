@@ -37,7 +37,12 @@ namespace Veyr.Tests
                 }
             }
             // Signs, prompts, refusals and effect names are passed around by id. Shutters are numbered in a loop.
-            for(int i=1;i<=6;i++)used.Add("sign.shutter-"+i);
+            for(int i=1;i<=6;i++)
+            {
+                string id="sign.shutter-"+i;
+                Assert.IsTrue(gaps.TryGetValue(id,out int count),id+" is missing from Phrases.json");
+                Assert.AreEqual(0,count,id+" is painted on a wall and cannot be filled in");used.Add(id);
+            }
             foreach(var folder in new[]{"Core","Content","World","Editor"})
                 foreach(var file in Directory.GetFiles("Assets/DepartmentOfOrder/"+folder,"*.cs"))
                     foreach(Match m in Regex.Matches(File.ReadAllText(file),"\"((?:sign|spot|board|rank|patron|effect|office|record)\\.[a-z0-9-]*[a-z0-9])\""))

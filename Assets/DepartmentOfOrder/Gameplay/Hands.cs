@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -177,6 +178,7 @@ namespace Veyr
             yield return PickRow(0);
         }
         // Later screens that a first day never shows, at the same large size.
+        const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
         IEnumerator LargeType()
         {
             var desk=state;
@@ -214,7 +216,6 @@ namespace Veyr
             }
             page=LastPage;mode=Mode.Journal;Draw();yield return Shot("31-journal-full");
             // Every case, reply and decree in the game has to fit at the largest size.
-            const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
             IEnumerator Fits(string what){yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped "+what+" "+lost);}
             speech.Skip();notice="";
             for(int n=0;n<week.Length;n++)
@@ -245,6 +246,9 @@ namespace Veyr
                 }
             }
             target=null;
+            state=Office.Replay(book,391,week.Substring(0,book.Start(8)));focus=0;
+            Require(state.Signed&&state.Day==7&&state.Empty&&state.Sulk==0,"First hungry evening");
+            mode=Mode.Review;Draw();yield return Shot("31-tin-low");
             // The second hungry evening in a row, which the recorded campaigns never reach.
             state=Office.Replay(book,391,week.Substring(0,book.Start(9)));focus=0;
             Require(state.Signed&&state.Day==8&&state.Sulk==3,"Hungry evening");
@@ -252,6 +256,38 @@ namespace Veyr
             mode=Mode.Dossier;Draw();yield return Shot("31-brief");
             mode=Mode.Credits;focus=0;Draw();yield return Shot("31-credits");
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot("31-title-record");
+        }
+        // Ten seconds of walking in each scene on the last evening, with every improvement built. These are
+        // uncapped offscreen frames, so they show what the game costs and not what a monitor displays.
+        IEnumerator Patrol()
+        {
+            state=Office.Replay(book,391,week);
+            Require(state.Signed&&state.Day==10,"Last evening");
+            var all=new List<float>();
+            foreach(int place in new[]{1,2,4,5,6})
+            {
+                yield return Travel(place);mode=Mode.Walk;Draw();
+                for(int i=0;i<30;i++)yield return null;
+                var times=new List<float>();
+                float began=Time.realtimeSinceStartup,t=0;
+                bool open=place==1||place>=5;
+                while(t<10)
+                {
+                    // There and back again, looking around.
+                    float along=Mathf.PingPong(t/5,1);
+                    walker.transform.position=new Vector3(0,.07f,open?Mathf.Lerp(-12,5,along):Mathf.Lerp(-5.5f,1.5f,along));
+                    yaw=(t<5?0:180)+Mathf.Sin(t*1.3f)*60;pitch=0;Look();
+                    yield return null;times.Add(Time.unscaledDeltaTime*1000);t=Time.realtimeSinceStartup-began;
+                }
+                all.AddRange(times);Patrolled("scene "+place,times);
+            }
+            Patrolled("all",all);
+        }
+        void Patrolled(string name,List<float> times)
+        {
+            float sum=0;int slow=0;foreach(float ms in times){sum+=ms;if(ms>16.7f)slow++;}
+            times.Sort();
+            Debug.Log($"DOO PATROL {name} {times.Count} frames {sum/times.Count:F2} ms mean {times[(int)(.95f*times.Count)]:F2} p95 {times[(int)(.99f*times.Count)]:F2} p99 {times[times.Count-1]:F1} worst {slow} over 16.7 ms");
         }
         IEnumerator HandsRun()
         {
@@ -271,6 +307,7 @@ namespace Veyr
             yield return HandsDay("pad");
             InputSystem.RemoveDevice(padOnly);keyTest=false;
             yield return LargeType();
+            yield return Patrol();
             Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);

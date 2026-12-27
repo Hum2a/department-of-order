@@ -109,6 +109,8 @@ namespace Veyr.Tests
         [TestCase("0.3.1-last-day",10,Ending.Pending)]
         [TestCase("0.3.1-finished",10,Ending.Ascension)]
         [TestCase("0.4.0-last-day",10,Ending.Pending)]
+        [TestCase("0.7.0-last-day",10,Ending.Pending)]
+        [TestCase("0.7.0-finished",10,Ending.Betrayal)]
         public void LedgersFromEarlierPlayersOpen(string name,int day,Ending ending)
         {
             string from=Path.Combine(UnityEngine.Application.dataPath,"DepartmentOfOrder/Tests/EditMode/Fixtures",name+".json");

@@ -431,11 +431,12 @@ namespace Veyr
             var recovered=Records.Load(book,file,out string warning);
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
-            // Ledgers written by the real 0.4.0, 0.3.1 and 0.3.0 players open in an empty slot and their
+            // Ledgers written by the real 0.7.0, 0.4.0, 0.3.1 and 0.3.0 players open in an empty slot and their
             // own files stay as they were. The oldest is tried alone, then each newer one beside it,
             // which has to win. The 0.3.1 one is damaged and has to come back from its own backup.
             string[] genuine=
             {
+                "{\"version\":6,\"seed\":391,\"day\":10,\"found\":0,\"tape\":\"012110201122111000101001101101000111101200200020010010012000011101010110121\",\"rank\":\"Director\",\"last\":\"10/name10/1\",\"commend\":\"0202020202\"}",
                 "{\"version\":4,\"seed\":391,\"day\":10,\"tape\":\"102101102101012011100201100020002101000111100021000011110000100110011011100\",\"rank\":\"Clerk\",\"last\":\"10/name10/0\",\"commend\":\"0202020202\"}",
                 "{\"version\":3,\"seed\":391,\"day\":10,\"tape\":\"100010211120000011001100111100111012100000101100001010002111101110001001000\",\"rank\":\"Director\",\"last\":\"10/name10/0\"}",
                 "{\"version\":3,\"seed\":391,\"day\":10,\"tape\":\"002011200011011010001001001021000000011100100101110010111001000110000100021\",\"rank\":\"Director\",\"last\":\"10/name10/1\"}"
@@ -444,9 +445,9 @@ namespace Veyr
             for(int age=earlier.Length-1;age>=0;age--)
             {
                 string old=Path.Combine(earlier[age],"campaign-3.json");
-                string original=age==1?"{damaged":genuine[age];
+                string original=age==2?"{damaged":genuine[age];
                 Records.Write(old,original);
-                if(age==1)File.WriteAllText(old+".bak",genuine[age]);
+                if(age==2)File.WriteAllText(old+".bak",genuine[age]);
                 var veteran=Records.Load(book,old,out _);
                 Require(veteran!=null&&veteran.Day==10&&genuine[age].Contains(veteran.Tape),"Genuine ledger "+earlier[age]);
                 // The verification ledger only. The run made it a moment ago.
@@ -454,9 +455,9 @@ namespace Veyr
                 SelectSlot(3);
                 Require(saved!=null&&saved.Tape==veteran.Tape&&!File.Exists(file),"Earlier ledger offered");
                 Press(1);yield return WaitReady();
-                Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original&&(age!=1||File.ReadAllText(old+".bak")==genuine[age]),"Earlier ledger copied, not moved");
+                Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original&&(age!=2||File.ReadAllText(old+".bak")==genuine[age]),"Earlier ledger copied, not moved");
                 Back();Press(3);yield return WaitReady();SelectSlot(home);Draw();
-                Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" "+(age==1?"backup":"ledger")+" copied, original unchanged");
+                Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" "+(age==2?"backup":"ledger")+" copied, original unchanged");
             }
             const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
             const string fall="1021011021010120111002011000200021010001111000210000111100001001100110111000";

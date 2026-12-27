@@ -29,6 +29,20 @@ namespace Veyr.Tests
                 var seen=Flood(start,area);
                 Debug.Log($"DOO SWEEP {SceneManager.GetActiveScene().name} {(state.Signed?"evening":"morning")} improvements to day {built} {seen.Count} cells, {seen.Count*Cell*Cell:F0} square metres, {q.points.Length} prompts");
                 Assert.Greater(seen.Count,area==3?20:200);
+                // Nor may the clerk stand inside anything the Ministry built. People still give way instead.
+                var ghosts=new SortedSet<string>();
+                if(built==10)for(int i=0;i<q.works.Length;i++)
+                    if(q.works[i])foreach(var part in q.works[i].GetComponentsInChildren<MeshRenderer>())
+                    {
+                        var b=part.bounds;
+                        if(part.GetComponentInParent<Citizen>()||b.max.y<.4f||b.min.y>1.5f)continue;
+                        foreach(var foot in seen.Values)
+                        {
+                            float dx=Mathf.Max(0,Mathf.Abs(foot.x-b.center.x)-b.extents.x),dz=Mathf.Max(0,Mathf.Abs(foot.z-b.center.z)-b.extents.z);
+                            if(dx*dx+dz*dz<.02f)ghosts.Add($"day {i+1} at {b.center.x:F1} {b.center.y:F1} {b.center.z:F1}");
+                        }
+                    }
+                Assert.IsEmpty(ghosts,"The clerk can stand inside "+string.Join(", ",ghosts));
                 foreach(var t in q.points)Assert.IsTrue(InReach(seen,t.transform.position,null),t.id+" out of reach");
                 foreach(var s in Records.OpenCarbons(book).sheets)
                     if(s.area==area)

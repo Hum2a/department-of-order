@@ -39,6 +39,12 @@ namespace DepartmentOfOrder.Editor
             var g=Solid(p,"Fitting",new Vector3(x,y,z),new Vector3(w,h,d),m);
             g.transform.localRotation=Quaternion.Euler(pitch,yaw,roll);return g;
         }
+        // An unseen barrier for something the clerk could otherwise walk through.
+        static void Block(Transform p,float x,float z,float w,float d)
+        {
+            var c=new GameObject("Barrier").AddComponent<BoxCollider>();c.transform.SetParent(p,false);
+            c.center=new Vector3(x,.6f,z);c.size=new Vector3(w,1.2f,d);
+        }
         // A framed board that reads the same on the way in and on the way home.
         static void Board(Transform p,string line,float x,float y,float z,float w,float h,int face,int ink)
         {
@@ -50,6 +56,7 @@ namespace DepartmentOfOrder.Editor
         // Day 1. A bar at shoulder height with the umbrellas parked underneath it.
         static void Umbrellas(Transform p,float x,float z)
         {
+            Block(p,x,z,2,.5f);
             foreach(int s in new[]{-1,1})Mass(p,"Gauge post",x+s*1.18f,1.02f,z,.1f,2.04f,.1f,Coal);
             Bit(p,x,1.42f,z,2.3f,.07f,.09f,Scarlet);
             for(int k=-4;k<=4;k++)Bit(p,x+k*.26f,1.42f,z,.09f,.1f,.11f,Paper);
@@ -105,6 +112,7 @@ namespace DepartmentOfOrder.Editor
         // Day 5. A queue, and the queue for it.
         static void Queues(Transform p,float x,float z)
         {
+            Block(p,x,z+1.56f,1.16f,3.2f);
             for(int k=0;k<5;k++)
             {
                 foreach(int s in new[]{-1,1})
@@ -131,6 +139,7 @@ namespace DepartmentOfOrder.Editor
             Sign("sign.closed-please-be-serious",x,1.31f,z-.6f,.8f,.26f,0,Lamp,p);
             Sign("sign.forms-in-triplicate",x,.56f,z-.52f,1.1f,.36f,0,Lamp,p);
             Board(p,"sign.laughter-permits",x,2.62f,z,1.6f,.62f,Red,Lamp);
+            Board(p,"sign.laugh-after-the-director",x,3.12f,z,1.6f,.24f,Ink,Lamp);
         }
         // Day 7. The right-hand balconies, by order of number nine's geraniums.
         static void Bricked(Transform p)
@@ -175,6 +184,7 @@ namespace DepartmentOfOrder.Editor
         {
             foreach(int s in new[]{-1,1})Mass(p,"Leg",x+s*.8f,1.1f,z+.5f,.08f,2.2f,.08f,Coal);
             Board(p,"sign.sunday-afternoon-now-tuesday",x,1.8f,z+.5f,1.7f,.8f,Green,Lamp);
+            Block(p,x,z-.225f,1.44f,1.05f);
             // A deckchair nobody may use yet.
             foreach(int s in new[]{-1,1})
             {

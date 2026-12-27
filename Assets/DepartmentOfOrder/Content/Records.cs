@@ -6,44 +6,51 @@ namespace Veyr
 {
     public static class Records
     {
+        // A missing or empty file is named, not left to fail somewhere else.
+        static T Sheet<T>(string name) where T:class
+        {
+            var file=Resources.Load<TextAsset>(name);
+            return (file?JsonUtility.FromJson<T>(file.text):null)??throw new FormatException(name+".json is missing or empty");
+        }
+
         public static Book Open()
         {
-            var book = JsonUtility.FromJson<Book>(Resources.Load<TextAsset>("Docket").text);
+            var book = Sheet<Book>("Docket");
             book.Validate();
             return book;
         }
 
         public static Phrasebook OpenPhrases()
         {
-            var words=JsonUtility.FromJson<Phrasebook>(Resources.Load<TextAsset>("Phrases").text);
+            var words=Sheet<Phrasebook>("Phrases");
             words.Validate();
             return words;
         }
 
         public static TubeBook OpenTubes(Book book)
         {
-            var tubes=JsonUtility.FromJson<TubeBook>(Resources.Load<TextAsset>("Tubes").text);
+            var tubes=Sheet<TubeBook>("Tubes");
             tubes.Validate(book.DayCount);
             return tubes;
         }
 
         public static AirBook OpenSpeeches(Book book)
         {
-            var air=JsonUtility.FromJson<AirBook>(Resources.Load<TextAsset>("Speeches").text);
+            var air=Sheet<AirBook>("Speeches");
             air.Validate(book.DayCount);
             return air;
         }
 
         public static GrievanceBook OpenGrievances(Book book)
         {
-            var window=JsonUtility.FromJson<GrievanceBook>(Resources.Load<TextAsset>("Grievances").text);
+            var window=Sheet<GrievanceBook>("Grievances");
             window.Validate(book.DayCount);
             return window;
         }
 
         public static CarbonBook OpenCarbons(Book book)
         {
-            var carbons=JsonUtility.FromJson<CarbonBook>(Resources.Load<TextAsset>("Carbons").text);
+            var carbons=Sheet<CarbonBook>("Carbons");
             carbons.Validate(book);
             return carbons;
         }

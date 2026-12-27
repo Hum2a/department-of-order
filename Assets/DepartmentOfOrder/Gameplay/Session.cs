@@ -67,10 +67,11 @@ namespace Veyr
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","CarbonCopy",Guid.NewGuid().ToString("N"))
-                : Path.Combine(Application.persistentDataPath,"CarbonCopy");
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","PublicHours",Guid.NewGuid().ToString("N"))
+                : Path.Combine(Application.persistentDataPath,"PublicHours");
             string shelf=testing?path:Application.persistentDataPath;
-            earlier=new[]{Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
+            // Newest first. Each player that cannot read the next one's ledger keeps a folder to itself.
+            earlier=new[]{Path.Combine(shelf,"CarbonCopy"),Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);

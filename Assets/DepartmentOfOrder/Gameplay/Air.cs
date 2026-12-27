@@ -16,7 +16,7 @@ namespace Veyr
         Wire wire;
         Task<float[][]> takes;
         AudioSource announcer;
-        int spoken,rulesSeen,slipsSeen;
+        int spoken,sounding=-1,rulesSeen,slipsSeen;
 
         void OpenAir()
         {
@@ -32,6 +32,7 @@ namespace Veyr
         }
         void Hush()
         {
+            sounding=-1;
             if(!announcer)return;
             announcer.Stop();
             if(announcer.clip){var old=announcer.clip;announcer.clip=null;Destroy(old);}
@@ -46,14 +47,16 @@ namespace Veyr
             announcer.clip.SetData(data,0);
             // Fit the syllables into the space the word has on the tape.
             announcer.pitch=Mathf.Clamp(data.Length/(Voice.Rate*(wire.Words[i].Length+.1f)),.85f,1.5f);
-            announcer.volume=prefs.dialogue*.8f;announcer.Play();
+            announcer.volume=prefs.dialogue*.8f;announcer.Play();sounding=i;
         }
 
         void AirCut()
         {
             var verdict=wire.Cut();
             if(verdict==Verdict.None)return;
-            Hush();audioBus.Bleep(verdict==Verdict.Caught);
+            // An early or late press belongs to a neighbouring word. Whoever is speaking now carries on.
+            if(wire.LastCutIndex==sounding)Hush();
+            audioBus.Bleep(verdict==Verdict.Caught);
             if(verdict==Verdict.Caught)
             {
                 Jolt(4);
@@ -189,12 +192,27 @@ namespace Veyr
             if(first&&careful)yield return Shot("23-air-brief");
             Press(0);Require(rushPhase==1,"On air");
             if(first&&careful)yield return AirKeys();
-            float hand=0;bool shot=false;int turn=0;
+            float hand=0;bool shot=false;int turn=0,late=-1;
+            // One word is cut a moment late, on purpose, to hear the next one survive.
+            if(first&&careful)
+            {
+                while(!takes.IsCompleted)yield return null;
+                for(int i=Mathf.Max(spoken+1,0);i+1<wire.Words.Count&&late<0;i++)
+                    if(wire.Words[i].Banned&&!wire.Words[i+1].Banned&&wire.Words[i+1].At<wire.Words[i].End+.12f)late=i;
+                Require(late>=0,"No word to cut late");
+            }
             while(rushPhase==1)
             {
                 AirFrame(.05f);hand+=.05f;
                 if(rushPhase!=1)break;
                 var w=wire.Current;
+                if(late>=0&&spoken==late+1)
+                {
+                    AirCut();Require(wire.Words[late].Cut&&wire.Wrong==0,"Late cut");
+                    Require(prefs.dialogue<=0||takes.Result[spoken].Length==0||sounding==spoken,"The next word was silenced");
+                    Debug.Log("DOO AIR late cut left the next word speaking");late=-1;continue;
+                }
+                if(late>=0&&w==wire.Words[late])w=null;
                 if(careful?w!=null&&w.Banned&&!w.Cut&&wire.Elapsed>w.At+.08f:hand>1.7f){hand=0;AirCut();}
                 if(first&&!shot&&wire.Rules==3&&wire.RuleAge>2.6f&&(!careful||wire.Current?.Cut==true)){shot=true;Draw();yield return Shot("23-air-"+own,careful?90:0);}
                 if(++turn%(quickRoute?200:20)==0)yield return null;
