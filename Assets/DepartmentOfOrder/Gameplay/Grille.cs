@@ -89,7 +89,12 @@ namespace Veyr
                 ui.Type(T("window.refused-spoiled-ignored",grille.Right,spoiled,missed),186,320,904,50,ScaleBody,Cream,true);
                 ui.Type(g==0?T("tube.no-bonus-no"):last?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
-                ui.Slab(186,432,904,10,g==2?Teal:g==1?Gold:Red,4);
+                // Window ending mini-scene: empty happy counter (G2), muttering pair (G1), angry crowd (G0).
+                float wx=920,wy=320;
+                ui.Box(wx,wy+88,160,14,Dim);
+                if(g==2){ui.Box(wx+52,wy+56,56,32,Teal);ui.Box(wx+68,wy+42,24,14,Cream);}
+                else if(g==1){for(int p=0;p<2;p++){ui.Box(wx+34+p*64,wy+46,28,42,Gold);ui.Box(wx+38+p*64,wy+24,20,20,Cream);}}
+                else{for(int p=0;p<5;p++){ui.Box(wx+10+p*30,wy+44-(p%2)*10,24,44,p%2==0?Red:Base);ui.Box(wx+12+p*30,wy+22-(p%2)*10,20,20,Cream);}}
                 ui.Choice(T("tube.back-to-the"),focus,186,484,902,58);
                 return;
             }
@@ -105,11 +110,27 @@ namespace Veyr
                 ui.Type(r==StampResult.Refused?T("window.no"):r==StampResult.Waiting?"":"X",x,38,32,32,r==StampResult.Refused?ScaleCaption:ScaleChoice,i==grille.Index?Base:r==StampResult.Refused?Teal:Error,true,true);
             }
 
-            // The person at the glass, framed behind iron grille bars.
-            bool worn=state.Day>=7;
-            ui.Slab(152,122,984,190,worn?Gold:Red,12,4);ui.Slab(144,114,988,190,Cream,12,4);
-            for(int b=0;b<5;b++)ui.Box(186+b*220,114,4,190,worn?"b8985555":"0d0f1224");
+            // The person at the glass, framed behind iron grille bars, with a visible waiting queue behind them.
+            int visit=state.Day>=7?2:state.Day>=4?1:0;
+            bool good0=result==StampResult.Refused,bad0=!open&&!good0;
+            float slipSlide=bad0&&!prefs.calm?Mathf.Clamp01(settledFor/.4f)*110:0; // wrongly refused person slides back into queue!
+            ui.Slab(152,122,984,190,visit==2?Gold:Red,12,4);ui.Slab(144,114,988,190,Cream,12,4);
+            // Receding queue silhouettes behind the glass + foreground citizen whose face/hat changes!
+            for(int q=0;q<4;q++){float qx=956+q*38;ui.Box(qx,156+q*4,22,74,visit==2?"24282d55":"0d0f1224");ui.Box(qx+2,132+q*4,18,22,"0d0f1230");}
+            float px=1016-slipSlide;
+            ui.Box(px-20,168,40,68,bad0?Red:good0?Teal:Dim);
+            ui.Box(px-14,136,28,30,Base);
+            ui.Box(px-20,130,40,8,Base); // hat brim
+            ui.Box(px-8,148,5,5,good0?Teal:bad0?Error:Cream);ui.Box(px+3,148,5,5,good0?Teal:bad0?Error:Cream);
+            ui.Box(px-8,bad0?158:160,16,bad0?5:3,bad0?Error:Cream);
+            // Heavy vertical iron grille bars (extra bolted bar on 3rd visit!)
+            for(int b=0;b<5;b++)ui.Box(186+b*220,114,visit==2?7:4,190,visit==2?"b8985566":"0d0f1224");
+            if(visit>=1){var cr=ui.Box(152,118,90,4,Base);cr.localRotation=Quaternion.Euler(0,0,-24);}
+            if(visit>=2)ui.Box(144,210,988,7,Gold);
             if(open)ui.Box(144,300,988*Mathf.Clamp01(grille.TurnLeft/grille.TurnLength),4,hurry?Error:Red);
+            // Heavy wooden rubber stamp poised above the counter (drops on stamp!)
+            float stampDrop=open?0:24;
+            ui.Box(1082,126+stampDrop,14,32,Red);ui.Box(1068,156+stampDrop,42,10,Base);
             ui.Type(T("window.at-the-window",grille.Index+1,Grievance.Count),172,124,560,30,ScaleLabel,"4d5b5c",true);
             ui.Type("\""+grille.Complaint+"\"",172,154,936,138,ScaleDisplay,Base,true);
 

@@ -111,13 +111,25 @@ namespace Veyr
                 ui.Type(T("air.cut-got-out",wire.Right,wire.Slips,wire.Wrong,wire.Best),186,362,904,42,ScaleBody,Cream,true);
                 ui.Type(g==0?T("air.no-bonus-no"):last?T("air.it-goes-on"):T("air.up-to-cr",g),186,408,904,38,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("air.commended"):g==1?T("air.accepted"):T("air.noted"));
-                ui.Slab(186,454,904,10,g==2?Teal:g==1?Gold:Red,4);
+                // Broadcast ending mini-scene: neat reel (G2), tangled loop (G1), smoking switchboard (G0).
+                float rx=920,ry=360;
+                ui.Box(rx,ry,160,92,Dim);
+                if(g==2){ui.Box(rx+28,ry+18,44,44,Teal);ui.Box(rx+88,ry+18,44,44,Teal);ui.Box(rx+50,ry+38,60,6,Cream);}
+                else if(g==1){ui.Box(rx+24,ry+24,48,48,Gold);ui.Box(rx+68,ry+12,60,12,Cream);ui.Box(rx+58,ry+58,72,10,Cream);}
+                else{ui.Box(rx+16,ry+16,128,60,Red);ui.Box(rx+32,ry-10,20,26,Cream);ui.Box(rx+96,ry-18,28,34,Gold);}
                 ui.Choice(T("air.back-to-the"),focus,186,484,902,58);
                 return;
             }
             float now=Time.unscaledTime;
             bool hurry=wire.Left<8;
+            int visit=state.Day>=7?2:state.Day>=4?1:0;
             RushRoom(wire.Title,hurry,wire.Left/wire.Length);
+            // Dark acoustic studio wall slats + glowing overhead red lamp cone.
+            for(int a=0;a<16;a++)ui.Box(152+a*62,100,26,208,"1b1e24");
+            bool lampLit=!hurry||prefs.calm||Mathf.Repeat(now,.4f)<.25f;
+            ui.Poly(lampLit?"c4291c22":"24282d22",560,96,360,308,760,308);
+            if(visit>=1)ui.Box(162,102,48,14,Gold);
+            if(visit>=2){ui.Box(1070,104,54,18,Red);ui.Box(1070,126,54,18,Gold);}
             ui.Type(T("air.cut-2",wire.Right),572,28,140,50,ScaleChoice,Cream,true);
             if(wire.Streak>1){ui.Slab(716,30,146,44,Teal,7,2);ui.Headline(T("air.run",wire.Streak),726,36,126,32,26,Cream,0,true);}
             bool blink=prefs.calm||Mathf.Repeat(now,1)<.72f;
@@ -144,13 +156,20 @@ namespace Veyr
                 }
                 if(w.Slipped)ui.Box(x+4,top+tall-20,wide-8,7,Red);
                 if(under)ui.Box(x+2,top+8,wide-4,tall-16,"ffffff");
-                ui.Type(w.Text,x+9,top+4,wide-18,tall-12,ScaleDisplay,w.Slipped?Red:Base,true,true);
+                // Funny mistake: an innocent word that got accidentally clipped puffs larger and shakes red.
+                float pop=w.Slipped&&!prefs.calm?Mathf.Sin(now*40)*4:0;
+                ui.Type(w.Text,x+9+pop,top+(w.Slipped?-6:4),wide-18,tall+(w.Slipped?8:-12),ScaleDisplay,w.Slipped?Red:Base,true,true);
             }
             if(wire.Standby>0)
             {
                 ui.Box(-1200,top-6,3680,tall+12,Red);
                 ui.Type(T("air.please-stand-for"),142,top,996,tall,ScaleDisplay,Cream,true,true);
             }
+            // Giant censor's thumb / rubber stamp silhouette hovering over the needle, slamming down on cut!
+            float cutAge=now-flashAt;
+            float slamY=cutAge<.18f&&!prefs.calm?18:0;
+            ui.Box(needle-24,top-86+slamY,48,46,Dim);
+            ui.Box(needle-32,top-46+slamY,64,14,Red);
             ui.Box(needle-3,top-30,6,tall+60,Red);ui.Box(needle-15,top-40,30,16,Red);ui.Box(needle-15,top+tall+24,30,16,Red);
             ui.Type(T("air.needle"),needle+22,top-42,120,24,ScaleCaption,Gold,true);
 

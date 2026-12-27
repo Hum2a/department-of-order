@@ -182,13 +182,31 @@ namespace Veyr
                 ui.Type(T("tube.sorted-misfiled-best",rush.Right,rush.Wrong,rush.Best,rush.Jams),186,320,904,50,ScaleBody,Cream,true);
                 ui.Type(g==0?T("tube.no-bonus-no"):state.Day==book.DayCount?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
-                ui.Slab(186,432,904,10,g==2?Teal:g==1?Gold:Red,4);
+                // End-of-round mini-scene: tidy stack (G2), crooked stack (G1), overflowing paper heap (G0).
+                float sx=902,sy=320;
+                ui.Box(sx,sy+100,180,10,Dim);
+                if(g==2){for(int i=0;i<5;i++)ui.Box(sx+32,sy+84-i*14,116,12,i%2==0?Cream:Teal);ui.Box(sx+80,sy+14,20,86,Gold);}
+                else if(g==1){for(int i=0;i<4;i++)ui.Box(sx+26+(i%2==0?12:-10),sy+84-i*16,112,13,i==3?Gold:Cream);}
+                else{for(int i=0;i<6;i++){var h=ui.Box(sx+12+i*22,sy+88-(i%3)*18,64,20,i%2==0?Red:Cream);h.localRotation=Quaternion.Euler(0,0,(i%2==0?18:-22));}}
                 ui.Choice(T("tube.back-to-the"),focus,186,484,902,58);
                 return;
             }
             float now=Time.unscaledTime;
             bool hurry=rush.Left<9;
+            int visit=state.Day>=5?2:state.Day>=3?1:0;
             RushRoom(rush.Title,hurry,rush.Left/rush.Length);
+            // Brass pneumatic manifold pipes arching behind the desk from chute to all three trays.
+            ui.Box(212,102,42,390,visit==2?"7a5828":"8f7344");
+            ui.Box(254,442,740,22,visit==2?"7a5828":"8f7344");
+            for(int t=0;t<3;t++)ui.Box(290+t*333,442,32,54,"5a4628");
+            if(visit>=1){ui.Box(206,230,54,18,Dim);ui.Box(490,436,44,34,Dim);}
+            if(visit>=2){ui.Slab(710,432,84,22,Red,4);ui.Box(210,330,46,16,Gold);}
+            // Big round brass pressure dial with climbing needle.
+            bool crowded=rush.Queue.Count>=Rush.Capacity-1;
+            float fill=Mathf.Clamp01((float)rush.Queue.Count/Mathf.Max(1,Rush.Capacity));
+            ui.Box(68,140,62,62,Gold);ui.Box(74,146,50,50,Base);
+            ui.Box(74,196-50*fill,50,50*fill,crowded?Error:fill>.5f?Gold:Teal);
+            if(hurry&&!prefs.calm){ui.Box(64,120,70,12,Error);ui.Box(58,104+Mathf.Sin(now*18)*4,18,12,Cream);}
             // Loose sheets thicken with the streak. Reduced motion leaves the air clear.
             if(!prefs.calm)
                 for(int i=0;i<6+Mathf.Min(26,rush.Streak*2+rush.Jams*4);i++)
@@ -222,7 +240,10 @@ namespace Veyr
                 float u=(now-flight.at)/.24f;
                 if(u>=1)continue;
                 float tx=150+flight.tray*333+110;
-                Slip(flight.form,Mathf.Lerp(490,tx,u),Mathf.Lerp(150,512,u*u),flight.ok?(flight.tray-1)*-24*u:u*150,Mathf.Lerp(1,.35f,u));
+                float fx=Mathf.Lerp(490,tx,u),fy=Mathf.Lerp(150,512,u*u);
+                Slip(flight.form,fx,fy,flight.ok?(flight.tray-1)*-24*u:u*150,Mathf.Lerp(1,.35f,u));
+                // Funny mistake: a jagged bite mark chunks out of a misfiled form in flight.
+                if(!flight.ok)ui.Box(fx+44,fy+12,24,24,Base);
             }
             if(rush.Queue.Count>0)
             {
