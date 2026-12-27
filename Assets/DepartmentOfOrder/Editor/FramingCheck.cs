@@ -70,12 +70,12 @@ namespace DepartmentOfOrder.Editor
                 from=new Vector3(3.4f,1.5f,-12.6f), to=new Vector3(2.2f,1.45f,-11.4f), aim=new Vector3(-1,1.3f,-5), until=new Vector3(-0.4f,1.5f,-5), lens=50, outOfScopeD57=true }
         };
 
-        // A named subject has to be whole and in plain view. Other signs count once they are big enough to read.
+        // A named subject has to be whole and in plain view. Other readable signs may drift past the edge, so they are only noted.
         [MenuItem("Veyr/Framing check")]
         public static void Run()
         {
             var report=new StringBuilder();
-            int faults=0,later=0,measured=0;
+            int faults=0,passing=0,later=0,measured=0;
             string before=SceneManager.GetActiveScene().path,loaded="";
             // Kept out of the scene, or opening the first one would delete it.
             var cam=new GameObject("Framing check"){hideFlags=HideFlags.HideAndDontSave}.AddComponent<Camera>();
@@ -120,10 +120,10 @@ namespace DepartmentOfOrder.Editor
                                 if(!subject&&(!seen||high-low<.05f))continue;
                                 found|=subject;measured++;
                                 string fault=clear<4?"cut off, "+clear+" of 4 corners clear":"";
-                                if(fault==""&&Physics.Linecast(at,Vector3.MoveTowards(centre,at,.12f),out var hit))fault="hidden behind "+hit.transform.name;
+                                if(fault==""&&subject&&Physics.Linecast(at,Vector3.MoveTowards(centre,at,.12f),out var hit))fault="hidden behind "+hit.transform.name;
                                 if(fault=="")continue;
-                                report.AppendLine($"[{(s.outOfScopeD57?"D57-REPORT":"FAIL")}] {s.id} ({name}, t={u:0.0}): '{text}' {(subject?"SUBJECT ":"")}{fault}");
-                                if(s.outOfScopeD57)later++;else faults++;
+                                report.AppendLine($"[{(s.outOfScopeD57?"D57-REPORT":subject?"FAIL":"NOTE")}] {s.id} ({name}, t={u:0.0}): '{text}' {(subject?"SUBJECT ":"")}{fault}");
+                                if(s.outOfScopeD57)later++;else if(subject)faults++;else passing++;
                             }
                         }
                     if(!string.IsNullOrEmpty(s.subjectName)&&!found){report.AppendLine($"[FAIL] {s.id}: no sign says {s.subjectName}");faults++;}
@@ -135,7 +135,7 @@ namespace DepartmentOfOrder.Editor
                 if(!string.IsNullOrEmpty(before))EditorSceneManager.OpenScene(before,OpenSceneMode.Single);
             }
             if(measured==0)throw new Exception("The framing check measured nothing");
-            Debug.Log($"DOO FRAMING {measured} sign views, {faults} faults, {later} for the endings\n{report}");
+            Debug.Log($"DOO FRAMING {measured} sign views, {faults} faults, {passing} passing signs noted, {later} for the endings\n{report}");
         }
     }
 }

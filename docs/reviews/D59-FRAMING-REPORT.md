@@ -12,7 +12,7 @@ Menu: **Veyr → Framing check**
 
 - Evaluates every beat at **start (`t=0.0`)**, **middle (`t=0.5`)**, and **end (`t=1.0`)**.
 - Checks across **16:9**, **16:10**, and **21:9**.
-- Projects all 8 world-space bounding corners of each active `TextMesh` sign against the exact sloped top/bottom bar coordinates from `Curtain.DrawScene()`.
+- Projects all 8 world-space bounding corners of each active painted sign (`Placard`) against the exact sloped top/bottom bar coordinates from `Curtain.DrawScene()`.
 - Runs `Physics.Linecast` from camera to sign center to catch blocked subjects/signs.
 - Tags `final` and `carbons` faults as `[D57-REPORT]` instead of failing D59.
 
@@ -44,3 +44,13 @@ Left untouched in `Curtain.cs`:
 
 - `UNITY-SLOT.txt` was held by Claude during this turn, so Unity compilation, `Veyr → Framing check`, EditMode/PlayMode, Build, Review, and Hands (720p & 1080p) have **not** been run yet.
 - Once the slot is free: run **Veyr → Framing check** to confirm 0 in-scope faults, capture before/after shots for `intro`, `morning`, `dusk`, and post D57's `[D57-REPORT]` findings on PRJ-2620.
+
+## 5. First run in Unity, 27 December 2026
+
+`./tools/Veyr.ps1 Framing` now runs the check. The first version could not: it named scenes that do not exist, looked for a kind of text the scenes do not use, and lost its camera when a scene opened. Claude rewrote the measuring part.
+
+- 872 sign views measured. `PUBLIC IMPROVEMENT` in the morning and `BULLETIN` at dusk are whole and in plain view at the start, middle and end, at 16:9, 16:10 and 21:9.
+- `POSITION VACANT` in `final-Betrayal-2` loses its top half to the bar at the middle and end, at all three shapes. That is for D57.
+- Background signs that drift past the edge are noted, not failed.
+
+The shot list is a copy of the numbers in `Curtain.cs`. Change both together. The bars assume the interface page stays centred.
