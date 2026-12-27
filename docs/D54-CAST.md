@@ -35,3 +35,31 @@ These are **software renders of the authored geometry** under a simple light. Ea
 Start at the existing scenes and use **Veyr → People → Rebuild Vale and Malk only**. This writes the two original prefab paths, their component meshes and the shared ink material and swatches. The editor checks the object, transform and Citizen IDs against the existing assets. Leave the scene generator alone.
 
 In PlayMode, run `Veyr.Tests.CounterProof`. The first counter visit uses the lobby. The second uses Records. The test frames through the game camera, samples both arms at three speech beats and checks settling with reduced motion. Its input is a synthetic speech level. The telephone test uses Boot's live tube at native resolution, followed by the same models in a standing turn. The PNGs go to `Builds/D54`. The standalone Review route adds `02-malk` alongside `05-portrait`. Check that the spectacle rims clear the pupils, Vale's eyes stay lit under her fringe, fingers clear the desk, and the paper stack stays put.
+
+## D54 approval-pair evidence (27 December)
+
+Player source `d12b1b5314d251138bd8044c8bf6885f8409e212`. Actual Windows standalone Review screenshots, 1920 x 1080:
+
+| | Counter | Telephone | Standing |
+| --- | --- | --- | --- |
+| Irena Vale | [counter](media/d54-vale-counter.png) | [call](media/d54-vale-call.png) | [standing](media/d54-vale-standing.png) |
+| Oren Malk | [counter](media/d54-malk-counter.png) | [call](media/d54-malk-call.png) | [standing](media/d54-malk-standing.png) |
+
+The standing shots are the scripted day-ten square, with the original crowd and HUD. Malk's knees are partly behind the interaction prompt. Use the isolated in-engine turnarounds for the entire silhouettes: [Vale](media/d54-unity-vale-turn.png), [Malk](media/d54-unity-malk-turn.png), and [all 14 actual 240 x 288 phone expressions](media/d54-unity-expressions.png).
+
+Compared with the first study: Malk's spine bows back over the ankles, neck and spectacles project forward and the knees bend; Vale's narrowed belt enhances the nib outline. All seven Vale head meshes have viewport clearance (minimum 7.1% at suspicious). Both prefabs preserve their root/transform/Citizen IDs, original meta GUIDs, and all 12 scene instance overrides; no scenes or other prefabs changed. Malk 9,860 and Vale 7,996 triangles (limits 12,000). The old route gait test sampled 2,403 planted points, worst drift 0.002 mm; 5/5 pedestrians yielded.
+
+| Guarded command | Result |
+| --- | --- |
+| selective RebuildPair with 2 Unity workers | exit 0; both meshes and original links |
+| CounterProof via PlayMode filter | exit 0, 2/2; 40 PNGs verified; 14 native portraits |
+| `dotnet run --project Validation/Verify.csproj` | exit 0 |
+| `tools/Veyr.ps1 EditMode` | exit 0, 62/62 |
+| `tools/Veyr.ps1 PlayMode` | exit 0, 21/21 |
+| `tools/Veyr.ps1 Build` | first attempt stalled after package registration (no output for nearly 7 min); stopped only our process, exit -1. Retry same BuildRunner.BuildWindows with explicit `-job-worker-count 2`, Windows bridge, exit 0; 108,302,414 bytes, 0 errors. Existing obsolete API warnings in Session.cs. |
+| `tools/Veyr.ps1 Review -Height 720` | exit 0, all four ten-day endings, DOO FINISH, nothing clipped |
+| `tools/Veyr.ps1 Review -Height 1080` | exit 0, all four ten-day endings, DOO FINISH, nothing clipped |
+
+At 720p scripted street mean 1.98 ms / p95 2.62 ms, peak private 730.3 MiB (+17.1 against MENU-FEEL baseline); at 1080p mean 2.33 ms / p95 2.97 ms, peak private 1098.5 MiB (+6.8). These are the offscreen player Review samples on the same reference PC, not a controlled soak or human playthrough. Other agents' workloads may differ. Both are within the stated sample budgets. The first whitespace check flagged Unity-serialized empty YAML values; source checks were clean. Unity also reserialized unrelated Finish materials during PlayMode, which were restored before the clean-source build and not committed.
+
+No full Generate. No change to dialogue, audio, other characters, crowd, or version. The shared Unity slot and next-in-line handoff have been released after the last Review. Claude will combine the branch and run the full combined checking; this is a draft only, no merge or release. The remaining seven are pending Humza's art approval.
