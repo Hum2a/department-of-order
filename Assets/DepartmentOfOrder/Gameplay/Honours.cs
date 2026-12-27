@@ -46,13 +46,13 @@ namespace Veyr
                 if(here)ui.Slab(x-5,y-5,117,105,Red,5,2);
                 ui.Box(x,y,107,95,Base);ui.Box(x+4,y+4,99,87,won?Cream:"3a3f46");
                 Pictures.DrawOps(ui,honourArt[all[i].id],x+13.5f,y+8,1,won?null:"4d535b");
-                if(!won)ui.Headline("?",x+4,y+28,99,42,38,here?Cream:"8a9096",0,true);
+                if(!won)ui.Headline("?",x+4,y+28,99,42,38,here?Cream:Muted,0,true);
             }
             bool leaving=focus>=all.Length;
             if(!leaving)
             {
                 var c=all[focus];bool won=honours.Contains(c.id);
-                ui.Type(won?c.title:T("honours.not-yet-awarded"),186,510,902,30,ScaleChoice,won?Red:Teal,true);
+                ui.Type(won?c.title:T("honours.not-yet-awarded"),186,510,902,30,ScaleChoice,won?Red:"17594d",true);
                 ui.Type(won?c.reason:T("honours.advice",c.hint),186,541,902,52,ScaleNumber,Base);
             }
             else ui.Type(T("honours.kept-in-case"),186,510,902,60,ScaleNumber,Base);

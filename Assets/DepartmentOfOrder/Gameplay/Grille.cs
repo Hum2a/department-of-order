@@ -140,7 +140,7 @@ namespace Veyr
             bool good=result==StampResult.Refused,bad=!open&&!good;
             ui.Slab(142,320,996,46,bad?Red:good?Teal:grille.Ready?Gold:Dim,8);
             if(open&&!grille.Ready)ui.Box(142,358,996*Mathf.Clamp01(grille.Age/grille.ReadTime),8,Gold);
-            ui.Headline(verdict,162,open&&!grille.Ready?323:327,956,open&&!grille.Ready?32:33,27,Cream,bad||good?.6f:0,true);
+            ui.Headline(verdict,162,open&&!grille.Ready?323:327,956,open&&!grille.Ready?32:33,27,open&&grille.Ready?Base:Cream,bad||good?.6f:0,true);
 
             for(int i=0;i<Grievance.Lanes;i++)
             {
