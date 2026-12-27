@@ -20,12 +20,14 @@ namespace Veyr
         System.Random nerves;
         CounterAct performer;
         CastAct cast;
+        CastCrowdAct crowd;
 
         void Awake()
         {
             start=transform.position; facing=transform.rotation; clock=route=phase;
             performer=GetComponent<CounterAct>();
             cast=GetComponent<CastAct>();
+            crowd=GetComponent<CastCrowdAct>();if(crowd)crowd.Init(this);
             nerves=new System.Random(name.Length*31+(int)(phase*70));
             var lens=Camera.main??FindAnyObjectByType<Camera>();
             if(lens)visitor=lens.transform;
@@ -96,7 +98,7 @@ namespace Veyr
             clock+=dt;
             speech=Mathf.MoveTowards(speech,talk>.02f?1:0,dt*(talk>.02f?6:1.4f));
             float cycle=0,weight=0,bank=0;
-            float stride=cast?cast.Stride:.535f;
+            float stride=cast?cast.Stride:crowd?crowd.Stride:.535f;
             Stance=-1;Turning=false;
             if(distance>0)
             {
@@ -146,6 +148,7 @@ namespace Veyr
                 right.localPosition=new Vector3(right.localPosition.x,height,0);
             }
             if(cast)cast.Plant(cycle,weight,this);
+            else if(crowd)crowd.Plant(cycle,weight,this);
             else {
                 Plant(left,shinL,footL,cycle,stride,weight,performer);
                 Plant(right,shinR,footR,cycle+.5f,stride,weight,performer);
@@ -163,6 +166,7 @@ namespace Veyr
                 return;
             }
             if(cast){cast.Act(this,dt,clock,face,near,weight,swing,bank);return;}
+            if(crowd){crowd.Act(this,clock,face,weight,swing,bank);return;}
             gaze=Mathf.LerpAngle(gaze,face,1-Mathf.Exp(-6*dt));
             float breathe=calm?0:Mathf.Sin(clock*2.1f);
             // Two unrelated rhythms keep a speaker's hands from looping with the sentence.
