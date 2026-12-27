@@ -435,18 +435,21 @@ namespace Veyr
                     var stampedCard=book.cards[state.Position-1];
                     int stampedPick=state.Tape[state.Position-1]-'0';
                     bool hasStampedPic=pictures.TryGet(stampedCard.id,out var stampedPic);
-                    ui.Paper(header,chosen.label,reply,143,true,0,hasStampedPic?436:902);
-                    ui.Type(lastForecast,186,337,hasStampedPic?436:904,43,ScaleChoice,Teal,true);
-                    ui.Slab(182,386,hasStampedPic?444:906,34,Base,5);ui.Type(scores,198,386,hasStampedPic?424:878,34,ScaleNumber,Cream,true);
+                    // A filed picture takes the right half down to y 450. Only the reply and forecast fold beside it;
+                    // the ledger, the dispatch and the choices keep the whole page underneath.
+                    float column=hasStampedPic?436:904,ledgerY=hasStampedPic?458:386,noteY=hasStampedPic?494:424,choiceY=hasStampedPic?536:470;
+                    ui.Paper(header,chosen.label,reply,hasStampedPic?178:143,true,0,hasStampedPic?436:902);
+                    ui.Type(lastForecast,186,hasStampedPic?374:337,column,hasStampedPic?78:43,ScaleChoice,Teal,true);
+                    ui.Slab(182,ledgerY,906,34,Base,5);ui.Type(scores,198,ledgerY,878,34,ScaleNumber,Cream,true);
                     if(!state.Signed&&state.OfferAt(Current))
-                        ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,424,hasStampedPic?436:907,38,ScaleNumber,Gold,true);
-                    else if(Alarm&&!state.Signed)ui.Type(Liability,186,424,hasStampedPic?436:907,38,ScaleNumber,Error,true);
-                    else if(book.Dispatch(state)!="")ui.Type(T("flow.dispatch")+book.Dispatch(state),186,424,hasStampedPic?436:907,38,ScaleNumber,Gold);
+                        ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,noteY,907,38,ScaleNumber,Gold,true);
+                    else if(Alarm&&!state.Signed)ui.Type(Liability,186,noteY,907,38,ScaleNumber,Error,true);
+                    else if(book.Dispatch(state)!="")ui.Type(T("flow.dispatch")+book.Dispatch(state),186,noteY,907,38,ScaleNumber,Gold);
                     ui.Seal(state.Position,stampTime,prefs.calm);
                     if(hasStampedPic)pictures.Draw(ui,stampedPic,true,stampedPick,prefs.calm);
-                    if(FirstBrief&&state.Day>1)Choices(186,470,906,55,Goal(),T("flow.use-the-staff"));
-                    else if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?T("flow.read-appraisal"):Goal());
-                    else Choices(186,470,906,55,Current.IsCase?T("flow.open-next-case"):T("flow.take-the-call")+Current.speaker,T("flow.stand-up"));
+                    if(FirstBrief&&state.Day>1)Choices(186,choiceY,906,55,Goal(),T("flow.use-the-staff"));
+                    else if(FirstBrief||state.Signed)Choices(186,choiceY,906,55,state.Signed?T("flow.read-appraisal"):Goal());
+                    else Choices(186,choiceY,906,55,Current.IsCase?T("flow.open-next-case"):T("flow.take-the-call")+Current.speaker,T("flow.stand-up"));
                     break;
                 case Mode.Review:if(FinaleReview)DrawFinalePage();else Appraisal(scores);break;
                 case Mode.Credits:
