@@ -17,8 +17,11 @@ namespace Veyr
         }
         Keyboard board;Gamepad padOnly;
         int presses;
+        Mouse noise;
         void Send(Hand h)
         {
+            InputSystem.QueueStateEvent(noise,new MouseState{delta=new Vector2(40,25)}.WithButton(MouseButton.Left));
+            Require(!noise.enabled&&noise.delta.ReadValue()==Vector2.zero&&!noise.leftButton.isPressed,"Another device got in");
             if(padOnly!=null)
             {
                 var s=new GamepadState{leftStick=h.move,rightStick=h.look};
@@ -220,6 +223,11 @@ namespace Veyr
                 if(state.Signed)state=Office.Advance(book,state,new StartShift(state.Day+1)).State;
                 if(state.Local==0)
                 {
+                    if(state.Day==1)
+                    {
+                        // The board itself hangs in the lobby, so its day-one page is laid out here.
+                        Note(T("spot.examine-staff-notices"),T("spot.vacancy-acting-clerk-required")+"\n"+InForce());yield return Shot("31-in-force-first");
+                    }
                     Note("Public improvement "+state.Day,"");target=System.Array.Find(quarter.points,p=>p.id=="decree");Use();
                     if(state.Day==3)yield return Shot("31-decree");else yield return Fits("decree");
                     if(state.Day==10){Note("Improvements still in force",InForce());yield return Shot("31-in-force");}
@@ -250,6 +258,10 @@ namespace Veyr
             evidence=Path.GetFullPath("Evidence-Hands-"+Screen.height);
             Directory.CreateDirectory(evidence);
             Debug.Log($"DOO START hands {Screen.width}x{Screen.height}");
+            // Only the device under test may speak. Anything really plugged in is ignored for this run,
+            // and a virtual mouse shakes throughout to prove it.
+            noise=InputSystem.AddDevice<Mouse>();
+            foreach(var d in InputSystem.devices)InputSystem.DisableDevice(d);
             prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();keyTest=true;film=false;
             board=InputSystem.AddDevice<Keyboard>();
             yield return Shot("30-title");

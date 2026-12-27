@@ -41,7 +41,7 @@ A new campaign opens with a short staged introduction. Each morning, each evenin
 
 ## Public improvements
 
-Every morning the Ministry announces one thing it has made worse. Read the notice across the square for the rule, the official reason and the real one. From day two the staff board in the lobby lists everything still in force. Each one is also built in the street, and it stays there.
+Every morning the Ministry announces one thing it has made worse. Read the notice across the square for the rule, the official reason and the real one. The staff board in the lobby lists everything still in force. Each one is also built in the street, and it stays there.
 
 ## The tube
 

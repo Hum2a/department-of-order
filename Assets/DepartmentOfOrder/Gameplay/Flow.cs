@@ -67,7 +67,7 @@ namespace Veyr
                     Note(Today.visitor,book.Encounter(state,state.Day));break;
                 case "decree":Note(T("flow.public-improvement")+state.Day,Today.rule+T("flow.reason-given")+Today.reason+T("flow.in-pencil")+Today.pencil);break;
                 case "post":
-                    if(state.Day==1)goto default;
+                    if(state.Day==1){Note(target.label,target.note+"\n"+InForce());break;}
                     Note(T("flow.improvements-still-in"),InForce());break;
                 case "ticker":
                     if(state.Signed)Show(Mode.Review);

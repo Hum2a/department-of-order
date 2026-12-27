@@ -141,6 +141,44 @@ namespace Veyr.Tests
             Assert.Greater(closest,.75f);Assert.Less(drift,.01f);
         }
         int stopped;
+        [UnityTest] public IEnumerator WalkersHaltForSomebodyWhoStepsInLate()
+        {
+            yield return SceneManager.LoadSceneAsync("District_Archive",LoadSceneMode.Single);
+            var lens=new GameObject("Eye",typeof(Camera)){tag="MainCamera"}.transform;
+            var away=Vector3.up*40;lens.position=away;
+            foreach(var c in Object.FindObjectsByType<Citizen>(FindObjectsInactive.Exclude))c.Watch(lens);
+            var w=System.Array.Find(Object.FindObjectsByType<Citizen>(FindObjectsInactive.Exclude),c=>c.distance>0);
+            Time.captureDeltaTime=1f/60;
+            try
+            {
+                // Watch one full lap to learn where the two turns are.
+                var ends=new System.Collections.Generic.List<Vector3>();
+                for(int i=0;i<6000&&ends.Count<2;i++)
+                {
+                    var was=w.transform.position;yield return null;
+                    if(w.Turning&&(w.transform.position-was).sqrMagnitude<1e-9f&&!ends.Exists(p=>Vector3.Distance(p,w.transform.position)<.1f))ends.Add(w.transform.position);
+                }
+                Assert.AreEqual(2,ends.Count);
+                foreach(float gap in new[]{.3f,.6f,1.1f})
+                    foreach(var end in ends)
+                    {
+                        int guard=0;
+                        // On the way in, with less than the gap left before the turn.
+                        while(guard++<6000&&!(Vector3.Distance(w.transform.position,end)<gap&&Vector3.Distance(w.transform.position,end)>gap-.1f&&Vector3.Dot(w.transform.forward,(end-w.transform.position).normalized)>.95f))yield return null;
+                        Assert.Less(guard,6000,"Never came back");
+                        var at=w.transform.position;
+                        lens.position=at+w.transform.forward*.45f+Vector3.up*1.63f;
+                        for(int i=0;i<90;i++)yield return null;
+                        Assert.IsTrue(w.Waiting,"Did not halt "+gap);
+                        Assert.Less(Vector3.Distance(at,w.transform.position),.05f,"Walked into the clerk "+gap);
+                        Assert.Less(Vector3.Distance(w.Sole(true),w.Sole(false)),.45f,"Left standing mid-stride");
+                        lens.position=away;float walked=0;var last=w.transform.position;bool turned=false;
+                        for(int i=0;i<90;i++){yield return null;walked+=Vector3.Distance(last,w.transform.position);last=w.transform.position;turned|=w.Turning;}
+                        Assert.IsTrue(walked>.5f||turned,"Never set off again");
+                    }
+            }
+            finally{Time.captureDeltaTime=0;}
+        }
 
         [UnityTest] public IEnumerator SpeakingOpensTheMouth()
         {

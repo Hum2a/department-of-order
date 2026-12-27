@@ -15,7 +15,7 @@ namespace Veyr
         Vector3 start;
         Quaternion facing;
         Transform visitor;
-        float route, ease=1, clock, attention, greeting, gaze, jaw, speech, blink=1.3f, dart;
+        float route, ease=1, hold, clock, attention, greeting, gaze, jaw, speech, blink=1.3f, dart;
         Vector2 glance;
         System.Random nerves;
 
@@ -97,8 +97,14 @@ namespace Veyr
                 Vector3 ahead=visitor&&!onAir?transform.InverseTransformPoint(visitor.position):Vector3.back;
                 float pitch=stride*transform.lossyScale.z,gone=a*pace,rest=Mathf.Ceil(gone/pitch-.002f)*pitch;
                 bool blocked=a<seconds&&rest<distance&&ahead.z>-.15f&&ahead.z<1.75f&&Mathf.Abs(ahead.x)<.62f;
+                // Somebody who steps in closer than the next full stride, or into the last short one
+                // before the turn, gets an abrupt halt. The feet come together on the spot.
+                float scale=transform.lossyScale.z,room=Mathf.Min(rest,distance)-gone;
+                bool sudden=a<seconds&&room>.01f&&ahead.z>-.15f&&Mathf.Abs(ahead.x)<.62f&&ahead.z*scale<room+.5f;
+                hold=Mathf.MoveTowards(hold,sudden?1:0,dt*5);
                 Waiting=false;
-                if(blocked)
+                if(sudden||hold>0){step=0;ease=0;Waiting=hold>=1;}
+                else if(blocked)
                 {
                     float left=Mathf.Max(0,rest-gone);
                     step=Mathf.Min(left/pace,dt*Mathf.Clamp(left/.25f,.3f,1)*Mathf.Max(ease,.3f));
@@ -116,6 +122,7 @@ namespace Veyr
                 cycle=along/(2*stride*transform.lossyScale.z);
                 weight=Mathf.Clamp01(Mathf.Min(a,seconds-a)*7);
                 Turning=weight<1;
+                weight*=1-hold;
                 Stance=Mathf.Repeat(cycle,1)<.5f?0:1;
             }
             Plant(left,shinL,footL,cycle,stride,weight);
