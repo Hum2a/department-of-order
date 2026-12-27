@@ -27,7 +27,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -74,7 +74,7 @@ namespace Veyr
             earlier=new[]{Path.Combine(shelf,"CarbonCopy"),Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
@@ -361,6 +361,7 @@ namespace Veyr
             }
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
             if(mode==Mode.Carbon&&(left||right)){TurnSheet(right?1:-1);return;}
+            if(mode==Mode.Form&&(left||right)){TurnForm(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
             {

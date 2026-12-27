@@ -54,4 +54,10 @@ This writes a WAV for every cue and measures length, level, peaks, loop joins an
 
 ## Evidence
 
-@@EVIDENCE@@
+Windows build 1584078, Unity 6000.7.1f1, 27 December 2026.
+
+- 72 EditMode and 23 PlayMode tests passed. Four endings, the hands run, both walking tests and the extracted package finished.
+- The music held at most 43 MiB.
+- The walking tests had one frame over 16.7 ms in 20,988 at 720 and one in 20,985 at 1080.
+- Memory was compared by running the earlier build (128eda6) and the build with this score (18b9e50) in turn, twice each, through the full review at 1080. Peak private memory was 1,093 and 1,091 MiB before, 1,119 and 1,060 MiB after. That is no real rise.
+- No agent can hear the result. Whether it sounds good is for Humza to decide.

@@ -196,6 +196,13 @@ namespace Veyr
             Require(state.Day==2&&state.Local==0&&Records.Load(book,file,out _).Day==2,"Second morning by hand");
             yield return Tap(new Hand{back=true});Require(mode==Mode.Pause,"Pause by hand");
             yield return PickRow(3);yield return Settled();Require(mode==Mode.Title,"Title by hand");
+            // The credits open from the title, turn by row and by direction, and hand the title back.
+            yield return PickRow(4);yield return Settled();Require(mode==Mode.Form&&sheet==0,"Credits by hand");
+            yield return PickRow(0);Require(sheet==1,"Next credits page");
+            yield return PickRow(1);Require(sheet==0,"Previous credits page");
+            for(int i=0;i<form.pages.Length;i++)TurnForm(1);
+            Require(sheet==form.pages.Length-1,"Last credits page");
+            yield return Tap(new Hand{back=true});Require(mode==Mode.Title&&focus==4,"Credits closed by hand");
             Debug.Log($"DOO HANDS {tag} first day, {presses} presses, {Time.realtimeSinceStartup-began:F0} s");
         }
         IEnumerator HandsRush(string tag)
@@ -303,6 +310,7 @@ namespace Veyr
             mode=Mode.Review;Draw();yield return Shot(set+"tin-sulk");
             mode=Mode.Dossier;Draw();yield return Shot(set+"brief");
             mode=Mode.Credits;focus=0;Draw();yield return Shot(set+"credits");
+            mode=Mode.Form;for(sheet=0;sheet<form.pages.Length;sheet++){Draw();yield return Shot(set+"form-"+(sheet+1));}sheet=0;
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot(set+"title-record");
         }
         // Ten seconds of walking in each scene on the last evening, with every improvement built, at the
