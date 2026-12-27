@@ -10,6 +10,7 @@ namespace Veyr
     public static class Gibberish
     {
         const int Rate=Voice.Rate;
+        const float Tail=.09f;    // Room for the last sound to die away.
         const double Tau=Math.PI*2;
 
         // One steady moment of the mouth. The synthesizer glides between neighbours.
@@ -222,7 +223,7 @@ namespace Veyr
         // A folded-paper throat: one glottal pulse, a nose, four resonances and a jet of air.
         static float[] Sing(List<Sound> sounds,Cast who,int seed)
         {
-            float time=.09f;foreach(var s in sounds)time+=s.length;
+            float time=Tail;foreach(var s in sounds)time+=s.length;
             var data=new float[(int)(time*Rate)];var rng=new Random(seed);
             double f1=450,f2=1400,f3=2450,voice=0,noise=0,centre=1500,nasal=who.nasal,pitch=0,phase=0,last=0,jitter=0;
             var a=new double[7];var b=new double[7];var ca=new double[7];var cb=new double[7];var cc=new double[7];
@@ -289,7 +290,7 @@ namespace Veyr
         {
             var sounds=Compose(word,who,true);float total=0;
             foreach(var s in sounds)total+=s.length;
-            float pace=total<=0?1:Math.Min(1.15f,seconds/total);
+            float pace=total<=0?1:Math.Min(1.15f,Math.Max(.05f,seconds-Tail)/total);
             for(int i=0;i<sounds.Count;i++){var s=sounds[i];s.length*=pace;sounds[i]=s;}
             return Voice.Level(Sing(sounds,who,(int)(Hash(word)&0x7FFFFFF)));
         }
