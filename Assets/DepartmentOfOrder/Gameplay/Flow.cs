@@ -327,7 +327,7 @@ namespace Veyr
                         T("flow.keyboard-bindings-use")+KeyLabel(UseIndex),T("flow.sprint")+(prefs.toggle?T("flow.toggle"):T("flow.hold")),
                         T("flow.score")+prefs.score.ToString("P0"),T("flow.invert-look")+Yes(prefs.invert),
                         T("flow.walking-guide")+Yes(!prefs.hideHints),T("flow.switch-to")+(prefs.leftHand?T("flow.wasd"):T("flow.ijkl"))+T("flow.defaults"),
-                        T("flow.dialogue")+(prefs.dialogue<.01f?T("flow.muted"):prefs.dialogue.ToString("P0"))+(speech.Bridge?"":T("flow.wordless-murmur-captions")),
+                        T("flow.dialogue")+(prefs.dialogue<.01f?T("flow.muted"):prefs.dialogue.ToString("P0")),
                         T("flow.desk-rush")+(prefs.tube==0?T("flow.standard"):prefs.tube==1?T("flow.relaxed-slower-tube"):T("flow.off")),T("flow.save-and-return"));
                     break;
                 case Mode.Confirm:

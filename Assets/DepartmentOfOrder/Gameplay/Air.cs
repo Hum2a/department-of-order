@@ -23,11 +23,11 @@ namespace Veyr
             var day=speeches.For(state.Day);
             wire=new Wire(day,state.Variant(907+state.Day),prefs.tube==1);
             rushPhase=0;praised=false;flashAt=-9;spoken=-1;rulesSeen=1;slipsSeen=0;
-            // The speaker mumbles each word in their own voice, so a cut really is a hole.
+            // Each word is spoken alone, in the official language, so a cut really is a hole.
             var who=System.Array.Find(Switchboard.Load().cast,c=>c.name==day.voice);
             var lines=new string[wire.Words.Count];
             for(int i=0;i<lines.Length;i++)lines[i]=wire.Words[i].Text;
-            takes=Task.Run(()=>System.Array.ConvertAll(lines,t=>Voice.Level(Voice.Murmur(t,who))));
+            takes=Task.Run(()=>System.Array.ConvertAll(lines,t=>Gibberish.Say(t,who)));
             Show(Mode.Rush);speech.Cue("air.start");Draw();
         }
         void Hush()

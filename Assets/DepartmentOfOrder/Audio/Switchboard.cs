@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -12,9 +10,7 @@ namespace Veyr
     {
         [Serializable] public sealed class Line { public string id,speaker,text; }
         [Serializable] public sealed class Script { public Cast[] cast; public Line[] lines; }
-        sealed class Take { public float[] data,mouth; public bool windows; }
-        [DllImport("VeyrSpeech",CharSet=CharSet.Unicode,ExactSpelling=true,CallingConvention=CallingConvention.Cdecl)]
-        static extern int ReadVoice(int profile,int speed,int pitch,string text,[Out] short[] data,int count);
+        sealed class Take { public float[] data,mouth; }
 
         readonly Dictionary<string,Line> script=new Dictionary<string,Line>();
         readonly Dictionary<string,Cast> cast=new Dictionary<string,Cast>();
@@ -23,17 +19,10 @@ namespace Veyr
         Take playing;
         Task<Take> job;
         float cuedAt,startedAt,expected;
-        bool bridge,warned;
+        bool warned;
         public Line Caption {get; private set;}
         public int Processed {get; private set;}
-        // Verification only. Makes the next Windows render fail the way a broken install would.
-        public bool Sabotage {set {sabotage=value;if(!value)bridge=native;}}
-        bool sabotage,native;
-        public bool Bridged=>bridge;
         public int Rendered {get; private set;}
-        // Lines voiced by an installed Windows voice. The rest use the project's own murmur.
-        public int Spoken {get; private set;}
-        public bool Bridge=>bridge;
         public float LastLevel {get; private set;}
         public float LastPitch {get; private set;}
         public bool Measuring;
@@ -54,7 +43,7 @@ namespace Veyr
                 float t=Time.unscaledTime-(playing!=null?startedAt:cuedAt);
                 if(playing!=null)
                 {
-                    int k=(int)(t*source.pitch*50);
+                    int k=(int)(t*50);
                     return k>=0&&k<playing.mouth.Length?playing.mouth[k]:0;
                 }
                 if(pending!=null||job!=null||t>expected)return 0;
@@ -81,7 +70,6 @@ namespace Veyr
             var data=Load();
             foreach(var who in data.cast)cast.Add(who.name,who);
             foreach(var line in data.lines)script.Add(line.id,line);
-            native=bridge=!Application.isEditor && File.Exists(Path.Combine(Application.dataPath,"..","VeyrSpeech.dll"));
         }
         public void Cue(string id)
         {
@@ -106,17 +94,11 @@ namespace Veyr
         }
         void OnDestroy(){Silence();}
 
-        static Take Render(Line line,Cast who,bool useBridge)
+        // The only place a line becomes sound. A recorded performance for one id would replace it here.
+        static Take Render(Line line,Cast who)
         {
-            float[] raw=null;
-            if(useBridge&&line.text.Length<=180)
-            {
-                var pcm=new short[Voice.Rate*16];
-                raw=Voice.Trim(pcm,ReadVoice(who.profile,who.rate,who.pitch,line.text,pcm,pcm.Length));
-            }
-            bool windows=raw!=null;
-            var data=Voice.Shape(raw??Voice.Murmur(line.text,who),who);
-            return new Take {data=data,mouth=Voice.Envelope(data),windows=windows};
+            var data=Gibberish.Speak(line.text,who);
+            return new Take {data=data,mouth=Voice.Envelope(data)};
         }
 
         void Update()
@@ -128,38 +110,33 @@ namespace Veyr
                 if(job.IsFaulted)
                 {
                     _=job.Exception;
-                    // Try this line again with the built-in voice.
-                    if(bridge&&working==Caption)pending=working;
-                    if(!bridge)pending=null;
-                    bridge=false;
-                    if(!warned)Debug.LogWarning("Windows speech unavailable. Using the built-in voice.");
+                    // The caption still carries the line.
+                    if(!warned)Debug.LogWarning("A line could not be voiced.");
                     warned=true;
                 }
                 else
                 {
-                    Rendered++;if(job.Result.windows)Spoken++;
+                    Rendered++;
                     if(Measuring)
                     {
                         LastLevel=20*Mathf.Log10(Mathf.Max(1e-5f,Voice.Loudness(job.Result.data)));
-                        LastPitch=Voice.Measure(job.Result.data,job.Result.windows?cast[working.speaker].shape:1).hz;
+                        LastPitch=Voice.Measure(job.Result.data).hz;
                     }
                     if(working==Caption&&pending==null&&source.volume>0)
                     {
                         playing=job.Result;
                         source.clip=AudioClip.Create(working.id,playing.data.Length,1,Voice.Rate,false);
                         source.clip.SetData(playing.data,0);
-                        // The murmur already has its own resonances.
-                        source.pitch=playing.windows?cast[working.speaker].shape:1;
                         source.Play();startedAt=Time.unscaledTime;
-                        expected=Mathf.Max(expected,startedAt-cuedAt+playing.data.Length/(Voice.Rate*source.pitch)+.35f);
+                        expected=Mathf.Max(expected,startedAt-cuedAt+(float)playing.data.Length/Voice.Rate+.35f);
                     }
                 }
                 job=null;
             }
             if(pending==null)return;
             var next=working=pending;pending=null;
-            var who=cast[next.speaker];bool useBridge=bridge,broken=sabotage;
-            job=Task.Run(()=>broken&&useBridge?throw new DllNotFoundException():Render(next,who,useBridge));
+            var who=cast[next.speaker];
+            job=Task.Run(()=>Render(next,who));
         }
     }
 }

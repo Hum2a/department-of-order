@@ -340,26 +340,8 @@ namespace Veyr
             }
             speech.Measuring=false;Draw();
             foreach(var pair in pitches){pair.Value.Sort();Debug.Log($"DOO VOICE {pair.Key} median {pair.Value[pair.Value.Count/2]:F0} Hz over {pair.Value.Count} lines");}
-            Debug.Log($"DOO VOICES {speech.Rendered} renders of {speech.Processed} jobs, {speech.Spoken} by Windows voices, level {quiet:F1} to {loud:F1} dB");
-            Require(loud-quiet<2.5f,"Uneven dialogue level");
-            if(speech.Bridged)
-            {
-                // Break the Windows voice in the middle of a line. The same line has to come back as murmur.
-                int spoken=speech.Spoken,renders=speech.Rendered,jobs=speech.Processed;
-                speech.Measuring=speech.Sabotage=true;speech.Cue("arrival");string words=speech.Caption.text;
-                float tried=Time.realtimeSinceStartup,moved=0;
-                while(speech.Rendered==renders&&Time.realtimeSinceStartup-tried<8)yield return null;
-                float took=Time.realtimeSinceStartup-tried;tried=Time.realtimeSinceStartup;
-                while(Time.realtimeSinceStartup-tried<1)
-                {moved=Mathf.Max(moved,speech.Mouth);yield return null;}
-                Require(speech.Rendered==renders+1&&speech.Processed==jobs+2&&speech.Spoken==spoken&&!speech.Bridged,"Voice fallback");
-                Require(speech.Caption!=null&&speech.Caption.text==words&&moved>.15f&&speech.LastLevel>quiet-2.5f&&speech.LastLevel<loud+2.5f,"Fallback take");
-                Debug.Log($"DOO FALLBACK murmur after {took:F2} s, {speech.LastLevel:F1} dB, caption kept");
-                speech.Skip();speech.Measuring=speech.Sabotage=false;
-            }
-            else Debug.Log("DOO FALLBACK whole script by murmur");
-            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyVoices")>=0)
-            {Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
+            Debug.Log($"DOO VOICES {speech.Rendered} renders of {speech.Processed} jobs, level {quiet:F1} to {loud:F1} dB");
+            Require(loud-quiet<1.5f&&speech.Rendered==speech.Processed,"Uneven dialogue level");
             speech.Volume=0;speech.Cue("arrival");
             Require(speech.Caption!=null&&!speech.Active,"Mute leaves captions");
             speech.Skip();speech.Volume=prefs.dialogue;

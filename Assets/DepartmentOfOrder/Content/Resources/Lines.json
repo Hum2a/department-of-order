@@ -1,126 +1,16 @@
 {
   "cast": [
-    {
-      "name": "Oren Malk",
-      "profile": 0,
-      "rate": 2,
-      "pitch": 6,
-      "shape": 1.07,
-      "hz": 150,
-      "tremor": 0.16,
-      "drive": 0.05,
-      "breath": 0.05,
-      "echo": 0
-    },
-    {
-      "name": "Irena Vale",
-      "profile": 1,
-      "rate": 1,
-      "pitch": -5,
-      "shape": 0.95,
-      "hz": 172,
-      "tremor": 0,
-      "drive": 0.12,
-      "breath": 0,
-      "echo": 0
-    },
-    {
-      "name": "Director Sable",
-      "profile": 3,
-      "rate": -1,
-      "pitch": -9,
-      "shape": 0.86,
-      "hz": 82,
-      "tremor": 0.05,
-      "drive": 0.3,
-      "breath": 0.03,
-      "echo": 0
-    },
-    {
-      "name": "Sera Ilk",
-      "profile": 2,
-      "rate": 3,
-      "pitch": 5,
-      "shape": 1.1,
-      "hz": 236,
-      "tremor": 0,
-      "drive": 0.1,
-      "breath": 0,
-      "echo": 0
-    },
-    {
-      "name": "Nima Voss",
-      "profile": 4,
-      "rate": 0,
-      "pitch": -8,
-      "shape": 0.87,
-      "hz": 132,
-      "tremor": 0.04,
-      "drive": 0.5,
-      "breath": 0.06,
-      "echo": 0
-    },
-    {
-      "name": "Lio Quen",
-      "profile": 5,
-      "rate": 4,
-      "pitch": 6,
-      "shape": 1.12,
-      "hz": 186,
-      "tremor": 0,
-      "drive": 0.16,
-      "breath": 0,
-      "echo": 0
-    },
-    {
-      "name": "Pell Avra",
-      "profile": 3,
-      "rate": 0,
-      "pitch": 6,
-      "shape": 1.02,
-      "hz": 128,
-      "tremor": 0.42,
-      "drive": 0.04,
-      "breath": 0.12,
-      "echo": 0
-    },
-    {
-      "name": "Rusk Veil",
-      "profile": 4,
-      "rate": 1,
-      "pitch": 3,
-      "shape": 1.03,
-      "hz": 205,
-      "tremor": 0.02,
-      "drive": 0,
-      "breath": 0.4,
-      "echo": 0
-    },
-    {
-      "name": "Taro Esch",
-      "profile": 5,
-      "rate": -3,
-      "pitch": -8,
-      "shape": 0.84,
-      "hz": 96,
-      "tremor": 0.02,
-      "drive": 0.62,
-      "breath": 0.04,
-      "echo": 0
-    },
-    {
-      "name": "Veyr Radio",
-      "profile": 1,
-      "rate": 1,
-      "pitch": 7,
-      "shape": 1.04,
-      "hz": 220,
-      "tremor": 0.03,
-      "drive": 0.75,
-      "breath": 0,
-      "echo": 0.115
-    }
-  ],
+      {"name": "Oren Malk", "rate": 3, "shape": 1.12, "hz": 196, "tremor": 0.14, "drive": 0.04, "breath": 0.08, "echo": 0, "swing": 0.55, "slope": 2, "drawl": 0, "crisp": 0.35, "nasal": 0.35, "stumble": 0.13, "hurry": 0.35, "fade": 0.35, "tune": 0, "sounds": "ptmnbdlpt", "vowels": "eiewy", "endings": "--pnt", "habits": "gulp gulp sniff"},
+      {"name": "Irena Vale", "rate": -1, "shape": 1.09, "hz": 160, "tremor": 0, "drive": 0.06, "breath": 0.05, "echo": 0, "swing": 0.12, "slope": -2, "drawl": 0.4, "crisp": 0.85, "nasal": 0.12, "stumble": 0, "hurry": 0, "fade": 0.1, "tune": 0, "sounds": "vlsztdnsv", "vowels": "aeoyi", "endings": "--ntl", "habits": "tut ahem"},
+      {"name": "Director Sable", "rate": -3, "shape": 0.84, "hz": 90, "tremor": 0.04, "drive": 0.14, "breath": 0.12, "echo": 0, "swing": 0.6, "slope": -3, "drawl": 1, "crisp": 0.1, "nasal": 0.4, "stumble": 0, "hurry": 0, "fade": 0.3, "tune": 0, "sounds": "mblrwbmvh", "vowels": "ouoaw", "endings": "--mngl", "habits": "sigh hum hum"},
+      {"name": "Sera Ilk", "rate": 3, "shape": 1.22, "hz": 246, "tremor": 0, "drive": 0.1, "breath": 0, "echo": 0, "swing": 0.2, "slope": 0, "drawl": 0, "crisp": 1, "nasal": 0.15, "stumble": 0, "hurry": 0.1, "fade": 0, "tune": 0, "sounds": "tkqpkdqtk", "vowels": "iewie", "endings": "-tktp", "habits": "clack tut"},
+      {"name": "Nima Voss", "rate": 2, "shape": 0.92, "hz": 122, "tremor": 0.02, "drive": 0.45, "breath": 0.06, "echo": 0, "swing": 0.8, "slope": -4, "drawl": 0.5, "crisp": 0.4, "nasal": 0.1, "stumble": 0, "hurry": 0.1, "fade": 0.75, "tune": 0, "sounds": "bdvrmbzdk", "vowels": "aoaew", "endings": "--rmg", "habits": "grunt puff"},
+      {"name": "Lio Quen", "rate": 4, "shape": 1.1, "hz": 156, "tremor": 0, "drive": 0.12, "breath": 0.22, "echo": 0, "swing": 0.6, "slope": 5, "drawl": 0, "crisp": 0.25, "nasal": 0.1, "stumble": 0.04, "hurry": 0.85, "fade": 0, "tune": 0, "sounds": "xwlkhrjxt", "vowels": "iaeuw", "endings": "---nr", "habits": "puff puff"},
+      {"name": "Pell Avra", "rate": -2, "shape": 1.05, "hz": 150, "tremor": 0.46, "drive": 0.02, "breath": 0.2, "echo": 0, "swing": 0.3, "slope": -6, "drawl": 0.7, "crisp": 0.05, "nasal": 0.6, "stumble": 0.02, "hurry": 0, "fade": 0.45, "tune": 0, "sounds": "mnlwjnmhv", "vowels": "uoewu", "endings": "--mng", "habits": "sniff sigh sniff"},
+      {"name": "Rusk Veil", "rate": 0, "shape": 1.06, "hz": 184, "tremor": 0, "drive": 0, "breath": 0.46, "echo": 0, "swing": 0, "slope": 0, "drawl": 0.25, "crisp": 0.15, "nasal": 0.05, "stumble": 0, "hurry": 0, "fade": 0, "tune": 0, "sounds": "shxsvhlsx", "vowels": "yewiy", "endings": "---nl", "habits": "hum"},
+      {"name": "Taro Esch", "rate": -4, "shape": 0.78, "hz": 68, "tremor": 0, "drive": 0.4, "breath": 0.03, "echo": 0, "swing": 0.7, "slope": 0, "drawl": 0.8, "crisp": 0.1, "nasal": 0.5, "stumble": 0, "hurry": 0, "fade": 0.1, "tune": 1, "sounds": "mrlngbwmd", "vowels": "oauow", "endings": "-mngm", "habits": "tune hum tune"},
+      {"name": "Veyr Radio", "rate": -1, "shape": 0.94, "hz": 216, "tremor": 0, "drive": 0.7, "breath": 0, "echo": 0.115, "swing": 0, "slope": -1, "drawl": 0.2, "crisp": 0.6, "nasal": 0.85, "stumble": 0, "hurry": 0, "fade": 0, "tune": 0, "chime": true, "sounds": "nmvztdlnb", "vowels": "eawey", "endings": "--ngn", "habits": ""}
+    ],
   "lines": [
     {
       "id": "arrival",

@@ -89,7 +89,7 @@ If the player will not start, check that you extracted all files and inspect Pla
 
 ## The switchboard
 
-Calls, greetings, reactions, scenes and closing lines are spoken. When the person calling has a face, the picture telephone at the lower left shows it and the lips follow the sound. Nine recurring people and Veyr Radio each have their own pitch, pace and tone. The game shapes installed Windows English voices for this. Without them it uses its own wordless murmur, and the caption always carries the full line. By default Tab or X dismisses a line without choosing anything. You do not need to install anything.
+Calls, greetings, reactions, scenes and closing lines are spoken. When the person calling has a face, the picture telephone at the lower left shows it and the lips follow the sound. Nine recurring people and Veyr Radio each have their own pitch, pace and tone. They speak the official language of Veyr, which nobody has understood for thirty years. The caption gives the meaning. The voices are made by the game and sound the same on every computer. By default Tab or X dismisses a line without choosing anything. You do not need to install anything.
 
 ## Limits
 

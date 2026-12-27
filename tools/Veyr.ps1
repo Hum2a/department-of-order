@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Voiceless','Package','ExtractReview','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -43,7 +43,6 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
-    if ($Action -eq 'Voiceless') { $arguments += '-veyVoices' }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
@@ -61,18 +60,6 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     }
     (Select-String '^DOO ' $playerLog).Line
     "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
-}
-if ($Action -eq 'Voiceless') {
-    # A copy of the build with a broken speech bridge, then with none. Every line must become murmur.
-    $mute = Join-Path $root 'Builds/Voiceless'
-    if (Test-Path -LiteralPath $mute) { throw 'Remove or rename Builds/Voiceless first.' }
-    Copy-Item -LiteralPath $output -Destination $mute -Recurse
-    $bridge = Join-Path $mute 'VeyrSpeech.dll'
-    [IO.File]::WriteAllText($bridge,'not a library')
-    'Broken bridge'; Invoke-VeyrPlayer $mute $true
-    [IO.File]::Delete($bridge)
-    'Missing bridge'; Invoke-VeyrPlayer $mute $true
-    return
 }
 if ($Action -in 'Review','Hands','Soak') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
@@ -103,6 +90,7 @@ if ($Action -in 'Package','ExtractReview') {
         Invoke-VeyrPlayer $clean $true
         return
     }
+    if (Test-Path (Join-Path $output 'VeyrSpeech.dll')) { throw 'Rebuild. This folder still holds the old speech library.' }
     if ((Test-Path $zip) -or (Test-Path $stage)) { throw "Package exists for this revision." }
     [void][IO.Directory]::CreateDirectory($stage)
     Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
@@ -148,7 +136,9 @@ try {
     }
     if ($Action -eq 'Preflight') { Invoke-VeyrPlayer (Join-Path $root 'Builds/Preflight') $false }
     if ($Action -eq 'Build') {
-        & (Join-Path $PSScriptRoot 'BuildSpeech.ps1') -OutputFolder $output
+        # Builds before the gibberish voices left a Windows speech library in this folder.
+        $old = Join-Path $output 'VeyrSpeech.dll'
+        if (Test-Path -LiteralPath $old) { [IO.File]::Delete($old) }
         $revision = git rev-parse HEAD
         if (git status --porcelain -- Assets Packages ProjectSettings) { $revision += '-dirty' }
         Set-Content Builds/CarbonCopy/source.txt $revision

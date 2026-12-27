@@ -13,7 +13,7 @@ This repository pins **6000.7.1f1 (d6f3d73be958)**. The planning target was 6.3 
 3. Leave room for the initial import and caches. The launcher enforces 5 GB free for an existing installation. Reserve more for a new installation. The original preflight had about 55 GiB free.
 4. Follow the commands in [README](../README.md). Check validates the version, installed player, writable output, disk and dependency lock and exercises the pure core. Preflight builds the small verification scene and requires the player to log frame 60. Only a real import and build establish that Unity can run here.
 5. Editor commands run one at a time under a local mutex and refuse an open project lock. Keep projects in disjoint worktrees for any separately authorized parallel work. Assign one owner to the generated scenes. Do not edit the generated YAML by hand. Keep integration changes in a branch. No auto-merge or public distribution.
-6. The optional local speech bridge uses existing x64 Visual C++ build tools and Windows SDK. Without them the build still works: dialogue becomes a wordless murmur and the captions carry the words. No system voice, recording, SDK or compiler is copied into the archive. A system without a matching English voice gets the same murmur and captions. `./tools/Veyr.ps1 Voiceless` checks a copy of the build with a damaged bridge and then with none.
+6. Voices need no setup. The game makes them itself.
 7. Inspect private Logs locally. Only the filtered summaries, results and sanitized hardware class belong in a PR. The public action uses a read-only hosted Ubuntu runner, no Unity installation, no uploaded build and no license.
 
 ## Troubleshooting

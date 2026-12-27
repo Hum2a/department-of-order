@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/DepartmentOfOrder/Audio/Voice.cs" />
+    <Compile Include="../../Assets/DepartmentOfOrder/Audio/Gibberish.cs" />
+  </ItemGroup>
+</Project>
