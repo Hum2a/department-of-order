@@ -414,22 +414,17 @@ namespace Veyr
                     {
                         var o=c.options[i];bool can=o.cost<=state.Credits && o.rank<=state.Grade;
                         int grant=offer&&state.Bid==i?3:0;
-                        int crDelta=-o.cost+grant;
-                        int stDelta=o.stability;
-                        int lyDelta=o.loyalty;
-                        int svDelta=o.services;
-                        int htDelta=o.tension+(offer?(grant>0?2:0):0);
-                        int trDelta=o.trust+(offer?(grant>0?0:2):0);
+                        var d=state.Impact(c,i);
                         var chips=new System.Collections.Generic.List<StatChip>(6);
                         void Add(string name,int v,bool invert=false){if(v!=0)chips.Add(new StatChip(name+" "+(v>0?"+":"")+v,invert?v<0:v>0,Mathf.Abs(v)>=5));}
                         if(grant>0)chips.Add(new StatChip(T("flow.rebate-chip"),true,false,true));
-                        Add(T("effect.credits"),crDelta);
-                        Add(T("effect.order"),stDelta);
-                        Add(T("effect.loyalty"),lyDelta);
-                        Add(T("effect.services"),svDelta);
-                        Add(T("effect.heat"),htDelta,true);
-                        Add(T("effect.trust"),trDelta);
-                        if(o.patron>0)chips.Add(new StatChip(T(o.patron==1?"patron.ceremony":o.patron==2?"patron.works":"patron.ledger")+" +4",true,false));
+                        Add(T("effect.credits"),d.Credits);
+                        Add(T("effect.order"),d.Stability);
+                        Add(T("effect.loyalty"),d.Loyalty);
+                        Add(T("effect.services"),d.Services);
+                        Add(T("effect.heat"),d.Tension,true);
+                        Add(T("effect.trust"),d.Trust);
+                        if(o.patron>0)Add(T(o.patron==1?"patron.ceremony":o.patron==2?"patron.works":"patron.ledger"),o.patron==1?d.Ceremony:o.patron==2?d.Works:d.Ledger);
                         string lead=(can?"":o.rank>state.Grade?T("flow.rank-locked").Trim():T("flow.over-budget").Trim());
                         if(lead.Length==0&&offer&&state.Bid==i&&o.cost>0)lead=(T("flow.pay")+o.cost+T("flow.first")).Trim();
                         ui.ChoiceChips((o.rank==2?T("flow.director"):o.rank==1?T("flow.commissioner"):"")+o.label,focus,186+sx,368+i*63,905,59,chips,lead,can);
