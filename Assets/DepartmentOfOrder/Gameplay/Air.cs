@@ -26,7 +26,7 @@ namespace Veyr
             // Each word is spoken alone, in the official language, so a cut really is a hole.
             var who=System.Array.Find(Switchboard.Load().cast,c=>c.name==day.voice);
             var words=new System.Collections.Generic.List<Word>(wire.Words).ToArray();
-            takes=Task.Run(()=>System.Array.ConvertAll(words,w=>Gibberish.Say(w.Text,who,w.Length+.05f)));
+            takes=Task.Run(()=>System.Array.ConvertAll(words,w=>Gibberish.Say(w.Text,who,w.Length+.09f)));
             Show(Mode.Rush);speech.Cue("air.start");Draw();
         }
         void Hush()

@@ -74,7 +74,7 @@ namespace Veyr.Tests
                 var wire=new Wire(day,391);var who=cast[day.voice];
                 foreach(var word in wire.Words)
                 {
-                    float length=(float)Gibberish.Say(word.Text,who,word.Length+.05f).Length/Voice.Rate;
+                    float length=(float)Gibberish.Say(word.Text,who,word.Length+.09f).Length/Voice.Rate;
                     Assert.Greater(length,.04f,word.Text);
                     Assert.LessOrEqual(length,word.Length+.1f,day.voice+" "+word.Text);
                 }
