@@ -82,7 +82,7 @@ namespace DepartmentOfOrder.Editor
         // Day 3. The legal walking speed, posted and painted on the ground.
         static void Pace(Transform p,float x,float z)
         {
-            Mass(p,"Limit post",x,1.2f,z,.11f,2.4f,.11f,Coal);
+            Mass(p,"Limit post",x,.4f,z,.11f,.8f,.11f,Coal);Bit(p,x,1.72f,z,.11f,.26f,.11f,Coal);
             Bit(p,x,2.32f,z,.98f,.98f,.05f,Scarlet,0,45);Bit(p,x,2.32f,z,.98f,.98f,.052f,Scarlet);
             Bit(p,x,2.32f,z,.76f,.76f,.08f,Paper);
             Sign("1",x,2.33f,z-.05f,.6f,.68f,0,Ink,p);Sign("1",x,2.33f,z+.05f,.6f,.68f,180,Ink,p);
@@ -127,8 +127,8 @@ namespace DepartmentOfOrder.Editor
             Bit(p,x,.1f,z,1.62f,.2f,1.14f,Coal);Bit(p,x,2.24f,z,1.74f,.1f,1.28f,Brass);
             Bit(p,x,1.34f,z-.5f,1.1f,.74f,.08f,Ink);Bit(p,x,.95f,z-.6f,1.22f,.06f,.3f,Wood);
             for(int k=-3;k<=3;k++)Bit(p,x+k*.15f,1.34f,z-.56f,.03f,.72f,.03f,Brass);
-            Bit(p,x,1.31f,z-.585f,.86f,.3f,.02f,Paper);
-            Sign("CLOSED\nPLEASE BE SERIOUS",x,1.31f,z-.6f,.8f,.26f,0,Red,p);
+            Bit(p,x,1.31f,z-.585f,.86f,.3f,.02f,Red);
+            Sign("CLOSED\nPLEASE BE SERIOUS",x,1.31f,z-.6f,.8f,.26f,0,Lamp,p);
             Sign("FORMS IN\nTRIPLICATE",x,.56f,z-.52f,1.1f,.36f,0,Lamp,p);
             Board(p,"LAUGHTER\nPERMITS",x,2.62f,z,1.6f,.62f,Red,Lamp);
         }
@@ -166,15 +166,15 @@ namespace DepartmentOfOrder.Editor
                 foreach(int e in new[]{-1,1}){Bit(p,x+s*.66f,.3f,z+e*.94f,.2f,.58f,.58f,Coal);Bit(p,x+s*.768f,.3f,z+e*.94f,.02f,.28f,.28f,Brass,0,0,45);}
                 Bit(p,x+s*.6f,1.0f,z-1.36f,.025f,.4f,.025f,Brass);Bit(p,x+s*.6f,1.13f,z-1.24f,.02f,.15f,.22f,Red);
             }
-            Mass(p,"Stop",x-1.12f,1.3f,z-1.5f,.09f,2.6f,.09f,Coal);
-            Board(p,"TRAM STOP\n40 METRES THAT WAY",x-1.12f,2.36f,z-1.5f,1.36f,.5f,Blue,Lamp);
+            Mass(p,"Stop",x-1.12f,1.3f,z-1.5f,.06f,2.6f,.06f,Coal);
+            Board(p,"TRAM STOP\n40 METRES ON",x-1.12f,2.36f,z-1.5f,1.36f,.5f,Blue,Lamp);
             Board(p,"RESERVED",x-1.12f,1.86f,z-1.5f,1.1f,.26f,Red,Lamp);
         }
         // Day 9. Sunday, roped off until the hours stated.
         static void Sunday(Transform p,float x,float z)
         {
             foreach(int s in new[]{-1,1})Mass(p,"Leg",x+s*.8f,1.1f,z+.5f,.08f,2.2f,.08f,Coal);
-            Board(p,"SUNDAY AFTERNOON\nNOW TUESDAY\n5 TO 7 IN THE MORNING",x,1.8f,z+.5f,1.7f,.8f,Green,Lamp);
+            Board(p,"SUNDAY AFTERNOON\nNOW TUESDAY\n5 TO 7 A.M.",x,1.8f,z+.5f,1.7f,.8f,Green,Lamp);
             // A deckchair nobody may use yet.
             foreach(int s in new[]{-1,1})
             {
