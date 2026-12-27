@@ -63,6 +63,7 @@ namespace DepartmentOfOrder.Editor
                     if(p.Style==7)ShapeTails(performance);
                     OtherLimbs(-1,performance);OtherLimbs(1,performance);
                     performance.Rest(c);
+                    if(p.Style>=5&&p.Style<=11)c.hem=FitHem(c.coat,c.transform,p.Style-3,p.Hip*.001f);
                     const int budget=12000;
                     // Leave room for the largest speaking expression.
                     if(total+128>budget)throw new InvalidOperationException($"{name}: {total} triangles exceed the {budget} budget");

@@ -59,6 +59,7 @@ namespace DepartmentOfOrder.Editor
                     rig.coat=Joint(rig.transform,"Coat");
                     rig.head=Joint(rig.coat,"Head",0,cut.HeadY,0);
                     CrowdHead();CrowdBody();CrowdLimbs(-1);CrowdLimbs(1);
+                    rig.hem=FitHem(rig.coat,rig.transform,9+cut.Id,cut.Hip*.001f);
                     int count=total;
                     if(count>3800)throw new InvalidOperationException($"{name} {count} triangles exceeds 3800 target (4000 hard cap)");
                     var saved=PrefabUtility.SaveAsPrefabAsset(rig.gameObject,Root+name+".prefab");

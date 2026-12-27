@@ -4,6 +4,8 @@ namespace Veyr
 {
     public sealed class Citizen : MonoBehaviour
     {
+        public CastHemRig hem;
+        public void ShapeHem(float weight){if(hem)hem.Apply(weight);}
         public Transform coat, head, left, right, armL, armR, shinL, shinR, footL, footR, handL, handR;
         public Transform maw, lip, lidL, lidR, browL, browR, pupilL, pupilR;
         public float distance, phase, posture, brow;
@@ -154,6 +156,7 @@ namespace Veyr
             else {
                 Plant(left,shinL,footL,cycle,stride,weight,performer);
                 Plant(right,shinR,footR,cycle+.5f,stride,weight,performer);
+                ShapeHem(weight);
             }
             float swing=Mathf.Cos(cycle*2*Mathf.PI)*weight;
             Vector3 local=visitor?transform.InverseTransformPoint(visitor.position):Vector3.back;

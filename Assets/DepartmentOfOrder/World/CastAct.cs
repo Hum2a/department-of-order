@@ -139,6 +139,7 @@ namespace Veyr
             float drop=Min(p.Hip*.001f-.079f,Lerp(available(reachStanding),available(reachWalk),weight));
             StandLeg(c.left,c.shinL,c.footL,cycle,p.Stride,weight,drop,bone,hipZ,l,0);
             StandLeg(c.right,c.shinR,c.footR,cycle+.5f,p.Stride,weight,drop,bone,hipZ,r,style==7?14:0);
+            c.ShapeHem(weight);
         }
         static void StandLeg(Transform thigh,Transform knee,Transform boot,float cycle,float stride,float weight,float drop,
             float bone,float hipZ,float rest,float heel)

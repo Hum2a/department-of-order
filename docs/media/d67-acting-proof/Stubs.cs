@@ -75,7 +75,7 @@ public class Mesh {
 }
 namespace Veyr {
 using UnityEngine;
-public class Citizen{ public bool onAir;
+public class Citizen{ public void ShapeHem(float weight){} public bool onAir;
  public Transform transform=new(){name="root"},coat,head,left,right,armL,armR,shinL,shinR,footL,footR,handL,handR,maw;
 }
 }

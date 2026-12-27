@@ -27,7 +27,7 @@ namespace Veyr
         internal void LifeGreeting(){listening=false;greet=10;nextDraw=0;}
         public void Rest(Citizen c)
         {
-            c.maw.localScale=new Vector3(1,.35f,1);
+            c.ShapeHem(0);c.maw.localScale=new Vector3(1,.35f,1);
             Pose(c,0,0,0,0,0,0,0,0,0);
         }
         // Counter bounce from the little reader lamp. Keep the light out of the
@@ -49,7 +49,7 @@ namespace Veyr
         public void Show(Citizen c,Expression mood,float speak=0)
         {
             expression=mood;
-            headBeat=focus=breath=0;
+            c.ShapeHem(0);headBeat=focus=breath=0;
             Pose(c,0,0,0,0,0,0,0,0,0);
             Paint(mood,speak,.8f,0,0,0,0);
         }
