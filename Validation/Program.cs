@@ -282,6 +282,9 @@ carbon.Validate(book);
     Console.WriteLine("PASS ten carbon sheets, same week either way");
 }
 
+// D57. The four finales: remembered choices, personnel file and exact figures.
+FinaleChecks.Run(book);
+
 // D28. Solve from the visible words, before the window reveals its answer.
 CheckComplaints();
 GuardChecks.Run();
