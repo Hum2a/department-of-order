@@ -60,6 +60,7 @@ namespace Veyr
         Quaternion oldSunRot;
         float oldRainRate;
         bool built;
+        int sableBeat = -1;
         public int FramesObserved { get; private set; }
         public float WorstFrameMs { get; private set; }
         public int SlowFrames { get; private set; }
@@ -187,13 +188,13 @@ namespace Veyr
             if (shot == 1)
             {
                 Vector3 sw = SableWalk(t);
-                Add("Sable face", 1, sw + Vector3.up * 1.48f, .34f);
+                Add("Sable face", 1, sw + Vector3.up * SableFace, .34f);
                 Add("Seal", 1, new Vector3(0f, 4.49f, 7.82f), .45f);
             }
             else if (shot == 2)
             {
                 float z = Mathf.Lerp(-1.55f, -1.15f, Smooth(Mathf.Clamp01((t - 8f) / 2.2f)));
-                Add("Sable face", 2, new Vector3(0f, 1.48f, z), .32f);
+                Add("Sable face", 2, new Vector3(0f, SableFace, z), .32f);
                 Add("Malk face", 2, MalkSpot + Vector3.up * 1.48f, .30f);
                 Add("Remembered tray thing", 2, TraySpot + Vector3.up * .12f, .20f);
             }
@@ -204,10 +205,10 @@ namespace Veyr
             else if (shot == 4)
             {
                 float z = SableDeskZ(t);
-                Add("Sable face", 4, new Vector3(1.80f, 1.48f, z) + Vector3.up * .02f, .32f);
+                Add("Sable face", 4, new Vector3(1.80f, SableFace, z), .32f);
                 Add("Malk face", 4, new Vector3(1.10f, 1.48f, -0.20f), .32f);
                 Add("Remembered wall thing", 4, WallSpot, .46f);
-                if (t > 31f) Add("Leg in the doors", 4, new Vector3(1.44f, .55f, -3.93f), .14f);
+                if (t > 31f) Add("Leg in the doors", 4, new Vector3(1.39f, .55f, -3.74f), .14f);
                 Add("Lift indicator", 4, new Vector3(1.80f, 2.95f, -4.76f), .25f);
             }
             else if (shot == 5)
@@ -219,13 +220,13 @@ namespace Veyr
             }
             else if (shot == 6)
             {
-                Add("Sable face", 6, new Vector3(0f, 1.48f, -1.06f), .32f);
+                Add("Sable face", 6, new Vector3(0f, SableFace, -1.06f), .32f);
                 Add("Malk face", 6, MalkSpot + Vector3.up * 1.48f, .30f);
             }
             else
             {
                 Vector3 sh = QueueShift(t);
-                Add("Sable door face", 7, new Vector3(0f, 1.46f, 8.02f), .26f);
+                Add("Sable door face", 7, new Vector3(0f, SableFace, 8.02f), .26f);
                 for (int i = 0; i < QueueBase.Length; i++)
                 {
                     Add("Queue " + (i + 1) + " face", 7, QueueBase[i] + sh + Vector3.up * 1.48f, .29f);
@@ -243,7 +244,7 @@ namespace Veyr
 
         static float SableDeskZ(float t)
         {
-            return Mathf.Lerp(-3.05f, -6.05f, Smooth(Mathf.Clamp01((t - 25f) / 5.0f)));
+            return Mathf.Lerp(-3.05f, -6.08f, Smooth(Mathf.Clamp01((t - 25f) / 5.0f)));
         }
 
         public void Build(Quarter quarter, GameObject[] cast, Phrasebook words, FinaleScenePlace[] remembered, Camera lens, bool calm)
@@ -527,7 +528,7 @@ namespace Veyr
             pen = Hand("Oren hand and pen", Grips.Writing, 1.15f, true, Blue, Chalk);
             playerHand = Hand("Your signing hand", Grips.Writing, 1.35f, false, Coal, Red);
             stampArm = Hand("Oren stamp hand", Grips.Stamping, 1.25f, true, Blue, Chalk);
-            thumb = Hand("Sable taking hand", Grips.Taking, 1.25f, false, Coal, Brass);
+            thumb = Hand("Sable taking hand", Grips.Taking, 1.25f, false, Red, Brass);
 
             badgeInt = new GameObject("Badge on tray"); badgeInt.transform.SetParent(inside, false);
             Box(badgeInt.transform, "Badge", Vector3.zero, new Vector3(.13f, .018f, .085f), Brass);
@@ -567,7 +568,7 @@ namespace Veyr
                     Box(deskRoot.transform, "Desk leg", new Vector3(x, .47f, z), new Vector3(.09f, .94f, .09f), Wood);
             // One leg has come loose and sticks straight out in front. It is the only part that does not fit in the lift.
             strayLeg = new GameObject("Stray leg").transform; strayLeg.SetParent(deskRoot.transform, false);
-            strayLeg.localPosition = new Vector3(.17f, .80f, .36f);
+            strayLeg.localPosition = new Vector3(.12f, .80f, .36f);
             // It crosses the doors at their middle and lolls to one side, so its length can be seen from the counter.
             Vector3 loll = new Vector3(-.53f, -.25f, 1.26f); var lie = Quaternion.LookRotation(loll);
             Box(strayLeg, "Protruding leg", loll * .5f, new Vector3(.16f, .16f, loll.magnitude), Chalk, lie);
@@ -736,6 +737,8 @@ namespace Veyr
         }
 
         // How far each folding lift door reaches across. Shut is half the opening; the leg stops them just short of that.
+        // A small face in a very large coat, which needs its own room behind the desk.
+        const float SableFace = 1.36f, CoatRoom = .72f;
         public const float DoorShut = .95f, DoorLeg = .85f, DoorOpen = .14f;
         static readonly (float at, float reach)[] Doors =
         {
@@ -1001,7 +1004,7 @@ namespace Veyr
             sableInt.transform.localPosition = new Vector3(sx, 0, sz);
             float lookWall = Pulse(lt, 2.7f, .35f, .75f);
             sableInt.transform.localRotation = Quaternion.Euler(0, 28f * lookWall, 0);
-            deskRoot.transform.localPosition = new Vector3(sx, 0, sz + .50f);
+            deskRoot.transform.localPosition = new Vector3(sx, 0, sz + CoatRoom);
             deskRoot.transform.localRotation = Quaternion.Euler(0, 0, 0);
             malkInt.transform.localPosition = new Vector3(1.10f, 0, -.20f);
             malkInt.transform.localRotation = Quaternion.Euler(0, 150f, 0);
@@ -1140,6 +1143,17 @@ namespace Veyr
                 if (time >= 36.0f && time < 41.8f) mood = Expression.Alarmed;
                 if (time >= 45.0f && time < 52f) mood = time < 47f ? Expression.Alarmed : Expression.Sulking;
                 if (actMalk.expression != mood) actMalk.expression = mood;
+            }
+            if (citSableInt && sableInt.activeInHierarchy)
+            {
+                // Told once per change, because each telling starts the gesture again.
+                int beat = time < 11f ? 0 : time < 16f ? 1 : time < 34f ? 2 : time < 45f ? 0 : 3;
+                if (beat != sableBeat)
+                {
+                    sableBeat = beat;
+                    citSableInt.SetMood(beat == 1 ? Expression.Sulking : beat == 2 ? Expression.Exhausted : beat == 3 ? Expression.Alarmed : Expression.Neutral,
+                        beat == 1 ? "react" : beat == 2 ? "talkB" : beat == 3 ? "talkA" : "");
+                }
             }
             if (actVale && valeInt && valeInt.activeInHierarchy)
             {
