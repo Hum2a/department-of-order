@@ -144,6 +144,9 @@ foreach(var c in book.cards)
 Require(reached.Count==totalChoices);
 Console.WriteLine("PASS 4096 campaigns");
 
+// D47 final balance: new terms (64 Loyalty, 52 Trust), old saves keep 62/48.
+BalanceChecks.Run(book);
+
 // The mid-shift post. A perfect hand always earns two, a wrong hand never does, and the
 // bonus survives replay without touching the shift that earned it.
 var tubes=JsonSerializer.Deserialize<TubeBook>(File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Tubes.json"),new JsonSerializerOptions{IncludeFields=true});
@@ -224,7 +227,7 @@ foreach(string tactic in new[]{"First","Last","Cash","Loyalty","Services","Trust
                 "Services"=>x.Services,
                 "Trust"=>x.Trust,
                 "Civic"=>Math.Min(x.Stability-35,Math.Min(x.Services-29,77-x.Tension)),
-                "Chair"=>new[]{x.Stability-35,x.Services-29,77-x.Tension,x.Loyalty-62,x.Trust-48}.Min()*10+
+                "Chair"=>new[]{x.Stability-35,x.Services-29,77-x.Tension,x.Loyalty-64,x.Trust-52}.Min()*10+
                     x.Standing/10+Math.Min(x.Credits,4),
                 _=>s.OfferAt(c)&&x.Flag(book,c.id)==s.Bid?1:0
             });

@@ -166,10 +166,13 @@ namespace Veyr
         public int Standing=>Math.Max(Ceremony,Math.Max(Works,Ledger));
         public string SponsorId=>Standing==Ceremony?"patron.ceremony":Standing==Works?"patron.works":"patron.ledger";
         public District Yesterday { get; }
+        // Final balance (D47): new campaigns ask for 64 Loyalty and 52 Trust before the chair (was 62 and 48).
+        // Saved campaigns begun before this change keep the old thresholds; Records must save them as version 8.
+        public bool Balanced { get; }
         public Ending Outcome=>Day!=10||!Signed?Ending.Pending:
             Stability<35||Services<29||Tension>=78?Ending.Collapse:
             Loyalty<40 || (Trust<42 && Ceremony>Ledger) ? Ending.Betrayal :
-            Grade==2 && Loyalty>=62 && Standing>=55 && Trust>=48?Ending.Ascension:Ending.Consolidation;
+            Grade==2 && Loyalty>=(Balanced?64:62) && Standing>=55 && Trust>=(Balanced?52:48)?Ending.Ascension:Ending.Consolidation;
         public int Credits { get; } = 12;
         public int Stability { get; } = 55;
         public int Loyalty { get; } = 45;
@@ -200,7 +203,7 @@ namespace Veyr
             Services < 36 || Stability < 36 || Tension >= 65 ? District.Blackout :
             Loyalty > Services ? District.Jubilee : District.NightLine;
 
-        public Shift(int seed,bool legacy=false,bool biscuits=true,bool earlier=false) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; Earlier=earlier||!Biscuits; }
+        public Shift(int seed,bool legacy=false,bool biscuits=true,bool earlier=false,bool balanced=true) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; Earlier=earlier||!Biscuits; Balanced=balanced&&!legacy&&!Earlier; }
 
         // A ledger keeps the prices it was begun with, so a saved week never changes behind the player.
         public bool Earlier { get; }
@@ -246,7 +249,7 @@ namespace Veyr
             return !d.Rebate?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
         }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
-        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
+        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier,prev.Balanced)
         {
             Day=prev.Day+1; Tape=prev.Tape;StartIndex=prev.Position;Yesterday=prev.Street;
             // A bad week can cost a grade. A new appropriation always leaves a route back.
@@ -263,7 +266,7 @@ namespace Veyr
             Loyalty=Clamp(Loyalty-prev.Sulk);Services=Clamp(Services-prev.Sulk);Tension=Clamp(Tension+prev.Sulk);
             Ceremony=Carry(prev.Ceremony,35);Works=Carry(prev.Works,35);Ledger=Carry(prev.Ledger,35);
         }
-        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
+        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier,prev.Balanced)
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
@@ -362,12 +365,12 @@ namespace Veyr
             return s.Keep(found);
         }
 
-        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true,bool earlier=false)
+        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true,bool earlier=false,bool balanced=true)
         {
             if (tape == null || tape.Length > b.cards.Length) throw new FormatException("Invalid ledger length");
             commend??="";
             if(commend.Any(c=>c<'0'||c>'2')||(legacy&&commend.Length>0))throw new FormatException("Invalid tube record");
-            var s = new Shift(seed,legacy,biscuits,earlier);
+            var s = new Shift(seed,legacy,biscuits,earlier,balanced);
             foreach (char pick in tape)
             {
                 if(s.Signed)s=Advance(b,s.Cite(commend.Substring(0,Math.Min(commend.Length,s.Day))),new StartShift(s.Day+1)).State;
