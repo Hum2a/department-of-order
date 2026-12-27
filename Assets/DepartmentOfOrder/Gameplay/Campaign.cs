@@ -85,12 +85,13 @@ namespace Veyr
 
         void NextMorning()
         {
-            string old=state.Rank;
+            int old=state.Grade;
             var n=Office.Advance(book,state,new StartShift(state.Day+1));
             if(!n.Accepted){notice=T(n.Message);Draw();return;}
             state=n.State;
             Persist(n.Id);
-            if(old!=state.Rank)audioBus.Ding();
+            // A change of rank is announced instead of the morning, never on top of it.
+            promoted=old!=state.Grade;if(promoted)audioBus.Sting(state.Grade>old?"promotion":"demotion");
             queued="morning";StartCoroutine(Travel(Today.area));
         }
 

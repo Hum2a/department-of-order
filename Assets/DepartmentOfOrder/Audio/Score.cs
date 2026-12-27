@@ -5,7 +5,7 @@ namespace Veyr
 {
     // The score of Veyr. One tune, "The Ministry Regrets", in a great many coats.
     // It climbs three steps, admires itself, and leaves a rest at the end of the line for the stamp.
-    public static class Score
+    public static partial class Score
     {
         const string Tune=
             "A4:1 D5:.75 E5:.25 F5:1.5 E5:.5 | E5:.75 D5:.25 C#5:.5 D5:.5 E5:2 | A4:1 D5:.75 E5:.25 F5:1 A5:1 | G5:1.5 F5:.5 E5:1 r:1 |"+
@@ -69,7 +69,7 @@ namespace Veyr
         }
 
         // Eighty-eight bars a minute of confidence.
-        public static float[] Title()
+        static Band Title(int layer)
         {
             var b=new Band(108,160,.12f);float t=0;
             // Someone is typing. Someone else has noticed there is a bass.
@@ -97,25 +97,13 @@ namespace Veyr
             // They remember themselves.
             t=144;Office(b,t,4,.75f,false);Strut(b,t,3,"Dm Dm Gm A7 Dm Dm",.85f);
             b.Play(Voicing.Muted,t,"D5:.5 r:3.5 | r:1 Bb4:.5 G4:.5 r:1 C#5:.5 r:.5 | D5:.5 r:3.5",.7f);b.Stamp(t+12,1.1f);b.Bell(t+12,"D3",1);b.Carriage(t+14.5f);b.Ding(t+15.4f);
-            return b.Finish();
-        }
-
-        // The tune alone, then with its hat on. For meeting it.
-        public static float[] Theme()
-        {
-            var b=new Band(96,68,.1f);
-            b.Play(Voicing.Organ,0,Tune,1.3f);b.Stamp(31,1.1f);b.Ding(31.5f);
-            Strut(b,32,8,TuneChords,.95f);March(b,32,8,TuneChords,Voicing.Low,Voicing.Organ,.9f);Office(b,32,8,.8f,true);
-            b.Play(Voicing.Brass,32,Tune,1);b.Play(Voicing.Brass,32,Tune,.4f,-.3f,-12);b.Stamp(64,1.2f);b.Bell(64,"D3",1);
-            return b.Finish(.13f,false);
+            return b;
         }
 
         // The pneumatic tube. A bass that has had too much coffee, and the tune in pieces.
-        // Layer 0 always plays. 1 joins as the run grows, 2 when it is going very well, 3 when the tube is filling.
-        public const float TubeBeats=64;
-        public static float[] Tube(params float[] layers)
+        static Band Tube(int layer)
         {
-            var b=new Band(152,TubeBeats);float On(int k)=>k<layers.Length?layers[k]:0;
+            var b=new Band(152,64);float On(int k)=>k==layer?1:0;
             const string song="Dm Dm Dm Dm Gm Gm Dm Dm Bb7 Bb7 Gm Gm A7 A7 A7 A7";
             int[] run={0,12,0,7, 10,12,3,5, 0,12,0,7, 6,5,3,-2};
             for(int bar=0;bar<16;bar++)
@@ -142,7 +130,7 @@ namespace Veyr
                     "E5:.5 E5:.5 G5:.5 A5!:1 r:1.5 | C#5:.5 E5:.5 G5:.5 A5:.5 Bb5:1 A5:1 | G5:.25 r:.25 G5:.25 r:.25 E5:.25 r:.25 E5:.25 r:.25 C#5:1 r:1 | A4:.25 B4:.25 C#5:.25 D5:.25 E5:.25 F5:.25 G5:.25 A5:.25 A5!:.5 r:1.5",.9f*On(2));
                 b.Ding(31,1.2f);b.Carriage(62.6f,1.2f);b.Ding(63.5f,1.2f);
             }
-            return b.Finish(.13f);
+            return b;
         }
     }
 }

@@ -126,7 +126,8 @@ namespace Veyr
         {
             var beats=Script(name);
             if(beats.Count==0)yield break;
-            stagings++;playing=true;leaveScene=false;mode=Mode.Scene;Time.timeScale=1;audioBus.paused=false;
+            staging=name;if(name=="morning"&&!promoted)audioBus.Sting("morning");else if(name=="dusk")audioBus.Sting("evening");
+            promoted=false;stagings++;playing=true;leaveScene=false;mode=Mode.Scene;Time.timeScale=1;audioBus.paused=false;
             float began=Time.realtimeSinceStartup;
             bool live=!testing||keyTest||film;
             for(beatIndex=0;beatIndex<beats.Count&&!leaveScene;beatIndex++)
@@ -156,7 +157,7 @@ namespace Veyr
                 }
             }
             if(live)Debug.Log($"DOO SCENE {name} {beats.Count} beats {Time.realtimeSinceStartup-began:F1} s {(leaveScene?"skipped":"complete")}");
-            speech.Skip();beat=null;playing=false;ui.Veil=1;
+            speech.Skip();beat=null;playing=false;staging="";ui.Veil=1;
             eye.transform.localPosition=Vector3.up*1.63f;eye.fieldOfView=prefs.fov;Look();
         }
 

@@ -8,36 +8,15 @@ namespace Veyr.Tests
 {
     public sealed class Sound
     {
-        // Every continuous part has to come round without a click, stay under full scale and sit
-        // within reach of the others. The score's ward parts must be exactly as long as the score.
-        [UnityTest] public IEnumerator LoopsJoinAndTheBandFollowsTheWard()
+        // The rooms still have to come round without a click. The score is proof-read in Scores.
+        [UnityTest] public IEnumerator TheRoomsLoopWithoutAClick()
         {
-            var clerk=new GameObject("Clerk",typeof(AudioListener));
-            var bus=clerk.AddComponent<Foley>();
+            var clerk=new GameObject("Clerk",typeof(AudioListener));clerk.AddComponent<Foley>();
             try
             {
                 yield return null;
-                var loops=clerk.GetComponents<AudioSource>().Where(a=>a.loop&&a.clip).ToList();
-                Assert.GreaterOrEqual(loops.Count,7);
-                var clips=loops.Select(a=>a.clip).ToList();
-                var tune=clerk.GetComponents<AudioSource>().Single(a=>a.loop&&!a.clip);
-                var score=loops.Single(a=>a.clip.name=="Wire");
-                bus.street=true;
-                foreach(var (ward,name) in new[]{(1,"Reed"),(5,"Pluck"),(6,"Anvil")})
-                {
-                    bus.ward=ward;
-                    float began=Time.realtimeSinceStartup;
-                    while((!tune.clip||tune.clip.name!=name||tune.volume<.3f)&&Time.realtimeSinceStartup-began<8)yield return null;
-                    Assert.AreEqual(name,tune.clip.name);Assert.Greater(tune.volume,.3f);
-                    Assert.AreEqual(score.clip.samples,tune.clip.samples);
-                    clips.Add(tune.clip);
-                }
-                bus.rush=1;
-                for(float t=0;t<2;t+=Time.unscaledDeltaTime)yield return null;
-                Assert.AreEqual(0,tune.volume,"The band plays over the desk rush");
-                bus.rush=0;bus.street=false;bus.ward=4;
-                for(float t=0;t<1;t+=Time.unscaledDeltaTime)yield return null;
-                Assert.IsNull(tune.clip,"The street band followed the clerk indoors");
+                var clips=clerk.GetComponents<AudioSource>().Where(a=>a.loop&&a.clip).Select(a=>a.clip).ToList();
+                Assert.GreaterOrEqual(clips.Count,4);
                 foreach(var clip in clips)
                 {
                     var data=new float[clip.samples];clip.GetData(data,0);
@@ -52,6 +31,47 @@ namespace Veyr.Tests
                     Assert.Less(peak,.98f,clip.name);Assert.Greater(rms,.008f,clip.name);
                     Assert.LessOrEqual(seam,jump+1e-4f,clip.name+" clicks where it joins");
                 }
+            }
+            finally{Object.Destroy(clerk);}
+        }
+
+        [UnityTest] public IEnumerator TheBandFollowsTheGameAndPacksUpAfterItself()
+        {
+            var clerk=new GameObject("Clerk",typeof(AudioListener));
+            var bus=clerk.AddComponent<Foley>();
+            IEnumerator Until(string cue)
+            {
+                float began=Time.realtimeSinceStartup;
+                while(bus.Playing!=cue&&Time.realtimeSinceStartup-began<12)yield return null;
+                Assert.AreEqual(cue,bus.Playing);
+                Debug.Log($"DOO MUSIC {cue} took {Time.realtimeSinceStartup-began:F2} s to come in");
+            }
+            IEnumerator Wait(float seconds){for(float t=0;t<seconds;t+=Time.unscaledDeltaTime)yield return null;}
+            try
+            {
+                yield return null;
+                int quiet=clerk.GetComponents<AudioSource>().Length;
+                bus.Perform("title");yield return Until("title");
+                Assert.AreEqual(1,bus.Layers);
+                // Through one door and straight back is not a change of tune.
+                bus.Perform("lift");yield return null;yield return null;bus.Perform("title");
+                yield return Wait(.6f);Assert.AreEqual("title",bus.Playing);Assert.AreEqual(1,bus.Turns);
+                foreach(var cue in new[]{"archive","lantern","iron","office","lift","sable","air","window"})
+                {bus.Perform(cue);yield return Until(cue);}
+                // A good run brings in the band, and trouble brings in the rest.
+                bus.Perform("tube");yield return Until("tube");Assert.AreEqual(1,bus.Layers);
+                bus.Perform("tube",.3f);yield return Wait(2.4f);Assert.AreEqual(2,bus.Layers);
+                bus.Perform("tube",1,1);yield return Wait(2.4f);Assert.AreEqual(4,bus.Layers);
+                bus.Perform("tube");yield return Wait(2.4f);Assert.AreEqual(1,bus.Layers);
+                foreach(var cue in new[]{"Ascension","Consolidation","Betrayal","Collapse","credits"})
+                {bus.Perform(cue);yield return Until(cue);}
+                foreach(var cue in Score.Book.Where(c=>c.sting))bus.Sting(cue.id);
+                yield return Wait(2.5f);
+                // One cue at a time. Everything already played has been put away.
+                Assert.AreEqual(quiet+1,clerk.GetComponents<AudioSource>().Length);
+                var playing=clerk.GetComponents<AudioSource>().Single(a=>a.clip&&a.clip.name=="credits 0");
+                Assert.IsTrue(playing.isPlaying);
+                bus.music=0;yield return Wait(1);Assert.AreEqual(0,playing.volume,"The score setting is ignored");
             }
             finally{Object.Destroy(clerk);}
         }

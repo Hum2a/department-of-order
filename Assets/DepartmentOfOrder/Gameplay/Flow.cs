@@ -182,7 +182,7 @@ namespace Veyr
                     if(!r.Accepted){notice=T(r.Message);Draw();break;}
                     lastForecast=state.Preview(Current,focus,words);ledgerBefore=prefs.calm?null:state;
                     state=r.State;lastEvent=r.Id;reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
-                    Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
+                    Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
                     quarter.Apply(state,prefs.calm,book,words);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);ui.Shout(Outcry(state.Position));break;
                 case Mode.Stamp:
