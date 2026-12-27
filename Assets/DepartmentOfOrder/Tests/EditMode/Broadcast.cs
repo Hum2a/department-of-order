@@ -38,9 +38,12 @@ namespace Veyr.Tests
         }
         [Test] public void TheSameCampaignHearsTheSameSpeech()
         {
-            string Text(int seed)=>string.Join(" ",new Wire(Speech(3),seed).Words.Select(x=>x.Text));
-            Assert.AreEqual(Text(8),Text(8));
-            Assert.Greater(Enumerable.Range(0,20).Select(Text).Distinct().Count(),3);
+            for(int day=2;day<=10;day++)
+            {
+                string Text(int seed)=>string.Join(" ",new Wire(Speech(day),seed).Words.Select(x=>x.Text));
+                Assert.AreEqual(Text(8),Text(8));
+                Assert.Greater(Enumerable.Range(0,20).Select(Text).Distinct().Count(),3,"Day "+day);
+            }
         }
     }
 }
