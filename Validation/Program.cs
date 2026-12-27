@@ -281,6 +281,7 @@ carbon.Validate(book);
     Require(s.Sheets==10&&plain.Sheets==0);
     Console.WriteLine("PASS ten carbon sheets, same week either way");
 }
+AftermathChecks.Run(book);
 
 // D28. Solve from the visible words, before the window reveals its answer.
 CheckComplaints();

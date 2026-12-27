@@ -1,0 +1,278 @@
+{
+  "limits": {
+    "text": 120,
+    "spot": 64,
+    "label": 40,
+    "labelWords": 8,
+    "stageLook": 120
+  },
+  "consequences": [
+    {
+      "id": "bath",
+      "card": "glass",
+      "option": 0,
+      "ward": 5,
+      "spot": "left post of Nima's firepot",
+      "label": "CIVIC BATH",
+      "x": -4.47,
+      "y": 1.25,
+      "z": -0.10,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A zinc tub, brass tap and enamel sign sit on the left post of Nima's firepot." },
+        { "after": 3, "look": "A second tub joins it; a towel hook and a coin slot are screwed to the post." },
+        { "after": 6, "look": "Rope runs around both tubs and a queue mat; a small card reads BATH FULL." }
+      ]
+    },
+    {
+      "id": "carbon",
+      "card": "copy",
+      "option": 0,
+      "ward": 5,
+      "spot": "left post of the Lantern improvement board",
+      "label": "CARBON COPY",
+      "x": 2.42,
+      "y": 1.25,
+      "z": -8.72,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A small pink carbon copy of the improvement notice is clipped below the board." }
+      ]
+    },
+    {
+      "id": "ruler",
+      "card": "stair",
+      "option": 1,
+      "ward": 6,
+      "spot": "left-hand shutter-2 in Iron Ring",
+      "label": "LONGER RULER",
+      "x": -7.40,
+      "y": 1.12,
+      "z": -9.73,
+      "yaw": 90,
+      "stages": [
+        { "after": 1, "look": "An over-long cream survey ruler leans on shutter-2, marked 1 M + 20 CM." }
+      ]
+    },
+    {
+      "id": "desk",
+      "card": "sleep",
+      "option": 1,
+      "ward": 5,
+      "spot": "left-hand lamp post at Lantern market",
+      "label": "TRAVELLING DESK 07",
+      "x": -5.08,
+      "y": 1.18,
+      "z": -11.0,
+      "yaw": 90,
+      "stages": [
+        { "after": 1, "look": "A small desk shelf hangs on brass hooks from the lamp post, inkwell included." },
+        { "after": 3, "look": "A folding stool is padlocked under the shelf; a second inkwell is chained beside it." },
+        { "after": 4, "look": "The shelf now holds a permanent OUT TO LUNCH card and a tiny waiting queue of one." }
+      ]
+    },
+    {
+      "id": "portrait",
+      "card": "call.4",
+      "option": 1,
+      "ward": 1,
+      "spot": "seat of the right-hand Archive bench",
+      "label": "RESERVED FOR PORTRAIT",
+      "x": 7.15,
+      "y": 0.78,
+      "z": 1.78,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A small gold frame stands on the right bench facing the aisle; card reads RESERVED FOR PORTRAIT." }
+      ]
+    },
+    {
+      "id": "autograph",
+      "card": "bill",
+      "option": 0,
+      "ward": 1,
+      "spot": "right post of the Archive improvement board",
+      "label": "AUTOGRAPH SPACE / PER INCH",
+      "x": 4.28,
+      "y": 1.28,
+      "z": -8.72,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A brass frame on the board's right post displays a blank card priced per inch." },
+        { "after": 4, "look": "The frame grows a measuring rail and a little ticket roll; the blank card stays blank." },
+        { "after": 6, "look": "A SOLD placard hangs below the rail; the blank card is now behind glass." }
+      ]
+    },
+    {
+      "id": "seal",
+      "card": "seals",
+      "option": 0,
+      "ward": 6,
+      "spot": "right shoulder of the Foundry 7 bell plinth",
+      "label": "SEAL OF OFFICE",
+      "x": -2.45,
+      "y": 1.35,
+      "z": -0.25,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A glass case on Foundry 7's right shoulder holds a brass seal, plate SEAL OF OFFICE." },
+        { "after": 2, "look": "A red velvet rope is added, with a coin slot and a viewing-times card." },
+        { "after": 3, "look": "A second tiny case beside it holds a card reading SEAL'S DAY OFF." }
+      ]
+    },
+    {
+      "id": "edition",
+      "card": "proof",
+      "option": 1,
+      "ward": 6,
+      "spot": "seat of the left-hand Iron Ring bench",
+      "label": "MORNING EDITION",
+      "x": -7.0,
+      "y": 0.68,
+      "z": 1.78,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A tied bundle of unsold morning editions is stacked on the left Iron bench." },
+        { "after": 3, "look": "Two more bundles join it under a sign reading STILL WARM; the string is newer." }
+      ]
+    },
+    {
+      "id": "shares",
+      "card": "span",
+      "option": 0,
+      "ward": 5,
+      "spot": "front post of the right-hand lantern-tea stall",
+      "label": "SHARES IN THE GAP",
+      "x": 5.72,
+      "y": 1.38,
+      "z": 0.26,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A small certificate box hangs on the front post of the right lantern-tea stall." }
+      ]
+    },
+    {
+      "id": "hollow",
+      "card": "casting",
+      "option": 0,
+      "ward": 5,
+      "spot": "seat of the left-hand Lantern bench",
+      "label": "DEDICATED HOLLOW",
+      "x": -7.15,
+      "y": 0.82,
+      "z": 1.80,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A small empty bronze frame stands on the left bench under the label DEDICATED HOLLOW." }
+      ]
+    },
+    {
+      "id": "jar",
+      "card": "jar",
+      "option": 1,
+      "ward": 6,
+      "spot": "sill of right-hand shutter-4 in Iron Ring",
+      "label": "EMPTY VIEWS DEPOSIT",
+      "x": 7.35,
+      "y": 0.50,
+      "z": -1.19,
+      "yaw": 270,
+      "stages": [
+        { "after": 1, "look": "A zinc crate of empty glass jars sits at shutter-4 with a sign EMPTY VIEWS DEPOSIT." }
+      ]
+    },
+    {
+      "id": "sunrise",
+      "card": "glass8",
+      "option": 1,
+      "ward": 1,
+      "spot": "outer face of the left-hand Ministry pier",
+      "label": "PAINTED SUNRISE",
+      "x": -6.11,
+      "y": 1.85,
+      "z": 5.99,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A framed painted sunrise is bolted to the left Ministry pier at eye height." },
+        { "after": 2, "look": "A second identical frame hangs above it, and a little price tag turns in the rain." }
+      ]
+    },
+    {
+      "id": "title",
+      "card": "press",
+      "option": 1,
+      "ward": 1,
+      "spot": "outer face of the right-hand Ministry pier",
+      "label": "CLERK",
+      "x": 6.11,
+      "y": 1.90,
+      "z": 5.99,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "Giant black cut letters spelling CLERK are pasted across the right Ministry pier." }
+      ]
+    },
+    {
+      "id": "facsimile",
+      "card": "call.9",
+      "option": 1,
+      "ward": 1,
+      "spot": "plinth left of the Incomplete Monument",
+      "label": "FACSIMILE / ORIGINAL PENDING",
+      "x": -4.35,
+      "y": 0.38,
+      "z": 0.15,
+      "yaw": 0,
+      "stages": [
+        { "after": 1, "look": "A knee-high copy of the Incomplete Monument sits on its own plinth left of the original." }
+      ]
+    },
+    {
+      "id": "sealed",
+      "card": "seal10",
+      "option": 1,
+      "ward": 1,
+      "spot": "top-right corner of the Archive bulletin board",
+      "label": "SEALED / NO APPEAL",
+      "x": 4.30,
+      "y": 2.26,
+      "z": -1.30,
+      "yaw": 180,
+      "stages": [
+        { "after": 1, "look": "A large brass seal bolt clamps the bulletin board corner; plate reads SEALED / NO APPEAL." }
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "id": "bath-carbon",
+      "a": "bath",
+      "b": "carbon",
+      "look": "The pink carbon copy of the bath notice is pasted behind the first; both say NO REFUNDS."
+    },
+    {
+      "id": "desk-shares",
+      "a": "desk",
+      "b": "shares",
+      "look": "The travelling desk becomes the share registrar; blank gap certificates fill its drawer."
+    },
+    {
+      "id": "ruler-seal",
+      "a": "ruler",
+      "b": "seal",
+      "look": "The over-long survey ruler is now the seal's barrier, marked KEEP OFF: 1.2 M."
+    },
+    {
+      "id": "portrait-facsimile",
+      "a": "portrait",
+      "b": "facsimile",
+      "look": "The reserved bench frame now holds a small portrait of the facsimile monument."
+    },
+    {
+      "id": "autograph-sunrise",
+      "a": "autograph",
+      "b": "sunrise",
+      "look": "The painted sunrise hangs in the autograph frame; its blank signature line is priced by the inch."
+    }
+  ]
+}
