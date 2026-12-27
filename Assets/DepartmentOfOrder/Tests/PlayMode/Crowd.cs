@@ -17,7 +17,7 @@ namespace Veyr.Tests
             yield return SceneManager.LoadSceneAsync(area,LoadSceneMode.Single);
             var q=UnityEngine.Object.FindAnyObjectByType<Quarter>();
             var book=Records.Open();
-            q.Apply(Office.Replay(book,391,"0000000110221"),false,book);
+            q.Apply(Office.Replay(book,391,"0000000110221"),false,book,Records.OpenPhrases());
             for(int i=0;i<5;i++)yield return null;
             Assert.Greater(UnityEngine.Time.deltaTime,0);
             var move=typeof(Citizen).GetMethod("Update",BindingFlags.Instance|BindingFlags.NonPublic);

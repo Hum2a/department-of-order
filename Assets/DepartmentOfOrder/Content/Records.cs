@@ -76,6 +76,7 @@ namespace Veyr
             return s;
         }
 
+        // The notice is a phrase id.
         public static Shift Load(Book b,string path,out string notice)
         {
             notice = "";
@@ -86,7 +87,7 @@ namespace Veyr
                 try
                 {
                     var s = Read(b,path+".bak");
-                    notice = "Ledger damaged. Previous checkpoint recovered.";
+                    notice = "record.recovered";
                     return s;
                 }
                 catch (Exception)
@@ -94,12 +95,12 @@ namespace Veyr
                     try
                     {
                         var pending=Read(b,path+".tmp");
-                        notice="An interrupted save was recovered.";
+                        notice="record.interrupted";
                         return pending;
                     }
                     catch(Exception)
                     {
-                        notice="Unreadable ledger and backup. Start a new shift to replace.";
+                        notice="record.unreadable";
                         return null;
                     }
                 }

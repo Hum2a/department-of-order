@@ -53,7 +53,7 @@ namespace DepartmentOfOrder.Editor
             foreach(int s in new[]{-1,1})Mass(p,"Gauge post",x+s*1.18f,1.02f,z,.1f,2.04f,.1f,Coal);
             Bit(p,x,1.42f,z,2.3f,.07f,.09f,Scarlet);
             for(int k=-4;k<=4;k++)Bit(p,x+k*.26f,1.42f,z,.09f,.1f,.11f,Paper);
-            Board(p,"UMBRELLAS\nNO HIGHER THAN THIS",x,1.79f,z,2.24f,.44f,Red,Lamp);
+            Board(p,"sign.umbrellas-no-higher-than",x,1.79f,z,2.24f,.44f,Red,Lamp);
             for(int k=-1;k<=1;k++)
             {
                 float a=x+k*.74f;int cloth=k==0?Ochre:k<0?Blue:Green;
@@ -69,7 +69,7 @@ namespace DepartmentOfOrder.Editor
             Mass(p,"Bell post",x,.84f,z,.62f,1.68f,.44f,Wood);
             Bit(p,x,.1f,z,.8f,.2f,.6f,Coal);Bit(p,x,1.7f,z,.74f,.08f,.56f,Brass);
             Bit(p,x,1.28f,z-.24f,.36f,.36f,.06f,Brass,0,45);Bit(p,x,1.28f,z-.29f,.17f,.17f,.07f,Scarlet);
-            Sign("RING ONCE",x,.92f,z-.226f,.54f,.13f,0,Lamp,p);
+            Sign("sign.ring-once",x,.92f,z-.226f,.54f,.13f,0,Lamp,p);
             foreach(int s in new[]{-1,1})for(int k=0;k<2;k++)
             {
                 float y=2.02f+k*.42f;
@@ -77,7 +77,7 @@ namespace DepartmentOfOrder.Editor
                 Bit(p,x+s*.647f,y,z,.02f,.27f,.27f,Ink);
             }
             Bit(p,x,2.16f,z,.08f,.9f,.08f,Coal);
-            Board(p,"PLEASE STAND\nFOR ALL FOUR VERSES",x,2.88f,z,2.1f,.46f,Blue,Lamp);
+            Board(p,"sign.please-stand-for-all",x,2.88f,z,2.1f,.46f,Blue,Lamp);
         }
         // Day 3. The legal walking speed, posted and painted on the ground.
         static void Pace(Transform p,float x,float z)
@@ -85,8 +85,8 @@ namespace DepartmentOfOrder.Editor
             Mass(p,"Limit post",x,.4f,z,.11f,.8f,.11f,Coal);Bit(p,x,1.72f,z,.11f,.26f,.11f,Coal);
             Bit(p,x,2.32f,z,.98f,.98f,.05f,Scarlet,0,45);Bit(p,x,2.32f,z,.98f,.98f,.052f,Scarlet);
             Bit(p,x,2.32f,z,.76f,.76f,.08f,Paper);
-            Sign("1",x,2.33f,z-.05f,.6f,.68f,0,Ink,p);Sign("1",x,2.33f,z+.05f,.6f,.68f,180,Ink,p);
-            Board(p,"PACE A SECOND\nDO NOT PASS THE\nDEPUTY MINISTER",x,1.2f,z,1.62f,.72f,Ink,Lamp);
+            Sign("sign.1",x,2.33f,z-.05f,.6f,.68f,0,Ink,p);Sign("sign.1",x,2.33f,z+.05f,.6f,.68f,180,Ink,p);
+            Board(p,"sign.pace-a-second-do",x,1.2f,z,1.62f,.72f,Ink,Lamp);
             for(int k=0;k<5;k++)Bit(p,0,.018f,z+1.4f+k*.62f,3.2f,.02f,.17f,k%2==0?Ochre:Paper);
         }
         // Day 4. A municipal pot with a guard rail and a thermometer that stops early.
@@ -98,9 +98,9 @@ namespace DepartmentOfOrder.Editor
             for(int k=0;k<3;k++){Bit(p,x+.3f+k*.17f,1.0f,z-.2f,.14f,.09f,.14f,Paper);Bit(p,x+.3f+k*.17f,1.03f,z-.2f,.1f,.05f,.1f,Rust);}
             Bit(p,x+.62f,1.36f,z+.12f,.2f,.86f,.05f,Paper);Bit(p,x+.62f,1.14f,z+.1f,.06f,.32f,.05f,Scarlet);
             for(int k=0;k<6;k++)Bit(p,x+.68f,1.06f+k*.12f,z+.09f,.06f,.014f,.04f,Ink);
-            Sign("SAFELY   LUKEWARM",x,.56f,z-.396f,1.5f,.24f,0,Lamp,p);
+            Sign("sign.safely-lukewarm",x,.56f,z-.396f,1.5f,.24f,0,Lamp,p);
             foreach(int s in new[]{-1,1})Bit(p,x+s*.78f,1.5f,z+.36f,.06f,1.2f,.06f,Coal);
-            Board(p,"NO STEAM\nBEYOND THIS POINT",x,2.22f,z+.36f,1.74f,.46f,Red,Lamp);
+            Board(p,"sign.no-steam-beyond-this",x,2.22f,z+.36f,1.74f,.46f,Red,Lamp);
         }
         // Day 5. A queue, and the queue for it.
         static void Queues(Transform p,float x,float z)
@@ -115,9 +115,9 @@ namespace DepartmentOfOrder.Editor
                 }
             }
             foreach(int s in new[]{-1,1})Bit(p,x+s*.52f,1.5f,z+.1f,.05f,1.05f,.05f,Coal);
-            Board(p,"QUEUE FOR\nTHE QUEUE",x,2.1f,z+.1f,1.14f,.44f,Ink,Lamp);
+            Board(p,"sign.queue-for-the-queue",x,2.1f,z+.1f,1.14f,.44f,Ink,Lamp);
             foreach(int s in new[]{-1,1})Bit(p,x+s*.52f,1.6f,z+1.66f,.05f,1.25f,.05f,Coal);
-            Board(p,"QUEUE",x,2.36f,z+1.66f,1.14f,.34f,Red,Lamp);
+            Board(p,"sign.queue",x,2.36f,z+1.66f,1.14f,.34f,Red,Lamp);
             Person(1,x,z+.44f,0,0,p);Person(3,x,z+1.2f,0,0,p);Person(2,x,z+2.5f,0,0,p);
         }
         // Day 6. A kiosk for permits to laugh. It is shut, for reasons of tone.
@@ -128,9 +128,9 @@ namespace DepartmentOfOrder.Editor
             Bit(p,x,1.34f,z-.5f,1.1f,.74f,.08f,Ink);Bit(p,x,.95f,z-.6f,1.22f,.06f,.3f,Wood);
             for(int k=-3;k<=3;k++)Bit(p,x+k*.15f,1.34f,z-.56f,.03f,.72f,.03f,Brass);
             Bit(p,x,1.31f,z-.585f,.86f,.3f,.02f,Red);
-            Sign("CLOSED\nPLEASE BE SERIOUS",x,1.31f,z-.6f,.8f,.26f,0,Lamp,p);
-            Sign("FORMS IN\nTRIPLICATE",x,.56f,z-.52f,1.1f,.36f,0,Lamp,p);
-            Board(p,"LAUGHTER\nPERMITS",x,2.62f,z,1.6f,.62f,Red,Lamp);
+            Sign("sign.closed-please-be-serious",x,1.31f,z-.6f,.8f,.26f,0,Lamp,p);
+            Sign("sign.forms-in-triplicate",x,.56f,z-.52f,1.1f,.36f,0,Lamp,p);
+            Board(p,"sign.laughter-permits",x,2.62f,z,1.6f,.62f,Red,Lamp);
         }
         // Day 7. The right-hand balconies, by order of number nine's geraniums.
         static void Bricked(Transform p)
@@ -144,7 +144,7 @@ namespace DepartmentOfOrder.Editor
                 if(n==1)
                 {
                     Bit(p,x-.13f,y,z,.05f,.62f,3.1f,Paper);
-                    Sign(j==2?"NUMBER NINE\nVIEW WITHDRAWN":"VIEW\nWITHDRAWN",x-.165f,y,z,2.9f,.54f,90,Red,p);
+                    Sign(j==2?"sign.number-nine-view-withdrawn":"sign.view-withdrawn",x-.165f,y,z,2.9f,.54f,90,Red,p);
                 }
             }
             // The geraniums were allowed to stay outside, where nobody can water them.
@@ -167,14 +167,14 @@ namespace DepartmentOfOrder.Editor
                 Bit(p,x+s*.6f,1.0f,z-1.36f,.025f,.4f,.025f,Brass);Bit(p,x+s*.6f,1.13f,z-1.24f,.02f,.15f,.22f,Red);
             }
             Mass(p,"Stop",x-1.12f,1.3f,z-1.5f,.06f,2.6f,.06f,Coal);
-            Board(p,"TRAM STOP\n40 METRES ON",x-1.12f,2.36f,z-1.5f,1.36f,.5f,Blue,Lamp);
-            Board(p,"RESERVED",x-1.12f,1.86f,z-1.5f,1.1f,.26f,Red,Lamp);
+            Board(p,"sign.tram-stop-40-metres",x-1.12f,2.36f,z-1.5f,1.36f,.5f,Blue,Lamp);
+            Board(p,"sign.reserved",x-1.12f,1.86f,z-1.5f,1.1f,.26f,Red,Lamp);
         }
         // Day 9. Sunday, roped off until the hours stated.
         static void Sunday(Transform p,float x,float z)
         {
             foreach(int s in new[]{-1,1})Mass(p,"Leg",x+s*.8f,1.1f,z+.5f,.08f,2.2f,.08f,Coal);
-            Board(p,"SUNDAY AFTERNOON\nNOW TUESDAY\n5 TO 7 A.M.",x,1.8f,z+.5f,1.7f,.8f,Green,Lamp);
+            Board(p,"sign.sunday-afternoon-now-tuesday",x,1.8f,z+.5f,1.7f,.8f,Green,Lamp);
             // A deckchair nobody may use yet.
             foreach(int s in new[]{-1,1})
             {
@@ -199,8 +199,8 @@ namespace DepartmentOfOrder.Editor
                 for(int c=-2;c<=2;c++)Bit(p,x+c*w*.21f,y+.1f,z-w*.42f-.03f,.09f,.13f,.05f,Red);
             }
             Bit(p,x,1.99f,z,.07f,.38f,.07f,Paper);Bit(p,x,2.22f,z,.05f,.1f,.05f,Lit,45);
-            Sign("MANY HAPPY RETURNS\nTO THE DIRECTOR",x,.31f,z-.66f,1.44f,.36f,0,Lamp,p);
-            Sign("AND EVERYBODY",x,.31f,z+.66f,1.44f,.24f,180,Lamp,p);
+            Sign("sign.many-happy-returns-to",x,.31f,z-.66f,1.44f,.36f,0,Lamp,p);
+            Sign("sign.and-everybody",x,.31f,z+.66f,1.44f,.24f,180,Lamp,p);
             LightAt(x,2.4f,z-.5f,2.6f,2,false,p);
         }
     }

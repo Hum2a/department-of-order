@@ -124,27 +124,32 @@ namespace Veyr
             return false;
         }
 
-        public void Apply(Shift s, bool calm, Book book)
+        public void Apply(Shift s, bool calm, Book book, Phrasebook words)
         {
+            string T(string id,params object[] values)=>values.Length==0?words.Get(id):words.Get(id,values);
+            foreach(var sign in GetComponentsInChildren<Placard>(true))sign.Print(words);
+            foreach(var spot in points)
+                if(spot&&!string.IsNullOrEmpty(spot.labelId))
+                {spot.label=T(spot.labelId);spot.note=string.IsNullOrEmpty(spot.noteId)?"":T(spot.noteId);}
             look=s.Street;
-            if(headline)headline.text=book.Headline(s,s.Day);
+            if(headline)headline.text=s.Flag(book,book.At(s.Day).topic)<0?T("sign.morning-edition"):book.Headline(s,s.Day);
             if(decree)decree.text=book.At(s.Day).decree;
             if(pageant)pageant.SetActive(s.Signed);
             flagsStill=calm;
             if(calm)foreach(var hook in pennants)hook.localRotation=Quaternion.identity;
             if(readout)
             {
-                readout.text=s.Signed?"04     /     FILED\n"+s.Clock:
-                    s.Cases==s.Quota?"04     /     SIGN\n"+s.Clock:
-                    $"DESK   04\n{s.Quota-s.Cases:00}  OPEN\n{s.Credits}  Cr";
+                readout.text=s.Signed?T("board.desk-filed",s.Clock):
+                    s.Cases==s.Quota?T("board.desk-sign",s.Clock):
+                    T("board.desk-open",s.Quota-s.Cases,s.Credits);
                 hour.localRotation=Quaternion.Euler(0,0,-s.Minutes*.5f);
                 minute.localRotation=Quaternion.Euler(0,0,-s.Minutes*6);
                 for(int i=0;i<folders.Length;i++)folders[i].SetActive(i<s.Quota-s.Cases);
             }
             if(callboard)
-                callboard.text=s.Signed?(s.Tension>=65?"APPEALS CLOSED":s.Services<36?"POWER RATIONED":"STAFF RELEASED")+"\n"+s.Clock:
-                    s.Local==0?$"DAY  {s.Day:00}     /     {s.Clock}\nNEXT    {s.Rank.ToUpperInvariant()}":"IN ATTENDANCE\n"+s.Clock;
-            if(liftFace)liftFace.text=s.Signed?"G     /     DISCHARGE":"07     /     RECORDS";
+                callboard.text=s.Signed?s.Tension>=65?T("board.appeals-closed",s.Clock):s.Services<36?T("board.power-rationed",s.Clock):T("board.staff-released",s.Clock):
+                    s.Local==0?T("board.next",s.Day,s.Clock,(s.Grade==2?T("rank.director"):s.Grade==1?T("rank.commissioner"):T("rank.clerk")).ToUpperInvariant()):T("board.in-attendance",s.Clock);
+            if(liftFace)liftFace.text=s.Signed?T("board.discharge"):T("board.records");
             if(carriage)carriage.SetActive(s.Signed);
             for(int i=0;i<visitors.Length;i++)
             {
@@ -153,7 +158,7 @@ namespace Veyr
                 visitor.SetActive(i==s.Day-1);
                 if(visitor.activeSelf)
                     foreach(var spot in points)
-                        if(spot.id=="source")spot.label="Speak to "+visitor.name;
+                        if(spot.id=="source")spot.label=T("board.speak-to",visitor.name);
             }
             for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
             for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);

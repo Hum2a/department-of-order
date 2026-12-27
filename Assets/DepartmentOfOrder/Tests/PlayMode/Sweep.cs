@@ -24,7 +24,7 @@ namespace Veyr.Tests
             // again on the last day, with every improvement in the way.
             foreach(var (state,built) in new[]{(Office.Replay(book,391,""),1),(Office.Replay(book,391,"0000000110221"),2),(Office.Replay(book,391,""),10),(Office.Replay(book,391,"0000000110221"),10)})
             {
-                q.Apply(state,true,book);q.Improve(built);Physics.SyncTransforms();
+                q.Apply(state,true,book,Records.OpenPhrases());q.Improve(built);Physics.SyncTransforms();
                 var start=new Vector3(0,0,area==1||area>=5?state.Signed?5.47f:-12:area==3?-.68f:-5.96f);
                 var seen=Flood(start,area);
                 Debug.Log($"DOO SWEEP {SceneManager.GetActiveScene().name} {(state.Signed?"evening":"morning")} improvements to day {built} {seen.Count} cells, {seen.Count*Cell*Cell:F0} square metres, {q.points.Length} prompts");

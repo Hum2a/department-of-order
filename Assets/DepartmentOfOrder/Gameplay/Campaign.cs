@@ -17,7 +17,7 @@ namespace Veyr
             string dir=Path.GetDirectoryName(settings);
             file=Path.Combine(dir,"campaign-"+slot+".json");
             saved=Records.Load(book,file,out notice);
-            fromBackup=saved!=null&&notice!="";
+            fromBackup=saved!=null&&notice!="";if(notice!="")notice=T(notice);
             if(saved!=null || File.Exists(file)||File.Exists(file+".bak"))return;
             // An older ledger can be continued. It is copied on the first save and never changed.
             foreach(string folder in earlier)
@@ -62,12 +62,19 @@ namespace Veyr
             return line+"  "+state.Decision(book,state.Position-2).echo;
         }
 
+        string RankName(int grade)=>grade==2?T("rank.director"):grade==1?T("rank.commissioner"):T("rank.clerk");
+        string EndingName(Ending e)=>e switch
+        {
+            Ending.Ascension=>T("ending.ascension"),Ending.Consolidation=>T("ending.consolidation"),
+            Ending.Betrayal=>T("ending.betrayal"),Ending.Collapse=>T("ending.collapse"),_=>""
+        };
+
         string Closing()
         {
             switch(state.Outcome)
             {
-                case Ending.Ascension:return state.Sponsor+T("campaign.carries-your-motion");
-                case Ending.Consolidation:return T("campaign.no-single-office")+state.Sponsor+T("campaign.keeps-the-books");
+                case Ending.Ascension:return T("campaign.carries-your-motion",T(state.SponsorId));
+                case Ending.Consolidation:return T("campaign.no-single-office",T(state.SponsorId));
                 case Ending.Betrayal:return state.Loyalty<40?
                     T("campaign.sable-reads-out"):
                     T("campaign.ceremony-paid-for");
@@ -80,7 +87,7 @@ namespace Veyr
         {
             string old=state.Rank;
             var n=Office.Advance(book,state,new StartShift(state.Day+1));
-            if(!n.Accepted){notice=n.Message;Draw();return;}
+            if(!n.Accepted){notice=T(n.Message);Draw();return;}
             state=n.State;
             Persist(n.Id);
             if(old!=state.Rank)audioBus.Ding();
@@ -95,14 +102,14 @@ namespace Veyr
             ui.Paper(T("campaign.vale-personnel-review")+state.Clock,ReportName,Closing());
             ui.Type(scores,186,326,910,36,18,Teal,true);
             string news;
-            if(final)news=Today.update+"     /     "+state.Rank+"     /     "+state.Sponsor+T("campaign.leads");
+            if(final)news=Today.update+"     /     "+RankName(state.Grade)+"     /     "+T("campaign.leads",T(state.SponsorId));
             else
             {
                 var tomorrow=Office.Advance(book,state,new StartShift(state.Day+1)).State;
                 string change=tomorrow.Grade>state.Grade?T("campaign.promotion"):tomorrow.Grade<state.Grade?T("campaign.demotion"):T("campaign.posting");
                 if(tomorrow.Credits>0&&state.Commend.Length==state.Day&&state.Commend[state.Day-1]>'0')change=T("campaign.commended")+change;
                 string gossip=state.Day==1?(state.Trust>=48?T("campaign.malk-has-left"):T("campaign.malk-has-begun")):Today.update;
-                news=gossip+"\n"+change+"    /    "+tomorrow.Rank+"    /    "+tomorrow.Credits+T("campaign.cr")+book.At(tomorrow.Day).title;
+                news=gossip+"\n"+change+"    /    "+RankName(tomorrow.Grade)+"    /    "+tomorrow.Credits+T("campaign.cr")+book.At(tomorrow.Day).title;
             }
             ui.Type(news,186,368,908,98,21);
             if(Outside)

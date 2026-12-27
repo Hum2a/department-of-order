@@ -113,13 +113,14 @@ namespace Veyr
         public string label, reply, echo;
         public int patron, rank;
         public int cost, stability, loyalty, services, tension, trust;
-        public string Forecast(int rebate=0,int heat=0,int trustBonus=0)
+        // Without a phrasebook the names are the plain ones used in logs and validation.
+        public string Forecast(int rebate=0,int heat=0,int trustBonus=0,Phrasebook words=null)
         {
             var parts = new List<string>();
-            void Add(string key, int value) { if (value != 0) parts.Add(key + " " + value.ToString("+0;-0")); }
-            Add("Cr", -cost+rebate); Add("Order", stability); Add("Loyalty", loyalty);
-            Add("Services", services); Add("Heat", tension+heat); Add("Trust", trust+trustBonus);
-            if(patron!=0)parts.Add(patron==1?"Ceremony +4":patron==2?"Works +4":"Ledger +4");
+            void Add(string id, string plain, int value) { if (value != 0) parts.Add((words==null?plain:words.Get(id)) + " " + value.ToString("+0;-0")); }
+            Add("effect.credits","Cr",-cost+rebate); Add("effect.order","Order",stability); Add("effect.loyalty","Loyalty",loyalty);
+            Add("effect.services","Services",services); Add("effect.heat","Heat",tension+heat); Add("effect.trust","Trust",trust+trustBonus);
+            if(patron==1)Add("patron.ceremony","Ceremony",4);else if(patron==2)Add("patron.works","Works",4);else if(patron==3)Add("patron.ledger","Ledger",4);
             return string.Join("    ", parts);
         }
     }
@@ -135,12 +136,13 @@ namespace Veyr
         public int Local=>Position-StartIndex;
         public int Quota=>Day==1?8:4;
         public int Grade { get; }
+        // Written into every save, so these never change. The interface has its own names for them.
         public string Rank=>Grade==2?"Director":Grade==1?"Commissioner":"Clerk";
         public int Ceremony { get; }=35;
         public int Works { get; }=35;
         public int Ledger { get; }=35;
         public int Standing=>Math.Max(Ceremony,Math.Max(Works,Ledger));
-        public string Sponsor=>Standing==Ceremony?"Ceremony":Standing==Works?"Works":"Ledger";
+        public string SponsorId=>Standing==Ceremony?"patron.ceremony":Standing==Works?"patron.works":"patron.ledger";
         public District Yesterday { get; }
         public Ending Outcome=>Day!=10||!Signed?Ending.Pending:
             Stability<35||Services<29||Tension>=78?Ending.Collapse:
@@ -180,13 +182,13 @@ namespace Veyr
         // This is a rebate after filing. The office must still cover the up-front cost.
         public int Bid=>Legacy||Day==1||Local==0?-1:(Variant(173+Day)+Tape[StartIndex]-'0')&1;
         public bool OfferAt(Card card)=>Bid>=0 && card.IsCase && Cases==Quota-1;
-        public string Preview(Card card,int index)
+        public string Preview(Card card,int index,Phrasebook words=null)
         {
             var o=card.options[index];
-            if(!OfferAt(card))return o.Forecast();
+            if(!OfferAt(card))return o.Forecast(words:words);
             int grant=index==Bid?3:0;
-            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2);
-            return grant>0?"REBATE    "+impact:impact;
+            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2,words);
+            return grant<=0?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
         }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
         internal Shift(Shift prev) : this(prev.Seed,prev.Legacy)
@@ -245,9 +247,10 @@ namespace Veyr
     public readonly struct Receipt
     {
         public readonly Shift State;
-        public readonly string Id, Message;
+        // A refusal and an aside are phrase ids. An accepted ruling carries its own reply.
+        public readonly string Id, Message, Aside;
         public bool Accepted => Id != null;
-        public Receipt(Shift state, string message, string id = null) { State=state; Message=message; Id=id; }
+        public Receipt(Shift state, string message, string id = null, string aside = null) { State=state; Message=message; Id=id; Aside=aside; }
     }
 
     public readonly struct StartShift { public readonly int Day; public StartShift(int day){Day=day;} }
@@ -257,35 +260,35 @@ namespace Veyr
         public static Receipt Advance(Book book, Shift s, StartShift c)
         {
             if(!s.Signed || c.Day!=s.Day+1 || c.Day>book.DayCount || book.Start(c.Day)!=s.Position)
-                return new Receipt(s,"Cannot open that shift.");
+                return new Receipt(s,"office.cannot-open");
             var next=new Shift(s);
-            return new Receipt(next,next.Rank+"  /  "+book.At(next.Day).title,$"{next.Day}/opening");
+            return new Receipt(next,"",$"{next.Day}/opening");
         }
         public static Receipt File(Book book, Shift s, FileDecision command)
         {
-            if (s.Signed || s.Position >= book.cards.Length) return new Receipt(s,"Report already signed.");
+            if (s.Signed || s.Position >= book.cards.Length) return new Receipt(s,"office.already-signed");
             var c = book.cards[s.Position];
             int n = command.Index;
             if (command.CardId != c.id || n < 0 || n >= c.options.Length || c.Day!=s.Day || (c.Report && s.Cases!=s.Quota))
-                return new Receipt(s,"Stale or invalid docket.");
+                return new Receipt(s,"office.stale-docket");
             var o = c.options[n];
-            if (o.rank>s.Grade)return new Receipt(s,"The seal needs a higher rank.");
-            if (o.cost > s.Credits) return new Receipt(s,"Insufficient credits. Choose a different disposition.");
-            string note=s.OfferAt(c)?(n==s.Bid?
-                "  The envelope comes back three credits heavier. Someone has counted twice.":
-                "  Malk returns the envelope unopened. For once, he lets you watch."):"";
-            return new Receipt(new Shift(s,c,n),o.reply+note,$"{s.Day}/{c.id}/{n}");
+            if (o.rank>s.Grade)return new Receipt(s,"office.higher-rank");
+            if (o.cost > s.Credits) return new Receipt(s,"office.insufficient-credits");
+            string aside=s.OfferAt(c)?(n==s.Bid?
+                "office.envelope-heavier":
+                "office.envelope-unopened"):null;
+            return new Receipt(new Shift(s,c,n),o.reply,$"{s.Day}/{c.id}/{n}",aside);
         }
 
         // The tube pays out overnight, so a grade never changes the shift that earned it.
         public static Receipt Award(Shift s,int grade)
         {
-            if(s.Legacy||s.Signed||s.Local==0||grade<0||grade>2||s.Commend.Length>=s.Day)return new Receipt(s,"No delivery outstanding.");
+            if(s.Legacy||s.Signed||s.Local==0||grade<0||grade>2||s.Commend.Length>=s.Day)return new Receipt(s,"office.no-delivery");
             return new Receipt(s.Cite(s.Commend.PadRight(s.Day-1,'0')+grade),"",$"{s.Day}/tube/{grade}");
         }
 
         // A sheet is only ever out on its own day.
-        public static Receipt PickUp(Shift s)=>s.Has(s.Day)?new Receipt(s,"Nothing left there."):
+        public static Receipt PickUp(Shift s)=>s.Has(s.Day)?new Receipt(s,"office.nothing-there"):
             new Receipt(s.Keep(s.Found|1<<(s.Day-1)),"",$"{s.Day}/carbon");
         public static Shift Restore(Shift s,int found)
         {

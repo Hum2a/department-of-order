@@ -36,6 +36,17 @@ namespace Veyr.Tests
                     Assert.AreEqual(gaps[id],values,id+" in "+Path.GetFileName(file));
                 }
             }
+            // Signs, prompts, refusals and effect names are passed around by id. Shutters are numbered in a loop.
+            for(int i=1;i<=6;i++)used.Add("sign.shutter-"+i);
+            foreach(var folder in new[]{"Core","Content","World","Editor"})
+                foreach(var file in Directory.GetFiles("Assets/DepartmentOfOrder/"+folder,"*.cs"))
+                    foreach(Match m in Regex.Matches(File.ReadAllText(file),"\"((?:sign|spot|board|rank|patron|effect|office|record)\\.[a-z0-9-]*[a-z0-9])\""))
+                    {
+                        string id=m.Groups[1].Value;
+                        Assert.IsTrue(gaps.ContainsKey(id),id+" is missing from Phrases.json");
+                        used.Add(id);
+                        if(folder=="Editor")Assert.AreEqual(0,gaps[id],id+" is painted on a wall and cannot be filled in");
+                    }
             foreach(var id in gaps.Keys)Assert.IsTrue(used.Contains(id),id+" is never shown");
         }
         [Test] public void BrokenPhrasesAreRefused()

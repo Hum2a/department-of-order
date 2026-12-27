@@ -63,9 +63,9 @@ namespace DepartmentOfOrder.Editor
                 }
                 for(int n=-4;n<=4;n++)B(n%2==0?Red:Paper,x+n*.38f,2.78f,0,.38f,.18f,2.54f,false,0,0,-11);
                 B(Ink,x,2.62f,-1.18f,2.7f,.52f,.13f);
-                Sign("NIMA'S    FIREPOT",x,2.61f,-1.27f,2.42f,.33f);
+                Sign("sign.nimas-firepot",x,2.61f,-1.27f,2.42f,.33f);
                 LightAt(x,2.16f,-.47f,4,3);
-                Spot("pot","Read the menu",x,1.42f,-.48f,"Today's soup is tomorrow's national treasure. Bring a bowl and your own sense of occasion.");
+                Spot("pot","spot.read-the-menu",x,1.42f,-.48f,"spot.todays-soup-is-tomorrows");
             }
             else
             {
@@ -78,8 +78,8 @@ namespace DepartmentOfOrder.Editor
                     if(n%4==0)B(Rust,x+.5f*Mathf.Sin(a),2.17f+.5f*Mathf.Cos(a),0,.14f,.97f,.19f,false,0,-n*22.5f);
                 }
                 B(Coal,x,2.17f,0,.59f,.59f,.62f,false,0,45);
-                Sign("F O U N D R Y    7",x,.58f,-.795f,1.91f,.32f);
-                Spot("bell","Read the maker's mark",x,.85f,-.78f,"Seven years of exemplary service. The wheel was retired after an eighth year could not be fitted.");
+                Sign("sign.foundry-7",x,.58f,-.795f,1.91f,.32f);
+                Spot("bell","spot.read-the-makers-mark",x,.85f,-.78f,"spot.seven-years-of-exemplary");
             }
         }
 
@@ -118,7 +118,7 @@ namespace DepartmentOfOrder.Editor
                     for(int l=-1;l<=1;l++) B(new[]{Ochre,Rust,Green}[l+1],cx+s*l*.36f,1.06f,z+k*.39f,.31f,.27f,.32f,false,27,18);
                 }
                 for(int a=-1;a<=1;a+=2)B(Brass,cx-s*.6f,1.21f,z+a*1.94f,.07f,2.42f,.07f);
-                Sign(j==0?"FIREPOT":j==1?"THE   VIEW":"LANTERN   TEA",cx-.75f*s,.61f,z,3.54f,.42f,s*90);
+                Sign(j==0?"sign.firepot":j==1?"sign.the-view":"sign.lantern-tea",cx-.75f*s,.61f,z,3.54f,.42f,s*90);
                 LightAt(cx-.86f*s,2,z,4,3);
             }
         }
@@ -164,7 +164,7 @@ namespace DepartmentOfOrder.Editor
                 B(Brass,x-s*2.76f,7.48f,z-2,.054f,1,.065f);
                 B(Rust,x-s*1.3f,8.3f,z,1.26f,1.27f,4.32f);
                 B(Coal,x-s*1.3f,8.3f,z,1.38f,1.4f,.31f);
-                Sign("F  0"+(j+1),x-s*1.29f,3.48f,z,3,.56f,s*90);
+                Sign("sign.shutter-"+(j+1),x-s*1.29f,3.48f,z,3,.56f,s*90);
                 if(j%2==0)
                 {
                     float h=j==2?28:19;
@@ -185,8 +185,8 @@ namespace DepartmentOfOrder.Editor
                 for(int i=-5;i<=5;i++)B(Brass,i*1.41f,6.98f,z,.29f,2.52f,.46f,false,0,i%2==0?34:-34);
                 if(z==-6)continue;
                 B(Coal,0,5.77f,z,6,1.72f,1.23f);
-                Sign("IRON   RING     /     07",0,5.77f,z-.63f,5.66f,.77f);
-                Sign("WAY   OUT     /     07",0,5.77f,z+.63f,5.66f,.77f,180);
+                Sign("sign.iron-ring-07-2",0,5.77f,z-.63f,5.66f,.77f);
+                Sign("sign.way-out-07",0,5.77f,z+.63f,5.66f,.77f,180);
                 B(Lamp,0,4.87f,z,3.8f,.08f,.28f);
             }
             // A riveted clock, with the new hand still under construction.
@@ -213,7 +213,7 @@ namespace DepartmentOfOrder.Editor
                 guest.name=chapter.visitor;
                 UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(guest);
             }
-            Spot("source","Talk",-3.54f,1.51f,-4.68f);
+            Spot("source","spot.talk",-3.54f,1.51f,-4.68f);
         }
 
         static void Grades()
@@ -225,12 +225,12 @@ namespace DepartmentOfOrder.Editor
                 if(k==0)continue;
                 int cloth=k==2?Red:Blue;
                 Solid(tier.transform,"Office",new Vector3(0,2.22f,4.27f),new Vector3(2.69f,.36f,.21f),cloth);
-                Sign(k==2?"DIRECTOR":"COMMISSIONER",0,2.22f,4.13f,2.52f,.3f,0,Lamp,tier.transform);
+                Sign(k==2?"sign.director":"sign.commissioner",0,2.22f,4.13f,2.52f,.3f,0,Lamp,tier.transform);
                 foreach(int s in new[]{-1,1})
                 {
                     Solid(tier.transform,"Standard",new Vector3(s*1.61f,2.74f,5.67f),new Vector3(.86f,2.99f,.09f),cloth);
                     Solid(tier.transform,"Gilt",new Vector3(s*1.61f,1.22f,5.67f),new Vector3(.87f,.079f,.12f),Brass);
-                    Sign(k==2?"V\nE\nY\nR":"M\nC\nC",s*1.61f,2.78f,5.6f,.62f,2.24f,0,Lamp,tier.transform);
+                    Sign(k==2?"sign.veyr-2":"sign.mcc",s*1.61f,2.78f,5.6f,.62f,2.24f,0,Lamp,tier.transform);
                 }
                 if(k==2)Solid(tier.transform,"New runner",new Vector3(0,.056f,0),new Vector3(2.83f,.02f,15.56f),Red);
             }
@@ -252,7 +252,7 @@ namespace DepartmentOfOrder.Editor
                     if(i==3)
                     {
                         Solid(g.transform,"Vacancy drape",new Vector3(s*2.72f,1.59f,-3.62f),new Vector3(1.36f,2.64f,.09f),Red);
-                        Sign("0\n4",s*2.72f,1.53f,-3.55f,1.11f,1.92f,180,Lamp,g.transform);
+                        Sign("sign.0-4",s*2.72f,1.53f,-3.55f,1.11f,1.92f,180,Lamp,g.transform);
                         LightAt(s*2.11f,1.42f,-2.87f,4,5,false,g.transform);
                     }
                     if(i==4)
@@ -264,7 +264,7 @@ namespace DepartmentOfOrder.Editor
                         }
                     }
                 }
-                Sign(new[]{"","ALL   RISE","THE   COUNCIL   SITS","POSITION   VACANT","POWER   SUSPENDED"}[i],0,3.11f,-3.24f,7,.68f,180,i==3?Scarlet:Lamp,g.transform);
+                Sign(new[]{"","sign.all-rise","sign.the-council-sits","sign.position-vacant","sign.power-suspended"}[i],0,3.11f,-3.24f,7,.68f,180,i==3?Scarlet:Lamp,g.transform);
             }
         }
     }

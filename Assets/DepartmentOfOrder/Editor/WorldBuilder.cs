@@ -29,6 +29,7 @@ namespace DepartmentOfOrder.Editor
         static Random random;
         static List<Target> spots;
         static Font font;
+        static Phrasebook words;
         static GameObject[] people;
 
         static T Keep<T>(T obj,string name) where T:Object
@@ -77,7 +78,7 @@ namespace DepartmentOfOrder.Editor
 
         static void Kit()
         {
-            font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");words=Records.OpenPhrases();
             block=Keep(Bevel(),"Chamfer.asset");
             random=new Random(391);
             var tex=new Texture2D(128,128,TextureFormat.RGB24,true);
@@ -130,13 +131,13 @@ namespace DepartmentOfOrder.Editor
             if(!solid) return;
             var col=q.gameObject.AddComponent<BoxCollider>();col.center=new Vector3(x,y,z);col.size=new Vector3(w,h,d);
         }
-        static Text Sign(string line,float x,float y,float z,float w,float h,float yaw=0,int m=Lamp,Transform parent=null)
+        static Text Sign(string id,float x,float y,float z,float w,float h,float yaw=0,int m=Lamp,Transform parent=null)
         {
             var g=Child(parent?parent:q.transform,"Letterpress",new Vector3(x,y,z));
             var canvas=g.AddComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
             var rt=(RectTransform)g.transform;rt.localScale=Vector3.one*.005f;rt.sizeDelta=new Vector2(w,h)*200;
             rt.localRotation=Quaternion.Euler(0,yaw,0);
-            var t=Child(rt,"Type",Vector3.zero).AddComponent<Text>();t.font=font;t.text=line;
+            var t=Child(rt,"Type",Vector3.zero).AddComponent<Text>();t.font=font;t.gameObject.AddComponent<Placard>().id=id;t.text=words.Get(id);
             t.fontStyle=FontStyle.Bold;t.alignment=TextAnchor.MiddleCenter;
             t.resizeTextForBestFit=true;t.resizeTextMinSize=6;t.resizeTextMaxSize=160;
             t.rectTransform.sizeDelta=rt.sizeDelta;t.raycastTarget=false;
@@ -146,7 +147,7 @@ namespace DepartmentOfOrder.Editor
         static void Spot(string id,string label,float x,float y,float z,string text="")
         {
             var t=Child(q.transform,id,new Vector3(x,y,z)).AddComponent<Target>();
-            t.id=id;t.label=label;t.note=text;spots.Add(t);
+            t.id=id;t.labelId=label;t.label=words.Get(label);t.noteId=text;t.note=text==""?"":words.Get(text);spots.Add(t);
         }
         static void LightAt(float x,float y,float z,float range,float power,bool cool=false,Transform parent=null)
         {

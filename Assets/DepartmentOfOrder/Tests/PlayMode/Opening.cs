@@ -24,7 +24,7 @@ namespace Veyr.Tests
             var book=Records.Open();
             Assert.IsFalse(q.pageant.activeSelf);
             var night=Office.Replay(book,391,"0000000110221");
-            q.Apply(night,true,book);
+            q.Apply(night,true,book,Records.OpenPhrases());
             Assert.AreEqual(book.Headline(night,1),q.headline.text);
             Assert.IsTrue(q.variants[(int)District.NightLine].activeSelf);
             Assert.IsFalse(q.variants[(int)District.Morning].activeSelf);
@@ -64,6 +64,34 @@ namespace Veyr.Tests
             Assert.Greater(walked,20);Assert.Greater(steps,40);
             Assert.Greater(samples,300);
             Assert.Less(worst,.03f);
+        }
+
+        // Mark every phrase, open every scene, and look for a sign or prompt the mark did not reach.
+        [UnityTest] public IEnumerator NewWordingReachesEverySignWithoutNewScenes()
+        {
+            var book=Records.Open();var words=Records.OpenPhrases();
+            foreach(var p in words.phrases)p.text="~"+p.text;
+            words.Validate();
+            var signed=Office.Replay(book,391,"000000000000");
+            int signs=0,prompts=0;
+            foreach(var scene in new[]{"District_Archive","District_Lantern","District_Iron","Ministry_Lobby","Lift","RecordsOffice"})
+            {
+                yield return SceneManager.LoadSceneAsync(scene,LoadSceneMode.Single);
+                var q=Object.FindAnyObjectByType<Quarter>();
+                foreach(var s in new[]{new Shift(391),signed})
+                {
+                    q.Apply(s,true,book,words);
+                    foreach(var text in q.GetComponentsInChildren<UnityEngine.UI.Text>(true))
+                    {
+                        if(text==q.decree||text==q.headline&&s==signed)continue;
+                        Assert.IsTrue(text.text.StartsWith("~"),scene+" sign "+text.text);signs++;
+                    }
+                    foreach(var spot in q.points)
+                        if(spot){Assert.IsTrue(spot.label.StartsWith("~")&&(spot.note==""||spot.note.StartsWith("~")),scene+" prompt "+spot.label);prompts++;}
+                }
+            }
+            Debug.Log($"DOO WORDS {signs} signs and {prompts} prompts followed the file");
+            Assert.Greater(signs,150);Assert.Greater(prompts,20);
         }
 
         // Step in front of every walker in turn. They stop short, keep their feet still, and go on.

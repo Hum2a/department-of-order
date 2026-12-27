@@ -176,11 +176,11 @@ namespace Veyr
                 case Mode.Card:
                     if(focus==Current.options.Length){Show(Mode.Walk);break;}
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
-                    if(!r.Accepted){notice=r.Message;Draw();break;}
-                    lastForecast=state.Preview(Current,focus);ledgerBefore=prefs.calm?null:state;
-                    state=r.State;lastEvent=r.Id;reply=r.Message;
+                    if(!r.Accepted){notice=T(r.Message);Draw();break;}
+                    lastForecast=state.Preview(Current,focus,words);ledgerBefore=prefs.calm?null:state;
+                    state=r.State;lastEvent=r.Id;reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
                     Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
-                    quarter.Apply(state,prefs.calm,book);stampTime=Time.unscaledTime;
+                    quarter.Apply(state,prefs.calm,book,words);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
@@ -248,7 +248,7 @@ namespace Veyr
             ui.ResetPage();
             void Choices(float x,float y,float w,float h,params string[] labels)
             {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
-            string header=T("flow.day-of-filed",state.Day,state.Clock,state.Rank.ToUpperInvariant(),state.Cases,state.Quota);
+            string header=T("flow.day-of-filed",state.Day,state.Clock,RankName(state.Grade).ToUpperInvariant(),state.Cases,state.Quota);
             var was=mode==Mode.Stamp&&ledgerBefore!=null?ledgerBefore:state;
             string scores=T("flow.cr-order-loyalty",Rolled(was.Credits,state.Credits),Rolled(was.Stability,state.Stability),Rolled(was.Loyalty,state.Loyalty),Rolled(was.Services,state.Services),Rolled(was.Tension,state.Tension),Rolled(was.Trust,state.Trust));
             string controls=pad?T("flow.d-pad-select"):T("flow.arrows-select-enter");
@@ -341,9 +341,9 @@ namespace Veyr
                     break;
                 case Mode.Review:Appraisal(scores);break;
                 case Mode.Credits:
-                    ui.Paper(T("flow.department-of-order-2")+state.Outcome.ToString().ToUpperInvariant(),T("flow.end-of-the"),
+                    ui.Paper(T("flow.department-of-order-2",EndingName(state.Outcome).ToUpperInvariant()),T("flow.end-of-the"),
                         T("flow.veyr-its-people"));
-                    ui.Type(T("flow.10-shifts-44")+state.Rank+T("flow.seed")+state.Seed,186,363,904,51,23,Teal);
+                    ui.Type(T("flow.10-shifts-44",RankName(state.Grade),state.Seed),186,363,904,51,23,Teal);
                     ui.Type(Afterword(),186,416,904,58,20,Gold);
                     Choices(186,484,902,55,T("flow.return-to-title"));break;
                 case Mode.Carbon:DrawSheet();break;

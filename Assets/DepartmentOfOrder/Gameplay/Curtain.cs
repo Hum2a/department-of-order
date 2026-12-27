@@ -90,7 +90,7 @@ namespace Veyr
                     if(state.Outcome==Ending.Betrayal)
                         beats.Add(new Beat {cue=end+"2",from=V(.3f,1.35f,1.8f),to=V(0,1.5f,.5f),aim=V(0,1.7f,-3.6f),until=V(0,1.6f,-3.6f),seconds=5,lens=52});
                     else beats.Add(new Beat {cue=end+"2",from=V(.7f,1.5f,-1.2f),to=V(-.5f,1.65f,-2.1f),aim=V(-1.4f,1.7f,-3.9f),until=V(-1.85f,1.6f,-3.9f),seconds=5,lens=46});
-                    beats.Add(new Beat {cue=end+"3",kicker=state.Outcome.ToString().ToUpperInvariant(),title=T("curtain.ten-days-one"),
+                    beats.Add(new Beat {cue=end+"3",kicker=EndingName(state.Outcome).ToUpperInvariant(),title=T("curtain.ten-days-one"),
                         from=V(0,2.2f,-7),to=V(0,9.5f,-15.4f),aim=V(0,7,9),until=V(0,15,10),seconds=6.5f,lens=60});
                     break;
                 case "carbons":
