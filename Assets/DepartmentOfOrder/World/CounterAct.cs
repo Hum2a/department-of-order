@@ -51,6 +51,8 @@ namespace Veyr
             Pose(c,0,0,0,0,0,0,0,0,0);
             Paint(mood,speak,.8f,0,0,0,0);
         }
+        public void EndingFace(Expression mood,float talk,float x,float y) => Paint(mood,talk,.5f,0,x*13,y*11,0);
+
         void Paint(Expression mood,float mouth,float shape,float shut,float eye,float up,float accent)
         {
             if(!liveMesh){

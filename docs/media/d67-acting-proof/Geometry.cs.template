@@ -1,0 +1,108 @@
+using UnityEngine;
+using Veyr;
+namespace DepartmentOfOrder.Editor {
+public static class Study {readonly struct Ring
+        {
+            public readonly float x,y,z,w,d;
+            public Ring(float y,float width,float depth,float z=0,float x=0)
+            {this.x=x;this.y=y;this.z=z;w=width;d=depth;}
+        }public sealed class Cut {
+  readonly CastDesign.Profile design;
+  readonly Citizen c=new();
+  readonly List<Vector3> v=new(); readonly List<int> tri=new(); readonly List<Vector2> uv=new();
+  public List<Transform> bones=new(); public Citizen Person=>c;
+  public int total;
+  public Cut(int style){design=CastDesign.Of(style);}
+  static Vector3 P(float x,float y,float z)=>new(x,y,z);
+  Transform Joint(Transform parent,string key,float x=0,float y=0,float z=0){
+    var t=new Transform {name=key,parent=parent,localPosition=P(x,y,z)*.001f};bones.Add(t);return t;
+  }
+  void Stitch(Transform t){var m=new Mesh();m.SetVertices(v);m.SetUVs(0,uv);m.SetTriangles(tri,0);m.RecalculateNormals();t.surfaces.Add(m);total+=m.tri.Count/3;v.Clear();tri.Clear();uv.Clear();}void Vertex(int color,Vector3 point){v.Add(point*.001f);uv.Add(Portrait.Ink(color));}
+void T(int a,int b,int d){tri.Add(a);tri.Add(b);tri.Add(d);}
+void Loft(int color,int n,params Ring[] rings)
+            {
+                int start=v.Count;
+                foreach(var p in rings)for(int j=0;j<n;j++){
+                    float a=2*Mathf.PI*j/n;
+                    Vertex(color,P(p.x+p.w*Mathf.Sin(a),p.y,p.z+p.d*Mathf.Cos(a)));
+                }
+                for(int k=0;k<rings.Length-1;k++)for(int j=0;j<n;j++){
+                    int a=start+k*n+j,b=start+k*n+(j+1)%n;
+                    T(a,b,b+n);T(a,b+n,a+n);
+                }
+                int last=v.Count-n;
+                // A wide cut across the coat gets a hard edge. Otherwise its cap fan
+                // pulls the front normal down and paints a dark wedge below the belt.
+                if(rings[0].w>100 || rings[rings.Length-1].w>100){
+                    int bottom=v.Count;
+                    for(int j=0;j<n;j++){v.Add(v[start+j]);uv.Add(uv[start+j]);}
+                    for(int j=0;j<n;j++){v.Add(v[last+j]);uv.Add(uv[last+j]);}
+                    start=bottom;last=bottom+n;
+                }
+                for(int j=1;j<n-1;j++){T(start,start+j+1,start+j);T(last,last+j,last+j+1);}
+            }
+void Oval(int color,float x,float y,float z,float w,float h,float d,float tilt=0,int segments=10)
+            {
+                int first=v.Count;
+                Ring Row(float f,float r)=>new Ring(h*f,w*r,d*r);
+                Loft(color,segments,Row(-1,.24f),Row(-.68f,.76f),Row(0,1),Row(.68f,.76f),Row(1,.24f));
+                var turn=Quaternion.Euler(0,0,tilt);
+                for(int i=first;i<v.Count;i++)v[i]=P(x,y,z)*.001f+turn*v[i];
+            }
+void Fold(int color,float thickness,params Vector3[] points)
+            {
+                if(Vector3.Cross(points[1]-points[0],points[2]-points[0]).z<0)Array.Reverse(points);
+                int n=points.Length,b=v.Count;
+                foreach(var p in points)Vertex(color,p);
+                foreach(var p in points)Vertex(color,p-Vector3.forward*thickness);
+                for(int i=1;i<n-1;i++){T(b,b+i,b+i+1);T(b+n,b+n+i+1,b+n+i);}
+                for(int i=0;i<n;i++){
+                    int j=(i+1)%n,a=v.Count;
+                    Vertex(color,points[i]);Vertex(color,points[i]-Vector3.forward*thickness);
+                    Vertex(color,points[j]);Vertex(color,points[j]-Vector3.forward*thickness);
+                    T(a,a+1,a+2);T(a+2,a+1,a+3);
+                }
+            }
+void Rod(int color,Vector3 a,Vector3 b,float radius,float end,int count=8)
+            {
+                int first=v.Count;
+                Loft(color,count,new(0,radius,radius),new(Vector3.Distance(a,b),end,end));
+                var r=Quaternion.FromToRotation(Vector3.up,b-a);
+                for(int i=first;i<v.Count;i++)v[i]=a*.001f+r*v[i];
+            }/*METHOD:ShapeHead*/
+
+/*METHOD:Loop*//*METHOD:ShapeCoat*/
+            /*METHOD:ShapeTails*/
+            /*METHOD:OtherLimbs*/
+            /*METHOD:PropsInHand*/
+public void Form(Expression mood,int gesture=0,bool air=false,float talk=0,float eyeX=0,float eyeY=0){
+  var p=design;c.onAir=air;
+  c.coat=Joint(c.transform,"Breath");
+  c.head=Joint(c.coat,"Gaze",0,p.HeadY,p.HeadZ);c.head.localScale=Vector3.one*p.HeadScale;
+  c.maw=Joint(c.head,"Opening");
+  var performer=new CastAct{style=p.Style,expression=mood};
+  ShapeHead();Stitch(c.head);
+  var f=new Mesh();new CastFace().Draw(f,p.Style,mood,talk,gaze:eyeX*15,up:eyeY*12,blink:p.Style==9&&gesture==4?.98f:0);
+  var print=Joint(c.head,"Print");print.surfaces.Add(f);total+=f.tri.Count/3;
+  ShapeCoat();Stitch(c.coat);if(p.Style==7)ShapeTails(performer);
+  OtherLimbs(-1,performer);OtherLimbs(1,performer);
+
+  performer.Plant(0,0,c);performer.Pose(c,0,0,0,gesture==1?1:0,gesture==2?1:0,gesture==3?1:0,gesture==4?1:0,gesture==5?1:0,0);
+}static void Plant(Transform thigh,Transform knee,Transform boot,float cycle,float stride,float weight,bool tailored)
+        {
+            float u=Mathf.Repeat(cycle,1f);
+            bool swing=u>=.5f;
+            float t=swing?(u-.5f)*2:u*2;
+            float arc=swing?Mathf.Sin(t*Mathf.PI)*weight:0;
+            float z=(swing?Mathf.SmoothStep(-.5f,.5f,t):.5f-t)*stride*weight;
+            float bone=tailored?-knee.localPosition.y:.413f;
+            // Malk's hips sit low and back. Solve to exactly the same pavement
+            // targets as the upright gait, even at a sudden stop.
+            if(tailored)z-=thigh.localPosition.z;
+            float drop=(tailored?thigh.localPosition.y-.079f:.762f)-.128f*arc;
+            float tilt=-Mathf.Atan2(z,drop)*Mathf.Rad2Deg;
+            float bend=Mathf.Acos(Mathf.Clamp01(Mathf.Sqrt(z*z+drop*drop)/(2*bone)))*Mathf.Rad2Deg;
+            thigh.localRotation=Quaternion.Euler(tilt-bend,0,0);
+            knee.localRotation=Quaternion.Euler(2*bend,0,0);
+            boot.localRotation=Quaternion.Euler(-tilt-bend+arc*12,0,0);
+        } }} }

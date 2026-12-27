@@ -54,6 +54,8 @@ namespace Veyr
             c.maw.localScale=new Vector3(1,.35f+3.9f*Clamp01(speak),1);
             Paint(mood,speak,0,0,0,0,0);
         }
+        public void EndingFace(Expression mood,float talk,float x,float y) => Paint(mood,talk,.5f,0,x*15,y*12,0);
+
         void Paint(Expression mood,float speak,float vowel,float close,float gaze,float up,float accent)
         {
             if(!features)return;
