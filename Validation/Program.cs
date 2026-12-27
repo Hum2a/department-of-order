@@ -421,4 +421,3 @@ void CheckComplaints()
     Reject(() => sample.complaint = "No matching noun here.");
     Console.WriteLine($"PASS {seeds * content.days.Length * 2 * hands.Length} complaints windows, {layouts.Count} answer layouts");
 }
-
