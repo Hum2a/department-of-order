@@ -1,0 +1,2875 @@
+{
+  "limit": 70,
+  "remarks": [
+    {
+      "id": "bath.grumble.cook",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "bath",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "They built a bath where my soup queue stood."
+        }
+      ]
+    },
+    {
+      "id": "bath.grumble.diner",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "bath",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Diner",
+          "voice": "Pell Avra",
+          "text": "I still pack my own spoon. And my own soup."
+        }
+      ]
+    },
+    {
+      "id": "carbon.grumble.clerk",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "carbon",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Pink copies all over the board. I wanted the decree."
+        }
+      ]
+    },
+    {
+      "id": "carbon.grumble.pen",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "carbon",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "They papered the notice with paper. Very helpful."
+        }
+      ]
+    },
+    {
+      "id": "ruler.grumble.hand",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "ruler",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "A giant ruler blocks shutter two. We guess the width."
+        }
+      ]
+    },
+    {
+      "id": "ruler.grumble.porter",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "ruler",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Rusk Veil",
+          "text": "Walked round a ruler to clock in late. On time."
+        }
+      ]
+    },
+    {
+      "id": "arrival.grumble.acting",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "arrival",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "Acting clerk. The ink was still warm from the last one."
+        }
+      ]
+    },
+    {
+      "id": "arrival.grumble.witness",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "arrival",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Made Malk witness. Now he watches me sign everything."
+        }
+      ]
+    },
+    {
+      "id": "brief.grumble.jubilee",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "brief",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "They promised Vale a jubilee. Not one street swept."
+        }
+      ]
+    },
+    {
+      "id": "brief.grumble.transit",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "brief",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "Transit got a portfolio. The buses got a queue."
+        }
+      ]
+    },
+    {
+      "id": "minutes.grumble.shortday",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "minutes",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "A shorter working day, on paper. The clock disagrees."
+        }
+      ]
+    },
+    {
+      "id": "power.grumble.current",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "power",
+      "option": 2,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Lamplighter",
+          "voice": "Lio Quen",
+          "text": "They auctioned the reserve current. Now one watch keeps time."
+        }
+      ]
+    },
+    {
+      "id": "chair.grumble.name",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "chair",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "They put their own name on the chair. Modest."
+        }
+      ]
+    },
+    {
+      "id": "chair.grumble.vale",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "chair",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "Offered Vale the chair. She kept the receipt."
+        }
+      ]
+    },
+    {
+      "id": "chair.grumble.travel",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "chair",
+      "option": 2,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "A travelling office. It never travels near us."
+        }
+      ]
+    },
+    {
+      "id": "rent.grumble.loft",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "rent",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "The drying loft is real. The pension floor is not."
+        }
+      ]
+    },
+    {
+      "id": "draft.grumble.breeze",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "draft",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "They rented out the breeze. I opened a window and owe rent."
+        }
+      ]
+    },
+    {
+      "id": "call2.grumble.meals",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "call.2",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Mother",
+          "voice": "Pell Avra",
+          "text": "They paid for meals downstairs. The line reaches the bridge."
+        }
+      ]
+    },
+    {
+      "id": "key.grumble.coin",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "key",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "A commemorative key for a lock nobody kept."
+        }
+      ]
+    },
+    {
+      "id": "key.grumble.malk",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "key",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Malk has my key impression. He calls it a promise."
+        }
+      ]
+    },
+    {
+      "id": "gr.ordinary.rain",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "Rain again. They have scheduled it till Thursday."
+        }
+      ]
+    },
+    {
+      "id": "gr.ordinary.lamps",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "Three lamps out. They call it a mood."
+        }
+      ]
+    },
+    {
+      "id": "gr.ordinary.soup",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "The soup queue is longer than my shift."
+        }
+      ]
+    },
+    {
+      "id": "gr.ordinary.moving",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "He said the queue was moving. He meant us."
+        }
+      ]
+    },
+    {
+      "id": "gr.ordinary.board",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "New rule on the board. Nobody can reach the board."
+        }
+      ]
+    },
+    {
+      "id": "gr.ordinary.tax",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Nothing is repealed. Not even the rain tax."
+        }
+      ]
+    },
+    {
+      "id": "gr.archive.quiet",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "In the Archive, even the quiet is filed."
+        }
+      ]
+    },
+    {
+      "id": "gr.lantern.corner",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "Lantern Ward has one dry corner. It is taken."
+        }
+      ]
+    },
+    {
+      "id": "gr.iron.whistle",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "The Iron Ring whistles for a shift nobody is on."
+        }
+      ]
+    },
+    {
+      "id": "gr.clerk.title",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "Clerk",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Clerk is a title. The pay is a rumour."
+        }
+      ]
+    },
+    {
+      "id": "gr.day3.midnight",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Lamplighter",
+          "voice": "Lio Quen",
+          "text": "Midnight on the Iron Ring. The sky is early."
+        }
+      ]
+    },
+    {
+      "id": "gr.day1.umbrella",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 1,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "Day one. Umbrella queue begins at the lift."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.bath",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "bath",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "They put a bath in my soup queue."
+        },
+        {
+          "speaker": "Diner",
+          "voice": "Pell Avra",
+          "text": "I brought a spoon. And a towel."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.carbon",
+      "phase": "grumble",
+      "fromDay": 2,
+      "toDay": 3,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "carbon",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Pink copies over the whole notice board."
+        },
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "At least nobody can read the new rule."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.ruler",
+      "phase": "grumble",
+      "fromDay": 3,
+      "toDay": 3,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "ruler",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "We clock in round the giant ruler now."
+        },
+        {
+          "speaker": "Porter",
+          "voice": "Rusk Veil",
+          "text": "Does the foreman measure the delay?"
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.boiler",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "The boiler is on a go-slow."
+        },
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "So are we. Pass the form."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.queue",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "Is this the queue for the queue?"
+        },
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "No, that one closed at nine."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.forms",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "I signed for my own release form."
+        },
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Initial here, and here, and here."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.rain",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "They moved the rain to Thursday."
+        },
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "I have Thursday off."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.stamps",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "My wages came in stamps again."
+        },
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "They are valid at the canteen."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.promotion",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Keep my head down, I get promoted."
+        },
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "You will miss the ceiling."
+        }
+      ]
+    },
+    {
+      "id": "ex.gr.lift",
+      "phase": "grumble",
+      "fromDay": 1,
+      "toDay": 3,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "The lift is stuck between B and C."
+        },
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "It is waiting for the third signature."
+        }
+      ]
+    },
+    {
+      "id": "bath.adapt.cold",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "bath",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "The public bath is steaming. My soup is cold."
+        }
+      ]
+    },
+    {
+      "id": "carbon.adapt.modest",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "carbon",
+      "variant": 0,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "PROMOTION COPY in pink over the whole board. Modest."
+        }
+      ]
+    },
+    {
+      "id": "carbon.adapt.malk",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "carbon",
+      "variant": 1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "O. Malk is on every pink sheet. He pretends not to see."
+        }
+      ]
+    },
+    {
+      "id": "desk.adapt.lamp",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "desk",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Travelling Desk 07. The queue starts at the lamp."
+        }
+      ]
+    },
+    {
+      "id": "desk.adapt.chair",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "desk",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "A desk on the pavement. Nowhere to put a chair."
+        }
+      ]
+    },
+    {
+      "id": "portrait.adapt.bench",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "portrait",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "They roped off my bench for an empty portrait."
+        }
+      ]
+    },
+    {
+      "id": "autograph.adapt.inches",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "autograph",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Autograph space, per inch. I have two inches saved."
+        }
+      ]
+    },
+    {
+      "id": "seal.adapt.bell",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "seal",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "The seal sits on display. The bell is under lock."
+        }
+      ]
+    },
+    {
+      "id": "edition.adapt.only",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "edition",
+      "variant": 0,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "The only copy is giant. We queue to read a line each."
+        }
+      ]
+    },
+    {
+      "id": "edition.adapt.morning",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "edition",
+      "variant": 1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Rusk Veil",
+          "text": "Morning edition is a paper wall. I read page one."
+        }
+      ]
+    },
+    {
+      "id": "sleep.adapt.bunk",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "sleep",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "They fitted a bunk. No pillow, just a form."
+        }
+      ]
+    },
+    {
+      "id": "call4.adapt.cushion",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "call.4",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "Pell has Venn's seat. She brought a cushion."
+        }
+      ]
+    },
+    {
+      "id": "whistle.adapt.tired",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "whistle",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "Transit took the blasts back. They sound tired."
+        }
+      ]
+    },
+    {
+      "id": "bill.adapt.cooks",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "bill",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "They paid the cooks. The soup tastes surprised."
+        }
+      ]
+    },
+    {
+      "id": "open5.adapt.ink",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "open.5",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Ilk dated the ink. It is younger than me."
+        }
+      ]
+    },
+    {
+      "id": "open5.adapt.sheets",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "open.5",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Malk has the sheets. Count them twice."
+        }
+      ]
+    },
+    {
+      "id": "plate.adapt.surname",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "plate",
+      "option": 2,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "A removable surname. Very handy at rent time."
+        }
+      ]
+    },
+    {
+      "id": "open6.adapt.pour",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "open.6",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "The caster got a second pour. The bronze is still hot."
+        }
+      ]
+    },
+    {
+      "id": "carbon.adapt.oath",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "carbon",
+      "option": 2,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "A second oath. The first one did not take."
+        }
+      ]
+    },
+    {
+      "id": "span.adapt.feet",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "span",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Mother",
+          "voice": "Pell Avra",
+          "text": "The footspan is done. Nobody has small enough feet."
+        }
+      ]
+    },
+    {
+      "id": "ad.ordinary.why",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "We stopped asking why. It saves time at the counter."
+        }
+      ]
+    },
+    {
+      "id": "ad.ordinary.chair",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "I bring my own chair now. They provide the forms."
+        }
+      ]
+    },
+    {
+      "id": "ad.ordinary.lunch",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "Lunch got shorter. The hunger stayed the same."
+        }
+      ]
+    },
+    {
+      "id": "ad.ordinary.stamps",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "I know which stamps mean no. All of them."
+        }
+      ]
+    },
+    {
+      "id": "ad.ordinary.notice",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "The new notice explains the old one. Nearly."
+        }
+      ]
+    },
+    {
+      "id": "ad.ordinary.schedule",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Lamplighter",
+          "voice": "Lio Quen",
+          "text": "Rain keeps to the timetable now. We plan round it."
+        }
+      ]
+    },
+    {
+      "id": "ad.archive.steps",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Archivist",
+          "voice": "Irena Vale",
+          "text": "The Archive steps are dry. That is the improvement."
+        }
+      ]
+    },
+    {
+      "id": "ad.lantern.puddle",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "Lantern Ward is mostly queue and puddle."
+        }
+      ]
+    },
+    {
+      "id": "ad.iron.six",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "Iron Ring at six. The whistle is still deciding."
+        }
+      ]
+    },
+    {
+      "id": "ad.commissioner.stairs",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "Commissioner",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Commissioner",
+          "voice": "Irena Vale",
+          "text": "Commissioner now. The stairs are the same."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.desk",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "desk",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "Desk 07 has three people waiting."
+        },
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "One is the clerk. He works there."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.portrait",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "portrait",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "That bench was mine for twenty years."
+        },
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "The portrait needs the room more."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.autograph",
+      "phase": "adapt",
+      "fromDay": 5,
+      "toDay": 6,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "autograph",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Two inches for sixpence? Bargain."
+        },
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "It is blank paper with a queue."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.seal",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "seal",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "Bell's locked in the pavilion. I guess noon."
+        },
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "Then you are late for lunch."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.edition",
+      "phase": "adapt",
+      "fromDay": 6,
+      "toDay": 6,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "edition",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Rusk Veil",
+          "text": "No bench left. Stand to read the giant paper."
+        },
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "Read faster. It is due back never."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.notices",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "I stopped reading the notices."
+        },
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "Good news will pass you by."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.queue",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "Do I queue for the stamp or the form?"
+        },
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "Stamp first. Form is in the post."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.rent",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "They cut my hours. My rent stayed full."
+        },
+        {
+          "speaker": "Mother",
+          "voice": "Pell Avra",
+          "text": "Buy one loaf. Slice it thin."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.rank",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "New badge, same desk?"
+        },
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "Same desk. A better chair."
+        }
+      ]
+    },
+    {
+      "id": "ex.ad.awning",
+      "phase": "adapt",
+      "fromDay": 4,
+      "toDay": 6,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "The awning leaks in a straight line."
+        },
+        {
+          "speaker": "Night porter",
+          "voice": "Rusk Veil",
+          "text": "That is the new official drain."
+        }
+      ]
+    },
+    {
+      "id": "bath.habit.roof",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "bath",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "The bath has a roof now. It blocks my soup sign."
+        }
+      ]
+    },
+    {
+      "id": "carbon.habit.rain",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "carbon",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Pink copies under the rain. The print is running."
+        }
+      ]
+    },
+    {
+      "id": "desk.habit.roped",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "desk",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "The travelling desk has a roped queue and no seat."
+        }
+      ]
+    },
+    {
+      "id": "shares.habit.biscuit",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "shares",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Tea seller",
+          "voice": "Nima Voss",
+          "text": "SHARES IN THE GAP. I bought a biscuit with a share."
+        }
+      ]
+    },
+    {
+      "id": "shares.habit.queue",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "shares",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Rusk Veil",
+          "text": "Three people queue for shares. None has tea."
+        }
+      ]
+    },
+    {
+      "id": "hollow.habit.hollow",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "hollow",
+      "variant": 0,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Mother",
+          "voice": "Pell Avra",
+          "text": "A bronze hollow where the bench was. We stand."
+        }
+      ]
+    },
+    {
+      "id": "hollow.habit.bronze",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "hollow",
+      "variant": 1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "The bench is bronze fittings now. Still cold."
+        }
+      ]
+    },
+    {
+      "id": "seal.habit.mourning",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "seal",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "The seal is in custody. The bell is in mourning."
+        }
+      ]
+    },
+    {
+      "id": "edition.habit.readers",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "edition",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "Readers stand round the paper pile. Nobody turns it."
+        }
+      ]
+    },
+    {
+      "id": "jar.habit.clarity",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "jar",
+      "variant": 0,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bottle girl",
+          "voice": "Sera Ilk",
+          "text": "Medal for clarity, and the shutter still shut."
+        }
+      ]
+    },
+    {
+      "id": "jar.habit.windows",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "jar",
+      "variant": 1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bottle girl",
+          "voice": "Sera Ilk",
+          "text": "They pay for empty views. I brought three panes."
+        }
+      ]
+    },
+    {
+      "id": "jar.habit.bay",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "jar",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Rusk Veil",
+          "text": "Workers lost the loading bay. They load the queue."
+        }
+      ]
+    },
+    {
+      "id": "ruler.habit.two",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "ruler",
+      "variant": -1,
+      "minStage": 2,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "Two giant rulers now. Shutter two is retired."
+        }
+      ]
+    },
+    {
+      "id": "sunrise.habit.rain",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "sunrise",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "A painted sunrise on the steps. Still rain."
+        }
+      ]
+    },
+    {
+      "id": "sunrise.habit.sky",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "sunrise",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "We squeeze past the giant sky. Nobody is warm."
+        }
+      ]
+    },
+    {
+      "id": "portrait.habit.stands",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "portrait",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "He stood all week by the empty portrait. He nods."
+        }
+      ]
+    },
+    {
+      "id": "autograph.habit.dry",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "autograph",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Autograph queue in the rain. The paper stays dry."
+        }
+      ]
+    },
+    {
+      "id": "title.habit.banner",
+      "phase": "habit",
+      "fromDay": 10,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "title",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "A banner with the rank on it hides the right pier."
+        }
+      ]
+    },
+    {
+      "id": "facsimile.habit.wall",
+      "phase": "habit",
+      "fromDay": 10,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "facsimile",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Archivist",
+          "voice": "Irena Vale",
+          "text": "A giant copy walls the square. It even has a door."
+        }
+      ]
+    },
+    {
+      "id": "sealed.habit.shutter",
+      "phase": "habit",
+      "fromDay": 10,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "sealed",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "The improvement notice is behind an iron shutter."
+        }
+      ]
+    },
+    {
+      "id": "glass8.habit.benches",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "glass8",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "They turned the benches round. We face the wall."
+        }
+      ]
+    },
+    {
+      "id": "call7.habit.council",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "call.7",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "Nima is on the roof council. The roof still leaks."
+        }
+      ]
+    },
+    {
+      "id": "call7.habit.menu",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "call.7",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "Nima got the top table menu. She still serves soup."
+        }
+      ]
+    },
+    {
+      "id": "lease.habit.gallery",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "lease",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Baker",
+          "voice": "Nima Voss",
+          "text": "Kitchens joined by a gallery. You can smell lunch."
+        }
+      ]
+    },
+    {
+      "id": "lease.habit.heir",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "lease",
+      "option": 2,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "A hereditary office. Their grandson will queue here."
+        }
+      ]
+    },
+    {
+      "id": "awning.habit.shade",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "awning",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "Shade for the market. We stand outside it."
+        }
+      ]
+    },
+    {
+      "id": "route.habit.stop",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "route",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Rusk Veil",
+          "text": "A market stop on the line. Now the tram stops twice."
+        }
+      ]
+    },
+    {
+      "id": "coat.habit.jacket",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "coat",
+      "option": 1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "Sleeves shortened on a damp coat. It is a jacket."
+        }
+      ]
+    },
+    {
+      "id": "press.habit.letters",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "press",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Ward names in tiny letters. You need a lamp."
+        }
+      ]
+    },
+    {
+      "id": "folio.habit.seal",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "folio",
+      "option": 2,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Archivist",
+          "voice": "Irena Vale",
+          "text": "An appendix bound under my seal. The seal is heavy."
+        }
+      ]
+    },
+    {
+      "id": "margin.habit.gutter",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "margin",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Margins smaller. My notes sit in the gutter now."
+        }
+      ]
+    },
+    {
+      "id": "seal10.habit.cane",
+      "phase": "habit",
+      "fromDay": 10,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "seal10",
+      "option": 0,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "The seal is on a cane now. It stamps at every step."
+        }
+      ]
+    },
+    {
+      "id": "hb.ordinary.whatfor",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Mother",
+          "voice": "Pell Avra",
+          "text": "I stand in line before I know why."
+        }
+      ]
+    },
+    {
+      "id": "hb.ordinary.forms",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "I have started apologising to the forms."
+        }
+      ]
+    },
+    {
+      "id": "hb.ordinary.board",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "I check the notice board for my name now."
+        }
+      ]
+    },
+    {
+      "id": "hb.ordinary.noon",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "I clap at noon now. Nobody remembers why."
+        }
+      ]
+    },
+    {
+      "id": "hb.ordinary.flask",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "I bring a flask to the queue. It is home now."
+        }
+      ]
+    },
+    {
+      "id": "hb.ordinary.whistle",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "I hum the whistle even when it is quiet."
+        }
+      ]
+    },
+    {
+      "id": "hb.director.biscuits",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "Director",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "Director at last. They count the biscuits to two."
+        }
+      ]
+    },
+    {
+      "id": "hb.commissioner.seat",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "Commissioner",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Commissioner",
+          "voice": "Irena Vale",
+          "text": "Commissioner. Nobody has offered me a seat."
+        }
+      ]
+    },
+    {
+      "id": "hb.clerk.tie",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "Clerk",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "Still a Clerk. The tie is my promotion."
+        }
+      ]
+    },
+    {
+      "id": "hb.archive.queue",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Archivist",
+          "voice": "Irena Vale",
+          "text": "Archive wait begins at the steps and ends there."
+        }
+      ]
+    },
+    {
+      "id": "hb.lantern.lamps",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "Lantern Ward has more queues than lamps."
+        }
+      ]
+    },
+    {
+      "id": "hb.iron.shutter",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Foundry hand",
+          "voice": "Taro Esch",
+          "text": "Iron Ring loads everything through one shutter."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.sealed",
+      "phase": "habit",
+      "fromDay": 10,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "sealed",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "Notice is behind the iron shutter."
+        },
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "Then it is official."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.facsimile",
+      "phase": "habit",
+      "fromDay": 10,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "facsimile",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Ticket girl",
+          "voice": "Sera Ilk",
+          "text": "That monument is a copy. Even the pigeon."
+        },
+        {
+          "speaker": "Bookbinder",
+          "voice": "Irena Vale",
+          "text": "Shh. The pigeon is original."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.title",
+      "phase": "habit",
+      "fromDay": 10,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "title",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "They spelled the rank right on the banner."
+        },
+        {
+          "speaker": "Old clerk",
+          "voice": "Director Sable",
+          "text": "In capitals. On top of a pier."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.shares",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "shares",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "Tea stall is a share exchange now."
+        },
+        {
+          "speaker": "Tea seller",
+          "voice": "Nima Voss",
+          "text": "One biscuit is one share. Keep up."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.hollow",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "Lantern",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "hollow",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Nurse",
+          "voice": "Nima Voss",
+          "text": "A bronze hollow on the pavement."
+        },
+        {
+          "speaker": "Ward cleaner",
+          "voice": "Rusk Veil",
+          "text": "I polish it. The old bench was harder."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.sunrise",
+      "phase": "habit",
+      "fromDay": 9,
+      "toDay": 10,
+      "ward": "Archive",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "sunrise",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Signwriter",
+          "voice": "Lio Quen",
+          "text": "Painted sunrise. It never reaches noon."
+        },
+        {
+          "speaker": "Baker",
+          "voice": "Nima Voss",
+          "text": "Still warms the steps a little."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.jar",
+      "phase": "habit",
+      "fromDay": 8,
+      "toDay": 10,
+      "ward": "Iron Ring",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "jar",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Bottle girl",
+          "voice": "Sera Ilk",
+          "text": "Empty views deposit? I have two windows."
+        },
+        {
+          "speaker": "Ward cleaner",
+          "voice": "Rusk Veil",
+          "text": "Bring a full one. They will charge you."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.queue",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Clerk",
+          "voice": "Oren Malk",
+          "text": "I queue before work now."
+        },
+        {
+          "speaker": "Mother",
+          "voice": "Pell Avra",
+          "text": "I queue before I wake. Saves time."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.stamp",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Caretaker",
+          "voice": "Rusk Veil",
+          "text": "The stamp is warm. I thank it."
+        },
+        {
+          "speaker": "Usher",
+          "voice": "Sera Ilk",
+          "text": "It likes you too. Next window."
+        }
+      ]
+    },
+    {
+      "id": "ex.hb.toast",
+      "phase": "habit",
+      "fromDay": 7,
+      "toDay": 10,
+      "ward": "",
+      "rank": "",
+      "card": "",
+      "option": -1,
+      "aftermath": "",
+      "variant": -1,
+      "minStage": 0,
+      "lines": [
+        {
+          "speaker": "Porter",
+          "voice": "Taro Esch",
+          "text": "My toast has a Ministry seal on it."
+        },
+        {
+          "speaker": "Cook",
+          "voice": "Nima Voss",
+          "text": "Eat it before it gets audited."
+        }
+      ]
+    }
+  ]
+}
