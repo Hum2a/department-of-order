@@ -15,7 +15,7 @@ namespace Veyr
         float breath, blink, nextBlink=2.4f, syllable, phrase, cool, nextDraw;
         float aim, focus, greet=10, pulse, hands, headBeat;
         int count;
-        bool listening;
+        bool listening,atDesk;
         Expression drawn;
         public void Rest(Citizen c)
         {
@@ -28,6 +28,7 @@ namespace Veyr
         {
             if(gameObject.scene.name!=(supervisor?"RecordsOffice":"Ministry_Lobby")||
                GetComponent<Citizen>().onAir)return;
+            atDesk=true;
             var fill=new GameObject("Reading lamp bounce").AddComponent<Light>();
             fill.transform.SetParent(transform,false);
             fill.transform.localPosition=new Vector3(.36f,supervisor?1.77f:1.59f,.81f);
@@ -113,6 +114,9 @@ namespace Veyr
             float bodyYaw=headBeat*(supervisor?.12f:.24f);
             float stride=swing*(supervisor?9:21);
             float walk=weight-swing*swing;
+            // Keep the wrists above the worktop. A street copy of the same person
+            // has room to swing from the elbow and can let both hands fall.
+            bool desk=atDesk||c.onAir;
             float pitch,roll;
             if(supervisor){
                 // Cut the greeting short. Check a cuff. Point to the signature, then
@@ -121,10 +125,17 @@ namespace Veyr
                 roll=bank*2+swing;
                 c.head.localRotation=Quaternion.Euler(tip+salute*5-recoil*2+first*4-second*3-bounce*7,
                     focus-bodyYaw-idle*7,lean-3+second*6);
-                c.armL.localRotation=Quaternion.Euler(stride-4-26*first,15,-8-first*7);
-                c.armR.localRotation=Quaternion.Euler(-stride+10-24*second,-14,10+second*22);
-                c.handL.localRotation=Quaternion.Euler(-29-36*first-idle*65-(shock?51:0),13,13+idle*26);
-                c.handR.localRotation=Quaternion.Euler(-35-55*second-salute*16-(shock?38:0),-8,-16);
+                if(desk){
+                    c.armL.localRotation=Quaternion.Euler(-8-50*first,9,-12-first*8);
+                    c.armR.localRotation=Quaternion.Euler(-4-39*second,-12,9+second*15);
+                    c.handL.localRotation=Quaternion.Euler(-108+21*first-21*idle-(shock?20:0),14,20+idle*12);
+                    c.handR.localRotation=Quaternion.Euler(-112+9*second-salute*14-(shock?24:0),-12,-17);
+                }else{
+                    c.armL.localRotation=Quaternion.Euler(stride-4-26*first,15,-8-first*7);
+                    c.armR.localRotation=Quaternion.Euler(-stride+10-24*second,-14,10+second*22);
+                    c.handL.localRotation=Quaternion.Euler(-29-36*first-idle*65-(shock?51:0),13,13+idle*17);
+                    c.handR.localRotation=Quaternion.Euler(-35-55*second-salute*16-(shock?38:0),-8,-16);
+                }
             }else{
                 // A flinch, a furtive check of the copy, a proffered receipt and the
                 // counter-signature. On alarm the two sleeves try to hide the clerk.
@@ -133,10 +144,17 @@ namespace Veyr
                 roll=bank*4+swing*3-3;
                 c.head.localRotation=Quaternion.Euler(tip+2+idle*7-flinch*6+first*4+breath-bounce*13,
                     focus-bodyYaw+idle*10,lean+6+flinch*6-second*8);
-                c.armL.localRotation=Quaternion.Euler(stride-5-23*second,14,-15-flinch*15);
-                c.armR.localRotation=Quaternion.Euler(-stride-8-first*32,-9,18+flinch*17);
-                c.handL.localRotation=Quaternion.Euler(-48-38*second-39*salute-flinch*21,17,31+idle*24);
-                c.handR.localRotation=Quaternion.Euler(-69+first*29-idle*30-flinch*20,-15,-25);
+                if(desk){
+                    c.armL.localRotation=Quaternion.Euler(4-43*second,9,-12-flinch*12);
+                    c.armR.localRotation=Quaternion.Euler(3-40*first,-6,14+flinch*15);
+                    c.handL.localRotation=Quaternion.Euler(-133+27*second-12*salute,10,17);
+                    c.handR.localRotation=Quaternion.Euler(-136+38*first-idle*13,-6,-16);
+                }else{
+                    c.armL.localRotation=Quaternion.Euler(stride-5-23*second,14,-15-flinch*15);
+                    c.armR.localRotation=Quaternion.Euler(-stride-8-first*32,-9,18+flinch*17);
+                    c.handL.localRotation=Quaternion.Euler(-48-38*second-39*salute-flinch*21,11,25+idle*6);
+                    c.handR.localRotation=Quaternion.Euler(-69+first*29-idle*30-flinch*20,-15,-25);
+                }
             }
             var tilt=Quaternion.Euler(pitch,bodyYaw,roll);
             c.coat.localPosition=Vector3.up*(.004f*breath+.027f*walk)+

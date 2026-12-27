@@ -64,6 +64,7 @@ namespace Veyr.Tests
                 Assert.GreaterOrEqual(states.Count,6,"Mouth corners must travel.");
                 Debug.Log($"DOO CAST {name} {most} max triangles, seven expressions at {booth.Tube.width} x {booth.Tube.height}");
 
+                c.onAir=false; // show the standing silhouette, away from the counter
                 actor.Show(c,Expression.Neutral);
                 var at=lens.transform.localPosition;
                 var turn=lens.transform.localRotation;
@@ -91,20 +92,23 @@ namespace Veyr.Tests
             session.enabled=true;
         }
 
+        #if UNITY_EDITOR
         // In the authored scenes, with the actual counter light, perspective, walking
         // camera height and distance to the grille. Also sample the real movement driver.
         [UnityTest] public IEnumerator AShiftAtBothCounters()
         {
-            var book=Records.Open();
+            yield return SceneManager.LoadSceneAsync("Boot",LoadSceneMode.Single);
+            var session=Object.FindAnyObjectByType<Session>();
+            for(int j=0;j<600&&!session.Ready;j++)yield return null;
+            Assert.IsTrue(session.Ready);
+            session.enabled=false;
+            var camera=Camera.main;
+            camera.enabled=false;
             foreach(bool supervisor in new[]{false,true}){
                 string name=supervisor?"Vale":"Malk";
-                yield return SceneManager.LoadSceneAsync(supervisor?"RecordsOffice":"Ministry_Lobby",LoadSceneMode.Single);
-                var camera=new GameObject("Counter lens",typeof(Camera)).GetComponent<Camera>();
-                camera.enabled=false;camera.tag="MainCamera";
-                camera.transform.SetPositionAndRotation(new Vector3(-2.62f,1.7f,-1.06f),Quaternion.Euler(supervisor?3:8,0,0));
-                camera.fieldOfView=36;
+                yield return session.VisitCounterForProof(supervisor);
+                Assert.AreEqual(supervisor?4:2,session.Location);
                 var q=Object.FindAnyObjectByType<Quarter>();
-                q.Apply(new Shift(391),false,book,Records.OpenPhrases());
                 var c=q.GetComponentsInChildren<Citizen>().Single(p=>p.name==name);
                 Assert.IsNotNull(c.GetComponent<CounterAct>());
                 Assert.AreEqual(supervisor?2.1f:9.9f,c.phase,.001f);
@@ -134,8 +138,11 @@ namespace Veyr.Tests
                             for(int j=0;j<60;j++)yield return null;
                         } finally {camera.targetTexture=null;screen.Release();Object.Destroy(screen);}
                     }
-                } finally {Time.captureDeltaTime=old;Object.Destroy(camera.gameObject);}
+                } finally {Time.captureDeltaTime=old;}
             }
+            camera.enabled=true;
+            yield return SceneManager.LoadSceneAsync("District_Archive",LoadSceneMode.Single);
         }
+        #endif
     }
 }

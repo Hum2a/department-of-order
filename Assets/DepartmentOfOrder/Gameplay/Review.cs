@@ -12,6 +12,18 @@ namespace Veyr
     // Opt-in standalone acceptance run. No network or player ledger access.
     public sealed partial class Session
     {
+#if UNITY_EDITOR
+        // PlayMode uses the player's actual eyes and volume stack. Skip the title
+        // and route, without opening a new ledger or capturing the desktop cursor.
+        public IEnumerator VisitCounterForProof(bool upstairs)
+        {
+            testing=true;
+            yield return Travel(upstairs?4:2);
+            Position(new Vector3(-2.62f,.07f,-1.06f),0,upstairs?4:8);
+            eye.fieldOfView=36;
+            FindTarget();
+        }
+#endif
         string evidence;
         bool failed, keyTest, quickRoute;
         float smallest=99;

@@ -25,7 +25,17 @@ namespace DepartmentOfOrder.Editor
                     Fold(1,11,P(80*s,1517,127),P(165*s,1432,162),P(117*s,1383,187),P(46*s,1412,193));
                     Rod(3,P(7*s,1164,163),P(110*s,1380,190),3,4);
                 }
+                // The back yoke is the other half of the nib. Its seam leads to a
+                // second, much smaller fastener, so the back can pass inspection too.
+                for(int s=-1;s<=1;s+=2){
+                    Fold(25,26,P(0,1466,-114),P(188*s,1442,-101),P(0,1262,-144));
+                    Fold(7,27,P(0,1466,-120),P(183*s,1446,-104),P(0,1337,-147));
+                    Rod(3,P(0,1329,-175),P(177*s,1443,-132),4,3);
+                    Rod(25,P(0,1264,-151),P(63*s,1069,-120),4,3);
+                    Fold(25,13,P(0,885,-179),P(66*s,831,-182),P(9*s,1011,-133));
+                }
                 Loft(0,16,new(1004,180,141),new(1073,160,133));
+                Fold(3,21,P(-24,1039,-139),P(0,1015,-141),P(24,1039,-139),P(0,1063,-139));
                 for(int j=0;j<3;j++){
                     float w=43-12*j,d=153+j*4;
                     Fold(j==1?0:3,24,P(-w,1039,d),P(0,1039-w,d),P(w,1039,d),P(0,1039+w,d));
@@ -55,12 +65,25 @@ namespace DepartmentOfOrder.Editor
                     // The slips are dated by stripe count instead of text.
                     int y=872+s*64;
                     for(int i=0;i<3;i++){
-                        float z=69+i*12,j=s*(114+i*42);
-                        Slip(j,y,z,s*(6+28*i),201-i*22,i);
+                        float z=67+i*11,j=s*(88+i*27);
+                        Slip(j,y,z,s*(8+36*i),201-i*22-(s>0?40:0),i);
                     }
                     Fold(19,109,P(48*s,y,107),P(71*s,y-99,110),P(167*s,y-84,99),P(176*s,y+7,98));
                     Rod(20,P(48*s,y,110),P(176*s,y+7,103),7,7);
                 }
+                // One copy still pinned to yesterday's coat. The loop and the hem
+                // sag towards the hip weighed down by the longer file.
+                for(int s=-1;s<=1;s+=2){
+                    Rod(19,P(0,731,-178),P(78*s,737+6*s,-169),6,6);
+                    Rod(19,P(78*s,737+6*s,-169),P(136*s,742+9*s,-143),6,6);
+                    Rod(19,P(0,1132,-211),P(73*s,1148,-197),6,6);
+                    Rod(19,P(73*s,1148,-197),P(145*s,1164,-138),6,6);
+                }
+                Rod(19,P(0,1132,-208),P(0,1310,-219),4,4);
+                Fold(20,19,P(-48,1355,-205),P(-62,1277,-199),P(28,1262,-208),P(39,1346,-210));
+                Fold(22,19,P(-37,1351,-222),P(-26,1248,-215),P(45,1258,-218),P(34,1357,-223));
+                for(int i=0;i<3;i++)Rod(19,P(-22,1317-11*i,-241),P(20-i*10,1320-11*i,-242),2,2,5);
+                Oval(4,-3,1349,-232,10,12,15,0,6);
                 Oval(6,0,1306,186,18,23,15);
                 for(int i=0;i<4;i++)Oval(4,6,839+i*77,104,11,11,7);
                 // Three copies where one visitor badge would have done.
