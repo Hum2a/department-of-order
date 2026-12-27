@@ -31,7 +31,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D36 · PRJ-2597 | b3185d9 | 52,608 legal first-shift paths, three reproducible street results. | Subjective choice balance. |
 | D37 · PRJ-2598 | 7f964cd | All ten improvements built in their wards and photographed. No shared surfaces. Barriers, umbrellas and queue ropes are now solid, checked by a sweep test. | Human art review. |
 | D38 · PRJ-2599 | df7f411 | Face rig on every generated model, lip sync, and calls that show the speaker. | Human art review. |
-| D39 · PRJ-2600 | 1343462 | Heavier seal, kick, rolling balances and streak feedback. Reduced motion disables the movement. | Human timing and controller feedback. |
+| D39 · PRJ-2600 | caf23a5 | Heavier seal, kick, rolling balances and streak feedback. Reduced motion disables the movement. Pages, choices and a verdict band now move, settle and can be switched off. | Human timing and controller feedback. |
 | D40 · PRJ-2601 | 4d2419f | Day One rewritten to the petty-government tone. Contradictions from the independent read fixed. | Second independent read-through. |
 | D41 · PRJ-2602 | 4d2419f | Ten sheets, ten public notices and a lobby board that grows each day. All reachable in the sweep. | Whether the hints are fair and the story lands. |
 | D42 · PRJ-2603 | fb55c85 | First day on virtual keyboard alone and controller alone, with every other device disabled and a shaking virtual mouse ignored. | Physical devices. |
@@ -49,7 +49,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D25 · PRJ-2587 | 2faf043 | Four ten-shift scripts at each size with 44 cases and 32 conversations or signatures. Credits return to title. | Unassisted hour target and subjective quality. |
 | D26 · PRJ-2588 | 1de2d9d | The guide covers all six gaps from the writer trial. 381 interface phrases can be edited without code. | A second trial with the new guide. |
 | D27 · PRJ-2589 | 76cc494 | Staged opening (24.8 s), mornings, evenings, endings, recap and lift ride. Reduced motion keeps framing only. | Motion comfort. |
-| D28 · PRJ-2590 | fb55c85 | Complaints window on days 3, 6 and 9, driven by keyboard and controller events, paused and graded at both sizes. All 60 complaints fit at 120% text. See [Public Hours](PUBLIC-HOURS.md). | Physical session. Mouse trays not driven automatically. |
+| D28 · PRJ-2590 | caf23a5 | Complaints window on days 3, 6 and 9, driven by keyboard and controller events, paused and graded at both sizes. All 60 complaints fit at 120% text. See [Public Hours](PUBLIC-HOURS.md). High contrast, 120% text and reduced motion rechecked on every redrawn screen. | Physical session. Mouse trays not driven automatically. |
 | D29 · PRJ-2591 | bd0fcb6 | Frame samples and working sets in OVERTIME. 0.7.1 walks five scenes at the 120 cap with no frame over 16.7 ms at either size. | Visible presentation and sustained profile. Repeated 1080p runs show no memory increase over 0.3.0. |
 | D30 · PRJ-2592 | e6a6416 | Every interface phrase, sign, prompt, rank, forecast and refusal has a fixed id in Phrases.json. A test changed 373 signs and 54 prompts from the file alone. | Physical devices. No translation exists. |
 | D31 · PRJ-2593 | 7f964cd | 0.4.0, 0.3.1 and 0.3.0 saves copied on request and the originals compared unchanged. 0.7.1 has its own folder and copies ledgers from four older ones. | Disk-full and physical power interruption. |
@@ -59,7 +59,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D48 · PRJ-2611 | 1de2d9d | Each rule has a physical joke in the street that stays. Walkers slow down from day three. | Whether it is funny. Emotional payoff review. |
 | D49 · PRJ-2612 | 4cff090 | 103 lines rendered at one level. Falls back to the murmur after a mid-line failure, a damaged library and a missing one. Three wards have their own part. All ten loops join without a click, peaks 0.07 to 0.66. | Listening and loudness pass. |
 | D50 · PRJ-2613 | 1de2d9d | Full campaign and four endings at 720 and 1080. | Disconnected and full physical sessions. |
-| D53 · PRJ-2614 | f6f88f4 | Reviewed 105 captures per size by sheet. Fixed hidden orders, blocked cameras and an empty Betrayal shot. | First-time player and human visual rubric. |
+| D53 · PRJ-2614 | caf23a5 | Reviewed 105 captures per size by sheet. Fixed hidden orders, blocked cameras and an empty Betrayal shot. 0.8.0 redraws every screen. See [Dossier interface](DOSSIER-INTERFACE.md). | First-time player and human visual rubric. |
 | D32 · PRJ-2594 | 1de2d9d | 0.6.0 package, source and digests in PETTY-STREETS. | Disconnected verification. Keep private. |
-| D52 · PRJ-2615 | bd0fcb6 | Every file matched after extraction and the extracted copy repeated the full 720p run. 0.7.1 repackaged and the extracted copy finished at 720p. | Disconnected startup and a second machine. |
+| D52 · PRJ-2615 | caf23a5 | Every file matched after extraction and the extracted copy repeated the full 720p run. 0.7.1 repackaged and the extracted copy finished at 720p. 0.8.0 repackaged and the extracted copy finished at 720p. | Disconnected startup and a second machine. |
 | D33 · PRJ-2595 | 4d2419f | PLAY, AUTHORING, GAME-DESIGN, README and PETTY-POWER updated. | Distribution rights and owner approval. |
