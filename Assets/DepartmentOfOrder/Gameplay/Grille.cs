@@ -85,7 +85,7 @@ namespace Veyr
                     if(grille.ResultAt(i)==StampResult.Missed)missed++;
                     else if(grille.ResultAt(i)!=StampResult.Refused)spoiled++;
                 }
-                ui.Paper(T("window.complaints-window-return"),g==2?T("window.nobody-was-helped"):g==1?T("window.few-were-helped"):T("window.somebody-may-have"),
+                ui.Paper(T("window.complaints-window-return"),grille.Right==Grievance.Count?T("window.nobody-was-helped"):g==2?T("window.almost-nobody-was"):g==1?T("window.few-were-helped"):T("window.somebody-may-have"),
                     g==2?T("window.the-queue-has"):g==1?T("window.some-people-left"):T("window.the-queue-went"),96);
                 ui.Type(T("window.refused-spoiled-ignored",grille.Right,spoiled,missed),186,320,904,50,24,Cream,true);
                 ui.Type(g==0?T("tube.no-bonus-no"):last?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,22,Teal,true);
@@ -103,8 +103,8 @@ namespace Veyr
             for(int i=0;i<Grievance.Count;i++)
             {
                 var r=grille.ResultAt(i);float x=880+i*41;
-                ui.Box(x,38,32,32,i==grille.Index?Gold:Dim);
-                ui.Type(r==StampResult.Refused?"/":r==StampResult.Waiting?"":"X",x,38,32,32,22,i==grille.Index?Base:r==StampResult.Refused?Teal:Error,true,true);
+                ui.Box(x,38,32,32,i==grille.Index?Gold:Line);if(i!=grille.Index)ui.Box(x+2,40,28,28,Base);
+                ui.Type(r==StampResult.Refused?T("window.no"):r==StampResult.Waiting?"":"X",x,38,32,32,r==StampResult.Refused?16:22,i==grille.Index?Base:r==StampResult.Refused?Teal:Error,true,true);
             }
             ui.Box(142,84,996,8,Dim);ui.Box(142,84,996*grille.TurnLeft/grille.TurnLength,8,hurry?Error:Gold);
 
@@ -150,12 +150,12 @@ namespace Veyr
             if(first&&careful)yield return Shot("28-window-brief");
             Press(0);Require(rushPhase==1,"Shutter up");
             if(first&&careful)yield return GrilleKeys();
-            int turn=0,seen=-1;
+            int turn=0,seen=-1;bool shown=false;
             while(rushPhase==1)
             {
                 GrilleFrame(.05f);
                 if(rushPhase!=1)break;
-                if(first&&seen!=grille.Index&&grille.Index==3){yield return Shot("28-window-open-"+own);}
+                if(first&&!shown&&grille.Index==3&&grille.Ready){shown=true;yield return Shot("28-window-open-"+own);}
                 if(seen!=grille.Index&&grille.Ready&&grille.Age>(careful?3:1.2f))
                 {
                     seen=grille.Index;GrilleStamp(careful?GrilleAnswer():1);
