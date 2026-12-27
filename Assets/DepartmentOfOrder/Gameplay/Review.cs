@@ -14,6 +14,12 @@ namespace Veyr
     {
         string evidence;
         bool failed, keyTest, quickRoute;
+        float smallest=99;
+        void Unfolded()
+        {
+            foreach(var line in ui.Folded)Debug.Log("DOO FOLDED "+line.Replace("\n"," | "));
+            Require(ui.Folded.Count==0,ui.Folded.Count+" lines folded and shrank for no reason");
+        }
         void Require(bool condition,string reason)
         {
             if(condition)return;
@@ -24,7 +30,7 @@ namespace Veyr
         }
         IEnumerator Shot(string name,int frames=0)
         {
-            for(int i=0;i<16;i++)yield return null;
+            for(int i=0;i<16&&frames>=0;i++)yield return null;
             if(frames>0)
             {
                 var times=new List<float>();
@@ -35,6 +41,9 @@ namespace Veyr
                 Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
             }
             yield return new WaitForEndOfFrame();
+            string lost=ui.Clipped(out float least);
+            Require(lost==null,"Clipped text on "+name+": "+lost);
+            smallest=Mathf.Min(smallest,least);
             Texture2D img;
             if(proofSurface)
             {
@@ -93,11 +102,37 @@ namespace Veyr
             Require(focus==0,"Controller focus");
             InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return null;
-            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Enter));
+            Press(2);Press(8);Press(UseIndex);
+            Require(mode==Mode.Bindings&&listening==UseIndex,"Start rebind");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
+            yield return null;yield return null;
+            Require(listening==UseIndex&&notice.Length>0,"Reject duplicate binding");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
+            Require(listening<0&&prefs.keys[UseIndex]==Key.F,"Map Use to F");
+            Require(JsonUtility.FromJson<Preferences>(File.ReadAllText(settings)).keys[UseIndex]==Key.F,"Persist Use key");
+            yield return Shot("00-keyboard");
+            Back();Back();
+            Require(mode==Mode.Title,"Leave key settings");
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
             yield return null;yield return null;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            float called=Time.realtimeSinceStartup;
+            while(!playing&&Time.realtimeSinceStartup-called<20)yield return null;
+            Require(playing&&beatIndex==0,"Opening scene");
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.F));
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
+            Require(playing&&beatIndex==1,"Use advances one beat");
+            InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(GamepadButton.East));
+            yield return null;yield return null;
+            InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return WaitReady();
-            Require(mode==Mode.Walk,"Keyboard start");
+            Require(mode==Mode.Walk&&!playing,"Keyboard start and skipped scene");
+            Require((eye.transform.localPosition-Vector3.up*1.63f).sqrMagnitude<.0001f,"Eye returned to clerk");
             float initial=walker.transform.position.z;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
             float elapsed=0;
@@ -110,12 +145,26 @@ namespace Veyr
             Require(mode==Mode.Journal,"Gamepad journal");
             InputSystem.QueueStateEvent(controller,new GamepadState());
             yield return null;
+            Press(3);Require(mode==Mode.Dossier,"Read confidential brief");
+            yield return Shot("01-briefing");Back();
             InputSystem.QueueStateEvent(controller,new GamepadState().WithButton(GamepadButton.East));
             yield return null;yield return null;
             Require(mode==Mode.Walk,"Gamepad dismiss");
-            keyTest=false;
+            RestoreLayout(false);keyTest=false;
             InputSystem.RemoveDevice(controller);InputSystem.RemoveDevice(keyboard);
-            Debug.Log("DOO INPUT keyboard navigation, gamepad focus and forward movement passed");
+            Debug.Log("DOO INPUT key remap and persistence, duplicate rejection, gamepad journal, briefing and forward walk passed");
+        }
+        // Photograph the improvement from the pavement it was put on.
+        IEnumerator Works(int day)
+        {
+            var parts=quarter.works[day-1].GetComponentsInChildren<MeshRenderer>();
+            var box=parts[0].bounds;foreach(var part in parts)box.Encapsulate(part.bounds);
+            Vector3 at=eye.transform.position;var turn=eye.transform.rotation;float lens=eye.fieldOfView;
+            bool high=box.center.y>3;
+            eye.transform.position=high?new Vector3(-1.5f,1.7f,box.center.z-3):new Vector3(box.center.x*.35f,1.63f,box.min.z-(day==5?.6f:3));
+            eye.transform.rotation=Quaternion.LookRotation(box.center-eye.transform.position);eye.fieldOfView=62;
+            yield return Shot("17-improvement-"+day.ToString("00"));
+            eye.transform.SetPositionAndRotation(at,turn);eye.fieldOfView=lens;
         }
         IEnumerator CampaignRun(string tape,Ending outcome,bool complete)
         {
@@ -129,6 +178,10 @@ namespace Veyr
                 int day=state.Day;
                 Require(area==Today.area && state.Local==0,"Wake in correct district");
                 Require(!quarter.pageant.activeSelf,"Morning flags block the view");
+                if(complete)yield return SheetCheck();
+                for(int i=0;i<quarter.works.Length;i++)Require(!quarter.works[i]||quarter.works[i].activeSelf==i<day,"Improvement "+(i+1)+" on day "+day);
+                Require(quarter.works[day-1],"Nothing built on day "+day);
+                if(complete)yield return Works(day);
                 if(complete&&(day==2||day==3)) yield return Shot("10-"+DistrictName,150);
                 if(complete)
                 {
@@ -141,6 +194,7 @@ namespace Veyr
                     Position(origin,0,-9);
                 }
                 yield return Route(6.1f,"door");Use();yield return WaitReady();
+                if(complete)yield return SheetCheck();
                 yield return Route(-1.62f,"check",-64);Use();
                 if(complete&&day==2)yield return Shot("11-calendar");
                 Press(tape[state.Position]-'0');
@@ -149,10 +203,12 @@ namespace Veyr
                 if(!express)
                 {
                     yield return Route(5.4f,"up");Use();yield return WaitReady();
+                    if(complete)yield return SheetCheck();
                     yield return Route(-.68f,"ride");Use();yield return WaitReady();
                 }
                 else yield return WaitReady();
                 Require(area==4&&quarter.readout&&quarter.hour,"Office equipment");
+                if(complete)yield return SheetCheck();
                 Require(quarter.tiers.Length==3&&quarter.tiers[state.Grade].activeSelf,"Grade decor");
                 if(day==1){yield return Route(-1.5f,"vale",-66);Use();Press(tape[state.Position]-'0');Press();}
                 yield return Route(2.1f,"desk",0,6);
@@ -180,10 +236,16 @@ namespace Veyr
                     foreach(var sheet in quarter.folders)if(sheet.activeSelf)inTray++;
                     Require(inTray==state.Quota-state.Cases,"Folio count");
                     Press();yield return null;
+                    if(mode==Mode.Rush)yield return RushRun(complete||day%2==0);
                 }
                 Require(mode==Mode.Review && state.Tape==tape.Substring(0,state.Position),"Appraisal");
                 var read=Records.Load(book,file,out string issue);
                 Require(read!=null && issue=="" && read.Day==day && read.Tape==state.Tape,"Restore day "+day);
+                if(state.Empty&&day<10&&filmed.Add(state.Sulk>0?"tin-sulk":"tin-warning"))
+                {
+                    Require(state.Biscuits,"New terms");yield return Shot(state.Sulk>0?"27-tin-sulk":"27-tin-warning");
+                    Debug.Log($"DOO TIN day {day} {state.Credits} Cr, cost {state.Sulk}");
+                }
                 Debug.Log($"DOO DAY {day} {state.Rank} {state.Cases} {DistrictName} {state.Street} {state.Credits} Cr");
                 Press(express?1:0);
                 if(!express)
@@ -214,7 +276,8 @@ namespace Veyr
                     Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
                     File.Copy(file,Path.Combine(evidence,"Replay-"+outcome+".json"),true);
                     yield return Shot("15-"+outcome);
-                    Press();Require(mode==Mode.Credits,"Credits");
+                    Require(complete?state.Sheets==book.DayCount:state.Sheets==0,"Carbon count");
+                    Press();yield return WaitReady();Require(mode==Mode.Credits,"Credits");
                     if(complete)yield return Shot("16-credits");
                     Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
                     Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));
@@ -225,27 +288,60 @@ namespace Veyr
             }
         }
 
+        // One opening, one lift ride and one doorway at the speed a player sees them.
+        IEnumerator FilmRun()
+        {
+            film=true;Press();if(mode==Mode.Confirm)Press(1);
+            float began=Time.realtimeSinceStartup;
+            yield return WaitReady();
+            float length=Time.realtimeSinceStartup-began;
+            Require(length>15&&length<45&&mode==Mode.Walk,"Opening length "+length);
+            while(ui.Veil>0)yield return null;
+            film=false;
+            Back();Press(3);yield return WaitReady();
+        }
+
+        // An empty folder, so no picture from an older build is mistaken for this one.
+        void Album(string name)
+        {
+            evidence=Path.GetFullPath(name);Directory.CreateDirectory(evidence);
+            foreach(var old in Directory.GetFiles(evidence,"*.png"))File.Delete(old);
+        }
         IEnumerator ReviewRun()
         {
-            evidence=Path.GetFullPath("Evidence-"+Screen.height);
-            Directory.CreateDirectory(evidence);
+            Album("Evidence-"+Screen.height);
             Debug.Log($"DOO START {SystemInfo.processorType} {SystemInfo.systemMemorySize} MB {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} low={prefs.low}");
             yield return Shot("00-title");
-            if(speech.Available)
+            speech.Measuring=true;
+            var pitches=new Dictionary<string,List<float>>();
+            float quiet=0,loud=-99;
+            foreach(var line in Switchboard.Load().lines)
             {
-                foreach(var line in Switchboard.Load().lines)
+                int before=speech.Rendered;
+                speech.Cue(line.id);Draw();
+                float start=Time.realtimeSinceStartup;
+                while(speech.Rendered==before&&Time.realtimeSinceStartup-start<8)yield return null;
+                Require(speech.Rendered>before,"Voice timeout");
+                Require(speech.Caption!=null&&speech.Caption.text==line.text&&speech.Caption.speaker==line.speaker,"Missing subtitle");
+                quiet=Mathf.Min(quiet,speech.LastLevel);loud=Mathf.Max(loud,speech.LastLevel);
+                if(!pitches.TryGetValue(line.speaker,out var heard))
                 {
-                    int before=speech.Processed;
-                    speech.Cue(line.id);
-                    float start=Time.realtimeSinceStartup;
-                    while(speech.Available&&speech.Processed==before&&Time.realtimeSinceStartup-start<5)yield return null;
-                    Require(!speech.Available||speech.Processed>before,"Voice timeout");
-                    Require(speech.Caption!=null&&speech.Caption.text==line.text&&speech.Caption.speaker==line.speaker,"Missing subtitle");
-                    speech.Skip();Require(speech.Caption==null,"Skip");
+                    pitches.Add(line.speaker,heard=new List<float>());
+                    // Let the first sentence play into the tube, then photograph it mid-word.
+                    float widest=0,since=Time.realtimeSinceStartup;
+                    while(Time.realtimeSinceStartup-since<1.2f){widest=Mathf.Max(widest,speech.Mouth);yield return null;}
+                    Require(widest>.15f,"Still mouth "+line.speaker);
+                    since=Time.realtimeSinceStartup;
+                    while(speech.Mouth<.35f&&Time.realtimeSinceStartup-since<.8f)yield return null;
+                    yield return Shot("00-call-"+line.speaker,-1);
                 }
-                Debug.Log($"DOO VOICES {speech.Rendered} non-silent renders of {speech.Processed} jobs, profile mask {speech.Profiles}");
+                heard.Add(speech.LastPitch);
+                speech.Skip();Require(speech.Caption==null,"Skip");
             }
-            else Debug.Log("DOO CAPTIONS only");
+            speech.Measuring=false;Draw();
+            foreach(var pair in pitches){pair.Value.Sort();Debug.Log($"DOO VOICE {pair.Key} median {pair.Value[pair.Value.Count/2]:F0} Hz over {pair.Value.Count} lines");}
+            Debug.Log($"DOO VOICES {speech.Rendered} renders of {speech.Processed} jobs, level {quiet:F1} to {loud:F1} dB");
+            Require(loud-quiet<1.5f&&speech.Rendered==speech.Processed,"Uneven dialogue level");
             speech.Volume=0;speech.Cue("arrival");
             Require(speech.Caption!=null&&!speech.Active,"Mute leaves captions");
             speech.Skip();speech.Volume=prefs.dialogue;
@@ -306,6 +402,7 @@ namespace Veyr
                         Debug.Log("DOO CONTINUE "+state.Tape);
                     }
                     else Press();
+                    if(mode==Mode.Rush)yield return RushRun(n!=1);
                     yield return null;
                 }
                 Require(mode==Mode.Review && state.Signed && state.Tape==tape,"Review mismatch");
@@ -318,10 +415,42 @@ namespace Veyr
                 Debug.Log($"DOO PASS {tape} {state.Street} {state.Clock} {state.Cases}");
                 Back();Press(3);yield return WaitReady();n++;
             }
+            // The filmed opening uses another slot so the recovery check keeps its own history.
+            SelectSlot(2);yield return FilmRun();SelectSlot(1);Draw();
+            Press(1);yield return WaitReady();
+            Back();Press(3);yield return WaitReady();
             File.WriteAllText(file,"{damaged");
             var recovered=Records.Load(book,file,out string warning);
             Require(recovered!=null && recovered.Position==12 && !string.IsNullOrEmpty(warning),"Backup recovery");
             Debug.Log("DOO BACKUP RECOVERED "+recovered.Position);
+            // Ledgers written by the real 0.7.0, 0.4.0, 0.3.1 and 0.3.0 players open in an empty slot and their
+            // own files stay as they were. The oldest is tried alone, then each newer one beside it,
+            // which has to win. The 0.3.1 one is damaged and has to come back from its own backup.
+            string[] genuine=
+            {
+                "{\"version\":6,\"seed\":391,\"day\":10,\"found\":0,\"tape\":\"012110201122111000101001101101000111101200200020010010012000011101010110121\",\"rank\":\"Director\",\"last\":\"10/name10/1\",\"commend\":\"0202020202\"}",
+                "{\"version\":4,\"seed\":391,\"day\":10,\"tape\":\"102101102101012011100201100020002101000111100021000011110000100110011011100\",\"rank\":\"Clerk\",\"last\":\"10/name10/0\",\"commend\":\"0202020202\"}",
+                "{\"version\":3,\"seed\":391,\"day\":10,\"tape\":\"100010211120000011001100111100111012100000101100001010002111101110001001000\",\"rank\":\"Director\",\"last\":\"10/name10/0\"}",
+                "{\"version\":3,\"seed\":391,\"day\":10,\"tape\":\"002011200011011010001001001021000000011100100101110010111001000110000100021\",\"rank\":\"Director\",\"last\":\"10/name10/1\"}"
+            };
+            int home=slot;
+            for(int age=earlier.Length-1;age>=0;age--)
+            {
+                string old=Path.Combine(earlier[age],"campaign-3.json");
+                string original=age==2?"{damaged":genuine[age];
+                Records.Write(old,original);
+                if(age==2)File.WriteAllText(old+".bak",genuine[age]);
+                var veteran=Records.Load(book,old,out _);
+                Require(veteran!=null&&veteran.Day==10&&genuine[age].Contains(veteran.Tape),"Genuine ledger "+earlier[age]);
+                // The verification ledger only. The run made it a moment ago.
+                foreach(string stale in Directory.GetFiles(Path.GetDirectoryName(file),"campaign-3.json*"))File.Delete(stale);
+                SelectSlot(3);
+                Require(saved!=null&&saved.Tape==veteran.Tape&&!File.Exists(file),"Earlier ledger offered");
+                Press(1);yield return WaitReady();
+                Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original&&(age!=2||File.ReadAllText(old+".bak")==genuine[age]),"Earlier ledger copied, not moved");
+                Back();Press(3);yield return WaitReady();SelectSlot(home);Draw();
+                Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" "+(age==2?"backup":"ledger")+" copied, original unchanged");
+            }
             const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
             const string fall="1021011021010120111002011000200021010001111000210000111100001001100110111000";
             if(Screen.height<900)yield return CampaignRun(fall,Ending.Collapse,true);
@@ -330,6 +459,8 @@ namespace Veyr
             yield return CampaignRun("0121102011221110001010011011010001111012002000200100100120000111010101101210",Ending.Consolidation,false);
             if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
             else yield return CampaignRun(fall,Ending.Collapse,false);
+            Debug.Log($"DOO TEXT nothing clipped, smallest {smallest:F1} page pixels");
+            Unfolded();
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
         }

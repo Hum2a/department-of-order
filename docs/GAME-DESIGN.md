@@ -8,7 +8,8 @@ Department of Order is a fictional dystopian satire with the player on the side 
 2. **One more decision:** each work shift has a finite queue, deadlines, competing directives, scarce abstract resources and imperfect information.
 3. **Institutional horror with black comedy:** the sterile architecture and absurd forms contrast with personal stories and changing streets.
 4. **Villain viewpoint, not a practical playbook:** invented policy cards, narrative flags and aggregate fantasy variables. No real-person information, surveillance infrastructure, actionable methods for suppressing actual populations, geodata or real political identities.
-5. **Make choices matter:** promotions, rivalries, physical environments and endings respond; avoid a binary good/evil meter.
+5. **Petty power:** the government makes daily life worse for small, vain reasons. Every case, decree and headline needs three parts: an ordinary comfort that somebody loses, a petty real cause, and an official excuse that nearly makes sense. Kinder options carry a mean catch. The joke is always on the officials. Ten public improvements are announced, one a day, and none is ever repealed.
+6. **Make choices matter:** promotions, rivalries, physical environments and endings respond; avoid a binary good/evil meter.
 
 ## World
 Capital city of Veyr, the Ministry of Civic Continuity. Start in the Archive Quarter: concrete ministry tower, monumental plaza, narrow storefront streets, tram rails and rain-stained concrete. Later unlock Lantern Ward (dense apartment/market zone) and Iron Ring (industrial transit). Fictional opposition group the Unwritten appears in authored story events, alongside bureaucratic rivals. The visual world changes because of abstract game state, not a real-world simulation.
@@ -18,7 +19,7 @@ First-person walking, inspect props, use desk terminal, meet supervisor, convers
 
 ## Systems
 - Day clock moves with decisions or story scenes, not idle real-time waiting. Pause anywhere.
-- State: day, rank, fictional credits, regime stability, institutional loyalty, city services, tension, rival trust, story flags, seed. Values bounded (0–100 where appropriate). Choices have visible short-term costs and uncertain authored future events; no real-world inference.
+- State: day, rank, fictional credits, regime stability, institutional loyalty, city services, tension, rival trust, story flags, seed. Values bounded (0–100 where appropriate). Two credits have to be left each evening for the Director's biscuits, so paying the most every time is not a safe habit. Choices have visible short-term costs and uncertain authored future events; no real-world inference.
 - State transitions: terminal submits typed command -> deterministic simulation -> domain event -> UI and world observe snapshot. Day ends once quotas/time/explicit finish checked.
 - Rank: Clerk -> Commissioner -> Director. Unlock upgraded offices, new abstract case categories and higher stakes. Demotion/institutional betrayal remain possible.
 - Stories: supervisor Irena Vale offers advancement; clerk Oren Malk questions inconsistency; rival Director Sable presents impossible targets; fictional residents have authored reactions. No real people or real voices.

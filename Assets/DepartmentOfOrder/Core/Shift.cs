@@ -44,6 +44,8 @@ namespace Veyr
                     if(episode==null || string.IsNullOrWhiteSpace(episode.title) || episode.area<1 ||
                        (episode.area!=1 && episode.area!=5 && episode.area!=6) ||
                        string.IsNullOrWhiteSpace(episode.source) || string.IsNullOrWhiteSpace(episode.news) ||
+                       string.IsNullOrWhiteSpace(episode.decree) || episode.decree.Split('\n').Length!=2 || episode.decree.Split('\n').Any(t=>t.Length>15) ||
+                       string.IsNullOrWhiteSpace(episode.rule) || string.IsNullOrWhiteSpace(episode.reason) || string.IsNullOrWhiteSpace(episode.pencil) ||
                        string.IsNullOrWhiteSpace(episode.rumour) || string.IsNullOrWhiteSpace(episode.update))
                         throw new FormatException("Incomplete calendar");
             }
@@ -59,7 +61,7 @@ namespace Veyr
                 foreach (var o in c.options)
                     if ((day<3 && o.rank>0) || (day<7 && o.rank>1) || o.patron<0||o.patron>3||o.rank<0||o.rank>2||string.IsNullOrWhiteSpace(o.label) || string.IsNullOrWhiteSpace(o.reply) ||
                         string.IsNullOrWhiteSpace(o.echo) || o.cost < -20 || o.cost > 20 ||
-                        new[]{o.stability,o.loyalty,o.services,o.tension,o.trust}.Any(i=>i < -30 || i > 30))
+                        new[]{o.stability,o.loyalty,o.services,o.tension,o.trust,o.Loyalty(true),o.Trust(true)}.Any(i=>i < -30 || i > 30))
                         throw new FormatException("Invalid resolution " + c.id);
                 if (c.Report && c.IsCase)throw new FormatException("Unsigned report "+c.id);
                 if (c.IsCase) n++;
@@ -91,6 +93,8 @@ namespace Veyr
         public int area;
         public string title,source,news,rumour,update;
         public string visitor,topic,opening,after;
+        // The improvement as posted, what it says, why it says so, and why it really happened.
+        public string decree,rule,reason,pencil;
         public string[] offers,headlines;
     }
 
@@ -109,13 +113,18 @@ namespace Veyr
         public string label, reply, echo;
         public int patron, rank;
         public int cost, stability, loyalty, services, tension, trust;
-        public string Forecast(int rebate=0,int heat=0,int trustBonus=0)
+        // What this was worth on top in a ledger begun before the price of flattery was reviewed.
+        public int loyaltyBefore, trustBefore;
+        public int Loyalty(bool earlier)=>loyalty+(earlier?loyaltyBefore:0);
+        public int Trust(bool earlier)=>trust+(earlier?trustBefore:0);
+        // Without a phrasebook the names are the plain ones used in logs and validation.
+        public string Forecast(int rebate=0,int heat=0,int trustBonus=0,Phrasebook words=null,bool earlier=false)
         {
             var parts = new List<string>();
-            void Add(string key, int value) { if (value != 0) parts.Add(key + " " + value.ToString("+0;-0")); }
-            Add("Cr", -cost+rebate); Add("Order", stability); Add("Loyalty", loyalty);
-            Add("Services", services); Add("Heat", tension+heat); Add("Trust", trust+trustBonus);
-            if(patron!=0)parts.Add(patron==1?"Ceremony +4":patron==2?"Works +4":"Ledger +4");
+            void Add(string id, string plain, int value) { if (value != 0) parts.Add((words==null?plain:words.Get(id)) + " " + value.ToString("+0;-0")); }
+            Add("effect.credits","Cr",-cost+rebate); Add("effect.order","Order",stability); Add("effect.loyalty","Loyalty",Loyalty(earlier));
+            Add("effect.services","Services",services); Add("effect.heat","Heat",tension+heat); Add("effect.trust","Trust",Trust(earlier)+trustBonus);
+            if(patron==1)Add("patron.ceremony","Ceremony",4);else if(patron==2)Add("patron.works","Works",4);else if(patron==3)Add("patron.ledger","Ledger",4);
             return string.Join("    ", parts);
         }
     }
@@ -131,12 +140,13 @@ namespace Veyr
         public int Local=>Position-StartIndex;
         public int Quota=>Day==1?8:4;
         public int Grade { get; }
+        // Written into every save, so these never change. The interface has its own names for them.
         public string Rank=>Grade==2?"Director":Grade==1?"Commissioner":"Clerk";
         public int Ceremony { get; }=35;
         public int Works { get; }=35;
         public int Ledger { get; }=35;
         public int Standing=>Math.Max(Ceremony,Math.Max(Works,Ledger));
-        public string Sponsor=>Standing==Ceremony?"Ceremony":Standing==Works?"Works":"Ledger";
+        public string SponsorId=>Standing==Ceremony?"patron.ceremony":Standing==Works?"patron.works":"patron.ledger";
         public District Yesterday { get; }
         public Ending Outcome=>Day!=10||!Signed?Ending.Pending:
             Stability<35||Services<29||Tension>=78?Ending.Collapse:
@@ -149,6 +159,20 @@ namespace Veyr
         public int Tension { get; } = 34;
         public int Trust { get; } = 40;
         public string Tape { get; } = "";
+        // One digit per finished tube delivery. Empty when the player has never sorted one.
+        public string Commend { get; private set; } = "";
+        // One bit per carbon sheet picked up, by the day it was left out. Never affects the week.
+        public int Found { get; private set; }
+        public int Sheets {get{int n=0;for(int f=Found;f!=0;f&=f-1)n++;return n;}}
+        public bool Has(int day)=>(Found>>(day-1)&1)!=0;
+        internal Shift Keep(int found){var s=(Shift)MemberwiseClone();s.Found=found;return s;}
+        // Mid-shift duties take turns. The seed decides which kind falls on day three.
+        public bool AirOn(int day)=>day==2||(day>2&&(((Variant(613)>>7)+day)&1)==0);
+        // The complaints window opens every third day and takes that day's turn.
+        public bool AtWindow=>Day%3==0;
+        public bool OnAir=>AirOn(Day)&&!AtWindow;
+        int Cited(int day)=>day<=Commend.Length?Commend[day-1]-'0':0;
+        internal Shift Cite(string record){var s=(Shift)MemberwiseClone();s.Commend=record;return s;}
         public int Position => Tape.Length;
         public int Cases { get; }
         public bool Signed { get; }
@@ -158,22 +182,34 @@ namespace Veyr
             Services < 36 || Stability < 36 || Tension >= 65 ? District.Blackout :
             Loyalty > Services ? District.Jubilee : District.NightLine;
 
-        public Shift(int seed,bool legacy=false) { Seed = seed; Legacy=legacy; }
+        public Shift(int seed,bool legacy=false,bool biscuits=true,bool earlier=false) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; Earlier=earlier||!Biscuits; }
+
+        // A ledger keeps the prices it was begun with, so a saved week never changes behind the player.
+        public bool Earlier { get; }
+
+        // Sable's biscuits are bought with whatever is left in the tin at the end of the day. One
+        // evening without them is a warning. After that he takes it out on the city every morning
+        // until somebody leaves enough. Ledgers begun before 0.6.1 keep their old terms.
+        public const int Tin=2;
+        public bool Biscuits { get; }
+        public int Hungry { get; }
+        public bool Empty=>Biscuits&&Credits<Tin;
+        public int Sulk=>Empty?Math.Min(Hungry,2)*3:0;
 
         // The first call and the opening reply determine which of two rival envelopes arrives.
         // This is a rebate after filing. The office must still cover the up-front cost.
         public int Bid=>Legacy||Day==1||Local==0?-1:(Variant(173+Day)+Tape[StartIndex]-'0')&1;
         public bool OfferAt(Card card)=>Bid>=0 && card.IsCase && Cases==Quota-1;
-        public string Preview(Card card,int index)
+        public string Preview(Card card,int index,Phrasebook words=null)
         {
             var o=card.options[index];
-            if(!OfferAt(card))return o.Forecast();
+            if(!OfferAt(card))return o.Forecast(words:words,earlier:Earlier);
             int grant=index==Bid?3:0;
-            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2);
-            return grant>0?"REBATE    "+impact:impact;
+            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2,words,Earlier);
+            return grant<=0?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
         }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
-        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy)
+        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
         {
             Day=prev.Day+1; Tape=prev.Tape;StartIndex=prev.Position;Yesterday=prev.Street;
             // A bad week can cost a grade. A new appropriation always leaves a route back.
@@ -181,17 +217,20 @@ namespace Veyr
             if(prev.Stability<32 || prev.Tension>77)Grade=Math.Max(0,Grade-1);
             else if(Day>=7 && Grade>=1 && prev.Standing>=48 && prev.Loyalty+prev.Trust>=91)Grade=2;
             else if(Day>=3 && prev.Loyalty+prev.Trust+prev.Stability>=112)Grade=Math.Max(1,Grade);
-            Credits=Math.Min(Legacy?22:14,prev.Credits+(Legacy?5:1)+Grade+Variant(501+Day)%3);
+            Credits=Math.Min(Legacy?22:14,prev.Credits+(Legacy?5:1)+Grade+Variant(501+Day)%3+(Legacy?0:prev.Cited(prev.Day)));
+            Commend=prev.Commend;Found=prev.Found;
             int Carry(int v,int target)=>Clamp((v*9+target)/10);
             Stability=Carry(prev.Stability,50)-3;Loyalty=Carry(prev.Loyalty,45)-4;
             Services=Carry(prev.Services,50)-4;Tension=Carry(prev.Tension,45)+3;Trust=Carry(prev.Trust,50)-3;
+            Hungry=prev.Empty?prev.Hungry+1:0;
+            Loyalty=Clamp(Loyalty-prev.Sulk);Services=Clamp(Services-prev.Sulk);Tension=Clamp(Tension+prev.Sulk);
             Ceremony=Carry(prev.Ceremony,35);Works=Carry(prev.Works,35);Ledger=Carry(prev.Ledger,35);
         }
-        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy)
+        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
-            Tape = prev.Tape + pick;
+            Tape = prev.Tape + pick;Hungry=prev.Hungry;Commend=prev.Commend;Found=prev.Found;
             Cases = prev.Cases + (c.IsCase ? 1 : 0);
             Signed = c.Report;
             int Favor(int v,int p)=>Clamp(v+(o.patron==0?0:o.patron==p?4:-1));
@@ -199,10 +238,10 @@ namespace Veyr
             bool offered=prev.OfferAt(c), paid=offered && prev.Bid==pick;
             Credits = Clamp(prev.Credits - o.cost+(paid?3:0));
             Stability = Clamp(prev.Stability + o.stability);
-            Loyalty = Clamp(prev.Loyalty + o.loyalty);
+            Loyalty = Clamp(prev.Loyalty + o.Loyalty(Earlier));
             Services = Clamp(prev.Services + o.services);
             Tension = Clamp(prev.Tension + o.tension+(paid?2:0));
-            Trust = Clamp(prev.Trust + o.trust+(offered&&!paid?2:0));
+            Trust = Clamp(prev.Trust + o.Trust(Earlier)+(offered&&!paid?2:0));
         }
         public Option Decision(Book book, int i) => book.cards[i].options[Tape[i]-'0'];
         public int Flag(Book book, string id)
@@ -228,9 +267,10 @@ namespace Veyr
     public readonly struct Receipt
     {
         public readonly Shift State;
-        public readonly string Id, Message;
+        // A refusal and an aside are phrase ids. An accepted ruling carries its own reply.
+        public readonly string Id, Message, Aside;
         public bool Accepted => Id != null;
-        public Receipt(Shift state, string message, string id = null) { State=state; Message=message; Id=id; }
+        public Receipt(Shift state, string message, string id = null, string aside = null) { State=state; Message=message; Id=id; Aside=aside; }
     }
 
     public readonly struct StartShift { public readonly int Day; public StartShift(int day){Day=day;} }
@@ -240,38 +280,57 @@ namespace Veyr
         public static Receipt Advance(Book book, Shift s, StartShift c)
         {
             if(!s.Signed || c.Day!=s.Day+1 || c.Day>book.DayCount || book.Start(c.Day)!=s.Position)
-                return new Receipt(s,"Cannot open that shift.");
+                return new Receipt(s,"office.cannot-open");
             var next=new Shift(s);
-            return new Receipt(next,next.Rank+"  /  "+book.At(next.Day).title,$"{next.Day}/opening");
+            return new Receipt(next,"",$"{next.Day}/opening");
         }
         public static Receipt File(Book book, Shift s, FileDecision command)
         {
-            if (s.Signed || s.Position >= book.cards.Length) return new Receipt(s,"Report already signed.");
+            if (s.Signed || s.Position >= book.cards.Length) return new Receipt(s,"office.already-signed");
             var c = book.cards[s.Position];
             int n = command.Index;
             if (command.CardId != c.id || n < 0 || n >= c.options.Length || c.Day!=s.Day || (c.Report && s.Cases!=s.Quota))
-                return new Receipt(s,"Stale or invalid docket.");
+                return new Receipt(s,"office.stale-docket");
             var o = c.options[n];
-            if (o.rank>s.Grade)return new Receipt(s,"The seal needs a higher rank.");
-            if (o.cost > s.Credits) return new Receipt(s,"Insufficient credits. Choose a different disposition.");
-            string note=s.OfferAt(c)?(n==s.Bid?
-                "  The envelope comes back three credits heavier. Someone has counted twice.":
-                "  Malk returns the envelope unopened. For once, he lets you watch."):"";
-            return new Receipt(new Shift(s,c,n),o.reply+note,$"{s.Day}/{c.id}/{n}");
+            if (o.rank>s.Grade)return new Receipt(s,"office.higher-rank");
+            if (o.cost > s.Credits) return new Receipt(s,"office.insufficient-credits");
+            string aside=s.OfferAt(c)?(n==s.Bid?
+                "office.envelope-heavier":
+                "office.envelope-unopened"):null;
+            return new Receipt(new Shift(s,c,n),o.reply,$"{s.Day}/{c.id}/{n}",aside);
         }
 
-        public static Shift Replay(Book b, int seed, string tape,bool legacy=false)
+        // The tube pays out overnight, so a grade never changes the shift that earned it.
+        public static Receipt Award(Shift s,int grade)
+        {
+            if(s.Legacy||s.Signed||s.Local==0||grade<0||grade>2||s.Commend.Length>=s.Day)return new Receipt(s,"office.no-delivery");
+            return new Receipt(s.Cite(s.Commend.PadRight(s.Day-1,'0')+grade),"",$"{s.Day}/tube/{grade}");
+        }
+
+        // A sheet is only ever out on its own day.
+        public static Receipt PickUp(Shift s)=>s.Has(s.Day)?new Receipt(s,"office.nothing-there"):
+            new Receipt(s.Keep(s.Found|1<<(s.Day-1)),"",$"{s.Day}/carbon");
+        public static Shift Restore(Shift s,int found)
+        {
+            if(found<0||found>>s.Day!=0)throw new FormatException("Carbon record is ahead of the shift");
+            return s.Keep(found);
+        }
+
+        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true,bool earlier=false)
         {
             if (tape == null || tape.Length > b.cards.Length) throw new FormatException("Invalid ledger length");
-            var s = new Shift(seed,legacy);
+            commend??="";
+            if(commend.Any(c=>c<'0'||c>'2')||(legacy&&commend.Length>0))throw new FormatException("Invalid tube record");
+            var s = new Shift(seed,legacy,biscuits,earlier);
             foreach (char pick in tape)
             {
-                if(s.Signed)s=Advance(b,s,new StartShift(s.Day+1)).State;
+                if(s.Signed)s=Advance(b,s.Cite(commend.Substring(0,Math.Min(commend.Length,s.Day))),new StartShift(s.Day+1)).State;
                 var r = File(b,s,new FileDecision(b.cards[s.Position].id,pick-'0'));
                 if (!r.Accepted) throw new FormatException(r.Message);
                 s = r.State;
             }
-            return s;
+            if(commend.Length>s.Day||(commend.Length==s.Day&&s.Local==0))throw new FormatException("Tube record is ahead of the shift");
+            return commend.Length>0?s.Cite(commend):s;
         }
     }
 }

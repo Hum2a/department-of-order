@@ -2,7 +2,11 @@
   "name": "Veyr.EditMode",
   "references": [
     "Veyr.Core",
-    "Veyr.Content"
+    "Veyr.World",
+    "Veyr.Audio",
+    "Veyr.Content",
+    "Veyr.UI",
+    "UnityEngine.UI"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

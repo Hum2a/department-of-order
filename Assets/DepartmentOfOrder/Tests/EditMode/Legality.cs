@@ -26,7 +26,7 @@ namespace Veyr.Tests
                 var b=Records.Open();
                 var s=Office.Replay(b,391,"0000000000000");
                 Records.Save(path,s,"1/report/0");
-                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":3","\"version\":1"));
+                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":7","\"version\":1"));
                 var n=Office.Advance(b,Records.Load(b,path,out _),new StartShift(2));
                 Assert.IsTrue(n.Accepted);
                 Records.Save(path,n.State,n.Id);
@@ -100,6 +100,54 @@ namespace Veyr.Tests
                 Assert.AreEqual("0",Records.Load(b,p,out _).Tape);
             }
             finally{File.Delete(p);File.Delete(p+".bak");File.Delete(p+".tmp");}
+        }
+
+        // Written by the real earlier players during their own verification runs, not by this code.
+        [TestCase("format-2-day-one-backup",1,Ending.Pending)]
+        [TestCase("0.3.0-last-day",10,Ending.Pending)]
+        [TestCase("0.3.0-finished",10,Ending.Consolidation)]
+        [TestCase("0.3.1-last-day",10,Ending.Pending)]
+        [TestCase("0.3.1-finished",10,Ending.Ascension)]
+        [TestCase("0.4.0-last-day",10,Ending.Pending)]
+        [TestCase("0.7.0-last-day",10,Ending.Pending)]
+        [TestCase("0.7.0-finished",10,Ending.Betrayal)]
+        public void LedgersFromEarlierPlayersOpen(string name,int day,Ending ending)
+        {
+            string from=Path.Combine(UnityEngine.Application.dataPath,"DepartmentOfOrder/Tests/EditMode/Fixtures",name+".json");
+            string p=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+            try
+            {
+                var b=Records.Open();
+                File.Copy(from,p);
+                var s=Records.Load(b,p,out string note);
+                Assert.IsEmpty(note);Assert.AreEqual(day,s.Day);Assert.AreEqual(ending,s.Outcome);
+                File.Move(p,p+".bak");File.WriteAllText(p,"{damaged");
+                Assert.AreEqual(s.Tape,Records.Load(b,p,out note).Tape);Assert.IsNotEmpty(note);
+            }
+            finally{File.Delete(p);File.Delete(p+".bak");}
+        }
+
+        [Test] public void ALedgerKeepsThePricesItWasBegunWith()
+        {
+            string p=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+            try
+            {
+                var b=Records.Open();
+                foreach(bool earlier in new[]{false,true})
+                {
+                    // Turns the reading room into a bath on day one, which used to please the Director more.
+                    int glass=Array.FindIndex(b.cards,c=>c.id=="glass");
+                    var s=Office.Replay(b,391,new string('0',glass),earlier:earlier);
+                    StringAssert.Contains("Loyalty "+(earlier?"+3":"+1"),s.Preview(b.cards[glass],0));
+                    var n=Office.File(b,s,new FileDecision("glass",0));
+                    Assert.AreEqual(s.Loyalty+(earlier?3:1),n.State.Loyalty);
+                    Records.Save(p,n.State,n.Id);
+                    StringAssert.Contains(earlier?"\"version\":6":"\"version\":7",File.ReadAllText(p));
+                    var back=Records.Load(b,p,out string note);
+                    Assert.IsEmpty(note);Assert.AreEqual(earlier,back.Earlier);Assert.AreEqual(n.State.Loyalty,back.Loyalty);
+                }
+            }
+            finally{File.Delete(p);File.Delete(p+".bak");}
         }
 
         [Test] public void RejectBadLinksAndCosts()

@@ -6,17 +6,59 @@ namespace Veyr
 {
     public static class Records
     {
+        // A missing or empty file is named, not left to fail somewhere else.
+        static T Sheet<T>(string name) where T:class
+        {
+            var file=Resources.Load<TextAsset>(name);
+            return (file?JsonUtility.FromJson<T>(file.text):null)??throw new FormatException(name+".json is missing or empty");
+        }
+
         public static Book Open()
         {
-            var book = JsonUtility.FromJson<Book>(Resources.Load<TextAsset>("Docket").text);
+            var book = Sheet<Book>("Docket");
             book.Validate();
             return book;
         }
 
+        public static Phrasebook OpenPhrases()
+        {
+            var words=Sheet<Phrasebook>("Phrases");
+            words.Validate();
+            return words;
+        }
+
+        public static TubeBook OpenTubes(Book book)
+        {
+            var tubes=Sheet<TubeBook>("Tubes");
+            tubes.Validate(book.DayCount);
+            return tubes;
+        }
+
+        public static AirBook OpenSpeeches(Book book)
+        {
+            var air=Sheet<AirBook>("Speeches");
+            air.Validate(book.DayCount);
+            return air;
+        }
+
+        public static GrievanceBook OpenGrievances(Book book)
+        {
+            var window=Sheet<GrievanceBook>("Grievances");
+            window.Validate(book.DayCount);
+            return window;
+        }
+
+        public static CarbonBook OpenCarbons(Book book)
+        {
+            var carbons=Sheet<CarbonBook>("Carbons");
+            carbons.Validate(book);
+            return carbons;
+        }
+
         [Serializable] sealed class Record
         {
-            public int version, seed, day;
-            public string tape, rank, last;
+            public int version, seed, day, found;
+            public string tape, rank, last, commend;
         }
 
         public static void Write(string path, string text, bool retainBackup=false)
@@ -31,22 +73,24 @@ namespace Veyr
         public static void Save(string path, Shift s, string id, bool retainBackup=false)
         {
             Write(path,JsonUtility.ToJson(new Record
-                {version=s.Legacy?2:3,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id}),retainBackup);
+                {version=s.Legacy?2:s.Biscuits?s.Earlier?6:7:s.Found!=0?5:s.Commend.Length>0?4:3,found=s.Found,commend=s.Commend,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id}),retainBackup);
         }
 
         static Shift Read(Book b,string path)
         {
             var r = JsonUtility.FromJson<Record>(File.ReadAllText(path));
-            if (r == null || (r.version<1 || r.version>3) || (r.version==1 && r.day!=1) || r.day<1 || r.day>b.DayCount)
+            if (r == null || (r.version<1 || r.version>7) || (r.version==1 && r.day!=1) || r.day<1 || r.day>b.DayCount)
                 throw new FormatException("Unsupported save");
-            var s = Office.Replay(b,r.seed,r.tape,r.version<3&&r.day>1);
+            var s = Office.Replay(b,r.seed,r.tape,r.version<3&&r.day>1,r.version>3?r.commend:"",r.version>=6,r.version==6);
             if(r.day==s.Day+1 && s.Signed)s=Office.Advance(b,s,new StartShift(r.day)).State;
+            if(r.found!=0)s=Office.Restore(s,r.found);
             int i=s.Position-1;
             string expected=i<0?"start":s.Local==0?$"{s.Day}/opening":$"{s.Day}/{b.cards[i].id}/{r.tape[i]}";
             if(s.Day!=r.day || s.Rank!=r.rank || r.last!=expected)throw new FormatException("Incomplete record");
             return s;
         }
 
+        // The notice is a phrase id.
         public static Shift Load(Book b,string path,out string notice)
         {
             notice = "";
@@ -57,7 +101,7 @@ namespace Veyr
                 try
                 {
                     var s = Read(b,path+".bak");
-                    notice = "Ledger damaged. Previous checkpoint recovered.";
+                    notice = "record.recovered";
                     return s;
                 }
                 catch (Exception)
@@ -65,12 +109,12 @@ namespace Veyr
                     try
                     {
                         var pending=Read(b,path+".tmp");
-                        notice="An interrupted save was recovered.";
+                        notice="record.interrupted";
                         return pending;
                     }
                     catch(Exception)
                     {
-                        notice="Unreadable ledger and backup. Start a new shift to replace.";
+                        notice="record.unreadable";
                         return null;
                     }
                 }

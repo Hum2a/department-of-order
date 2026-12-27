@@ -10,34 +10,43 @@ namespace Veyr
         readonly int[] seeds={391,1607,4871,9031};
         int seedChoice;
         bool fromBackup;
+        string[] earlier;
         void SelectSlot(int n)
         {
             slot=n;
             string dir=Path.GetDirectoryName(settings);
             file=Path.Combine(dir,"campaign-"+slot+".json");
             saved=Records.Load(book,file,out notice);
-            fromBackup=saved!=null&&notice!="";
-            if(n!=1 || saved!=null || File.Exists(file)||File.Exists(file+".bak"))return;
+            fromBackup=saved!=null&&notice!="";if(notice!="")notice=T(notice);
+            if(saved!=null || File.Exists(file)||File.Exists(file+".bak"))return;
+            // An older ledger can be continued. It is copied on the first save and never changed.
+            foreach(string folder in earlier)
+            {
+                saved=Records.Load(book,Path.Combine(folder,"campaign-"+slot+".json"),out notice);
+                if(saved!=null){notice=T("campaign.continue-to-copy")+slot+".";return;}
+            }
+            notice="";
+            if(n!=1)return;
             // The first slot offers read-only import. Never write to the original ledger.
             saved=Records.Load(book,Path.Combine(dir,"ledger.json"),out notice);
-            if(saved!=null)notice="Continue to copy your original Day One into slot 1.";
+            if(saved!=null)notice=T("campaign.continue-to-copy-your");
         }
 
-        string PatronLine=>$"Ceremony  {state.Ceremony}      Works  {state.Works}      Ledger  {state.Ledger}";
+        string PatronLine=>T("campaign.ceremony-works-ledger",state.Ceremony,state.Works,state.Ledger);
         string ReportName=>state.Outcome switch {
-            Ending.Ascension=>"The long appointment",
-            Ending.Consolidation=>"Three keys, one lock",
-            Ending.Betrayal=>"An acting appointment",
-            Ending.Collapse=>"The unlit office",
-            _=>state.Street==District.Blackout?"Under investigation":state.Street==District.Jubilee?"Shortlisted by Sable":"A seat on Transit"
+            Ending.Ascension=>T("campaign.the-long-appointment"),
+            Ending.Consolidation=>T("campaign.three-keys-one"),
+            Ending.Betrayal=>T("campaign.an-acting-appointment"),
+            Ending.Collapse=>T("campaign.the-unlit-office"),
+            _=>state.Street==District.Blackout?T("campaign.under-investigation"):state.Street==District.Jubilee?T("campaign.shortlisted-by-sable"):T("campaign.a-seat-on")
         };
         string CityWire(int day)
         {
             if(day==1)return book.At(day).rumour;
             string grant=(state.Variant(501+day)%3) switch {
-                2=>"Unclaimed wages add 2 Cr.",
-                1=>"A licence refund adds 1 Cr.",
-                _=>"No supplementary grant."
+                2=>T("campaign.unclaimed-wages-add"),
+                1=>T("campaign.a-licence-refund"),
+                _=>T("campaign.no-supplementary-grant")
             };
             return grant+"  "+book.At(day).rumour;
         }
@@ -46,23 +55,30 @@ namespace Veyr
         {
             if(state.Day==1)return Result();
             string line=state.Street switch {
-                District.Blackout=>state.Services<36?"The grid order came back without a current.":state.Stability<36?"The ministries cannot agree who owns the switch.":"The square is louder than the evening bell. The shutters come down.",
-                District.Jubilee=>"The cabinet rates loyalty above the service returns. The flags go up before the accounts are dry.",
-                _=>"Works has enough current to keep the tram running through dinner."
+                District.Blackout=>state.Services<36?T("campaign.the-grid-order"):state.Stability<36?T("campaign.the-ministries-cannot"):T("campaign.the-square-is"),
+                District.Jubilee=>T("campaign.the-cabinet-rates"),
+                _=>T("campaign.works-has-enough")
             };
             return line+"  "+state.Decision(book,state.Position-2).echo;
         }
+
+        string RankName(int grade)=>grade==2?T("rank.director"):grade==1?T("rank.commissioner"):T("rank.clerk");
+        string EndingName(Ending e)=>e switch
+        {
+            Ending.Ascension=>T("ending.ascension"),Ending.Consolidation=>T("ending.consolidation"),
+            Ending.Betrayal=>T("ending.betrayal"),Ending.Collapse=>T("ending.collapse"),_=>""
+        };
 
         string Closing()
         {
             switch(state.Outcome)
             {
-                case Ending.Ascension:return state.Sponsor+" carries your motion. The cabinet trusts you just enough to let you keep the seal. At dawn Sable comes down to the grille with a brass badge in his hand. You sign him in as acting clerk.";
-                case Ending.Consolidation:return "No single office can afford your departure. "+state.Sponsor+" keeps the books open, Vale keeps the minutes and you keep the deciding key. The cabinet votes to abolish your day off.";
+                case Ending.Ascension:return T("campaign.carries-your-motion",T(state.SponsorId));
+                case Ending.Consolidation:return T("campaign.no-single-office",T(state.SponsorId));
                 case Ending.Betrayal:return state.Loyalty<40?
-                    "Sable reads out your loyalty return. The signatures on your motion quietly become signatures on your transfer. By the time you reach the grille your badge is already warm.":
-                    "Ceremony paid for your ascent. Too few witnesses are prepared to sign for it. Sable thanks you for acting on his behalf. Malk has been told to keep your cup.";
-                case Ending.Collapse:return (state.Services<29?"The grid has no current left. ":state.Stability<35?"The cabinet has lost its quorum. ":"The square can drown out the bells. ")+"The lift stops between floors. For the first time the Ministry cannot tell you which way is up. Somewhere below, Nima is selling hot water for signatures.";
+                    T("campaign.sable-reads-out"):
+                    T("campaign.ceremony-paid-for");
+                case Ending.Collapse:return (state.Services<29?T("campaign.the-grid-has"):state.Stability<35?T("campaign.the-cabinet-has"):T("campaign.the-square-can"))+T("campaign.the-lift-stops");
                 default:return Evening();
             }
         }
@@ -71,11 +87,11 @@ namespace Veyr
         {
             string old=state.Rank;
             var n=Office.Advance(book,state,new StartShift(state.Day+1));
-            if(!n.Accepted){notice=n.Message;Draw();return;}
+            if(!n.Accepted){notice=T(n.Message);Draw();return;}
             state=n.State;
             Persist(n.Id);
             if(old!=state.Rank)audioBus.Ding();
-            StartCoroutine(Travel(Today.area));
+            queued="morning";StartCoroutine(Travel(Today.area));
         }
 
         void ReturnTitle(){state=new Shift(391);StartCoroutine(Travel(1,false,true));}
@@ -83,27 +99,31 @@ namespace Veyr
         void Appraisal(string scores)
         {
             bool final=state.Day==book.DayCount;
-            ui.Paper("VALE    /    PERSONNEL REVIEW      +      "+state.Clock,ReportName,Closing());
-            ui.Type(scores,186,326,910,36,18,Teal,true);
+            ui.Paper(T("campaign.vale-personnel-review")+state.Clock,ReportName,Closing());
+            ui.Slab(182,327,906,34,Base,5);ui.Type(scores,198,327,878,34,18,Cream,true);
             string news;
-            if(final)news=Today.update+"     /     "+state.Rank+"     /     "+state.Sponsor+" leads";
+            if(final)news=Today.update+"     /     "+RankName(state.Grade)+"     /     "+T("campaign.leads",T(state.SponsorId));
             else
             {
                 var tomorrow=Office.Advance(book,state,new StartShift(state.Day+1)).State;
-                string change=tomorrow.Grade>state.Grade?"Promotion":tomorrow.Grade<state.Grade?"Demotion":"Posting";
-                string gossip=state.Day==1?(state.Trust>=48?"Malk has left you a spare key.":"Malk has begun clearing the desk."):Today.update;
-                news=gossip+"\n"+change+"    /    "+tomorrow.Rank+"    /    "+tomorrow.Credits+" Cr    /    "+book.At(tomorrow.Day).title;
+                string change=tomorrow.Grade>state.Grade?T("campaign.promotion"):tomorrow.Grade<state.Grade?T("campaign.demotion"):T("campaign.posting");
+                if(tomorrow.Credits>0&&state.Commend.Length==state.Day&&state.Commend[state.Day-1]>'0')change=T("campaign.commended")+change;
+                string gossip=state.Day==1?(state.Trust>=48?T("campaign.malk-has-left"):T("campaign.malk-has-begun")):Today.update;
+                // The biscuits never crowd out what the day's paperwork did.
+                if(state.Sulk>0)gossip+="\n"+T("campaign.no-biscuits-again",state.Sulk);
+                else if(state.Empty)gossip+="\n"+T("campaign.no-biscuits-tonight",Shift.Tin);
+                news=gossip+"\n"+change+"    /    "+RankName(tomorrow.Grade)+"    /    "+tomorrow.Credits+T("campaign.cr")+book.At(tomorrow.Day).title;
             }
             ui.Type(news,186,368,908,98,21);
             if(Outside)
             {
-                ui.Choice(final?"Read the colophon":"Begin day "+(state.Day+1),focus,186,477,902,52);
-                ui.Choice("Stay in the square",focus,186,535,902,52);
+                ui.Choice(final?T("campaign.read-the-colophon"):T("campaign.begin-day")+(state.Day+1),focus,186,477,902,52);
+                ui.Choice(T("campaign.stay-in-the"),focus,186,535,902,52);
             }
             else if(state.Day>1)
-                {ui.Choice("Walk back through the Ministry",focus,186,477,902,52);ui.Choice("Take the staff exit to "+DistrictName,focus,186,535,902,52);}
-            else ui.Choice("Walk back to the square",focus,186,507,902,55);
-            ui.Foot(Outside?PatronLine:"Read the bulletin across the square to close this shift.");
+                {ui.Choice(T("campaign.walk-back-through"),focus,186,477,902,52);ui.Choice(T("campaign.take-the-staff")+DistrictName,focus,186,535,902,52);}
+            else ui.Choice(T("campaign.walk-back-to"),focus,186,507,902,55);
+            ui.Foot(Outside?PatronLine:T("campaign.read-the-bulletin"));
         }
     }
 }

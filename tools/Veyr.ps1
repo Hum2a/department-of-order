@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Package','ExtractReview','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080
@@ -8,6 +8,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
+# The content rules need only the .NET 8 SDK. They run before anything looks for Unity.
+if ($Action -eq 'Check') {
+    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+    dotnet run --project Validation/Verify.csproj
+    if ($LASTEXITCODE) { throw 'Core validation failed' }
+    return
+}
 $pin = (Get-Content ProjectSettings/ProjectVersion.txt -First 1).Split(' ')[1]
 if (!$EditorPath) { $EditorPath = Join-Path $env:ProgramFiles "Unity/Hub/Editor/$pin/Editor/Unity.exe" }
 if (!(Test-Path -LiteralPath $EditorPath)) { throw "Unity $pin is missing. Use Hub or pass -EditorPath." }
@@ -27,19 +34,23 @@ foreach ($id in $manifest.PSObject.Properties.Name) {
     if ($lock.$id.version -ne $manifest.$id) { throw "Package lock mismatch for $id" }
 }
 Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds and launches to test licensing."
-$output = Join-Path $root 'Builds/Switchboard'
+$output = Join-Path $root 'Builds/CarbonCopy'
 function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $player = Join-Path $Directory 'DepartmentOfOrder.exe'
-    $playerLog = Join-Path $root "Logs/Switchboard-$Action-player-$Height.log"
+    $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$Height.log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
+    if ($Action -eq 'Hands') { $arguments += '-veyHands' }
+    if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
-    $peak = 0
+    # Windows trims the working set when memory is short. Compare builds by private memory.
+    $peak = 0; $private = 0
     while (!$process.HasExited) {
         $process.Refresh()
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
+        $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
         if (((Get-Date) - $process.StartTime).TotalMinutes -gt 10) { throw "Player timed out. Inspect process $($process.Id)." }
         Start-Sleep -Milliseconds 300
     }
@@ -48,19 +59,13 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         throw "Inspect the private player log in Logs. Exit $($process.ExitCode)"
     }
     (Select-String '^DOO ' $playerLog).Line
-    "Peak working set $([math]::Round($peak/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
+    "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
 }
-if ($Action -eq 'Check') {
-    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-    dotnet run --project Validation/Verify.csproj
-    if ($LASTEXITCODE) { throw 'Core validation failed' }
-    return
-}
-if ($Action -eq 'Review') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -in 'Review','Hands','Soak') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
-    $commit = (Get-Content Builds/Switchboard/source.txt -Raw).Trim()
+    $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
-    $name = "DepartmentOfOrder-0.3.0-$($commit.Substring(0,10))-win64"
+    $name = "DepartmentOfOrder-0.8.2-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
     if ($Action -eq 'ExtractReview') {
@@ -85,6 +90,7 @@ if ($Action -in 'Package','ExtractReview') {
         Invoke-VeyrPlayer $clean $true
         return
     }
+    if (Test-Path (Join-Path $output 'VeyrSpeech.dll')) { throw 'Rebuild. This folder still holds the old speech library.' }
     if ((Test-Path $zip) -or (Test-Path $stage)) { throw "Package exists for this revision." }
     [void][IO.Directory]::CreateDirectory($stage)
     Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
@@ -109,10 +115,10 @@ if (Test-Path -LiteralPath Temp/UnityLockfile) {
 $guard = [Threading.Mutex]::new($false,'Local\VeyrUnitySlot')
 if (!$guard.WaitOne(0)) { throw 'Another Veyr editor task is running.' }
 try {
-    $log = Join-Path $root "Logs/Switchboard-$Action.log"
+    $log = Join-Path $root "Logs/CarbonCopy-$Action.log"
     $arguments = @('-batchmode','-projectPath',('"' + $root + '"'),'-buildTarget','Win64','-logFile',('"' + $log + '"'))
     if ($Action -in 'EditMode','PlayMode') {
-        $xml = Join-Path $root "Logs/Switchboard-$Action.xml"
+        $xml = Join-Path $root "Logs/CarbonCopy-$Action.xml"
         $arguments += @('-runTests','-testPlatform',$Action,'-testResults',('"' + $xml + '"'))
     } else {
         $method = @{Generate='WorldBuilder.Generate';Build='BuildRunner.BuildWindows';Preflight='BuildRunner.Blank'}[$Action]
@@ -122,7 +128,7 @@ try {
     (Select-String '^DOO |error CS[0-9]+|warning CS[0-9]+|^Build completed' $log).Line |
         Where-Object { $_ } | ForEach-Object { $_.Replace($root,'<project>').Replace($root.Replace('\','/'),'<project>') } |
         Tee-Object -FilePath "$log.summary"
-    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/Switchboard-$Action.log and Hub activation." }
+    if ($process.ExitCode) { throw "Unity exit $($process.ExitCode). Review private Logs/CarbonCopy-$Action.log and Hub activation." }
     if ($xml) {
         $suite = ([xml](Get-Content $xml -Raw)).'test-run'
         if ($suite.result -ne 'Passed' -or [int]$suite.passed -lt 1) { throw 'No passing suite.' }
@@ -130,10 +136,12 @@ try {
     }
     if ($Action -eq 'Preflight') { Invoke-VeyrPlayer (Join-Path $root 'Builds/Preflight') $false }
     if ($Action -eq 'Build') {
-        & (Join-Path $PSScriptRoot 'BuildSpeech.ps1') -OutputFolder $output
+        # Builds before the gibberish voices left a Windows speech library in this folder.
+        $old = Join-Path $output 'VeyrSpeech.dll'
+        if (Test-Path -LiteralPath $old) { [IO.File]::Delete($old) }
         $revision = git rev-parse HEAD
         if (git status --porcelain -- Assets Packages ProjectSettings) { $revision += '-dirty' }
-        Set-Content Builds/Switchboard/source.txt $revision
+        Set-Content Builds/CarbonCopy/source.txt $revision
     }
 } finally {
     $guard.ReleaseMutex()

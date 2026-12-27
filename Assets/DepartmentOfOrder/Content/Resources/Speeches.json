@@ -1,0 +1,148 @@
+{
+  "speeches": [
+    {
+      "day": 2,
+      "title": "Four verses at the door",
+      "by": "the housing forecast",
+      "voice": "Veyr Radio",
+      "parts": [
+        "Tonight in Lantern Ward the rent includes a doorbell. Each time it rings you get the anthem. No extra rent for the fourth verse. That was in the rent already.",
+        "The Director was mistaken for a salesman. He now stands on the step for {nine|ten|forty} minutes in full uniform, holding a {pie|cake|goose}.",
+        "In the interests of hospitality the thirteenth floor now offers complimentary accommodation to anyone still outside when the song ends."
+      ],
+      "rules": [
+        { "kind": "word", "value": "RENT", "text": "RENT spoils the tune. Cut RENT." },
+        { "kind": "starts", "value": "S", "text": "Cut words starting with S. He was fully dressed." },
+        { "kind": "long", "over": 8, "text": "Over 8 letters sounds expensive. Cut it." }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "The pace of progress",
+      "by": "the station announcer",
+      "voice": "Lio Quen",
+      "parts": [
+        "A reminder from the station. Midnight is when the Deputy gets here. If your clock says midnight and he is still on the {hill|bench|stairs}, kindly give midnight a seat.",
+        "He led on foot today. Then a boy went by with a {bun|pie|crumpet}. The Deputy offers thanks for walking backwards on the way home.",
+        "Our champion has lodged an objection. He says a filling counts as a passenger. We shall have a result by midnight."
+      ],
+      "rules": [
+        { "kind": "word", "value": "MIDNIGHT", "text": "Cut MIDNIGHT. He is on his way." },
+        { "kind": "starts", "value": "T", "text": "No words starting with T. They sound like ticking." },
+        { "kind": "long", "over": 7, "text": "Cut over 7 letters. He needs the breath." }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "The cold course",
+      "by": "the canteen report",
+      "voice": "Nima Voss",
+      "parts": [
+        "The Treasurer has kindly tested the soup. He took his soup hot. He took the rest of his soup through a damp napkin. We have since found a safer {temperature|treasurer|spoon}.",
+        "Let the bowl cool until the butter stops melting. To test the bread, hit it with a brick. If the brick breaks before the crust, dinner is ready.",
+        "If you want yours hot, you may sit where he sat and look at the {photograph|portrait|menu}. It warms you right up."
+      ],
+      "rules": [
+        { "kind": "word", "value": "SOUP", "text": "Cut SOUP. The napkin has made a full recovery." },
+        { "kind": "starts", "value": "B", "text": "Cut words starting with B. His lips still hurt." },
+        { "kind": "word", "value": "YOU", "text": "Cut YOU. Dinner is by invitation." }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "A place near the front",
+      "by": "the evening edition",
+      "voice": "Sera Ilk",
+      "parts": [
+        "There are now two queues at the brass counter. Venn is first in both. Nobody has seen Venn in days. His place is being held by a little sign that says Venn.",
+        "The Department of Appointments regrets the inconvenience. An investigation found that one queue alone would leave the assistant to the assistant with no desk.",
+        "We went to see him. He was at {lunch|the tailor|the dentist}. We left a {note|card|cushion} and it was given a number."
+      ],
+      "rules": [
+        { "kind": "word", "value": "VENN", "text": "Cut VENN. He may lose his place." },
+        { "kind": "long", "over": 9, "text": "Over 9 letters counts as queue jumping. Cut it." },
+        { "kind": "starts", "value": "W", "text": "Cut words starting with W. The wait is confidential." }
+      ]
+    },
+    {
+      "day": 6,
+      "title": "Foundry etiquette",
+      "by": "the foundry bulletin",
+      "voice": "Taro Esch",
+      "parts": [
+        "The breakfast bell is ready for inspection. A man from the Ministry came to hear the bell and took his hat off. We all agreed the bell had a fine {shape|figure|waist}.",
+        "He put the hat back on. A cough went round the casting shed. He called for a second test with the lights out.",
+        "All quiet now. So quiet you can hear his {egg|toast|tea} go cold. In the quiet someone has asked if we can make him a smaller hat."
+      ],
+      "rules": [
+        { "kind": "word", "value": "BELL", "text": "Cut BELL. He wants no comparisons." },
+        { "kind": "starts", "value": "C", "text": "Cut words beginning with C. He knows a cough." },
+        { "kind": "word", "value": "QUIET", "text": "Cut QUIET. It makes the laughing worse." }
+      ]
+    },
+    {
+      "day": 7,
+      "title": "A room with a view",
+      "by": "the garden report",
+      "voice": "Rusk Veil",
+      "parts": [
+        "Good news for number nine. You keep the air on your balcony. A wall will be built to keep it in. Fresh air may be collected from the {kitchen|cellar|laundry} in exchange for used air.",
+        "The Director sends his regards to the winner. His own {geraniums|marigolds|sunflowers} have suffered a setback. The gardener says they were painted on.",
+        "First prize for flowers goes to the wall. The judges found nothing on the other side to trouble them."
+      ],
+      "rules": [
+        { "kind": "word", "value": "AIR", "text": "Cut AIR. It belongs to the estate." },
+        { "kind": "long", "over": 7, "text": "Cut over 7 letters. The wall is only so wide." },
+        { "kind": "starts", "value": "F", "text": "Cut words beginning with F. His garden came fifth." }
+      ]
+    },
+    {
+      "day": 8,
+      "title": "A short walk included",
+      "by": "the tram announcement",
+      "voice": "Lio Quen",
+      "parts": [
+        "The tram will open its door {forty|sixty|ninety} metres beyond the stop. To find the door, stand at the stop. Watch the door go past. Set off at a comfortable trot.",
+        "Leave the flat patch by the post clear. A minister has parked his private car on it to try public transport.",
+        "He is sorry about the rain. He is sorry about the hill. He is very sorry he cannot offer you a lift. The seat is for his {coat|hat|lunch}."
+      ],
+      "rules": [
+        { "kind": "word", "value": "DOOR", "text": "Cut DOOR. It was open for a whole second." },
+        { "kind": "starts", "value": "P", "text": "Cut words starting with P. Parking is personal." },
+        { "kind": "word", "value": "SORRY", "text": "Cut SORRY. He said it off the record." }
+      ]
+    },
+    {
+      "day": 9,
+      "title": "Sunday at five",
+      "by": "the weekly correction",
+      "voice": "Pell Avra",
+      "parts": [
+        "Please turn to the page marked Sunday. Tear out the afternoon. Fold the page in half and tuck it into the page marked Tuesday, just before {breakfast|lunch|work}.",
+        "The Director finds an empty office on Sunday afternoon rather melancholy. In particular he dislikes having to answer his own telephone.",
+        "Next Sunday he will ring at noon to wish us a nice day off. He has booked a call with himself for Tuesday at {five|six|eleven}."
+      ],
+      "rules": [
+        { "kind": "word", "value": "PAGE", "text": "Cut PAGE. The calendar is still under warranty." },
+        { "kind": "long", "over": 8, "text": "Cut over 8 letters. Sunday has been shortened." },
+        { "kind": "starts", "value": "N", "text": "Cut words starting with N. He hates a busy tone." }
+      ]
+    },
+    {
+      "day": 10,
+      "title": "A few words of thanks",
+      "by": "the birthday address",
+      "voice": "Director Sable",
+      "parts": [
+        "My dear friends. Thank you for the chair. It is a lovely chair. We have raised the chair on two books so that the baker will be visible to me across the {cake|trifle|buffet}.",
+        "I gather he got more cards than I did last year. I have therefore given you all my birthday. Think of the saving in {candles|icing|balloons}.",
+        "Some of you sent one card for both of us. I have saved the baker something. The envelope. Send another just for me."
+      ],
+      "rules": [
+        { "kind": "word", "value": "CHAIR", "text": "Cut CHAIR. The books are doing the work." },
+        { "kind": "word", "value": "I", "text": "Cut I. His speech is about all of us." },
+        { "kind": "starts", "value": "S", "text": "Cut words starting with S. He spits on the cake." }
+      ]
+    }
+  ]
+}

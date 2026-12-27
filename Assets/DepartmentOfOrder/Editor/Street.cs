@@ -55,7 +55,7 @@ namespace DepartmentOfOrder.Editor
                     B(ward==5?Green:ward==6?Rust:Red,x+s*.58f,3.12f,z,1.02f,2.33f,.06f);
                     B(Brass,x+s*.58f,2,z-.04f,1.04f,.095f,.04f);
                     Seal(x+s*.58f,3.62f,z-.068f,.32f,Paper);
-                    Sign("V E Y R",x+s*.58f,2.62f,z-.06f,.87f,.2f);
+                    Sign("sign.veyr",x+s*.58f,2.62f,z-.06f,.87f,.2f);
                 }
                 for(int j=-1;j<2;j++)
                 {
@@ -92,9 +92,9 @@ namespace DepartmentOfOrder.Editor
             Seal(0,15.6f,8.23f,1.32f,Lamp);
             for(int i=-1;i<=1;i++)B(Brass,i*.44f,10.46f,8.24f,.09f,5.5f,.09f);
             }else Annex(ward);
-            B(Stone,0,5.69f,8.18f,19.8f,1.55f,5.68f);
+            B(Stone,0,5.69f,8.18f,19.8f,1.55f,5.72f);
             B(Coal,0,5.63f,5.26f,18.8f,1.05f,.21f);
-            Sign(ward==5?"L A N T E R N      /      M A R K E T":ward==6?"I R O N    R I N G     /     0 7":"M I N I S T R Y    O F    C I V I C    C O N T I N U I T Y",0,5.62f,5.135f,15,.69f);
+            Sign(ward==5?"sign.lantern-market":ward==6?"sign.iron-ring-07":"sign.ministry-of-civic-continuity",0,5.62f,5.135f,15,.69f);
             B(Brass,0,5.01f,5.22f,19.67f,.082f,.19f);
             B(Coal,0,2.4f,9.1f,20,4.8f,1,true);
             foreach(int s in new[]{-1,1})
@@ -112,9 +112,9 @@ namespace DepartmentOfOrder.Editor
                 B(Lit,s*2.36f,2.2f,8.21f,.11f,2.6f,.1f);
                 LightAt(s*1.74f,3.94f,7.27f,5,6);
             }
-            Sign(ward==1?"01    /    ENTRANCE":"MINISTRY    /    ENTRY",0,3.8f,8.13f,3.9f,.47f);
+            Sign(ward==1?"sign.01-entrance":"sign.ministry-entry",0,3.8f,8.13f,3.9f,.47f);
             B(ward==5?Green:ward==6?Blue:Red,0,.019f,6.51f,4,.037f,3.99f);
-            Spot("door","Enter the Ministry",0,1.65f,8.22f);
+            Spot("door","spot.enter-the-ministry",0,1.65f,8.22f);
             if(ward!=1)DistrictFixture(ward);
             else {
             // Monument: one incomplete square, apparently held up by a wedge of red granite.
@@ -123,24 +123,32 @@ namespace DepartmentOfOrder.Editor
             B(Brass,-3,2.21f,.1f,1.8f,1.8f,.55f,false,0,45);
             B(Coal,-3,2.21f,-.23f,1.16f,1.16f,.17f,false,0,45);
             B(Red,-3,2.21f,-.35f,.56f,.56f,.17f);
-            Sign("IN  PERPETUITY",-3,.87f,-.77f,1.6f,.21f);
-            Spot("stone","Read the dedication",-3,.95f,-.93f,"To all future administrations, from the last one. The dedication has been unscrewed and turned over. On the reverse someone has pencilled a price per kilo.");
+            Sign("sign.in-perpetuity",-3,.87f,-.77f,1.6f,.21f);
+            Spot("stone","spot.read-the-dedication",-3,.95f,-.93f,"spot.to-all-future-administrations");
             Seal(-3,2.21f,.436f,.64f,Brass);
-            Sign("IN  PERPETUITY",-3,.87f,.965f,1.6f,.21f,180);
+            Sign("sign.in-perpetuity",-3,.87f,.965f,1.6f,.21f,180);
             }
             B(Coal,3.41f,1.23f,-1.6f,2.16f,2.46f,.36f,true);
             B(Brass,3.41f,2.48f,-1.6f,2.27f,.11f,.46f);
-            Sign("BULLETIN     /     07",3.41f,2.15f,-1.8f,1.95f,.2f);
-            Spot("ticker","Read bulletin",2.96f,1.52f,-1.6f,"The night service is guaranteed by the Office of Guarantees. A guarantee is valid for travel only when accompanied by a train.");
+            Sign("sign.bulletin-07",3.41f,2.15f,-1.8f,1.95f,.2f);
+            Spot("ticker","spot.read-bulletin",2.96f,1.52f,-1.6f,"spot.the-night-service-is");
+            // Whatever was improved this morning, posted where nobody arriving can miss it.
+            foreach(int s in new[]{-1,1})B(Coal,3.35f+s*.93f,1.02f,-8.6f,.09f,2.04f,.09f);
+            B(Coal,3.35f,1.36f,-8.63f,1.98f,1.26f,.13f,true);
+            B(Paper,3.35f,1.26f,-8.71f,1.84f,.98f,.05f);
+            B(Red,3.35f,1.86f,-8.72f,1.84f,.21f,.09f);
+            Sign("sign.public-improvement",3.35f,1.86f,-8.775f,1.72f,.17f);
+            q.decree=Sign("sign.under-review",3.35f,1.27f,-8.745f,1.74f,.82f,0,Ink);
+            Spot("decree","spot.read-the-public-improvement",3.35f,1.45f,-8.76f);
             B(Stone,0,4,-19,26,8,4);
             for(int i=-5;i<=5;i++) B(i%3==0?Lit:Pane,i*2,4,-16.97f,1.6f,4,.19f);
-            Sign(ward==5?"LANTERN   /   MARKET":ward==6?"RING   /   DEPOT":"ARCHIVE   /   TERMINUS",0,1.68f,-16.8f,9,.56f,180);
+            Sign(ward==5?"sign.lantern-market-2":ward==6?"sign.ring-depot":"sign.archive-terminus",0,1.68f,-16.8f,9,.56f,180);
             // The pavement edition is set in type as soon as the lead ruling is made.
             B(Brass,3.41f,1.4f,-1.385f,2,1.91f,.1f);
             B(Ink,3.41f,1.4f,-1.307f,1.94f,1.84f,.08f);
             B(Red,3.41f,2.045f,-1.24f,1.93f,.43f,.067f);
-            Sign("B U L L E T I N",3.41f,2.045f,-1.185f,1.77f,.274f,180,Lamp);
-            q.headline=Sign("MORNING\nEDITION",3.41f,1.308f,-1.22f,1.83f,.8f,180,Lit);
+            Sign("sign.bulletin",3.41f,2.045f,-1.185f,1.77f,.274f,180,Lamp);
+            q.headline=Sign("sign.morning-edition",3.41f,1.308f,-1.22f,1.83f,.8f,180,Lit);
             for(int i=-5;i<=5;i++)
             {
                 B(i%2==0?Zinc:Brass,3.41f+i*.141f,.67f,-1.218f,.072f,.085f,.063f);
@@ -159,7 +167,7 @@ namespace DepartmentOfOrder.Editor
                 B(Coal,s*5.2f,4.97f,-7,.065f,.75f,.065f);
                 for(int j=0;j<5;j++)
                 {
-                    B(Coal,s*9.2f,1.21f,-14+j*5.4f,.18f,2.42f,.09f);
+                    B(Coal,s*9.2f,1.21f,-14+j*5.4f,.18f,2.42f,.13f);
                     B(Brass,s*9.2f,1.51f,-14.12f+j*5.4f,.11f,.41f,.059f);
                 }
             }
@@ -167,19 +175,20 @@ namespace DepartmentOfOrder.Editor
             for(int i=0;i<4;i++)
             {
                 var v=q.variants[i]=Child(q.transform,((District)i).ToString(),Vector3.zero);
-                var line=new[]{"SERVICE\nUNDER REVIEW","JUBILEE\nLIGHT THE SEAL","POWER CUT\nNO SERVICE","NIGHT LINE\nRESUMED"}[i];
+                var line=new[]{"sign.service-under-review","sign.jubilee-light-the-seal","sign.power-cut-no-service","sign.night-line-resumed"}[i];
                 Sign(line,3.41f,1.35f,-1.815f,1.86f,1,0,i==2?Scarlet:Mint,v.transform);
                 if(i==0) continue;
                 if(i==2)
                 {
-                    Solid(v.transform,"Emergency plate",new Vector3(0,4.38f,-16.76f),new Vector3(8.4f,2.91f,.16f),Ink);
-                    Sign(line,0,4.38f,-16.65f,8,2.8f,180,Scarlet,v.transform);
+                    // Clear of the stone ribs, whose faces stand at -16.42.
+                    Solid(v.transform,"Emergency plate",new Vector3(0,4.38f,-16.3f),new Vector3(8.4f,2.91f,.16f),Ink);
+                    Sign(line,0,4.38f,-16.19f,8,2.8f,180,Scarlet,v.transform);
                 }
                 if(i==2)
                 {
                     for(int k=-4;k<=4;k++)
                         Solid(v.transform,"Shutter",new Vector3(k*2,1.52f,-15.96f),new Vector3(1.95f,3,.15f),Coal);
-                    Sign("C L O S E D",0,1.68f,-15.86f,7,.87f,180,Scarlet,v.transform);
+                    Sign("sign.closed",0,1.68f,-15.86f,7,.87f,180,Scarlet,v.transform);
                     LightAt(0,2.8f,-14,7,4,true,v.transform);
                 }
                 if(i==1)
@@ -193,8 +202,8 @@ namespace DepartmentOfOrder.Editor
                         var hook=q.pennants[j+2]=Child(v.transform,"Flag pivot",new Vector3(j*3.1f,5.94f,-10)).transform;
                         Solid(hook,"Pennant",new Vector3(0,-1.9f,0),new Vector3(1.9f,3.8f,.08f),Red);
                         Solid(hook,"Weighted hem",new Vector3(0,-3.76f,0),new Vector3(1.9f,.09f,.103f),Brass);
-                        Sign("V\nE\nY\nR",0,-1.9f,.065f,1.3f,3,180,Lamp,hook);
-                        Sign("V\nE\nY\nR",0,-1.9f,-.065f,1.3f,3,0,Lamp,hook);
+                        Sign("sign.veyr-2",0,-1.9f,.065f,1.3f,3,180,Lamp,hook);
+                        Sign("sign.veyr-2",0,-1.9f,-.065f,1.3f,3,0,Lamp,hook);
                         LightAt(j*3.1f,3,-9,5,5,false,v.transform);
                     }
                     Person(1,1,-4,180,0,v.transform);Person(2,-1,-5,160,0,v.transform);
@@ -221,7 +230,7 @@ namespace DepartmentOfOrder.Editor
                             Tram(Brass,k,1.65f,-7,.069f,2.74f,2.59f);
                         }
                     }
-                    Sign("NIGHT LINE    /    04",0,1,-5.81f,4.33f,.36f,180,Lamp,v.transform);
+                    Sign("sign.night-line-04",0,1,-5.81f,4.33f,.36f,180,Lamp,v.transform);
                     var col=v.AddComponent<BoxCollider>();col.center=new Vector3(0,1.58f,-7);col.size=new Vector3(9,3.2f,2.4f);
                     LightAt(0,2,-5,6,6,false,v.transform);Person(3,3.81f,-4.9f,40,0,v.transform);
                 }
@@ -232,7 +241,7 @@ namespace DepartmentOfOrder.Editor
         {
             Solid(p,"Jubilee rig",new Vector3(0,6,-10),new Vector3(19.8f,.19f,.16f),Coal);
             Solid(p,"Jubilee header",new Vector3(0,6.96f,-10),new Vector3(15,1.85f,.17f),Red);
-            Sign("F O U N D E R ' S     J U B I L E E",0,6.98f,-9.86f,13.7f,.95f,180,Lamp,p);
+            Sign("sign.founders-jubilee",0,6.98f,-9.86f,13.7f,.95f,180,Lamp,p);
         }
 
         static void Shop(int s,float z,int i)
@@ -258,7 +267,7 @@ namespace DepartmentOfOrder.Editor
                     B(Zinc,x-.41f*s,6.08f+k*2.55f,z+1.62f*j,.15f,1.8f,.085f);
                 }
             }
-            Sign(new[]{"PAPER   /   09","BREAD","THE   PRESS","TEA   HOUSE","TRANSIT"}[i],x-.53f*s,3.4f,z,4.64f,.43f,s*90);
+            Sign(new[]{"sign.paper-09","sign.bread","sign.the-press","sign.tea-house","sign.transit"}[i],x-.53f*s,3.4f,z,4.64f,.43f,s*90);
             if(i%2==0)LightAt(x-1.5f*s,2.21f,z,4,3);
         }
     }

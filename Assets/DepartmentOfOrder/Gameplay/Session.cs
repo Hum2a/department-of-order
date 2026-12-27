@@ -18,8 +18,16 @@ namespace Veyr
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
             public int use;
+            public int endings,carbons;    // What this player has seen, across every campaign.
+            public int tube;    // 0 standard, 1 relaxed, 2 off.
+            public Key[] keys;
         }
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits}
+        // Assigned by the generator. The picture telephone reuses the same tailored cast.
+        public GameObject[] cast=Array.Empty<GameObject>();
+        public Mesh block;
+        public Material wall,trim;
+        Booth booth;
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -40,11 +48,14 @@ namespace Veyr
         int slot=1;
         bool Outside=>area==1||area>=5;
         Chapter Today=>book.At(state.Day);
-        string DistrictName=>Today.area==5?"Lantern Ward":Today.area==6?"Iron Ring":"Archive Quarter";
+        Phrasebook words;
+        string T(string id)=>words.Get(id);
+        string T(string id,params object[] values)=>words.Get(id,values);
+        string DistrictName=>Today.area==5?T("session.lantern-ward"):Today.area==6?T("session.iron-ring"):T("session.archive-quarter");
         bool FirstBrief=>state.Day==1?state.Position<=2:state.Local==1;
         Card Current=>state.Signed ? null : book.cards[state.Position];
-        string UseKey=>pad?"A":prefs.use==2?"Space":prefs.use==1?"F":"E";
-        string CancelKey=>pad?"B":"Esc";
+        string UseKey=>pad?"A":KeyLabel(UseIndex);
+        string CancelKey=>pad?"B":T("session.esc");
         public bool Ready=>!busy && quarter;
         public int Location=>area;
 
@@ -56,21 +67,27 @@ namespace Veyr
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
             testing=Array.IndexOf(args,"-veyReview")>=0;
-            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","Switchboard",Guid.NewGuid().ToString("N"))
-                : Path.Combine(Application.persistentDataPath,"Switchboard");
+            string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","PublicHours",Guid.NewGuid().ToString("N"))
+                : Path.Combine(Application.persistentDataPath,"PublicHours");
+            string shelf=testing?path:Application.persistentDataPath;
+            // Newest first. Each player that cannot read the next one's ledger keeps a folder to itself.
+            earlier=new[]{Path.Combine(shelf,"CarbonCopy"),Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);
             SelectSlot(1);
             state=new Shift(391);
-            try{ if(File.Exists(settings)) JsonUtility.FromJsonOverwrite(File.ReadAllText(settings),prefs); }
-            catch(Exception){prefs=new Preferences();notice="Unreadable preferences. Defaults restored.";}
+            // Older preferences are read once and only ever written to the new folder.
+            string known=settings;
+            foreach(string folder in earlier)if(!File.Exists(known))known=Path.Combine(folder,"campaign-preferences.json");
+            try{ if(File.Exists(known)) JsonUtility.FromJsonOverwrite(File.ReadAllText(known),prefs); }
+            catch(Exception){prefs=new Preferences();notice=T("session.unreadable-preferences-defaults");}
             prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
             prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
             if(prefs.swap){prefs.use=1;prefs.swap=false;}
-            prefs.use=Mathf.Clamp(prefs.use,0,2);
-            SetupInput();
+            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
+            ValidateBindings();SetupInput();
             walker=new GameObject("Clerk",typeof(CharacterController)).GetComponent<CharacterController>();
             walker.height=1.83f;walker.radius=.31f;walker.center=new Vector3(0,.92f,0);
             walker.stepOffset=.28f;walker.minMoveDistance=0;
@@ -84,8 +101,11 @@ namespace Veyr
             var vignette=vol.profile.Add<Vignette>();vignette.intensity.Override(.19f);
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
             audioBus=walker.gameObject.AddComponent<Foley>();
-            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();
+            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
             speech=gameObject.AddComponent<Switchboard>();
+            booth=new GameObject("Picture telephone").AddComponent<Booth>();
+            booth.Init(cast,block,wall,trim);
+            eye.cullingMask&=~(1<<Booth.Layer);
             if(testing)
             {
                 AudioListener.volume=0;
@@ -100,7 +120,7 @@ namespace Veyr
             }
             Apply();
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(ReviewRun());
+            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():ReviewRun());
         }
 
         void Apply()
@@ -112,28 +132,26 @@ namespace Veyr
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
-            if(quarter) quarter.Apply(state,prefs.calm,book);
+            if(quarter) quarter.Apply(state,prefs.calm,book,words);
         }
         void SetupInput()
         {
             move=new InputAction("Walk",InputActionType.Value);
-            move.AddCompositeBinding("2DVector").With("Up",prefs.leftHand?"<Keyboard>/i":"<Keyboard>/w")
-                .With("Down",prefs.leftHand?"<Keyboard>/k":"<Keyboard>/s")
-                .With("Left",prefs.leftHand?"<Keyboard>/j":"<Keyboard>/a")
-                .With("Right",prefs.leftHand?"<Keyboard>/l":"<Keyboard>/d");
+            move.AddCompositeBinding("2DVector").With("Up",KeyboardPath(0))
+                .With("Down",KeyboardPath(1)).With("Left",KeyboardPath(2)).With("Right",KeyboardPath(3));
             move.AddBinding("<Gamepad>/leftStick");
             aim=new InputAction("Look",InputActionType.Value,"<Gamepad>/rightStick");
             aim.AddCompositeBinding("2DVector").With("Up","<Keyboard>/upArrow").With("Down","<Keyboard>/downArrow")
                 .With("Left","<Keyboard>/leftArrow").With("Right","<Keyboard>/rightArrow");
             InputAction Button(string name,string keyboard,string gamepad)
             {
-                var a=new InputAction(name,InputActionType.Button,"<Keyboard>/"+keyboard);
+                var a=new InputAction(name,InputActionType.Button,keyboard);
                 a.AddBinding("<Gamepad>/"+gamepad);a.Enable();return a;
             }
-            act=Button("Use",prefs.use==2?"space":prefs.use==1?"f":"e","buttonSouth");
-            menu=Button("Back","escape","buttonEast");
-            log=Button("Ledger",prefs.leftHand?"u":"j","buttonNorth");
-            run=Button("Sprint","leftShift","leftStickPress");
+            act=Button("Use",KeyboardPath(UseIndex),"buttonSouth");
+            menu=Button("Back","<Keyboard>/escape","buttonEast");
+            log=Button("Ledger",KeyboardPath(LogIndex),"buttonNorth");
+            run=Button("Sprint",KeyboardPath(RunIndex),"leftStickPress");
             move.Enable();aim.Enable();
         }
         void DisposeInput()
@@ -150,8 +168,10 @@ namespace Veyr
             bool lift=next==3||area==3;
             if(area>0 && next!=area)audioBus.Gate();
             busy=true;Time.timeScale=1;target=null;walker.enabled=false;fast=false;
-            ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);
-            ui.Type(next==3?"CIVIC LIFT     /     "+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():"MINISTRY    /    CONTINUITY",320,315,640,90,23,Gold,true,true);
+            if(area>0)yield return Fade(1,.16f);
+            ui.ResetPage();ui.Box(-1200,-500,3600,1800,Base);ui.Poly(Red,-1200,560,2480,130,2480,480,-1200,820);ui.Dots(860,-60,420,330,19,"c4291c90");ui.Slab(150,268,980,176,Base,22,14);
+            ui.Headline(next==3?T("session.civic-lift")+(destination==4?"07":"G"):(next==1||next>=5)?DistrictName.ToUpperInvariant()+"     /     "+Today.title.ToUpperInvariant():T("session.ministry-continuity"),200,286,880,140,58,Cream,1,true,3,Red);
+            ui.Veil=0;
             if(area!=next)
             {
                 if(area!=0)
@@ -163,19 +183,40 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.Apply(state,prefs.calm,book);
+            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ending=(int)state.Outcome;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
             {
                 audioBus.Ding();
-                if(quarter.liftFace)quarter.liftFace.text=destination==4?"07     /     RECORDS":"G     /     LOBBY";
+                quarter.Floor(destination==4?T("session.07-records"):T("session.g-lobby"));
             }
-            Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
-                menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);
+            entry=new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f);
+            float facing=menuScene? -5 : reverse?180:0,tilted=menuScene?-13:Outside&&!reverse?-9:0;
+            Position(entry,facing,tilted);
+            // A new street can take a moment to become solid. Nobody walks on it before then.
+            int waited=0;
+            while(!Grounded(entry)&&waited<240){waited++;yield return new WaitForFixedUpdate();Physics.SyncTransforms();}
+            if(waited>0){lateGround++;Debug.Log($"DOO GROUND waited {waited} steps in {area}");Position(entry,facing,tilted);}
             settle=lift&&!prefs.calm?1:0;
             eye.fieldOfView=prefs.fov-3*settle;
+            string scene=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
+            // The evening and the ending play once. Walking back out is only walking.
+            if(queued==null&&scene!=null&&!staged.Add(scene+state.Day))scene=null;
+            queued=null;
+            if(scene!=null)yield return Play(scene);
+            ui.Veil=1;
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
+            StartCoroutine(Fade(0,.32f));
+        }
+        Vector3 entry;
+        int lateGround;
+        bool dropped;
+        bool Grounded(Vector3 at)
+        {
+            walker.enabled=false;
+            bool solid=Physics.Raycast(at+Vector3.up*.9f,Vector3.down,1.4f,~0,QueryTriggerInteraction.Ignore);
+            walker.enabled=true;return solid;
         }
         void Position(Vector3 pos,float direction,float tilt)
         {
@@ -194,6 +235,13 @@ namespace Veyr
             float speed=sprint?5.65f:3.44f;
             var start=walker.transform.position;
             walker.Move((Vector3.ClampMagnitude(dir,1)*speed-Vector3.up*3.7f)*Mathf.Min(.05f,Time.deltaTime));
+            if(walker.transform.position.y<-1)
+            {
+                // There is nothing down there. Start again from the door.
+                Debug.Log($"DOO GROUND fell from {start}, floor under the door {Grounded(entry)}, walker {walker.enabled}, floors {FindObjectsByType<BoxCollider>(FindObjectsSortMode.None).Length}, scenes {SceneManager.sceneCount}");
+                if(testing&&!dropped)Require(false,"Fell through the floor");
+                Position(entry,yaw,0);return;
+            }
             stepDistance+=Vector3.ProjectOnPlane(walker.transform.position-start,Vector3.up).magnitude;
             if(stepDistance>(sprint?1.67f:1.48f)){stepDistance=0;audioBus.Step();}
             FindTarget();
@@ -217,6 +265,11 @@ namespace Veyr
         // per frame and composite the actual UGUI canvas into its offscreen target.
         void LateUpdate()
         {
+            // Lips follow the waveform in the scene and on the picture telephone alike.
+            var line=speech?speech.Caption:null;
+            float level=line==null?0:speech.Mouth;
+            if(quarter&&(!busy||playing))quarter.Speak(line?.speaker,level);
+            if(booth)booth.Speak(level,prefs.calm);
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
             eye.Render();
@@ -224,6 +277,8 @@ namespace Veyr
 
         void Update()
         {
+            if(playing||riding)SceneInput();
+            if(playing)audioBus.music=prefs.score*(speech.Active?.57f:1);
             if(busy)return;
             audioBus.music=prefs.score*(speech.Active?.57f:1);
             if(settle>0)
@@ -231,13 +286,14 @@ namespace Veyr
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
+            Recoil();
             if(testing&&!keyTest) return;
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
+            if(mode==Mode.Bindings&&listening>=0){rowHold.Wait();sideHold.Wait();Capture(k,g);return;}
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
-            if(g!=null && (g.leftStick.IsActuated(.25f)||g.buttonSouth.wasPressedThisFrame||g.dpad.IsActuated()))pad=true;
-            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
-            if(down(Key.H)&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
-            if(speech.Caption!=null&&(down(Key.Tab)||(g!=null&&g.buttonWest.wasPressedThisFrame)))
+            Device(k,g,mouse);
+            if(down(prefs.keys[HintsIndex])&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
+            if(speech.Caption!=null&&(down(prefs.keys[SkipIndex])||(g!=null&&g.buttonWest.wasPressedThisFrame)))
             {speech.Skip();Draw();return;}
             bool escape=menu.WasPressedThisFrame() || (g!=null&&g.startButton.wasPressedThisFrame);
             if(escape){Back();return;}
@@ -250,6 +306,7 @@ namespace Veyr
             bool ok=act.WasPressedThisFrame()||down(Key.Enter)||down(Key.NumpadEnter);
             if(mode==Mode.Walk)
             {
+                rowHold.Wait();sideHold.Wait();
                 if(run.WasPressedThisFrame())fast=!fast;
                 var turn=aim.ReadValue<Vector2>()*(112*Time.deltaTime);
                 if(mouse!=null) turn+=mouse.delta.ReadValue()*prefs.sense;
@@ -258,30 +315,110 @@ namespace Veyr
                 if(ok || (mouse!=null&&mouse.leftButton.wasPressedThisFrame))Use();
                 return;
             }
-            bool up=down(prefs.leftHand?Key.I:Key.W)||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
-            bool dn=down(prefs.leftHand?Key.K:Key.S)||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
-            bool left=down(Key.LeftArrow)||down(prefs.leftHand?Key.J:Key.A)||(g!=null&&g.dpad.left.wasPressedThisFrame);
-            bool right=down(Key.RightArrow)||down(prefs.leftHand?Key.L:Key.D)||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            var stick=g!=null?g.leftStick.ReadValue():Vector2.zero;
+            bool held(Key a,Key b)=>k!=null&&(k[a].isPressed||k[b].isPressed);
+            int upright=(held(prefs.keys[1],Key.DownArrow)||(g!=null&&g.dpad.down.isPressed)||stick.y<-.6f?1:0)-(held(prefs.keys[0],Key.UpArrow)||(g!=null&&g.dpad.up.isPressed)||stick.y>.6f?1:0);
+            int across=(held(prefs.keys[3],Key.RightArrow)||(g!=null&&g.dpad.right.isPressed)||stick.x>.6f?1:0)-(held(prefs.keys[2],Key.LeftArrow)||(g!=null&&g.dpad.left.isPressed)||stick.x<-.6f?1:0);
+            bool up=down(prefs.keys[0])||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
+            bool dn=down(prefs.keys[1])||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
+            bool left=down(Key.LeftArrow)||down(prefs.keys[2])||(g!=null&&g.dpad.left.wasPressedThisFrame);
+            bool right=down(Key.RightArrow)||down(prefs.keys[3])||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            bool working=mode==Mode.Rush&&rushPhase==1;
+            int rowStep=rowHold.Step(upright,up||dn,working),sideStep=sideHold.Step(across,left||right,working);
+            if(!working)
+            {
+                // A held direction runs on, but stops at the end of the list. A fresh press goes round.
+                bool fresh=up||dn||rowHold.Fresh;
+                up=rowStep<0&&(fresh||focus>0);dn=rowStep>0&&(fresh||focus<ui.Count-1);
+                left=sideStep<0;right=sideStep>0;
+            }
             if(mode==Mode.Title&&focus==0&&(left||right)){seedChoice=(seedChoice+(right?1:seeds.Length-1))%seeds.Length;Draw();return;}
+            if(mode==Mode.Rush&&rushPhase==1)
+            {
+                RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));
+                if(rushPhase!=1)return;
+                if(wire!=null)
+                {
+                    // One job, one button. Any of them will do.
+                    if(ok||left||dn||right||(mouse!=null&&mouse.leftButton.wasPressedThisFrame))AirCut();
+                    return;
+                }
+                if(grille!=null)
+                {
+                    // Every separate press counts, so leaning on the desk spoils the paper.
+                    if(left)GrilleStamp(0);
+                    if(dn)GrilleStamp(1);
+                    if(right)GrilleStamp(2);
+                    if(mouse!=null&&mouse.leftButton.wasPressedThisFrame)
+                    {int lane=ui.Hit(mouse.position.ReadValue());if(lane>=0)GrilleStamp(lane);}
+                    return;
+                }
+                if(left)RushSort(0);else if(dn)RushSort(1);else if(right)RushSort(2);
+                else if(mouse!=null&&mouse.leftButton.wasPressedThisFrame)
+                {int tray=ui.Hit(mouse.position.ReadValue());if(tray>=0)RushSort(tray);}
+                return;
+            }
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
+            if(mode==Mode.Carbon&&(left||right)){TurnSheet(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
             {
                 int hit=ui.Hit(mouse.position.ReadValue());
-                if(hit>=0 && hit!=focus){focus=hit;Draw();}
+                if(hit>=0 && hit!=focus){focus=hit;audioBus.Flick(hit);Draw();}
                 if(hit>=0 && mouse.leftButton.wasPressedThisFrame)ok=true;
             }
             if(up||dn) Select(focus+(dn?1:-1));
             if(ok)Choose();
         }
+        // Holding a direction repeats it. One already held when a page opens waits to be let go.
+        struct Hold
+        {
+            int dir;float next;
+            public bool Fresh {get;private set;}
+            public void Wait(){dir=9;}
+            public int Step(int now,bool pressed,bool blocked)
+            {
+                float t=Time.unscaledTime;Fresh=false;
+                if(blocked){dir=9;return 0;}
+                if(now==0){dir=0;return 0;}
+                if(pressed||(dir!=now&&dir!=9)){dir=now;next=t+.34f;Fresh=true;return now;}
+                if(dir==9||t<next)return 0;
+                next=t+.075f;return now;
+            }
+        }
+        Hold rowHold,sideHold;
+        // Filing has weight. The desk, the page and the eye all take the blow.
+        float recoil;
+        Shift ledgerBefore;
+        void Jolt(float strength){if(!prefs.calm){ui.Shake(strength);recoil=Mathf.Max(recoil,strength*.09f);}}
+        void Recoil()
+        {
+            if(recoil>0)
+            {
+                recoil=prefs.calm?0:Mathf.Max(0,recoil-Time.unscaledDeltaTime*(1.2f+recoil*5));
+                eye.transform.localRotation=Quaternion.Euler(pitch+recoil*1.7f,0,Mathf.Sin(Time.unscaledTime*39)*recoil*.5f);
+                if(mode!=Mode.Walk)eye.fieldOfView=prefs.fov-recoil*2.4f;
+            }
+            // Balances run up or down to the new figure after the seal lands.
+            if(mode==Mode.Stamp&&ledgerBefore!=null)
+            {
+                if(Time.unscaledTime-stampTime>.75f)ledgerBefore=null;
+                Draw();
+            }
+        }
+        int Rolled(int from,int to)
+        {
+            float u=Mathf.Clamp01((Time.unscaledTime-stampTime-.12f)/.55f);
+            return Mathf.RoundToInt(Mathf.Lerp(from,to,1-(1-u)*(1-u)));
+        }
         void Select(int i)
         {
             if(ui.Count==0)return;
-            focus=(i+ui.Count)%ui.Count;notice="";audioBus.Key();Draw();
+            focus=(i+ui.Count)%ui.Count;notice="";audioBus.Flick(focus);Draw();
         }
         void OnApplicationFocus(bool hasFocus)
         {
-            if(!hasFocus && !testing && !busy && mode==Mode.Walk) Back();
+            if(!hasFocus && !testing && !busy && (mode==Mode.Walk||(mode==Mode.Rush&&rushPhase==1))) Back();
         }
     }
 }

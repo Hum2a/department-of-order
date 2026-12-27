@@ -17,11 +17,13 @@ namespace Veyr
         public Material[] palette;
         public GameObject[] variants;
         public GameObject[] tiers=System.Array.Empty<GameObject>(), finals=System.Array.Empty<GameObject>();
+        // What each day improved in this ward. It stays for good.
+        public GameObject[] works=System.Array.Empty<GameObject>();
         public GameObject carriage;
         public GameObject[] visitors=System.Array.Empty<GameObject>();
         public Material rain;
         public Light sun;
-        public UnityEngine.UI.Text readout,callboard,liftFace,headline;
+        public UnityEngine.UI.Text readout,callboard,liftFace,headline,decree;
         public GameObject pageant;
         public Transform[] pennants=System.Array.Empty<Transform>();
         bool flagsStill;
@@ -60,6 +62,29 @@ namespace Veyr
                 if(street && (kv.Key.y==10||kv.Key.y==11))grid.Add(renderer);
             }
             if (!street) return;
+            // A practical over the interview mark. It keeps the eye line readable
+            // during an outage without raising ambient light across the whole ward.
+            var booth=new GameObject("Press light");
+            booth.transform.SetParent(transform,false);
+            void Rail(string label,Vector3 pos,Vector3 size,int finish)
+            {
+                var part=new GameObject(label,typeof(MeshFilter),typeof(MeshRenderer));
+                part.transform.SetParent(booth.transform,false);
+                part.transform.localPosition=pos;part.transform.localScale=size;
+                part.GetComponent<MeshFilter>().sharedMesh=stone;
+                part.GetComponent<MeshRenderer>().sharedMaterial=palette[finish];
+            }
+            Rail("Conduit",new Vector3(-5.2f,3.05f,-4.2f),new Vector3(.065f,.075f,2.46f),2);
+            Rail("Arm",new Vector3(-3.96f,3.05f,-5.42f),new Vector3(2.55f,.075f,.075f),5);
+            Rail("Drop",new Vector3(-2.73f,2.78f,-5.42f),new Vector3(.05f,.57f,.05f),5);
+            Rail("Shade",new Vector3(-2.73f,2.55f,-5.42f),new Vector3(.4f,.19f,.36f),18);
+            Rail("Diffuser",new Vector3(-2.73f,2.43f,-5.42f),new Vector3(.3f,.075f,.26f),13);
+            var lamp=new GameObject("Press bulb");
+            lamp.transform.SetParent(booth.transform,false);
+            var keyLight=lamp.AddComponent<Light>();
+            keyLight.type=LightType.Point;keyLight.range=3.48f;keyLight.intensity=5.1f;
+            keyLight.color=new Color(1,.81f,.61f);
+            lamp.transform.localPosition=new Vector3(-2.73f,2.3f,-5.42f);
             var go=new GameObject("Rain");
             go.transform.SetParent(transform,false);
             go.transform.localPosition=new Vector3(0,12,-3);
@@ -75,26 +100,60 @@ namespace Veyr
             weather.Play();
         }
 
-        public void Apply(Shift s, bool calm, Book book)
+        // Whether anything solid to look at stands between two points. Most trim has no
+        // collider, so a physics ray alone would see through a bench back or a drape.
+        public bool Hidden(Vector3 from,Vector3 to,Transform except=null)
         {
+            bool Cuts(Matrix4x4 box)
+            {
+                var into=box.inverse;Vector3 a=into.MultiplyPoint3x4(from),d=into.MultiplyPoint3x4(to)-a;
+                float near=0,far=1;
+                for(int k=0;k<3;k++)
+                {
+                    if(Mathf.Abs(d[k])<1e-7f){if(Mathf.Abs(a[k])>.5f)return false;continue;}
+                    float u=(-.5f-a[k])/d[k],v=(.5f-a[k])/d[k];
+                    near=Mathf.Max(near,Mathf.Min(u,v));far=Mathf.Min(far,Mathf.Max(u,v));
+                    if(near>far)return false;
+                }
+                return true;
+            }
+            foreach(var p in blocks)
+                if(Cuts(transform.localToWorldMatrix*Matrix4x4.TRS(p.at,Quaternion.Euler(p.angle),p.size)))return true;
+            foreach(var part in GetComponentsInChildren<MeshFilter>())
+                if(part.sharedMesh==stone&&(!except||!part.transform.IsChildOf(except))&&Cuts(part.transform.localToWorldMatrix))return true;
+            return false;
+        }
+
+        public void Apply(Shift s, bool calm, Book book, Phrasebook words)
+        {
+            string T(string id,params object[] values)=>values.Length==0?words.Get(id):words.Get(id,values);
+            foreach(var sign in GetComponentsInChildren<Placard>(true))sign.Print(words);
+            foreach(var spot in points)
+                if(spot&&!string.IsNullOrEmpty(spot.labelId))
+                {spot.label=T(spot.labelId);spot.note=string.IsNullOrEmpty(spot.noteId)?"":T(spot.noteId);}
             look=s.Street;
-            if(headline)headline.text=book.Headline(s,s.Day);
+            if(headline)headline.text=s.Flag(book,book.At(s.Day).topic)<0?T("sign.morning-edition"):book.Headline(s,s.Day);
+            if(decree)decree.text=book.At(s.Day).decree;
             if(pageant)pageant.SetActive(s.Signed);
             flagsStill=calm;
             if(calm)foreach(var hook in pennants)hook.localRotation=Quaternion.identity;
             if(readout)
             {
-                readout.text=s.Signed?"04     /     FILED\n"+s.Clock:
-                    s.Cases==s.Quota?"04     /     SIGN\n"+s.Clock:
-                    $"DESK   04\n{s.Quota-s.Cases:00}  OPEN\n{s.Credits}  Cr";
+                readout.text=s.Signed?T("board.desk-filed",s.Clock):
+                    s.Cases==s.Quota?T("board.desk-sign",s.Clock):
+                    T("board.desk-open",s.Quota-s.Cases,s.Credits);
                 hour.localRotation=Quaternion.Euler(0,0,-s.Minutes*.5f);
                 minute.localRotation=Quaternion.Euler(0,0,-s.Minutes*6);
                 for(int i=0;i<folders.Length;i++)folders[i].SetActive(i<s.Quota-s.Cases);
             }
             if(callboard)
-                callboard.text=s.Signed?(s.Tension>=65?"APPEALS CLOSED":s.Services<36?"POWER RATIONED":"STAFF RELEASED")+"\n"+s.Clock:
-                    s.Local==0?$"DAY  {s.Day:00}     /     {s.Clock}\nNEXT    {s.Rank.ToUpperInvariant()}":"IN ATTENDANCE\n"+s.Clock;
-            if(liftFace)liftFace.text=s.Signed?"G     /     DISCHARGE":"07     /     RECORDS";
+                callboard.text=s.Signed?s.Tension>=65?T("board.appeals-closed",s.Clock):s.Services<36?T("board.power-rationed",s.Clock):T("board.staff-released",s.Clock):
+                    s.Local==0?T("board.next",s.Day,s.Clock,(s.Grade==2?T("rank.director"):s.Grade==1?T("rank.commissioner"):T("rank.clerk")).ToUpperInvariant()):T("board.in-attendance",s.Clock);
+            if(liftFace)liftFace.text=s.Signed?T("board.discharge"):T("board.records");
+            foreach(var sign in GetComponentsInChildren<Placard>(true))
+            {
+                var type=sign.GetComponent<UnityEngine.UI.Text>();sign.Cut(type==decree||type==headline);
+            }
             if(carriage)carriage.SetActive(s.Signed);
             for(int i=0;i<visitors.Length;i++)
             {
@@ -103,11 +162,12 @@ namespace Veyr
                 visitor.SetActive(i==s.Day-1);
                 if(visitor.activeSelf)
                     foreach(var spot in points)
-                        if(spot.id=="source")spot.label="Speak to "+visitor.name;
+                        if(spot.id=="source")spot.label=T("board.speak-to",visitor.name);
             }
             for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
             for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);
-            foreach(var person in citizens) person.calm=calm;
+            foreach(var person in citizens){person.calm=calm;person.haste=s.Day>=Unhurried?.55f:1;}
+            Improve(s.Day);
             for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
             bool dark=look==District.Blackout;
             if(street)
@@ -133,6 +193,29 @@ namespace Veyr
             RenderSettings.fogColor=sky; RenderSettings.fogDensity=dark ? .034f : .022f;
             if(sun) {sun.intensity=dark ? .55f : look==District.Morning ? 1.65f : 1.02f; RenderSettings.sun=sun;}
             if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
+        }
+
+        public void Floor(string text)
+        {
+            if(!liftFace)return;
+            liftFace.text=text;liftFace.GetComponent<Placard>().Cut();
+        }
+
+        // From the third day nobody may walk faster than the Deputy Minister.
+        public const int Unhurried=3;
+        // The title shows the square before anybody improved it.
+        [System.NonSerialized] public bool bare;
+        public void Improve(int day)
+        {
+            if(bare)day=0;
+            for(int i=0;i<works.Length;i++)if(works[i])works[i].SetActive(i<day);
+        }
+
+        // Anyone in this scene with the speaker's family name moves their mouth with the line.
+        public void Speak(string speaker,float level)
+        {
+            foreach(var person in citizens)
+                person.talk=speaker!=null&&Booth.Same(person.name,speaker)?level:0;
         }
 
         void Update()

@@ -100,6 +100,28 @@ namespace DepartmentOfOrder.Editor
             }
             for(int d=1;d<=b.DayCount;d++)cues.Add("visit."+d);
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))if(ending!=Ending.Pending)cues.Add("end."+ending);
+            var tubes=Records.OpenTubes(b);
+            for(int d=0;d<tubes.days.Length;d++)
+            {
+                Add($"tube.{d+1}.title",tubes.days[d].title);
+                for(int i=0;i<3;i++)Add($"tube.{d+1}.order.{i+1}",tubes.days[d].orders[i].text);
+            }
+            foreach(var speech in Records.OpenSpeeches(b).speeches)
+            {
+                string k="air."+speech.day+".";
+                Add(k+"title",speech.title);Add(k+"by",speech.by);
+                for(int i=0;i<3;i++){Add(k+"part."+(i+1),speech.parts[i]);Add(k+"rule."+(i+1),speech.rules[i].text);}
+            }
+            foreach(var window in Records.OpenGrievances(b).days)
+            {
+                Add($"window.{window.day}.title",window.title);
+                for(int i=0;i<window.slips.Length;i++){Add($"window.{window.day}.complaint.{i+1}",window.slips[i].complaint);Add($"window.{window.day}.refusal.{i+1}",window.slips[i].refusal);}
+            }
+            foreach(var sheet in Records.OpenCarbons(b).sheets){Add($"carbon.{sheet.day}.hint",sheet.hint);Add($"carbon.{sheet.day}.text",sheet.text);}
+            var scenes=new HashSet<string>(Session.SceneCues());
+            foreach(var line in Switchboard.Load().lines)scenes.Remove(line.id);
+            if(scenes.Count>0)throw new FormatException("Missing scene line "+string.Join(", ",scenes));
+            cues.UnionWith(Session.SceneCues());
             foreach(var line in Switchboard.Load().lines)
             {
                 if(!cues.Contains(line.id))throw new FormatException("Orphan speech cue "+line.id);
