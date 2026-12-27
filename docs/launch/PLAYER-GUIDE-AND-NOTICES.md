@@ -31,10 +31,13 @@
 ## 5. Content Note
 Satirical bureaucratic comedy with mild dark/absurdist themes (petty rules, censorship jokes, fictional economic hardship, and non-graphic cartoon inconveniences). No real-world politics, slurs, gore, jump scares, or gambling mechanics.
 
-## 6. Third-Party Notices (Draft — verify exact texts before shipping)
+## 6. Third-Party Notices (Summary — full inventory in `docs/NOTICES.md`)
 | Component | Licence | Where Used |
 |---|---|---|
-| **Unity Engine (6000.7.1f1)** | Unity Software License Terms | Runtime engine |
-| **IBM Plex Mono** | SIL Open Font License 1.1 | Reading font (`UI/` text) |
-| **Unity Input System** | Unity Companion License | Keyboard, mouse, gamepad input |
-| **TextMesh / uGUI (Unity UI)** | Unity Companion License | Canvas & text rendering |
+| **Unity Engine (`6000.7.1f1`) & `UnityEngine.*` modules** | Unity Software License Terms | Runtime engine (`UnityPlayer.dll`, `UnityCrashHandler64.exe`, `Managed/`) |
+| **Unity Packages** (`Input System`, `URP`, `Core`, `Collections`, `Burst`, `TextMeshPro`, etc.) | Unity Companion License | Input, rendering, UI, Burst (`Managed/`) |
+| **Mono Runtime & Class Libraries** (`MonoBleedingEdge/`, `mscorlib.dll`, `System*.dll`) | MIT License (verify exact notices in `docs/NOTICES.md`) | Scripting runtime |
+| **Microsoft .NET BCL NuGet DLLs** (`System.Text.Json.dll`, `System.Memory.dll`, etc.) | MIT License (verify exact notices in `docs/NOTICES.md`) | JSON / memory helpers |
+| **Microsoft Direct3D 12 Agility SDK & DirectStorage** | Microsoft SDK Redistributable (verify terms in `docs/NOTICES.md`) | `D3D12/D3D12Core.dll`, `dstorage*.dll` |
+| **Microsoft Visual C++ 2015–2022 Runtime (App-Local)** | Microsoft Redistributable (ships beside `.exe`; no separate installer needed) | `concrt140.dll`, `msvcp140*.dll`, `vcruntime140*.dll` |
+| **IBM Plex Mono** (Regular & Bold, unmodified) | SIL Open Font License 1.1 (`docs/IBM-PLEX-LICENSE.txt`) | Reading font (embedded in `UI/Resources/Type`) |
