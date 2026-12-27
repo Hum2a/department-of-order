@@ -308,8 +308,17 @@ namespace Veyr
                     Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
                     File.Copy(file,Path.Combine(evidence,"Replay-"+outcome+".json"),true);
                     yield return Shot("15-"+outcome);
+                    yield return Shot("15-personnel-1-"+outcome);
+                    if(outcome==Ending.Ascension)
+                    {
+                        float keepScale=prefs.scale;
+                        prefs.scale=1.2f;ui.size=prefs.scale;Draw();
+                        yield return Shot("15-personnel-1-Ascension-120");
+                        prefs.scale=keepScale;ui.size=prefs.scale;Draw();
+                    }
                     Require(complete?state.Sheets==book.DayCount:state.Sheets==0,"Carbon count");
-                    Press();yield return WaitReady();Require(mode==Mode.Credits,"Credits");
+                    Press(0);yield return Shot("15-personnel-2-"+outcome);
+                    Press(0);yield return WaitReady();Require(mode==Mode.Credits,"Credits");
                     if(complete)yield return Shot("16-credits");
                     Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
                     Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));

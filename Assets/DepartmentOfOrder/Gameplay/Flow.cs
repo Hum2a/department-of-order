@@ -10,6 +10,7 @@ namespace Veyr
         void Show(Mode next,int index=0)
         {
             mode=next;focus=index;
+            if(next==Mode.Review&&FinaleReview)FinaleEnter();
             string cue=null;
             if(next==Mode.Card)cue=Current.id;
             else if(next==Mode.Stamp)cue=book.cards[state.Position-1].id+"."+state.Tape[state.Position-1];
@@ -90,7 +91,8 @@ namespace Veyr
                 case Mode.Options:SavePrefs();Show(optionsFrom);break;
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
                 case Mode.Credits:Show(Mode.Review);break;
-                case Mode.Note:case Mode.Review:Show(Mode.Walk);break;
+                case Mode.Review:if(FinaleBack())break;Show(Mode.Walk);break;
+                case Mode.Note:Show(Mode.Walk);break;
                 default:pauseFrom=mode;priorFocus=focus;Show(Mode.Pause);break;
             }
             way=1;
@@ -201,6 +203,7 @@ namespace Veyr
                 case Mode.Rush:ChooseRush();break;
                 case Mode.Note:Show(Mode.Walk);break;
                 case Mode.Review:
+                    if(FinaleReview){FinaleChoose();break;}
                     if(Outside && focus==0){if(state.Day==book.DayCount)Colophon();else NextMorning();}
                     else if(!Outside&&focus==1&&state.Day>1)StartCoroutine(Travel(Today.area,true));
                     else Show(Mode.Walk);
@@ -422,7 +425,7 @@ namespace Veyr
                     else if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?T("flow.read-appraisal"):Goal());
                     else Choices(186,470,906,55,Current.IsCase?T("flow.open-next-case"):T("flow.take-the-call")+Current.speaker,T("flow.stand-up"));
                     break;
-                case Mode.Review:Appraisal(scores);break;
+                case Mode.Review:if(FinaleReview)DrawFinalePage();else Appraisal(scores);break;
                 case Mode.Credits:
                     ui.Paper(T("flow.department-of-order-2",EndingName(state.Outcome).ToUpperInvariant()),T("flow.end-of-the"),
                         T("flow.veyr-its-people"));

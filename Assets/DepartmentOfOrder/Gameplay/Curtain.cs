@@ -48,6 +48,9 @@ namespace Veyr
             yield return "scene.dusk.Borrowed";
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))
                 if(ending!=Ending.Pending)for(int i=1;i<=3;i++)yield return $"scene.{ending}.{i}";
+            yield return "scene.Ascension.4";
+            yield return "scene.Ascension.5";
+            yield return "scene.Ascension.6";
         }
 
         static string Sentence(string headline)
@@ -129,6 +132,7 @@ namespace Veyr
 
         IEnumerator Play(string name)
         {
+            if(name=="final"&&state.Outcome==Ending.Ascension){yield return PlayAscension();yield break;}
             var beats=Script(name);
             if(beats.Count==0)yield break;
             staging=name;if(name=="morning"&&!promoted)audioBus.Sting("morning");else if(name=="dusk")audioBus.Sting("evening");
@@ -178,6 +182,7 @@ namespace Veyr
 
         void DrawScene()
         {
+            if(ascending){DrawAscensionScene();return;}
             ui.Poly(Red,-1200,-560,2480,-560,2480,113,-1200,13);ui.Poly("050608",-1200,-560,2480,-560,2480,104,-1200,8);
             ui.Poly(Red,-1200,686,2480,606,2480,1300,-1200,1300);ui.Poly("050608",-1200,694,2480,614,2480,1300,-1200,1300);
             ui.Type(T("curtain.next-skip-scene",UseKey,CancelKey),880,16,374,32,16,Muted,false,true);
