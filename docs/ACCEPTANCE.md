@@ -2,7 +2,7 @@
 
 Projects is the authoritative board. This is a source checkpoint for reconciliation by Dot. Each row records evidence and open work, without changing ticket state. D44 is open. No merge or distribution.
 
-[Petty Power evidence](PETTY-POWER.md) records the current Windows candidate, source 4d2419f. [Carbon Copy](CARBON-COPY.md) and [Overtime](OVERTIME.md) record the two before it, sources b3644f1 and 7e3c7f5. Rows with an older revision were not rechecked individually for it.
+[Petty Streets evidence](PETTY-STREETS.md) records the current Windows candidate, source 1de2d9d. [Petty Power](PETTY-POWER.md) records 0.5.1, source 4d2419f. [Carbon Copy](CARBON-COPY.md) and [Overtime](OVERTIME.md) record the two before it, sources b3644f1 and 7e3c7f5. Rows with an older revision were not rechecked individually for it.
 
 [Switchboard evidence](SWITCHBOARD.md) records the merged 0.3.0 candidate, source 2faf043. See [the review kit](REVIEW-KIT.md) for controls and art checks. The branch incorporates main at 534b1a8 through merge 5d7067b. Validation and archive tooling are at f88e0d7. The player source did not change in those commits. No state in this file implies that a native ticket has been closed.
 
@@ -29,12 +29,12 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D17 · PRJ-2579 | 1343462 | Rush percussion, chimes, klaxon and seal impact added. Speech lines sit within 0.1 dB of each other. | Audible mix, seams and levels. |
 | D35 · PRJ-2596 | 2faf043 | The title gives a goal. Session updates key prompts and the optional guide. Walk HUD directs each transition. | First-time human onboarding. |
 | D36 · PRJ-2597 | b3185d9 | 52,608 legal first-shift paths, three reproducible street results. | Subjective choice balance. |
-| D37 · PRJ-2598 | 4d2419f | A public improvement notice in every ward, photographed in all three. | Human art review. |
+| D37 · PRJ-2598 | 1de2d9d | All ten improvements built in their wards and photographed. No shared surfaces. | Human art review. |
 | D38 · PRJ-2599 | df7f411 | Face rig on every generated model, lip sync, and calls that show the speaker. | Human art review. |
 | D39 · PRJ-2600 | 1343462 | Heavier seal, kick, rolling balances and streak feedback. Reduced motion disables the movement. | Human timing and controller feedback. |
 | D40 · PRJ-2601 | 4d2419f | Day One rewritten to the petty-government tone. Contradictions from the independent read fixed. | Second independent read-through. |
 | D41 · PRJ-2602 | 4d2419f | Ten sheets, ten public notices and a lobby board that grows each day. All reachable in the sweep. | Whether the hints are fair and the story lands. |
-| D42 · PRJ-2603 | 4d2419f | First day on virtual keyboard alone and controller alone at both sizes. Every case, reply and notice fits at the largest text size. | Physical devices. |
+| D42 · PRJ-2603 | 1de2d9d | First day on virtual keyboard alone and controller alone at both sizes. Every case, reply and notice fits at the largest text size. | Physical devices. |
 | D34 · PRJ-2604 | dbb0c5d | Hosted pure job passed. Read-only checkout, no self-hosted runner. | Owner review of branch protection. |
 | D43 · PRJ-2605 | 258e189 | Fresh clone tested and built through the launcher. | More failure-path testing across installations. |
 | D51 · PRJ-2606 | 2faf043 | Provenance, speech implementation, internal notices and metadata checks. No distributed voice assets. | Owner and redistribution rights review. |
@@ -47,19 +47,19 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D23 · PRJ-2585 | 2faf043 | Boot and six additive locations. All exteriors appear in complete routes. Previous evening flags no longer obscure the morning. | Sustained natural-session memory. |
 | D24 · PRJ-2586 | 4d2419f | Callbacks that ignored earlier choices corrected after an independent read. | Repeat read of the new script. |
 | D25 · PRJ-2587 | 2faf043 | Four ten-shift scripts at each size with 44 cases and 32 conversations or signatures. Credits return to title. | Unassisted hour target and subjective quality. |
-| D26 · PRJ-2588 | 878145e | Writer trial done by Dot. The guide now covers all six gaps, with a complete valid example. | A second trial with the new guide. Interface strings still live in code. |
+| D26 · PRJ-2588 | 1de2d9d | The guide covers all six gaps from the writer trial. 381 interface phrases can be edited without code. | A second trial with the new guide. |
 | D27 · PRJ-2589 | 76cc494 | Staged opening (24.8 s), mornings, evenings, endings, recap and lift ride. Reduced motion keeps framing only. | Motion comfort. |
 | D28 · PRJ-2590 | 4d2419f | Nothing can land after the tube run ends. Pause explains that a run starts again. | Physical session. Mouse trays not driven automatically. |
 | D29 · PRJ-2591 | f6f88f4 | Frame samples and working sets in OVERTIME. | Visible presentation and sustained profile. Repeated 1080p runs show no memory increase over 0.3.0. |
-| D30 · PRJ-2592 | 4d2419f | Prompts follow the last device in scenes too. Numpad Enter works there. | Full localization and device testing. |
+| D30 · PRJ-2592 | 1de2d9d | Interface phrases have fixed ids in Phrases.json, checked by a test. Prompts follow the last device in scenes too. | Street signs, including the new ones, rank names and forecasts have no ids. Physical devices. |
 | D31 · PRJ-2593 | 4d2419f | 0.4.0, 0.3.1 and 0.3.0 saves copied on request and the originals compared unchanged. | Disk-full and physical power interruption. |
 | D45 · PRJ-2608 | 4d2419f | All 44 cases rewritten to one tone with the same choices and effects. | Player assessment of difficult tradeoffs. |
-| D46 · PRJ-2609 | 4d2419f | Ten accumulating public improvements. Mismatched callbacks fixed. | Continuity read of the new script. |
+| D46 · PRJ-2609 | 1de2d9d | Improvements accumulate in the streets as well as on the lobby board. | Continuity read of the new script. |
 | D47 · PRJ-2610 | b3644f1 | 2,880 simulated broadcasts. Mashing and idling never pay. Bonus capped at 2 Cr a day. | Player balance and natural length. |
-| D48 · PRJ-2611 | 4d2419f | Evening and ending scenes play once. The new tone runs through news, cases and radio. | Whether it is funny. Emotional payoff review. |
-| D49 · PRJ-2612 | 4d2419f | 103 lines rendered at one level. Falls back to the murmur after a mid-line failure, a damaged library and a missing one. | Listening and loudness pass. |
-| D50 · PRJ-2613 | 4d2419f | Full campaign and four endings at 720 and 1080. | Disconnected and full physical sessions. |
+| D48 · PRJ-2611 | 1de2d9d | Each rule has a physical joke in the street that stays. Walkers slow down from day three. | Whether it is funny. Emotional payoff review. |
+| D49 · PRJ-2612 | 1de2d9d | 103 lines rendered at one level. Falls back to the murmur after a mid-line failure, a damaged library and a missing one. | Listening and loudness pass. |
+| D50 · PRJ-2613 | 1de2d9d | Full campaign and four endings at 720 and 1080. | Disconnected and full physical sessions. |
 | D53 · PRJ-2614 | f6f88f4 | Reviewed 105 captures per size by sheet. Fixed hidden orders, blocked cameras and an empty Betrayal shot. | First-time player and human visual rubric. |
-| D32 · PRJ-2594 | 4d2419f | 0.5.1 package, source and digests in PETTY-POWER. | Disconnected verification. Keep private. |
-| D52 · PRJ-2615 | 4d2419f | Every file matched after extraction and the extracted copy repeated the full 720p run. | Disconnected startup and a second machine. |
+| D32 · PRJ-2594 | 1de2d9d | 0.6.0 package, source and digests in PETTY-STREETS. | Disconnected verification. Keep private. |
+| D52 · PRJ-2615 | 1de2d9d | Every file matched after extraction and the extracted copy repeated the full 720p run. | Disconnected startup and a second machine. |
 | D33 · PRJ-2595 | 4d2419f | PLAY, AUTHORING, GAME-DESIGN, README and PETTY-POWER updated. | Distribution rights and owner approval. |

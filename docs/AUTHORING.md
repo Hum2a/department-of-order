@@ -53,7 +53,7 @@ Paths on this page start at the repository root, except `Content/…`, which is 
 | `./tools/Veyr.ps1 Build` | A new player. It records the current commit, so commit first. |
 | `./tools/Veyr.ps1 Review -Height 720` and `-Height 1080` | The built player, four full campaigns and clipped text. It plays the last build, so build again after an edit. |
 
-English keys follow `day.N.news`, `card.ID.body` and `card.ID.INDEX.reply`. The same pattern covers speakers, title, options and follow-up lines. Street copy is keyed under day.N.headline.INDEX and speech under line.ID.caption and line.ID.speaker. Keys are exported in ordinal order. UI and the original conditional banter still live in C#.
+English keys follow `day.N.news`, `card.ID.body` and `card.ID.INDEX.reply`. The same pattern covers speakers, title, options and follow-up lines. Street copy is keyed under day.N.headline.INDEX and speech under line.ID.caption and line.ID.speaker. Keys are exported in ordinal order. Interface phrases have their own ids in `Phrases.json`. Street signs, rank names, forecasts and the original conditional banter still live in C#.
 
 ## Cast and continuity
 

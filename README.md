@@ -62,7 +62,7 @@ These non-spoiler screenshots come from the earlier 0.2.0 Windows build. Switchb
 ## Play locally
 
 > [!NOTE]
-> **Private development preview.** The 0.5.1 Petty Power campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
+> **Private development preview.** The 0.6.0 Petty Streets campaign can be played from an existing private Windows build or built locally with the pinned Unity Editor. No public binary is offered here.
 
 If you have an authorized local ZIP, extract the whole archive to a writable folder and run `DepartmentOfOrder.exe`. Keep the executable and its adjacent data, Mono and runtime libraries together. Choose **New campaign** to begin. If you are working in the source repository, use the build commands below.
 
@@ -109,6 +109,8 @@ After changing the generator, run `./tools/Veyr.ps1 Generate`, check the six lay
 **Overtime** gives every speaker a moving face, a picture call and a separate voice, stages the opening, mornings, evenings and endings, and adds a skippable post-sorting rush to each shift. [What was checked and what still needs a person →](docs/OVERTIME.md)
 
 **Petty Power** makes the Ministry comically spiteful: ten public improvements that make life worse, and a docket full of small, vain reasons. [What was checked and what still needs a person](docs/PETTY-POWER.md).
+
+**Petty Streets** builds each of those improvements where people have to live with it, from a kiosk for laughter permits to a roped-off Sunday. [What was checked and what still needs a person](docs/PETTY-STREETS.md).
 
 **Carbon Copy** adds a live broadcast to censor, which takes turns with the tube, a hidden story in ten carbon sheets, and pedestrians who give way. [What was checked and what still needs a person →](docs/CARBON-COPY.md)
 
