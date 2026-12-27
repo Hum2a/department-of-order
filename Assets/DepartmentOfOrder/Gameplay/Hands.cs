@@ -69,9 +69,12 @@ namespace Veyr
         IEnumerator Point(int row)
         {
             // Offscreen, the page hangs from the camera and follows it a frame late.
-            yield return null;yield return null;point=ui.Spot(row);
+            bool working=mode==Mode.Rush&&rushPhase==1;
+            yield return null;yield return null;if(working&&rushPhase!=1)yield break;point=ui.Spot(row);
             InputSystem.QueueStateEvent(hand,new MouseState{position=point,delta=Vector2.one});
             yield return null;yield return null;
+            // The round can end while the mouse is on its way. Its trays are gone, and there is nothing left to point at.
+            if(working&&rushPhase!=1)yield break;
             Require(Mouse.current==hand&&hand.enabled&&(hand.position.ReadValue()-point).sqrMagnitude<1&&ui.Hit(point)==row,
                 $"Mouse at {hand.position.ReadValue()} of {point}, current {Mouse.current==hand}, enabled {hand.enabled}, over row {ui.Hit(point)} not {row}");
         }
@@ -223,7 +226,7 @@ namespace Veyr
                 if(rush.Queue.Count>0)
                 {
                     int tray=rush.Tray(rush.Queue[0]);
-                    if(hand!=null){yield return Point(tray);yield return Tap(new Hand{use=true});}
+                    if(hand!=null){yield return Point(tray);if(rushPhase!=1)break;yield return Tap(new Hand{use=true});}
                     else yield return Tap(new Hand{left=tray==0,down=tray==1,right=tray==2});
                 }
                 for(int i=0;i<12&&rushPhase==1;i++)yield return null;
