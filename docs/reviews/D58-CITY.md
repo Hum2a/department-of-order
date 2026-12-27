@@ -317,6 +317,45 @@ Exit **0**. Aftermath lines from the final run are pasted in the PR description;
 ### Limits
 
 - No Unity run, compile, EditMode, PlayMode, screenshot or rendered overlap check. Coordinates and clearances are authored from Editor geometry and need a PlayMode/camera pass after approval.
-- `Aftermath` is a read-only pure view; `World/` and `Gameplay/` do not call it yet and no props or extra people are built. Wiring the returned places into scenes is the later staging pass.
+- `Aftermath` is a read-only pure view. The streets now read it; see section 4.
 - Old-save checks use `Office.Replay`, tape prefixes and existing legacy/earlier flags; no historical save file from disk was opened. No new saved fields exist.
 - "Typical" and range are from 512 seeded campaigns, not a player population estimate. Humour and the final look are human judgements. No merge, release, version change or force-push.
+
+---
+
+## 4. How it is built
+
+- **`World/CityPlan.cs`** turns one `AftermathPlace` into plain measurements: shapes, words, people and barriers. It touches no scene, so everything can be measured without running the game.
+- **`World/Consequences.cs`** stands those plans in the street, under the `Quarter`. One child for each consequence, one combined mesh for each colour, box barriers, world-space signs at sorting order 0. It keeps a key of what is standing: the same street is not rebuilt, a different one is removed at once with its meshes. It has no `Update`.
+- **Hook:** `Session.Remember()` in `Gameplay/City.cs` runs after each `quarter.Apply` in `Travel` and `Apply`. Indoors and on the title it asks for nothing. Everything comes from the saved choices, so a loaded game shows the same street and no save field was added.
+- **Colours:** the palette has no pink and no clear glass. Carbon pink is the paper colour tinted by a property block; glass is the rain material tinted the same way. No new asset.
+- **People** are the unnamed Porter, Conductor and Reader, in recoloured coats. Named residents never join a crowd. They stand still; the quiet setting also stops their breathing and nodding.
+- **Words:** `SOLD` and `KEEP OFF: 1.2 M` were added to `Phrases.json`. All other signs come from `Aftermath.json` or existing phrases.
+
+### Moved from the authored spots
+
+The spots in section 2 met the real street geometry here for the first time.
+
+| Consequence | Clash | Built at |
+| --- | --- | --- |
+| `bath` | On a walker's lane and inside the firepot canopy | (-6.58, -1.36), behind the lamp post, named on two sides; queue towards the tram |
+| `carbon` | Behind the board's own face | In front of it; the notice can still be used |
+| `ruler` | Inside the shutter | x -7.26, in front of it |
+| `desk` | Under the lamp-post banner and against a stall | (-4.1, -11.05) |
+| `autograph` | Across the night tram and a pole | (5.55, -8.9) |
+| `seal` | The bell wheel is 3.47 m, taller than the case | Case 3.68 m, open below the waist so the plate shows |
+| `edition` | The single page was hidden by the bell | `THE ONLY COPY` stands across the end of the bench, turned to the lane |
+| `shares` | The tower met the stall canopy | Shutter under the canopy, ticker mast beside it |
+| `hollow` | The Lantern bench is inside a stall | (-3.55, 3.4), on a bench of its own |
+| `jar` | Too close to the loose carbon and the queue | (7.0, -1.25); queue at x 5.75 |
+| `sunrise` | A second full panel would cover the Ministry's name | Second panel 1.36 m tall |
+| `title` | The deckchair notice covers its lower half | Rank in the upper half, 3.5 m board |
+| `facsimile` | On a walker's lane and touching the original | (-6.7, 0.1) |
+
+### Checks to run in Unity
+
+- EditMode `City`: every stage, answer and pair is drawn, the lane is clear, everything in one street fits together.
+- PlayMode `Consequence`: each is built once, leaves no mesh or object behind, and every prompt, loose carbon and the whole lane stay reachable, alone and all together, morning and evening.
+- Photographs: run the player with `-veyReview -veyCity`. It writes `Evidence-City-<height>`: each stage, answer, rank and pair near and from the lane, then each street at its fullest with frame times and memory, and ends with `DOO FINISH`.
+
+None of these three has been run yet. Outside Unity, the same plans were measured against the saved street scenes and drawn with a rough stand-in renderer. The fullest street adds about 1.6 MiB of mesh by calculation. Lighting, real glass, real people and whether it is funny still need eyes.

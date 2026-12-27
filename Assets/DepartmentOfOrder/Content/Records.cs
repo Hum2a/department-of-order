@@ -55,6 +55,13 @@ namespace Veyr
             return carbons;
         }
 
+        public static AftermathBook OpenAftermath(Book book)
+        {
+            var city=Sheet<AftermathBook>("Aftermath");
+            city.Validate(book);
+            return city;
+        }
+
         public static CreditForm OpenCredits()
         {
             var form=Sheet<CreditForm>("Credits");
