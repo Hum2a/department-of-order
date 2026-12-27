@@ -57,13 +57,13 @@ namespace Veyr
             c.maw.localScale=new Vector3(1,.35f+3.9f*Clamp01(speak),1);
             Paint(mood,speak,0,0,0,0,0);
         }
-        public void EndingFace(Expression mood,float talk,float x,float y) => Paint(mood,talk,.5f,0,x*15,y*12,0);
+        public void EndingFace(Expression mood,float talk,float x,float y,bool wornSmile=false) => Paint(mood,talk,.5f,0,x*15,y*12,0,wornSmile);
 
-        void Paint(Expression mood,float speak,float vowel,float close,float gaze,float up,float accent)
+        void Paint(Expression mood,float speak,float vowel,float close,float gaze,float up,float accent,bool wornSmile=false)
         {
             if(!features)return;
             if(!live){live=new Mesh{name="Living print"};live.MarkDynamic();features.sharedMesh=live;}
-            face.Draw(live,style,mood,speak,vowel,close,gaze,up,accent);painted=mood;
+            face.Draw(live,style,mood,speak,vowel,close,gaze,up,accent,wornSmile);painted=mood;
         }
         static float Ease(float t,float delay,float rise,float hold,float fall)
         {

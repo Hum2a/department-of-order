@@ -80,6 +80,18 @@ static class EndingActChecks
         Need(Find("Betrayal",2,Actor.Sable).At(10.35f,false).Right==Hand.Strip,"blind catch at approved ping");
         Need(Find("Betrayal",5,Actor.Malk).At(36.59f,false).Right==Hand.Open&&Find("Betrayal",5,Actor.Malk).At(36.6f,false).Right==Hand.Badge,"badge auto handover");
         Need(Find("Collapse",7,Actor.Nima).At(56.1f,true).Mood==Face.Alarmed||Find("Collapse",7,Actor.Nima).At(56.1f,true).Mood==Face.Delighted,"calm flare expression");
+        int tired=0,kind=0,bright=0;
+        foreach(var tr in All.Where(t=>t.Ending=="Collapse"&&t.Person==Actor.Nima))
+        for(int i=0;i<=Math.Ceiling((tr.End-tr.Start)*60);i++){
+            float time=Math.Min(tr.End,tr.Start+i/60f);var p=tr.At(time,false);
+            Need(p.Mood!=Face.Smug,"D91 Nima still smug in Collapse");
+            if(p.Mood==Face.Delighted){Need(tr.Shot==7&&time>=56f,"D91 grin before the flare");bright++;}
+            if(p.Mood==Face.WornSmile){Need(tr.Shot==6&&p.EyeY<=-.32f,"D91 cup smile lost lowered gaze");kind++;}
+            if(tr.Shot==1||tr.Shot==3){Need(p.Mood==Face.Exhausted||p.Mood==Face.Sulking,"D91 busy grief reads as happiness");tired++;}
+        }
+        Need(kind>60&&bright>0&&tired>900,"D91 emotional arc missing");
+        Need(Find("Collapse",6,Actor.Nima).At(42.4f,true).Mood==Face.WornSmile,"D91 calm cup loses kindness");
+        Console.WriteLine($"PASS D91 Collapse expressions: {tired} tired/guilty, {kind} worn kindness, {bright} post-flare grin samples");
         Console.WriteLine($"PASS D67 acting: {people} visible roles, {inserts} insert tracks, {keys} keys, {frames} sampled poses, {leads} eye leads, {holds} protected pauses, {spoken} approved speech samples; reduced stills and shot limits");
     }
 }

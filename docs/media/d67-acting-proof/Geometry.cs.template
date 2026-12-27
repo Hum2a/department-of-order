@@ -75,14 +75,14 @@ void Rod(int color,Vector3 a,Vector3 b,float radius,float end,int count=8)
             /*METHOD:ShapeTails*/
             /*METHOD:OtherLimbs*/
             /*METHOD:PropsInHand*/
-public void Form(Expression mood,int gesture=0,bool air=false,float talk=0,float eyeX=0,float eyeY=0){
+public void Form(Expression mood,int gesture=0,bool air=false,float talk=0,float eyeX=0,float eyeY=0,bool wornSmile=false){
   var p=design;c.onAir=air;
   c.coat=Joint(c.transform,"Breath");
   c.head=Joint(c.coat,"Gaze",0,p.HeadY,p.HeadZ);c.head.localScale=Vector3.one*p.HeadScale;
   c.maw=Joint(c.head,"Opening");
   var performer=new CastAct{style=p.Style,expression=mood};
   ShapeHead();Stitch(c.head);
-  var f=new Mesh();new CastFace().Draw(f,p.Style,mood,talk,gaze:eyeX*15,up:eyeY*12,blink:p.Style==9&&gesture==4?.98f:0);
+  var f=new Mesh();new CastFace().Draw(f,p.Style,mood,talk,gaze:eyeX*15,up:eyeY*12,blink:p.Style==9&&gesture==4?.98f:0,wornSmile:wornSmile);
   var print=Joint(c.head,"Print");print.surfaces.Add(f);total+=f.tri.Count/3;
   ShapeCoat();Stitch(c.coat);if(p.Style==7)ShapeTails(performer);
   OtherLimbs(-1,performer);OtherLimbs(1,performer);
