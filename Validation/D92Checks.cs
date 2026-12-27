@@ -49,9 +49,27 @@ static class D92Checks
             "older-folder preferences and their backups are still read-only fallbacks");
     }
 
+    static void ControllerPrompts()
+    {
+        string curtain = Game("Gameplay/Curtain.cs");
+        string device = Method(curtain, "void Device(");
+        Require(device.Length > 0, "Device exists");
+        Require(device.Contains("g==null||!g.added||!g.enabled") || device.Contains("g==null") && device.Contains("!g.added"),
+            "an absent, removed or disabled controller clears the pad mode");
+        Require(device.Contains("mouse.leftButton.wasPressedThisFrame") && device.Contains("mouse.rightButton.wasPressedThisFrame") &&
+            device.Contains("mouse.middleButton.wasPressedThisFrame"),
+            "a mouse click counts as mouse activity");
+        Require(device.Contains("mouse.delta.IsActuated()") && device.Contains("k.anyKey.wasPressedThisFrame"),
+            "keyboard press and mouse motion still switch to keyboard prompts");
+        Require(device.Contains("if(pad!=was)Draw();"), "a prompt change redraws the current page");
+        Require(Regex.Matches(curtain + Game("Gameplay/Session.cs"), @"Device\(k,g,mouse\);").Count >= 2,
+            "both scene input and normal pages update the active device every frame");
+    }
+
     public static void Run()
     {
         SettingsRecovery();
-        Console.WriteLine($"PASS D92: {checks} checks (settings recovery keeps damaged file and restores .bak)");
+        ControllerPrompts();
+        Console.WriteLine($"PASS D92: {checks} checks (settings recovery, live controller prompts)");
     }
 }
