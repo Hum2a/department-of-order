@@ -108,10 +108,24 @@ namespace Veyr
         // The largest height, no taller than asked, at which the words fit their box.
         public void Set(string text,float cap,bool centre,float disorder,Color32 patch,Color32 patchInk)
         {
+            hopAt=-9;
             words=text.Trim().ToUpperInvariant();centred=centre;wild=disorder;tile=patch;tileInk=patchInk;
             var box=rectTransform.sizeDelta;
             for(Cap=cap;Cap>5;Cap-=.5f)if(Break(box.x/(Cap/Rows))&&lines.Count*Cap*Lead-(Lead-1)*Cap<=box.y)break;
             SetVerticesDirty();
+        }
+        // The clock all page movement runs on. A test can hold it still to photograph a moment.
+        public static float Held;
+        public static float Now=>Held>0?Held:Time.unscaledTime;
+        // A wave runs along the word once, letter by letter.
+        float hopAt=-9,hopHeight;
+        const float HopSpan=.17f,HopLag=.014f;
+        public bool Hopping=>Now<hopAt+HopSpan+HopLag*Mathf.Min(words.Length,24)+.05f;
+        public bool Hop(float at,float height){hopAt=at;hopHeight=height;return Hopping;}
+        float Bounce(int seat)
+        {
+            float t=(Now-hopAt-HopLag*Mathf.Min(seat,24))/HopSpan;
+            return t<=0||t>=1?0:Mathf.Sin(t*Mathf.PI)*(1-t)*hopHeight;
         }
         bool Break(float room)
         {
@@ -148,6 +162,7 @@ namespace Veyr
                     // Letters are unevenly pasted, but always in the same uneven way.
                     int luck=(c*31+seat*17+line.Length*7)%23;
                     float turn=(luck%7-3)*1.5f*wild,lift=(luck%5-2)*.022f*Cap*wild;
+                    if(hopAt>0){float up=Bounce(seat);lift+=up*Cap;turn+=up*(luck%2==0?16:-16);}
                     bool patch=tile.a>0&&rested&&c>='A'&&c<='Z'&&luck%3!=0&&wild>0;
                     if(c>='A'&&c<='Z')rested=patch?false:luck%2==0;
                     var middle=new Vector2(x+(wide-Gap*unit)/2,top-Cap/2+lift);

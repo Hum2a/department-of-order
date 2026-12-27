@@ -67,13 +67,18 @@ namespace Veyr
         public void Step(){shoes.pitch=UnityEngine.Random.Range(.88f,1.12f)*(street?.84f:lift?1.26f:1);shoes.PlayOneShot(step,effects*.52f);}
         public void Key(bool stamp=false)=>keys.PlayOneShot(stamp?thump:click,effects*.83f);
         public void Ding()=>keys.PlayOneShot(bell,effects);
-        AudioSource toy,drums;
-        AudioClip pop,buzz,klaxon,slam,bleep,complaint;
+        AudioSource toy,drums,desk;
+        AudioClip flick,slap,sweep,pop,buzz,klaxon,slam,bleep,complaint;
         // 0 quiet, 1 the tube is open, 2 the last few seconds.
         public int rush;
         void Percussion()
         {
-            toy=gameObject.AddComponent<AudioSource>();
+            toy=gameObject.AddComponent<AudioSource>();desk=gameObject.AddComponent<AudioSource>();
+            flick=Sound("Index card",.06f,(t,n)=>(n*.2f+Tone(1180-3800*t,t)*.24f)*Mathf.Exp(-105*t));
+            slap=Sound("Palm on desk",.2f,(t,n)=>(n*.5f*Mathf.Exp(-75*t)+Tone(96+150*Mathf.Exp(-40*t),t)*.5f*Mathf.Exp(-26*t))
+                +(t>.045f?(n*.12f+Tone(1500,t)*.1f)*Mathf.Exp(-80*(t-.045f)):0));
+            float air=0;
+            sweep=Sound("Thrown page",.24f,(t,n)=>{air+=(n-air)*(.08f+2.2f*t);return air*.42f*Mathf.Pow(Mathf.Sin(Mathf.PI*t/.24f),2);});
             pop=Sound("Tube",.16f,(t,n)=>(Tone(210+900*t,t)*.42f+n*.2f)*Mathf.Exp(-26*t));
             buzz=Sound("Misfile",.3f,(t,n)=>(Mathf.Sign(Tone(97,t))*.16f+Mathf.Sign(Tone(103,t))*.13f)*Mathf.Exp(-7*t));
             klaxon=Sound("Jam",.92f,(t,n)=>(float)Math.Tanh(3*Tone(t%.46f<.23f?392:311,t))*.21f*Mathf.Clamp01((.92f-t)*9));
@@ -93,6 +98,11 @@ namespace Veyr
                 return kick+snare+hat+bass+bell;
             }));
         }
+        void Desk(AudioClip clip,float pitch,float level){desk.pitch=pitch;desk.PlayOneShot(clip,effects*level);}
+        // Each line of a menu sounds a little higher than the one below it.
+        public void Flick(int row)=>Desk(flick,1.16f-.035f*Mathf.Min(row,12),.7f);
+        public void Slap()=>keys.PlayOneShot(slap,effects*.8f);
+        public void Sweep(int way)=>toy.PlayOneShot(sweep,effects*(way<0?.4f:.6f));
         void Toy(AudioClip clip,float pitch,float level=1){toy.pitch=pitch;toy.PlayOneShot(clip,effects*level);}
         // A streak climbs a pentatonic scale and stops at the top rather than shrieking.
         public void Blip(int streak)

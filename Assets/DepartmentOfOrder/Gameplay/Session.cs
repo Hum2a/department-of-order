@@ -191,8 +191,13 @@ namespace Veyr
                 audioBus.Ding();
                 quarter.Floor(destination==4?T("session.07-records"):T("session.g-lobby"));
             }
-            Position(new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f),
-                menuScene? -5 : reverse?180:0, menuScene?-13:Outside&&!reverse?-9:0);
+            entry=new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f);
+            float facing=menuScene? -5 : reverse?180:0,tilted=menuScene?-13:Outside&&!reverse?-9:0;
+            Position(entry,facing,tilted);
+            // A new street can take a moment to become solid. Nobody walks on it before then.
+            int waited=0;
+            while(!Grounded(entry)&&waited<240){waited++;yield return new WaitForFixedUpdate();Physics.SyncTransforms();}
+            if(waited>0){lateGround++;Debug.Log($"DOO GROUND waited {waited} steps in {area}");Position(entry,facing,tilted);}
             settle=lift&&!prefs.calm?1:0;
             eye.fieldOfView=prefs.fov-3*settle;
             string scene=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
@@ -203,6 +208,14 @@ namespace Veyr
             ui.Veil=1;
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
             StartCoroutine(Fade(0,.32f));
+        }
+        Vector3 entry;
+        int lateGround;
+        bool Grounded(Vector3 at)
+        {
+            walker.enabled=false;
+            bool solid=Physics.Raycast(at+Vector3.up*.9f,Vector3.down,1.4f,~0,QueryTriggerInteraction.Ignore);
+            walker.enabled=true;return solid;
         }
         void Position(Vector3 pos,float direction,float tilt)
         {
@@ -221,6 +234,13 @@ namespace Veyr
             float speed=sprint?5.65f:3.44f;
             var start=walker.transform.position;
             walker.Move((Vector3.ClampMagnitude(dir,1)*speed-Vector3.up*3.7f)*Mathf.Min(.05f,Time.deltaTime));
+            if(walker.transform.position.y<-1)
+            {
+                // There is nothing down there. Start again from the door.
+                Debug.Log($"DOO GROUND fell from {start}, floor under the door {Grounded(entry)}");
+                if(testing)Require(false,"Fell through the floor");
+                Position(entry,yaw,0);return;
+            }
             stepDistance+=Vector3.ProjectOnPlane(walker.transform.position-start,Vector3.up).magnitude;
             if(stepDistance>(sprint?1.67f:1.48f)){stepDistance=0;audioBus.Step();}
             FindTarget();
@@ -268,7 +288,7 @@ namespace Veyr
             Recoil();
             if(testing&&!keyTest) return;
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
-            if(mode==Mode.Bindings&&listening>=0){Capture(k,g);return;}
+            if(mode==Mode.Bindings&&listening>=0){rowHold.Wait();sideHold.Wait();Capture(k,g);return;}
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
             Device(k,g,mouse);
             if(down(prefs.keys[HintsIndex])&&mode==Mode.Walk){prefs.hideHints=!prefs.hideHints;SavePrefs();Draw();}
@@ -285,6 +305,7 @@ namespace Veyr
             bool ok=act.WasPressedThisFrame()||down(Key.Enter)||down(Key.NumpadEnter);
             if(mode==Mode.Walk)
             {
+                rowHold.Wait();sideHold.Wait();
                 if(run.WasPressedThisFrame())fast=!fast;
                 var turn=aim.ReadValue<Vector2>()*(112*Time.deltaTime);
                 if(mouse!=null) turn+=mouse.delta.ReadValue()*prefs.sense;
@@ -293,10 +314,23 @@ namespace Veyr
                 if(ok || (mouse!=null&&mouse.leftButton.wasPressedThisFrame))Use();
                 return;
             }
+            var stick=g!=null?g.leftStick.ReadValue():Vector2.zero;
+            bool held(Key a,Key b)=>k!=null&&(k[a].isPressed||k[b].isPressed);
+            int upright=(held(prefs.keys[1],Key.DownArrow)||(g!=null&&g.dpad.down.isPressed)||stick.y<-.6f?1:0)-(held(prefs.keys[0],Key.UpArrow)||(g!=null&&g.dpad.up.isPressed)||stick.y>.6f?1:0);
+            int across=(held(prefs.keys[3],Key.RightArrow)||(g!=null&&g.dpad.right.isPressed)||stick.x>.6f?1:0)-(held(prefs.keys[2],Key.LeftArrow)||(g!=null&&g.dpad.left.isPressed)||stick.x<-.6f?1:0);
             bool up=down(prefs.keys[0])||down(Key.UpArrow)||(g!=null&&g.dpad.up.wasPressedThisFrame);
             bool dn=down(prefs.keys[1])||down(Key.DownArrow)||(g!=null&&g.dpad.down.wasPressedThisFrame);
             bool left=down(Key.LeftArrow)||down(prefs.keys[2])||(g!=null&&g.dpad.left.wasPressedThisFrame);
             bool right=down(Key.RightArrow)||down(prefs.keys[3])||(g!=null&&g.dpad.right.wasPressedThisFrame);
+            bool working=mode==Mode.Rush&&rushPhase==1;
+            int rowStep=rowHold.Step(upright,up||dn,working),sideStep=sideHold.Step(across,left||right,working);
+            if(!working)
+            {
+                // A held direction runs on, but stops at the end of the list. A fresh press goes round.
+                bool fresh=up||dn||rowHold.Fresh;
+                up=rowStep<0&&(fresh||focus>0);dn=rowStep>0&&(fresh||focus<ui.Count-1);
+                left=sideStep<0;right=sideStep>0;
+            }
             if(mode==Mode.Title&&focus==0&&(left||right)){seedChoice=(seedChoice+(right?1:seeds.Length-1))%seeds.Length;Draw();return;}
             if(mode==Mode.Rush&&rushPhase==1)
             {
@@ -329,12 +363,29 @@ namespace Veyr
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
             {
                 int hit=ui.Hit(mouse.position.ReadValue());
-                if(hit>=0 && hit!=focus){focus=hit;Draw();}
+                if(hit>=0 && hit!=focus){focus=hit;audioBus.Flick(hit);Draw();}
                 if(hit>=0 && mouse.leftButton.wasPressedThisFrame)ok=true;
             }
             if(up||dn) Select(focus+(dn?1:-1));
             if(ok)Choose();
         }
+        // Holding a direction repeats it. One already held when a page opens waits to be let go.
+        struct Hold
+        {
+            int dir;float next;
+            public bool Fresh {get;private set;}
+            public void Wait(){dir=9;}
+            public int Step(int now,bool pressed,bool blocked)
+            {
+                float t=Time.unscaledTime;Fresh=false;
+                if(blocked){dir=9;return 0;}
+                if(now==0){dir=0;return 0;}
+                if(pressed||(dir!=now&&dir!=9)){dir=now;next=t+.34f;Fresh=true;return now;}
+                if(dir==9||t<next)return 0;
+                next=t+.075f;return now;
+            }
+        }
+        Hold rowHold,sideHold;
         // Filing has weight. The desk, the page and the eye all take the blow.
         float recoil;
         Shift ledgerBefore;
@@ -362,7 +413,7 @@ namespace Veyr
         void Select(int i)
         {
             if(ui.Count==0)return;
-            focus=(i+ui.Count)%ui.Count;notice="";audioBus.Key();Draw();
+            focus=(i+ui.Count)%ui.Count;notice="";audioBus.Flick(focus);Draw();
         }
         void OnApplicationFocus(bool hasFocus)
         {

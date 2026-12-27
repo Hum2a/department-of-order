@@ -50,7 +50,7 @@ namespace Veyr
             LeaveSheet();target=null;
             fromFloor=true;sheet=state.Day-1;Show(Mode.Carbon,2);
         }
-        void TurnSheet(int d){sheet=Mathf.Clamp(sheet+d,0,book.DayCount-1);audioBus.Paper();Draw();}
+        void TurnSheet(int d){sheet=Mathf.Clamp(sheet+d,0,book.DayCount-1);audioBus.Paper();way=d<0?-1:1;Draw();way=1;}
         void DrawSheet()
         {
             var s=carbons.sheets[sheet];

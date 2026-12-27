@@ -78,7 +78,7 @@ namespace Veyr
         }
         void Back()
         {
-            notice="";
+            notice="";way=mode==Mode.Walk||mode==Mode.Card||mode==Mode.Rush?1:-1;
             switch(mode)
             {
                 case Mode.Title:break;
@@ -93,6 +93,7 @@ namespace Veyr
                 case Mode.Note:case Mode.Review:Show(Mode.Walk);break;
                 default:pauseFrom=mode;priorFocus=focus;Show(Mode.Pause);break;
             }
+            way=1;
         }
         void Begin(bool resume)
         {
@@ -142,10 +143,12 @@ namespace Veyr
             Apply();Draw();
         }
         int LastPage=>state.Local==0?state.Position:state.Position-1;
-        void Page(int delta){page=Mathf.Clamp(page+delta,0,LastPage);Draw();}
+        // Which way the next page is thrown. Back is the other way.
+        int way=1;
+        void Page(int delta){page=Mathf.Clamp(page+delta,0,LastPage);way=delta<0?-1:1;Draw();way=1;}
         void Choose()
         {
-            audioBus.Key();notice="";
+            audioBus.Slap();ui.Press();notice="";
             switch(mode)
             {
                 case Mode.Title:
@@ -257,11 +260,16 @@ namespace Veyr
             }
         }
 
+        UnityEngine.Object prompted;
+        float promptedAt=-9;
         void Draw()
         {
             ui.still=prefs.calm||(testing&&!lively);
+            bool room=mode==Mode.Walk||mode==Mode.Scene;
+            // Walking about, the same strip stays up whatever has been filed.
+            bool turned=ui.Enter(room?-1-(int)mode:(int)mode*1000003+(mode==Mode.Rush?rushPhase:0)*7919+state.Position*131+page*17+sheet,way,room);
             ui.ResetPage();
-            ui.Enter((int)mode*1000003+(mode==Mode.Rush?rushPhase:0)*7919+state.Position*131+page*17+sheet);
+            if(turned&&!room)audioBus.Sweep(way);
             void Choices(float x,float y,float w,float h,params string[] labels)
             {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
             string header=T("flow.day-of-filed",state.Day,state.Clock,RankName(state.Grade).ToUpperInvariant(),state.Cases,state.Quota);
@@ -290,12 +298,15 @@ namespace Veyr
                     ui.Type(header,54,18,448,30,15,Cream,true);
                     ui.Type(Goal(),54,51,494,46,20,Cream,true);
                     ui.Box(637,357,6,6,Cream).localRotation=Quaternion.Euler(0,0,45);
+                    if(target!=prompted){prompted=target;promptedAt=Time.unscaledTime;}
                     if(target)
                     {
+                        int first=ui.Mark;
                         ui.Slip(404,509,472,54);
                         ui.Slab(396,502,62,60,Cream,7,2);
                         ui.Headline(UseKey,402,514,50,36,30,Red,0,true);
                         ui.Type(target.Prompt,476,509,388,54,21,Cream,true);
+                        ui.Slide(first,0,54,promptedAt,.15f);
                     }
                     string guide=pad?T("flow.left-stick-walk"):
                         T("flow.walk-run-mouse",WalkKeys,KeyLabel(RunIndex),UseKey,KeyLabel(LogIndex),KeyLabel(HintsIndex));

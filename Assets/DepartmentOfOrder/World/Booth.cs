@@ -56,7 +56,7 @@ namespace Veyr
         {
             if(speaker==Sitter)return current;
             Sitter=speaker;
-            if(current){Destroy(current.gameObject);current=null;}
+            if(current){current.gameObject.SetActive(false);Destroy(current.gameObject);current=null;}
             if(sitters==null||string.IsNullOrEmpty(speaker))return false;
             foreach(var person in sitters)
             {
@@ -65,7 +65,8 @@ namespace Veyr
                 g.transform.localPosition=Vector3.zero;g.transform.localRotation=Quaternion.identity;
                 Tag(g.transform);
                 current=g.GetComponent<Citizen>();current.Sit(lens.transform);
-                due=0;return true;
+                // Drawn at once, or the last caller's face answers for this one.
+                lens.Render();due=Time.unscaledTime+Interval;return true;
             }
             return false;
         }

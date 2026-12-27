@@ -78,7 +78,7 @@ if ($Action -in 'Review','Hands','Soak') { Invoke-VeyrPlayer $output $true; retu
 if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }
-    $name = "DepartmentOfOrder-0.8.1-$($commit.Substring(0,10))-win64"
+    $name = "DepartmentOfOrder-0.8.2-$($commit.Substring(0,10))-win64"
     $zip = Join-Path $root "Builds/$name.zip"
     $stage = Join-Path $root "Builds/$name"
     if ($Action -eq 'ExtractReview') {

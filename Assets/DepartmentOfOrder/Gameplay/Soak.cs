@@ -13,12 +13,23 @@ namespace Veyr
         IEnumerator SoakRun()
         {
             const int laps=7;
-            evidence=Path.GetFullPath("Evidence-Soak-"+Screen.height);Directory.CreateDirectory(evidence);
+            Album("Evidence-Soak-"+Screen.height);
             Debug.Log($"DOO START soak {Screen.width}x{Screen.height} {SystemInfo.graphicsDeviceName}");
             float began=Time.realtimeSinceStartup;
             var all=new List<float>();
             long settled=0,last=0;int shapes=0,lastShapes=0;
             Application.targetFrameRate=120;
+            // Arrive over and over and set off in the same instant.
+            for(int n=0;n<120;n++)
+            {
+                int place=new[]{1,2,5,1,4,6}[n%6];
+                state=Office.Replay(book,391,week.Substring(0,n%3==0?0:n%week.Length));
+                yield return Travel(place,n%2==1&&place!=1);
+                for(int i=0;i<24;i++)Walk(Vector2.up*.3f,Vector2.zero,true);
+                Require(walker.transform.position.y>-.1f,"No floor on arrival "+n+" in "+place);
+                yield return null;
+            }
+            Debug.Log($"DOO ARRIVALS 120, ground late {lateGround} times");
             for(int lap=1;lap<=laps;lap++)
             {
                 var times=new List<float>();

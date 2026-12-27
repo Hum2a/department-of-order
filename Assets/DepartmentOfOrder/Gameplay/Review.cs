@@ -301,10 +301,15 @@ namespace Veyr
             Back();Press(3);yield return WaitReady();
         }
 
+        // An empty folder, so no picture from an older build is mistaken for this one.
+        void Album(string name)
+        {
+            evidence=Path.GetFullPath(name);Directory.CreateDirectory(evidence);
+            foreach(var old in Directory.GetFiles(evidence,"*.png"))File.Delete(old);
+        }
         IEnumerator ReviewRun()
         {
-            evidence=Path.GetFullPath("Evidence-"+Screen.height);
-            Directory.CreateDirectory(evidence);
+            Album("Evidence-"+Screen.height);
             Debug.Log($"DOO START {SystemInfo.processorType} {SystemInfo.systemMemorySize} MB {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} low={prefs.low}");
             yield return Shot("00-title");
             speech.Measuring=true;

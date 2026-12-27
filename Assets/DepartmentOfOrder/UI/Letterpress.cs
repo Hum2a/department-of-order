@@ -9,7 +9,7 @@ namespace Veyr
         // Two inks and one paper. Ochre and green are only used where red already means something else.
         public const string Base="0d0f12", Dim="24282d", Gold="e8ac57", Cream="f6ecd4",
             Teal="8fd7c4", Error="ff9f84", Muted="b4bbb8", Line="4a5055", Red="c4291c", Shade="000000d8";
-        readonly List<Graphic> pool=new List<Graphic>();
+        List<Graphic> pool=new List<Graphic>();
         readonly List<Rect> hits=new List<Rect>();
         int active;
         RectTransform root,page;
@@ -51,7 +51,7 @@ namespace Veyr
         }
         void Impress()
         {
-            float t=staticStamp?1:Mathf.Clamp01((Time.unscaledTime-filedAt)*6);
+            float t=staticStamp?1:Mathf.Clamp01((Lettering.Now-filedAt)*6);
             float compression=1+1.8f*Mathf.Pow(1-t,3)-.09f*Mathf.Sin(t*Mathf.PI*2)*(1-t);
             stamp.localScale=ink.localScale=Vector3.one*compression;
             stamp.localRotation=ink.localRotation=Quaternion.Euler(0,0,-5-14*(1-t));
@@ -61,35 +61,122 @@ namespace Veyr
         struct Mover {public RectTransform part;public Vector2 home,from;public float at,span;}
         readonly List<Mover> movers=new List<Mover>();
         public bool still;
-        int leaf;
-        float turnedAt=-9,focusAt=-9;
-        int lastFocus=-1;
-        public void Enter(int page)
+        const float TurnTime=.24f,LeaveTime=.17f,HitPause=.05f,FocusTime=.15f;
+        int leaf=int.MinValue,heading;
+        bool room,travelled;
+        float turnedAt=-9,leftAt=-9,focusAt=-9,pressedAt=-9,changedAt=-9;
+        int lastFocus=-1,priorFocus=-1;
+        Rect cursor;
+        Vector2 cursorFrom;
+        string lastLabel;
+        // Two pages, so one can be thrown out while the next swings in.
+        RectTransform old;
+        List<Graphic> oldPool=new List<Graphic>();
+        int oldActive;
+        readonly List<(int first,int label,int end)> rows=new List<(int,int,int)>();
+        int chosen=-1;
+        // A new page. Way is 1 for onwards and -1 for back. The room itself only settles in. True if anything turned.
+        public bool Enter(int id,int way=1,bool bare=false)
         {
-            if(leaf==page)return;
-            leaf=page;turnedAt=Time.unscaledTime;lastFocus=-1;
+            if(leaf==id)return false;
+            leaf=id;heading=way;room=bare;travelled=false;lastFocus=priorFocus=-1;lastLabel=null;focusAt=changedAt=-9;
+            float now=Lettering.Now;
+            Discard();
+            if(!still&&active>0)
+            {
+                bool hit=now-pressedAt<.03f&&chosen>=0&&chosen<rows.Count;
+                if(hit)
+                {
+                    // The chosen line turns inside out for a moment before everything goes.
+                    var r=rows[chosen];
+                    pool[r.first+1].color=Tint(Cream);pool[r.first+2].color=Tint(Red);pool[r.first+3].color=Tint(Cream);
+                    for(int i=r.label;i<r.end;i++)pool[i].color=Tint(Red);
+                }
+                (page,old)=(old,page);(pool,oldPool)=(oldPool,pool);(active,oldActive)=(oldActive,active);
+                page.SetSiblingIndex(old.GetSiblingIndex());old.SetSiblingIndex(1);
+                leftAt=now+(hit?HitPause:0);turnedAt=leftAt;
+            }
+            else turnedAt=now;
+            Turned++;Swing();return true;
         }
-        void Move(int first,float dx,float dy,float at,float span)
+        public int Turned {get;private set;}
+        void Discard()
         {
-            if(still||Time.unscaledTime>at+span)return;
-            for(int i=first;i<active;i++)
+            for(int i=0;i<oldActive;i++)oldPool[i].gameObject.SetActive(false);
+            oldActive=0;leftAt=-9;
+        }
+        // Where both pages are this instant.
+        void Swing()
+        {
+            float now=Lettering.Now,t=still?1:Mathf.Clamp01((now-turnedAt)/TurnTime),left=1-t;
+            float swing=left*left*left-.05f*Mathf.Sin(t*Mathf.PI)*t;
+            var at=room?new Vector2(0,46*swing):new Vector2(heading*1400*swing,-26*swing);
+            float lean=room?0:-heading*6*swing;
+            if(jolt>0)
+            {
+                at+=new Vector2(Mathf.Sin(now*83),Mathf.Sin(now*101+1))*jolt;
+                lean+=Mathf.Sin(now*67)*jolt*.05f;
+            }
+            page.anchoredPosition=at;page.localRotation=Quaternion.Euler(0,0,lean);
+            page.GetComponent<CanvasGroup>().alpha=still||now>=turnedAt&&!room?1:Mathf.Clamp01((now-turnedAt)/.06f);
+            if(oldActive==0)return;
+            float u=Mathf.Clamp01((now-leftAt)/LeaveTime);
+            if(u>=1){Discard();return;}
+            float away=u*u*(.35f+.65f*u);int side=heading;
+            old.anchoredPosition=new Vector2(-side*1350*away,-90*away);
+            old.localRotation=Quaternion.Euler(0,0,side*7*away);
+            old.GetComponent<CanvasGroup>().alpha=1;
+        }
+        // The dark behind the page. It stays put while pages come and go.
+        Image cloth;
+        Color wanted;
+        void Darken()
+        {
+            if(cloth.color==wanted)return;
+            float t=still?1:1-Mathf.Exp(-20*Time.unscaledDeltaTime);
+            var c=Color.Lerp(cloth.color,wanted,t);
+            if(Mathf.Abs(c.a-wanted.a)<.01f)c=wanted;
+            cloth.color=c;cloth.enabled=c.a>0;
+        }
+        // A choice was made. The line takes the blow even if the page stays.
+        public void Press()=>pressedAt=Lettering.Now;
+        public int Mark=>active;
+        public void Slide(int first,float dx,float dy,float at,float span)=>Move(first,active,dx,dy,at,span);
+        void Move(int first,float dx,float dy,float at,float span)=>Move(first,active,dx,dy,at,span);
+        void Move(int first,int end,float dx,float dy,float at,float span)
+        {
+            if(still||Lettering.Now>at+span)return;
+            for(int i=first;i<end;i++)
             {
                 var m=new Mover {part=pool[i].rectTransform,home=pool[i].rectTransform.anchoredPosition,from=new Vector2(dx,-dy),at=at,span=span};
                 movers.Add(m);Pose(m);
             }
         }
-        static void Pose(Mover m)
+        static float Ease(float t){float left=1-t;return left*left*left-.12f*Mathf.Sin(t*Mathf.PI)*t;}
+        static void Pose(Mover m)=>m.part.anchoredPosition=m.home+m.from*Ease(Mathf.Clamp01((Lettering.Now-m.at)/m.span));
+        // Letters that are still hopping are cut again each frame.
+        readonly List<Lettering> hopping=new List<Lettering>();
+        void Hop(int first,int end,float at,float height)
         {
-            float t=Mathf.Clamp01((Time.unscaledTime-m.at)/m.span),left=1-t;
-            m.part.anchoredPosition=m.home+m.from*(left*left*left-.12f*Mathf.Sin(t*Mathf.PI)*t);
+            if(still)return;
+            for(int i=first;i<end;i++)if(pool[i] is Lettering l&&l.Hop(at,height))hopping.Add(l);
+        }
+        RectTransform arrow;
+        Vector2 arrowHome;
+        bool raise;
+        void LateUpdate()
+        {
+            // The travelling bar passes over its neighbours, not under them.
+            if(raise&&chosen>=0&&chosen<rows.Count)for(int i=rows[chosen].first;i<rows[chosen].end;i++)pool[i].transform.SetAsLastSibling();
+            raise=false;
         }
 
         // A strip of the Ministry's own opinion, thrown across the page and gone.
         RectTransform band,bandUnder,bandWord;
         float bandAt=-9;
         const float BandTime=.5f;
-        public bool Moving=>movers.Count>0;
-        public bool Shouting=>Time.unscaledTime-bandAt<BandTime;
+        public bool Moving=>movers.Count>0||oldActive>0||(!still&&Lettering.Now<turnedAt+TurnTime);
+        public bool Shouting=>Lettering.Now-bandAt<BandTime;
         public void Shout(string word)
         {
             if(still||!Lettering.Can(word))return;
@@ -113,11 +200,11 @@ namespace Veyr
                 bandWord=Add<Lettering>(Cream,1040,140).rectTransform;
             }
             bandWord.GetComponent<Lettering>().Set(word,116,true,1,Tint(Cream),Tint(Base));
-            bandAt=Time.unscaledTime;Sweep();
+            bandAt=Lettering.Now;Sweep();
         }
         void Sweep()
         {
-            float t=(Time.unscaledTime-bandAt)/BandTime;
+            float t=(Lettering.Now-bandAt)/BandTime;
             band.parent.gameObject.SetActive(t<1);
             if(t>=1)return;
             float enter=Mathf.Pow(1-Mathf.Clamp01(t/.24f),3),leave=Mathf.Pow(Mathf.Clamp01((t-.72f)/.28f),2);
@@ -134,20 +221,25 @@ namespace Veyr
             if(jolt>0)
             {
                 jolt=Mathf.Max(0,jolt-Time.unscaledDeltaTime*(24+jolt*6));
-                float t=Time.unscaledTime;
-                page.anchoredPosition=new Vector2(Mathf.Sin(t*83),Mathf.Sin(t*101+1))*jolt;
-                page.localRotation=Quaternion.Euler(0,0,Mathf.Sin(t*67)*jolt*.05f);
             }
+            Swing();Darken();
             for(int i=movers.Count-1;i>=0;i--)
             {
                 Pose(movers[i]);
-                if(Time.unscaledTime>movers[i].at+movers[i].span)movers.RemoveAt(i);
+                if(Lettering.Now>movers[i].at+movers[i].span)movers.RemoveAt(i);
             }
+            for(int i=hopping.Count-1;i>=0;i--)
+            {
+                hopping[i].SetVerticesDirty();
+                if(!hopping[i].Hopping)hopping.RemoveAt(i);
+            }
+            // The arrow never quite sits still.
+            if(arrow&&!still&&!Moving)arrow.anchoredPosition=arrowHome+new Vector2(4*Mathf.Pow(Mathf.Abs(Mathf.Sin(Lettering.Now*3.6f)),6),0);
             if(band&&band.parent.gameObject.activeSelf)Sweep();
             if(stamp&&!staticStamp)
             {
                 Impress();
-                if(Time.unscaledTime-filedAt>.17f)staticStamp=true;
+                if(Lettering.Now-filedAt>.17f)staticStamp=true;
             }
         }
         public void Init()
@@ -156,8 +248,15 @@ namespace Veyr
             var scaler=gameObject.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new Vector2(1280,720);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
             root=(RectTransform)transform;
-            page=(RectTransform)new GameObject("Page",typeof(RectTransform)).transform;
-            page.SetParent(root,false);page.sizeDelta=Vector2.zero;
+            cloth=new GameObject("Dim",typeof(RectTransform)).AddComponent<Image>();
+            cloth.transform.SetParent(root,false);cloth.raycastTarget=false;cloth.enabled=false;cloth.color=wanted=Color.clear;
+            cloth.rectTransform.sizeDelta=new Vector2(3680,1840);
+            RectTransform Page()
+            {
+                var p=(RectTransform)new GameObject("Page",typeof(RectTransform),typeof(CanvasGroup)).transform;
+                p.SetParent(root,false);p.sizeDelta=Vector2.zero;return p;
+            }
+            old=Page();page=Page();
             font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Hang();
         }
@@ -191,7 +290,9 @@ namespace Veyr
         public void ResetPage()
         {
             for(int i=0;i<active;i++)pool[i].gameObject.SetActive(false);
-            hits.Clear();grounds.Clear();movers.Clear();active=0;stamp=null;faint=null;
+            hits.Clear();grounds.Clear();movers.Clear();hopping.Clear();rows.Clear();
+            active=0;chosen=-1;stamp=arrow=null;faint=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
+            if(still)Discard();
         }
         T Element<T>(float x,float y,float w,float h,string tint) where T:Graphic
         {
@@ -378,35 +479,72 @@ namespace Veyr
             int n=hits.Count,first=active;hits.Add(new Rect(x,y,w,h));
             bool on=focus==n,pale=Pale(x+w/2,y+h/2);
             float lean=Mathf.Min(9,h*.17f),skew=Mathf.Min(2.4f,h*.05f)*(n%2==0?1:-1);
-            string ink=on||allowed?Cream:Error;
-            if(on)
+            float now=Lettering.Now;
+            if(focus!=lastFocus)
             {
-                Slab(x-7,y+5,w+9,h,pale?Base:Cream,lean,-skew);
-                Slab(x-4,y-1,w+10,h+1,Red,lean,skew*1.5f);
-                Slab(x+4,y+h*.1f,46,h*.8f,Cream,lean*.8f);
-                Headline(">",x+12,y+h*.24f,30,h*.52f,h*.5f,Red,0,true);
+                if(lastFocus>=0)
+                {
+                    // Set off from wherever the bar has got to, not from where it was going.
+                    cursorFrom=cursor.position+cursorFrom*(now<focusAt+FocusTime?Ease((now-focusAt)/FocusTime):0);
+                    focusAt=now;priorFocus=lastFocus;travelled=true;
+                }
+                lastFocus=focus;lastLabel=null;
             }
-            else
+            void Plain()
             {
                 Slab(x,y,w,h,pale?Base:Dim,lean,skew);
                 Slab(x+3,y+h*.1f,5,h*.8f,allowed?Red:Line,lean*.8f);
                 Headline((n+1).ToString("00"),x+14,y+h*.26f,36,h*.48f,Mathf.Min(15,h*.42f),Muted,0,true);
             }
-            if(hint.Length==0&&h>=40&&Tight(label)<=34&&Lettering.Can(label))
-                Headline(label,x+66,y+4,w-82,h-8,Mathf.Min(24,h*.46f)*(on?1.12f:1),ink);
-            else Type(label,x+66,y,w-80,hint.Length==0?h:h*.56f,21,ink,true);
-            if(hint.Length!=0) Type(hint,x+66,y+h*.5f,w-84,h*.43f,17,on?Cream:allowed?Teal:Error);
+            // The line keeps its place until the bar gets there.
+            if(on&&!still&&now<focusAt+FocusTime&&now>=turnedAt+.25f+.022f*n){Plain();Words(false);first=active;}
             if(on)
             {
-                if(lastFocus!=n){if(lastFocus>=0)focusAt=Time.unscaledTime;lastFocus=n;}
-                Move(first,-26,0,focusAt,.11f);
+                Slab(x-7,y+5,w+9,h,pale?Base:Cream,lean,-skew);
+                Slab(x-4,y-1,w+10,h+1,Red,lean,skew*1.5f);
+                Slab(x+4,y+h*.1f,46,h*.8f,Cream,lean*.8f);
+                arrow=Headline(">",x+12,y+h*.24f,30,h*.52f,h*.5f,Red,0,true);arrowHome=arrow.anchoredPosition;
             }
-            Move(first,-150-n*34,0,turnedAt+.02f*n,.2f);
+            else Plain();
+            int words=active;Words(on);
+            void Words(bool lit)
+            {
+                string tone=lit||allowed?Cream:Error;
+                if(hint.Length==0&&h>=40&&Tight(label)<=34&&Lettering.Can(label))
+                    Headline(label,x+66,y+4,w-82,h-8,Mathf.Min(24,h*.46f)*(lit?1.12f:1),tone);
+                else Type(label,x+66,y,w-80,hint.Length==0?h:h*.56f,21,tone,true);
+                if(hint.Length!=0) Type(hint,x+66,y+h*.5f,w-84,h*.43f,17,lit?Cream:allowed?Teal:Error);
+            }
+            rows.Add((first,words,active));
+            if(on)
+            {
+                chosen=n;
+                if(travelled){cursorFrom-=new Vector2(x,y);travelled=false;}
+                cursor=new Rect(x,y,w,h);
+                if(lastLabel!=null&&lastLabel!=label)changedAt=now;
+                lastLabel=label;
+            }
+            // One movement at a time. Arriving wins, then travelling, then a changed value or a press.
+            float due=turnedAt+.05f+.022f*n;
+            if(now<due+.2f){Move(first,-190-n*38,0,due,.2f);if(on)Hop(words,active,due,.5f);}
+            else if(on&&now<focusAt+FocusTime)
+            {
+                Move(first,words,cursorFrom.x,cursorFrom.y,focusAt,FocusTime);
+                Move(words,active,-30,0,focusAt,FocusTime);Hop(words,active,focusAt,.42f);raise=!still;
+            }
+            else if(on&&now<Mathf.Max(changedAt,pressedAt)+.14f)
+            {
+                float at=Mathf.Max(changedAt,pressedAt);
+                Move(first,active,at==pressedAt?22:9,0,at,.14f);Hop(words,active,at,.42f);
+            }
+            else if(n==priorFocus)Move(first,24,0,focusAt,FocusTime);
         }
         // Red cut through the dark, with the seal of the office where a kinder game would put a star.
         public void Backdrop(string veil=Shade)
         {
-            Box(-1200,-560,3680,1840,veil);
+            Lay(-1200,-560,3680,1840,veil);wanted=Tint(veil);
+            if(cloth.color.a==0)cloth.color=new Color(wanted.r,wanted.g,wanted.b,0);
+            if(still){cloth.color=wanted;cloth.enabled=true;}
             int first=active;
             Shape(-900,-300,3080,1320,Red,new[]{new Vector2(-1540,-330),new Vector2(1540,560),new Vector2(1540,170),new Vector2(-1540,-560)});
             Dots(1010,-40,420,330,17,"0d0f1270");
@@ -438,12 +576,11 @@ namespace Veyr
             Logo(1046,585,72,"d9ccae","f6ecd4");
             Slab(176,64,644,34,Red,7,1);
             Type(kicker,192,65,612,32,17,Cream,true);
-            Move(first,190,30,turnedAt,.17f);
             first=active;
             Slab(113,113,992,76,Red,12,5);Slab(120,107,992,76,Base,12,5);
             // A stamp lands on the right of the title, so the words make room for it.
             Headline(title,186,114,stamped?640:890,62,46,Cream,1,false,.55f,Red);
-            Move(first,-420,0,turnedAt+.03f,.19f);
+            Move(first,-420,0,turnedAt+.03f,.19f);Hop(active-1,active,turnedAt+.06f,.55f);
             if(body.Length>0)Type(body,186,192,902,bodyHeight,24);
         }
         public void Foot(string label) => Type(label,186,609,850,42,17,Muted);

@@ -362,19 +362,44 @@ namespace Veyr
                 yield return Shot("32-shout-"+tag,-1);
                 for(float t=0;t<.6f;t+=Time.unscaledDeltaTime)yield return null;
                 Require(!ui.Shouting,"Shout gone "+tag);
+                // The menu itself: down two, up one before the bar has landed, then a press.
+                pauseFrom=Mode.Walk;Show(Mode.Pause);
+                for(float t=0;t<.6f;t+=Time.unscaledDeltaTime)yield return null;
+                int seen=ui.Turned;
+                Select(1);Select(3);Require(focus==3,"Two moves in a frame "+tag);
+                yield return Strip("34-move-"+tag,calm?1:3,.03f);
+                Select(2);yield return Strip("34-back-"+tag,1,.03f);
+                for(float t=0;t<.3f;t+=Time.unscaledDeltaTime)yield return null;
+                Require(!ui.Moving,"Menu settled "+tag);
+                focus=1;Draw();for(float t=0;t<.3f;t+=Time.unscaledDeltaTime)yield return null;
+                Choose();Require(mode==Mode.Options&&ui.Count>10&&ui.Turned==seen+1,"A press waits for nothing "+tag);
+                yield return Strip("34-press-"+tag,calm?1:6,.035f);
+                for(float t=0;t<.8f;t+=Time.unscaledDeltaTime)yield return null;
+                Require(!ui.Moving,"Press settled "+tag);
+                Back();yield return Strip("34-return-"+tag,calm?1:4,.045f);
+                for(float t=0;t<.6f;t+=Time.unscaledDeltaTime)yield return null;
+                Require(mode==Mode.Pause&&!ui.Moving,"Return settled "+tag);
             }
             prefs.calm=false;lively=false;state=desk;
         }
+        // Pictures a set time apart. Saving one takes longer than a frame, so the clock is held.
+        IEnumerator Strip(string name,int count,float step)
+        {
+            float began=Time.unscaledTime;
+            for(int i=1;i<=count;i++){Lettering.Held=began+i*step;yield return null;yield return Shot(name+"-"+i,-1);}
+            Lettering.Held=0;
+        }
         IEnumerator HandsRun()
         {
-            evidence=Path.GetFullPath("Evidence-Hands-"+Screen.height);
-            Directory.CreateDirectory(evidence);
+            Album("Evidence-Hands-"+Screen.height);
             Debug.Log($"DOO START hands {Screen.width}x{Screen.height}");
             // Only the device under test may speak. Anything really plugged in is ignored for this run,
             // and a virtual mouse shakes throughout to prove it.
             noise=InputSystem.AddDevice<Mouse>();
             foreach(var d in InputSystem.devices)InputSystem.DisableDevice(d);
             prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();keyTest=true;film=false;
+            yield return Motion();
+            mode=Mode.Title;focus=0;prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();
             yield return Shot("30-title");
             board=InputSystem.AddDevice<Keyboard>();hand=InputSystem.AddDevice<Mouse>();
             yield return HandsDay("mouse");
@@ -392,7 +417,6 @@ namespace Veyr
             yield return LargeType("31-");
             prefs.contrast=false;Apply();yield return LargeType("33-");
             Debug.Log($"DOO CONTRAST weakest line {ui.Faintest:F1} to 1");
-            yield return Motion();
             yield return Patrol();
             Debug.Log($"DOO TEXT nothing clipped at 120 percent, smallest {smallest:F1} page pixels");
             Unfolded();
