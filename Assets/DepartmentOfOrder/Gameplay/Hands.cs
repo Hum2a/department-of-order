@@ -222,6 +222,11 @@ namespace Veyr
                 }
             }
             target=null;
+            // The second hungry evening in a row, which the recorded campaigns never reach.
+            state=Office.Replay(book,391,week.Substring(0,book.Start(9)));focus=0;
+            Require(state.Signed&&state.Day==8&&state.Sulk==3,"Hungry evening");
+            mode=Mode.Review;Draw();yield return Shot("31-tin-sulk");
+            mode=Mode.Dossier;Draw();yield return Shot("31-brief");
             mode=Mode.Credits;focus=0;Draw();yield return Shot("31-credits");
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot("31-title-record");
         }
