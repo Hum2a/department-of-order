@@ -84,7 +84,7 @@ namespace Veyr
         {
             ui.Backdrop();ui.Slab(206,28,880,650,Red,14);ui.Slab(200,22,880,650,Base,14);
             ui.Headline(T("bindings.keyboard-personal-allocation"),240,38,790,42,30,Cream,.6f);
-            ui.Type(listening<0?T("bindings.select-an-action"):T("bindings.press-a-letter"),240,83,796,39,19,Cream);
+            ui.Type(listening<0?T("bindings.select-an-action"):T("bindings.press-a-letter"),240,83,796,39,ScaleNumber,Cream);
             for(int i=0;i<actions.Length;i++)
                 ui.Choice(actions[i]+"      /      "+(i==listening?T("bindings.press-a-key"):KeyLabel(i)),focus,240,132+42*i,800,37);
             ui.Choice(T("bindings.restore-wasd-defaults"),focus,240,512,800,37);

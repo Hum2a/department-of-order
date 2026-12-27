@@ -16,6 +16,50 @@ namespace Veyr.Tests
             return all;
         }
 
+        [Test] public void AscensionSoundsAreInOrderAndInTheirOwnShots()
+        {
+            float last=0;
+            foreach(var c in Foley.Ascension)
+            {
+                Assert.GreaterOrEqual(c.at,last,c.sound);last=c.at;
+                Assert.Less(c.at,Stage.Total,c.sound);Assert.AreEqual(c.shot,Stage.ShotAt(c.at),c.sound+" at "+c.at);
+                Assert.Greater(c.level,0,c.sound);Assert.LessOrEqual(c.level,1,c.sound);
+                // Three seconds of nothing, and one tap.
+                if(c.at>=42&&c.at<45)Assert.AreEqual("badge",c.sound);
+            }
+        }
+
+        [Test] public void PlannedEndingSoundsAreInOrderAndInTheirOwnShots()
+        {
+            var plans=Shots.Load(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Shots").text);
+            foreach(var id in new[]{"Consolidation","Betrayal","Collapse"})
+            {
+                var plan=plans.Find(id);float last=0;bool hand=false;
+                Assert.AreNotSame(Foley.Ascension,Foley.Table(id));
+                foreach(var c in Foley.Table(id))
+                {
+                    string where=id+" "+c.sound+" at "+c.at;
+                    Assert.GreaterOrEqual(c.at,last,where);last=c.at;Assert.Less(c.at,plan.duration,where);
+                    Assert.AreEqual(c.shot,ShotStage.ShotAt(plan,c.at),where);Assert.That(c.level,Is.GreaterThan(0).And.LessThanOrEqualTo(1),where);
+                    hand|=c.at>plan.handStart&&c.at<=plan.handAuto;
+                }
+                Assert.IsTrue(hand,id+" gives your hand no sound");
+            }
+        }
+
+        [Test] public void EveryKnockIsTheLiftDoorsHittingTheLeg()
+        {
+            int knocks=0;
+            foreach(var c in Foley.Ascension)if(c.sound=="knock")
+            {
+                knocks++;Assert.AreEqual(Stage.DoorLeg,Stage.DoorReach(c.at),.001f,"at "+c.at);
+                Assert.Less(Stage.DoorReach(c.at-.12f),Stage.DoorLeg-.1f,"still closing before "+c.at);
+            }
+            Assert.AreEqual(3,knocks);
+            for(float t=25;t<34;t+=.01f)Assert.LessOrEqual(Stage.DoorReach(t),Stage.DoorLeg+.0001f,"through the leg at "+t);
+            Assert.Less(Stage.DoorReach(33.9f),.5f,"they give up open");
+        }
+
         [Test] public void EveryCueJoinsKeepsItsLevelAndStaysUnderFullScale()
         {
             var faults=new List<string>();

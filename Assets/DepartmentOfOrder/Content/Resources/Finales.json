@@ -1,0 +1,1237 @@
+﻿{
+    "labels":  {
+                   "kicker":  "DEPARTMENT OF ORDER     /     PERSONNEL FILE",
+                   "rankLine":  "Filed under {rank}     /     {ending}",
+                   "memoriesHeading":  "What the file remembers",
+                   "worstHeading":  "The worst thing you did",
+                   "lossHeading":  "What the city lost",
+                   "remainingHeading":  "Which endings remain",
+                   "figuresHeading":  "Exact figures",
+                   "figuresNote":  "Second page. The first page is a reference; this one is the evidence.",
+                   "footer":  "Records has both versions.",
+                   "worstFallback":  "You signed the order \u0027{label}\u0027.",
+                   "memoryFallback":  "On the record: \u0027{label}\u0027.",
+                   "figureEnding":  "Ending",
+                   "figureRank":  "Title",
+                   "figureGrade":  "Grade",
+                   "figureDays":  "Days signed",
+                   "figureSeed":  "Seed",
+                   "figureCredits":  "Credits",
+                   "figureStability":  "Order",
+                   "figureLoyalty":  "Loyalty",
+                   "figureServices":  "Services",
+                   "figureTension":  "Heat",
+                   "figureTrust":  "Trust",
+                   "figureCeremony":  "Ceremony",
+                   "figureWorks":  "Works",
+                   "figureLedger":  "Ledger",
+                   "figureSheets":  "Carbon sheets"
+               },
+    "limits":  {
+                   "kicker":  48,
+                   "title":  40,
+                   "rankLine":  72,
+                   "heading":  36,
+                   "epitaph":  96,
+                   "memory":  96,
+                   "worst":  96,
+                   "loss":  96,
+                   "remaining":  120,
+                   "footer":  72,
+                   "figuresHeading":  32,
+                   "figuresNote":  120,
+                   "figureLabel":  28,
+                   "figureValue":  32,
+                   "stageText":  96
+               },
+    "endings":  [
+                    {
+                        "id":  "Ascension",
+                        "kicker":  "ASCENSION",
+                        "title":  "The Long Appointment",
+                        "epitaph":  "You got the chair. At dawn, Sable brought his badge to the grille and you signed him in.",
+                        "remaining":  "Still on file: {others}."
+                    },
+                    {
+                        "id":  "Consolidation",
+                        "kicker":  "CONSOLIDATION",
+                        "title":  "Three Keys, One Lock",
+                        "epitaph":  "Nobody won. Everybody signed for a share, and every door stayed shut.",
+                        "remaining":  "Still on file: {others}."
+                    },
+                    {
+                        "id":  "Betrayal",
+                        "kicker":  "BETRAYAL",
+                        "title":  "An Acting Appointment",
+                        "epitaph":  "You acted beautifully. That was the trouble: the part was already recast.",
+                        "remaining":  "Still on file: {others}."
+                    },
+                    {
+                        "id":  "Collapse",
+                        "kicker":  "COLLAPSE",
+                        "title":  "The Unlit Office",
+                        "epitaph":  "The lights went out ward by ward. The forms carried on in the dark, for nobody.",
+                        "remaining":  "Still on file: {others}."
+                    }
+                ],
+    "departments":  [
+                        {
+                            "patron":  1,
+                            "id":  "patron.ceremony",
+                            "name":  "Ceremony",
+                            "text":  "Ceremony led your file. The bunting went up before the ink was dry."
+                        },
+                        {
+                            "patron":  2,
+                            "id":  "patron.works",
+                            "name":  "Works",
+                            "text":  "Works led your file. The lights stayed on through dinner, politely."
+                        },
+                        {
+                            "patron":  3,
+                            "id":  "patron.ledger",
+                            "name":  "Ledger",
+                            "text":  "Ledger led your file. Every favour arrived with an invoice in two copies."
+                        }
+                    ],
+    "memories":  [
+                     {
+                         "id":  "loaf.0",
+                         "kind":  "improvement",
+                         "card":  "loaf",
+                         "option":  0,
+                         "weight":  64,
+                         "text":  "You turned the ceremonial loaf into a museum. The city could look, but not breathe on it."
+                     },
+                     {
+                         "id":  "loaf.1",
+                         "kind":  "improvement",
+                         "card":  "loaf",
+                         "option":  1,
+                         "weight":  60,
+                         "text":  "You licensed edible portraits. One slice each by permit, starting at the ear, camera present."
+                     },
+                     {
+                         "id":  "loaf.2",
+                         "kind":  "cost",
+                         "card":  "loaf",
+                         "option":  2,
+                         "weight":  58,
+                         "text":  "You lodged the ceremonial loaf with Finance. Forty thousand breakfasts wait in a bank."
+                     },
+                     {
+                         "id":  "rent.0",
+                         "kind":  "cost",
+                         "card":  "rent",
+                         "option":  0,
+                         "weight":  72,
+                         "text":  "You sold Ledger the view from the thirteenth floor. Looking out now costs two credits."
+                     },
+                     {
+                         "id":  "rent.1",
+                         "kind":  "improvement",
+                         "card":  "rent",
+                         "option":  1,
+                         "weight":  74,
+                         "text":  "You built the communal drying loft. The roof opened, and a laundry tax was pinned to every line."
+                     },
+                     {
+                         "id":  "rent.2",
+                         "kind":  "cost",
+                         "card":  "rent",
+                         "option":  2,
+                         "weight":  70,
+                         "text":  "You made the empty floor a state residence. An umbrella stand came; families tiptoe after six."
+                     },
+                     {
+                         "id":  "call.2.0",
+                         "kind":  "wrong",
+                         "card":  "call.2",
+                         "option":  0,
+                         "weight":  86,
+                         "text":  "You let the Ministry eat for nothing. Nima kept the tab, and hung the warrant over the steam."
+                     },
+                     {
+                         "id":  "call.2.1",
+                         "kind":  "wrong",
+                         "card":  "call.2",
+                         "option":  1,
+                         "weight":  82,
+                         "text":  "You paid for the meals downstairs and took Nima\u0027s good place at the counter."
+                     },
+                     {
+                         "id":  "call.3.0",
+                         "kind":  "wrong",
+                         "card":  "call.3",
+                         "option":  0,
+                         "weight":  80,
+                         "text":  "You put Rusk\u0027s blank ticket on show. The auditors read it aloud and billed you for the time."
+                     },
+                     {
+                         "id":  "call.3.1",
+                         "kind":  "wrong",
+                         "card":  "call.3",
+                         "option":  1,
+                         "weight":  76,
+                         "text":  "You overprinted Rusk\u0027s tickets. Each now works for one day in March nobody gets off."
+                     },
+                     {
+                         "id":  "call.4.0",
+                         "kind":  "wrong",
+                         "card":  "call.4",
+                         "option":  0,
+                         "weight":  74,
+                         "text":  "You gave Pell Venn\u0027s place at the head of the table. He ate quietly and pocketed the name card."
+                     },
+                     {
+                         "id":  "call.4.1",
+                         "kind":  "wrong",
+                         "card":  "call.4",
+                         "option":  1,
+                         "weight":  78,
+                         "text":  "You reserved the head of the table for a portrait. It declined seconds; nobody ate first."
+                     },
+                     {
+                         "id":  "brief.0",
+                         "kind":  "promise",
+                         "card":  "brief",
+                         "option":  0,
+                         "weight":  54,
+                         "text":  "You promised Vale the jubilee. She wrote your name on the ceremony folder."
+                     },
+                     {
+                         "id":  "brief.1",
+                         "kind":  "promise",
+                         "card":  "brief",
+                         "option":  1,
+                         "weight":  52,
+                         "text":  "You asked for the transit portfolio. A route map turned up under your door."
+                     },
+                     {
+                         "id":  "copy.0",
+                         "kind":  "cost",
+                         "card":  "copy",
+                         "option":  0,
+                         "weight":  58,
+                         "text":  "You put the extra carbon in your promotion file. Your file now weighs more than Vale\u0027s."
+                     },
+                     {
+                         "id":  "copy.1",
+                         "kind":  "promise",
+                         "card":  "copy",
+                         "option":  1,
+                         "weight":  55,
+                         "text":  "You gave Oren a share of the credit. His copy came back with a second signature."
+                     },
+                     {
+                         "id":  "minutes.0",
+                         "kind":  "improvement",
+                         "card":  "minutes",
+                         "option":  0,
+                         "weight":  64,
+                         "text":  "You paid the missing minute from the clock fund. Noon chimed twice; overtime followed."
+                     },
+                     {
+                         "id":  "minutes.1",
+                         "kind":  "cost",
+                         "card":  "minutes",
+                         "option":  1,
+                         "weight":  62,
+                         "text":  "You certified a shorter working day. It was exactly as long, with less lunch in it."
+                     },
+                     {
+                         "id":  "glass.0",
+                         "kind":  "cost",
+                         "card":  "glass",
+                         "option":  0,
+                         "weight":  68,
+                         "text":  "You reclassified the reading room as a bath. The books swelled, and the doors stayed open."
+                     },
+                     {
+                         "id":  "glass.1",
+                         "kind":  "improvement",
+                         "card":  "glass",
+                         "option":  1,
+                         "weight":  70,
+                         "text":  "You leased the pump to the custodian. The reading room opened with a shelf of curled atlases."
+                     },
+                     {
+                         "id":  "power.0",
+                         "kind":  "cost",
+                         "card":  "power",
+                         "option":  0,
+                         "weight":  95,
+                         "text":  "You lit the seal for the Director. The last tram was cancelled, so everyone could admire it."
+                     },
+                     {
+                         "id":  "power.1",
+                         "kind":  "improvement",
+                         "card":  "power",
+                         "option":  1,
+                         "weight":  88,
+                         "text":  "You bought the tram a second circuit. A wedding party rode the whole line twice."
+                     },
+                     {
+                         "id":  "power.2",
+                         "kind":  "cost",
+                         "card":  "power",
+                         "option":  2,
+                         "weight":  92,
+                         "text":  "You auctioned the reserve current. One watch told the whole street the time, for a fee."
+                     },
+                     {
+                         "id":  "chair.0",
+                         "kind":  "cost",
+                         "card":  "chair",
+                         "option":  0,
+                         "weight":  82,
+                         "text":  "You substituted your name on the vacancy. The chair was demoted; a tailor measured you."
+                     },
+                     {
+                         "id":  "chair.1",
+                         "kind":  "improvement",
+                         "card":  "chair",
+                         "option":  1,
+                         "weight":  72,
+                         "text":  "You offered the chair to Vale. A porter moved her fern to the window."
+                     },
+                     {
+                         "id":  "chair.2",
+                         "kind":  "improvement",
+                         "card":  "chair",
+                         "option":  2,
+                         "weight":  68,
+                         "text":  "You endowed a travelling office. A clerk hears complaints between stops on the night tram."
+                     },
+                     {
+                         "id":  "seats.0",
+                         "kind":  "improvement",
+                         "card":  "seats",
+                         "option":  0,
+                         "weight":  45,
+                         "text":  "You paid the committee. A photographer held the tram back until the crowd looked grateful."
+                     },
+                     {
+                         "id":  "seats.1",
+                         "kind":  "improvement",
+                         "card":  "seats",
+                         "option":  1,
+                         "weight":  68,
+                         "text":  "You returned the benches. Bolted to face the tower, the first row sat through the anthem."
+                     },
+                     {
+                         "id":  "ink.1",
+                         "kind":  "improvement",
+                         "card":  "ink",
+                         "option":  1,
+                         "weight":  62,
+                         "text":  "You ruled that blue ink is binding. Three bridges became permanent, and so did your appointment."
+                     },
+                     {
+                         "id":  "ribbon.0",
+                         "kind":  "improvement",
+                         "card":  "ribbon",
+                         "option":  0,
+                         "weight":  76,
+                         "text":  "You commissioned a second entrance. The public may use it, weather and ladder permitting."
+                     },
+                     {
+                         "id":  "ribbon.1",
+                         "kind":  "cost",
+                         "card":  "ribbon",
+                         "option":  1,
+                         "weight":  80,
+                         "text":  "You declared the depot open retrospectively. Seven years of late fines fell due on Friday."
+                     },
+                     {
+                         "id":  "open.2.1",
+                         "kind":  "wrong",
+                         "card":  "open.2",
+                         "option":  1,
+                         "weight":  86,
+                         "text":  "You handed Sable the ring. He wore every key to lunch while twelve families waited outside."
+                     },
+                     {
+                         "id":  "key.0",
+                         "kind":  "cost",
+                         "card":  "key",
+                         "option":  0,
+                         "weight":  72,
+                         "text":  "You minted commemorative keys. Every household had to buy one to open the biscuit tin."
+                     },
+                     {
+                         "id":  "close.2.0",
+                         "kind":  "cost",
+                         "card":  "close.2",
+                         "option":  0,
+                         "weight":  66,
+                         "text":  "You wrote Vale a dedication. Tenants now pay their stair rent to Vale."
+                     },
+                     {
+                         "id":  "open.3.0",
+                         "kind":  "improvement",
+                         "card":  "open.3",
+                         "option":  0,
+                         "weight":  82,
+                         "text":  "You lent Quen the Ministry clock. The Ministry now opens whenever Quen arrives."
+                     },
+                     {
+                         "id":  "open.3.1",
+                         "kind":  "improvement",
+                         "card":  "open.3",
+                         "option":  1,
+                         "weight":  66,
+                         "text":  "You reserved midnight for Ceremony. Every clock stops for a minute at midnight."
+                     },
+                     {
+                         "id":  "dial.0",
+                         "kind":  "cost",
+                         "card":  "dial",
+                         "option":  0,
+                         "weight":  64,
+                         "text":  "You approved the extra finger. Every clock in the Ring now points at the same pigeon."
+                     },
+                     {
+                         "id":  "call.5.0",
+                         "kind":  "wrong",
+                         "card":  "call.5",
+                         "option":  0,
+                         "weight":  78,
+                         "text":  "You recognised Rusk as a landlord. The Unwritten bills you for every blank line."
+                     },
+                     {
+                         "id":  "call.5.1",
+                         "kind":  "wrong",
+                         "card":  "call.5",
+                         "option":  1,
+                         "weight":  84,
+                         "text":  "You printed your likeness in the margin. Rusk cropped your ear; it appears in every edition."
+                     },
+                     {
+                         "id":  "seals.0",
+                         "kind":  "improvement",
+                         "card":  "seals",
+                         "option":  0,
+                         "weight":  90,
+                         "text":  "You put the seal on display. Four thousand refused requests were approved at once."
+                     },
+                     {
+                         "id":  "seals.1",
+                         "kind":  "cost",
+                         "card":  "seals",
+                         "option":  1,
+                         "weight":  72,
+                         "text":  "You entered the seal as collateral. Ledger now rents it out by the hour."
+                     },
+                     {
+                         "id":  "close.5.0",
+                         "kind":  "wrong",
+                         "card":  "close.5",
+                         "option":  0,
+                         "weight":  62,
+                         "text":  "You left Vale\u0027s name in the roll. She stays on full pay and returns a chewed pencil."
+                     },
+                     {
+                         "id":  "open.6.1",
+                         "kind":  "cost",
+                         "card":  "open.6",
+                         "option":  1,
+                         "weight":  74,
+                         "text":  "You invited the cabinet to a concert. The first row got helmets; the second paid for the delay."
+                     },
+                     {
+                         "id":  "call.6.0",
+                         "kind":  "wrong",
+                         "card":  "call.6",
+                         "option":  0,
+                         "weight":  74,
+                         "text":  "You let Quen name the last stop. Passengers must ask to get off at HERE, AT LAST."
+                     },
+                     {
+                         "id":  "call.6.1",
+                         "kind":  "wrong",
+                         "card":  "call.6",
+                         "option":  1,
+                         "weight":  78,
+                         "text":  "You named the last stop after your office. Tickets are printed DELAYED BY RECORDS."
+                     },
+                     {
+                         "id":  "close.6.0",
+                         "kind":  "improvement",
+                         "card":  "close.6",
+                         "option":  0,
+                         "weight":  76,
+                         "text":  "You cooled the casting in the station hall. Travellers warmed pies; pies now need a permit."
+                     },
+                     {
+                         "id":  "lease.0",
+                         "kind":  "cost",
+                         "card":  "lease",
+                         "option":  0,
+                         "weight":  68,
+                         "text":  "You auctioned the naming rights. The National Elm of Ledger now taxes every leaf."
+                     },
+                     {
+                         "id":  "lease.1",
+                         "kind":  "improvement",
+                         "card":  "lease",
+                         "option":  1,
+                         "weight":  66,
+                         "text":  "You joined the kitchens by a gallery. The onion smell got a right of way and a window toll."
+                     },
+                     {
+                         "id":  "call.7.0",
+                         "kind":  "wrong",
+                         "card":  "call.7",
+                         "option":  0,
+                         "weight":  84,
+                         "text":  "You seated Nima on the roof council. Pell moved the chimney, and two wards missed supper."
+                     },
+                     {
+                         "id":  "call.7.1",
+                         "kind":  "wrong",
+                         "card":  "call.7",
+                         "option":  1,
+                         "weight":  80,
+                         "text":  "You gave Nima the Director\u0027s menu. She underlined OPTIONAL in butter; the Director now eats all."
+                     },
+                     {
+                         "id":  "close.7.0",
+                         "kind":  "cost",
+                         "card":  "close.7",
+                         "option":  0,
+                         "weight":  64,
+                         "text":  "You shared liability with Vale. The ledger now lists Vale first and you second."
+                     },
+                     {
+                         "id":  "open.8.0",
+                         "kind":  "improvement",
+                         "card":  "open.8",
+                         "option":  0,
+                         "weight":  82,
+                         "text":  "You lent Quen a saw. The passenger list gained a carpenter, and the new door gained a fare box."
+                     },
+                     {
+                         "id":  "open.8.1",
+                         "kind":  "cost",
+                         "card":  "open.8",
+                         "option":  1,
+                         "weight":  86,
+                         "text":  "You promoted the carriage to a monument. It is excused from moving; visitors pay to look at it."
+                     },
+                     {
+                         "id":  "coat.0",
+                         "kind":  "promise",
+                         "card":  "coat",
+                         "option":  0,
+                         "weight":  78,
+                         "text":  "You left the wet coat with Malk. It hangs on the peg marked EXPECTED, and draws a salary."
+                     },
+                     {
+                         "id":  "coat.1",
+                         "kind":  "wrong",
+                         "card":  "coat",
+                         "option":  1,
+                         "weight":  90,
+                         "text":  "You had Venn\u0027s coat sleeves shortened. The coat was altered; his return ticket was cancelled."
+                     },
+                     {
+                         "id":  "close.8.0",
+                         "kind":  "cost",
+                         "card":  "close.8",
+                         "option":  0,
+                         "weight":  70,
+                         "text":  "You gave Sable the whole window. He wiped a circle in the steam; the window was roped off."
+                     },
+                     {
+                         "id":  "glass8.0",
+                         "kind":  "improvement",
+                         "card":  "glass8",
+                         "option":  0,
+                         "weight":  68,
+                         "text":  "You turned the benches round. Passengers discovered the canal; the view sold as a day excursion."
+                     },
+                     {
+                         "id":  "call.8.1",
+                         "kind":  "wrong",
+                         "card":  "call.8",
+                         "option":  1,
+                         "weight":  72,
+                         "text":  "You stood for the passenger. The whole carriage stood up, the seats were taken away as surplus."
+                     },
+                     {
+                         "id":  "open.9.0",
+                         "kind":  "cost",
+                         "card":  "open.9",
+                         "option":  0,
+                         "weight":  80,
+                         "text":  "You gave Sera Ilk the night press. Blank pages now outsell the book by lunchtime."
+                     },
+                     {
+                         "id":  "open.9.1",
+                         "kind":  "improvement",
+                         "card":  "open.9",
+                         "option":  1,
+                         "weight":  82,
+                         "text":  "You certified the absence. Sable framed the hole, and the empty frame got its own ticket office."
+                     },
+                     {
+                         "id":  "call.9.0",
+                         "kind":  "wrong",
+                         "card":  "call.9",
+                         "option":  0,
+                         "weight":  78,
+                         "text":  "You lent Rusk the missing page for a day. It came back late; the fine was a second blank page."
+                     },
+                     {
+                         "id":  "call.9.1",
+                         "kind":  "wrong",
+                         "card":  "call.9",
+                         "option":  1,
+                         "weight":  70,
+                         "text":  "You commissioned a facsimile. Ilk printed a fine blank marked NO; it passed as the missing page."
+                     },
+                     {
+                         "id":  "quorum.2",
+                         "kind":  "cost",
+                         "card":  "quorum",
+                         "option":  2,
+                         "weight":  84,
+                         "text":  "You took the deciding seat. Both chambers now send their expenses to your office."
+                     },
+                     {
+                         "id":  "close.9.0",
+                         "kind":  "cost",
+                         "card":  "close.9",
+                         "option":  0,
+                         "weight":  76,
+                         "text":  "You asked Vale for a private roll. The roll stayed private, and its index was published."
+                     },
+                     {
+                         "id":  "close.9.1",
+                         "kind":  "improvement",
+                         "card":  "close.9",
+                         "option":  1,
+                         "weight":  62,
+                         "text":  "You took the largest line. Ilk ordered another alphabet, and it now spills onto a fold-out page."
+                     },
+                     {
+                         "id":  "open.10.0",
+                         "kind":  "promise",
+                         "card":  "open.10",
+                         "option":  0,
+                         "weight":  74,
+                         "text":  "You asked Oren to witness the last day. He now signs as witness on every file you open."
+                     },
+                     {
+                         "id":  "open.10.1",
+                         "kind":  "cost",
+                         "card":  "open.10",
+                         "option":  1,
+                         "weight":  88,
+                         "text":  "You sent the badge upstairs. A ribbon returned, no biscuit; it became your resignation."
+                     },
+                     {
+                         "id":  "seal10.0",
+                         "kind":  "cost",
+                         "card":  "seal10",
+                         "option":  0,
+                         "weight":  84,
+                         "text":  "You fitted the seal to your cane. Every doorstep you pass pays for its stamp."
+                     },
+                     {
+                         "id":  "seal10.1",
+                         "kind":  "cost",
+                         "card":  "seal10",
+                         "option":  1,
+                         "weight":  78,
+                         "text":  "You bolted the seal to the public desk. Waiting for the stamp now costs a credit a minute."
+                     },
+                     {
+                         "id":  "ledger10.0",
+                         "kind":  "cost",
+                         "card":  "ledger10",
+                         "option":  0,
+                         "weight":  76,
+                         "text":  "You paid for the privilege. The school milk paid for the ceremony."
+                     },
+                     {
+                         "id":  "ledger10.1",
+                         "kind":  "improvement",
+                         "card":  "ledger10",
+                         "option":  1,
+                         "weight":  80,
+                         "text":  "You paid the joiners. The children got their milk after all, in a commemorative thimble."
+                     },
+                     {
+                         "id":  "name10.1",
+                         "kind":  "cost",
+                         "card":  "name10",
+                         "option":  1,
+                         "weight":  82,
+                         "text":  "You signed by authority of the three wards. Each ward got a copy and a bill for the ink."
+                     },
+                     {
+                         "id":  "name10.2",
+                         "kind":  "promise",
+                         "card":  "name10",
+                         "option":  2,
+                         "weight":  92,
+                         "text":  "You signed under your own hand. Ilk keeps the type set, and your name is larger than Sable\u0027s."
+                     },
+                     {
+                         "id":  "close.10.0",
+                         "kind":  "promise",
+                         "card":  "close.10",
+                         "option":  0,
+                         "weight":  82,
+                         "text":  "You held the chair jointly with Records. Vale\u0027s name is painted on the door beside yours."
+                     },
+                     {
+                         "id":  "close.10.1",
+                         "kind":  "promise",
+                         "card":  "close.10",
+                         "option":  1,
+                         "weight":  86,
+                         "text":  "You left the chair occupied until further notice. The door says OCCUPIED, not by whom."
+                     }
+                 ],
+    "worst":  [
+                  {
+                      "id":  "worst.power.0",
+                      "card":  "power",
+                      "option":  0,
+                      "weight":  98,
+                      "text":  "You cancelled the last tram so the walk home could admire a lit seal."
+                  },
+                  {
+                      "id":  "worst.power.2",
+                      "card":  "power",
+                      "option":  2,
+                      "weight":  94,
+                      "text":  "You sold the reserve current and left the street to tell time by one watch."
+                  },
+                  {
+                      "id":  "worst.loaf.2",
+                      "card":  "loaf",
+                      "option":  2,
+                      "weight":  84,
+                      "text":  "You froze breakfast to value it. Forty thousand loaves sat in a bank."
+                  },
+                  {
+                      "id":  "worst.rent.0",
+                      "card":  "rent",
+                      "option":  0,
+                      "weight":  82,
+                      "text":  "You charged residents two credits to look out of their own window."
+                  },
+                  {
+                      "id":  "worst.open.2.1",
+                      "card":  "open.2",
+                      "option":  1,
+                      "weight":  90,
+                      "text":  "You let twelve families wait outside while Sable wore every key to lunch."
+                  },
+                  {
+                      "id":  "worst.copy.0",
+                      "card":  "copy",
+                      "option":  0,
+                      "weight":  76,
+                      "text":  "You put the extra carbon in your own promotion file, and made it weigh more than Vale\u0027s."
+                  },
+                  {
+                      "id":  "worst.key.0",
+                      "card":  "key",
+                      "option":  0,
+                      "weight":  88,
+                      "text":  "You made every household buy a key that opens only the Ministry biscuit tin."
+                  },
+                  {
+                      "id":  "worst.call.5.1",
+                      "card":  "call.5",
+                      "option":  1,
+                      "weight":  92,
+                      "text":  "You had your own ear printed in the margin of the paper, edition after edition."
+                  },
+                  {
+                      "id":  "worst.open.8.1",
+                      "card":  "open.8",
+                      "option":  1,
+                      "weight":  86,
+                      "text":  "You stopped a carriage moving and sold tickets to look at it."
+                  },
+                  {
+                      "id":  "worst.coat.1",
+                      "card":  "coat",
+                      "option":  1,
+                      "weight":  93,
+                      "text":  "You altered Venn\u0027s coat and cancelled his return ticket."
+                  },
+                  {
+                      "id":  "worst.bill.2",
+                      "card":  "bill",
+                      "option":  2,
+                      "weight":  80,
+                      "text":  "You took the account; the cooks sent your office a bill for their wages."
+                  },
+                  {
+                      "id":  "worst.call.7.0",
+                      "card":  "call.7",
+                      "option":  0,
+                      "weight":  90,
+                      "text":  "You gave Nima a council seat, moved the chimney, and let two wards miss supper."
+                  },
+                  {
+                      "id":  "worst.call.6.1",
+                      "card":  "call.6",
+                      "option":  1,
+                      "weight":  84,
+                      "text":  "You named a public stop after your office; the sign said DELAYED BY RECORDS."
+                  },
+                  {
+                      "id":  "worst.call.10.0",
+                      "card":  "call.10",
+                      "option":  0,
+                      "weight":  78,
+                      "text":  "You let Malk take the minutes; they listed everyone at the meeting except you."
+                  },
+                  {
+                      "id":  "worst.ledger10.0",
+                      "card":  "ledger10",
+                      "option":  0,
+                      "weight":  74,
+                      "text":  "You spent the school milk money on a ceremony."
+                  },
+                  {
+                      "id":  "worst.ledger10.2",
+                      "card":  "ledger10",
+                      "option":  2,
+                      "weight":  82,
+                      "text":  "You reclassified the school milk as furniture."
+                  },
+                  {
+                      "id":  "worst.call.9.0",
+                      "card":  "call.9",
+                      "option":  0,
+                      "weight":  82,
+                      "text":  "You lent out the missing page and accepted a second blank page as the fine."
+                  },
+                  {
+                      "id":  "worst.seal10.0",
+                      "card":  "seal10",
+                      "option":  0,
+                      "weight":  86,
+                      "text":  "You fitted the seal to your cane and billed every doorstep you walked past."
+                  },
+                  {
+                      "id":  "worst.close.10.1",
+                      "card":  "close.10",
+                      "option":  1,
+                      "weight":  76,
+                      "text":  "You closed the book on your own signature and left the door OCCUPIED by nobody."
+                  }
+              ],
+    "losses":  [
+                   {
+                       "id":  "loss.power.0",
+                       "card":  "power",
+                       "option":  0,
+                       "weight":  97,
+                       "text":  "The last tram: you cancelled it so the walk home had a seal to look at."
+                   },
+                   {
+                       "id":  "loss.power.2",
+                       "card":  "power",
+                       "option":  2,
+                       "weight":  93,
+                       "text":  "The street\u0027s light: you sold the reserve current to one jeweller\u0027s watch."
+                   },
+                   {
+                       "id":  "loss.loaf.2",
+                       "card":  "loaf",
+                       "option":  2,
+                       "weight":  82,
+                       "text":  "Breakfast: forty thousand loaves frozen in a bank for a valuation."
+                   },
+                   {
+                       "id":  "loss.rent.0",
+                       "card":  "rent",
+                       "option":  0,
+                       "weight":  84,
+                       "text":  "The view from the thirteenth floor: it costs two credits a look now."
+                   },
+                   {
+                       "id":  "loss.minutes.1",
+                       "card":  "minutes",
+                       "option":  1,
+                       "weight":  86,
+                       "text":  "The lunch hour: the shorter day had less lunch in it, and Progress took the minute."
+                   },
+                   {
+                       "id":  "loss.glass.0",
+                       "card":  "glass",
+                       "option":  0,
+                       "weight":  84,
+                       "text":  "The reading room: reclassified as a public bath, with a fine for towels."
+                   },
+                   {
+                       "id":  "loss.call.7.0",
+                       "card":  "call.7",
+                       "option":  0,
+                       "weight":  88,
+                       "text":  "Two wards\u0027 supper: the roof council met at Nima\u0027s serving hatch instead."
+                   },
+                   {
+                       "id":  "loss.open.9.0",
+                       "card":  "open.9",
+                       "option":  0,
+                       "weight":  82,
+                       "text":  "The book: blank pages outsold it by lunchtime."
+                   },
+                   {
+                       "id":  "loss.open.10.1",
+                       "card":  "open.10",
+                       "option":  1,
+                       "weight":  90,
+                       "text":  "The biscuit: the Director\u0027s office sent back a ribbon, and no biscuit."
+                   },
+                   {
+                       "id":  "loss.coat.1",
+                       "card":  "coat",
+                       "option":  1,
+                       "weight":  88,
+                       "text":  "Venn\u0027s way home: the coat was altered and the return ticket cancelled."
+                   },
+                   {
+                       "id":  "loss.call.9.0",
+                       "card":  "call.9",
+                       "option":  0,
+                       "weight":  82,
+                       "text":  "One unspoiled future: Rusk took the receipt, and the page came back late."
+                   },
+                   {
+                       "id":  "loss.close.9.0",
+                       "card":  "close.9",
+                       "option":  0,
+                       "weight":  80,
+                       "text":  "The private roll: it stayed private, and its index was published."
+                   },
+                   {
+                       "id":  "loss.ledger10.0",
+                       "card":  "ledger10",
+                       "option":  0,
+                       "weight":  78,
+                       "text":  "The school milk: it paid for the ceremony."
+                   },
+                   {
+                       "id":  "loss.name10.0",
+                       "card":  "name10",
+                       "option":  0,
+                       "weight":  84,
+                       "text":  "The orders\u0027 own name: every one now carries Sable\u0027s, in red ink."
+                   },
+                   {
+                       "id":  "loss.bill.2",
+                       "card":  "bill",
+                       "option":  2,
+                       "weight":  80,
+                       "text":  "The cooks\u0027 wages: they went missing, and the bill came to your office."
+                   }
+               ],
+    "lossFallbacks":  [
+                          {
+                              "id":  "loss.fb.services",
+                              "maxServices":  49,
+                              "maxStability":  100,
+                              "minTension":  0,
+                              "always":  false,
+                              "text":  "Public services ended below where they began. The difference is on page two."
+                          },
+                          {
+                              "id":  "loss.fb.order",
+                              "maxServices":  100,
+                              "maxStability":  54,
+                              "minTension":  0,
+                              "always":  false,
+                              "text":  "Order ended below where it began. The streets kept the difference."
+                          },
+                          {
+                              "id":  "loss.fb.heat",
+                              "maxServices":  100,
+                              "maxStability":  100,
+                              "minTension":  45,
+                              "always":  false,
+                              "text":  "The city lost its quiet. Heat ended higher than the day you arrived."
+                          },
+                          {
+                              "id":  "loss.fb.record",
+                              "maxServices":  100,
+                              "maxStability":  100,
+                              "minTension":  0,
+                              "always":  true,
+                              "text":  "The city lost the week it had before you arrived. It kept the receipt."
+                          }
+                      ],
+    "stages":  [
+                   {
+                       "ending":  "Ascension",
+                       "place":  "Grille tray, lower-left foreground",
+                       "shot":  "Shot 2",
+                       "where":  "On the grille tray at the left edge",
+                       "seconds":  8,
+                       "fallback":  "A plain brass tray with a blank form.",
+                       "things":  [
+                                      {
+                                          "card":  "copy",
+                                          "option":  0,
+                                          "thing":  "A thick promotion file with a carbon sheet sticking out."
+                                      },
+                                      {
+                                          "card":  "copy",
+                                          "option":  1,
+                                          "thing":  "A carbon copy carrying two signatures."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Ascension",
+                       "place":  "Wall beside the lift, right third",
+                       "shot":  "Shot 4",
+                       "where":  "On the wall beside the lift, right third",
+                       "seconds":  9,
+                       "fallback":  "A plain coat hook with no coat.",
+                       "things":  [
+                                      {
+                                          "card":  "chair",
+                                          "option":  0,
+                                          "thing":  "A new brass door plate polished to read DIRECTOR."
+                                      },
+                                      {
+                                          "card":  "chair",
+                                          "option":  1,
+                                          "thing":  "Vale\u0027s fern in a brass pot on the lift ledge."
+                                      },
+                                      {
+                                          "card":  "chair",
+                                          "option":  2,
+                                          "thing":  "A small sign reading ADVANCE FARES ONLY."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Ascension",
+                       "place":  "Third person in the wet-steps queue, lower left",
+                       "shot":  "Shot 7",
+                       "where":  "In the lower-left third, third person from the front",
+                       "seconds":  6,
+                       "fallback":  "A plain folded queue ticket.",
+                       "things":  [
+                                      {
+                                          "card":  "call.3",
+                                          "option":  0,
+                                          "thing":  "A long blank audit ticket held against the chest."
+                                      },
+                                      {
+                                          "card":  "call.3",
+                                          "option":  1,
+                                          "thing":  "A March ticket with a birthday overprint held up to the rain."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Consolidation",
+                       "place":  "Desk top, left of the keys",
+                       "shot":  "Shot 1",
+                       "where":  "On the desk, lower-left foreground",
+                       "seconds":  7,
+                       "fallback":  "A plain paperclip on the blotter.",
+                       "things":  [
+                                      {
+                                          "card":  "key",
+                                          "option":  0,
+                                          "thing":  "A ring of commemorative keys beside the three brass keys."
+                                      },
+                                      {
+                                          "card":  "key",
+                                          "option":  1,
+                                          "thing":  "A wax impression in a saucer with a candle stub."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Consolidation",
+                       "place":  "Records office door plate, upper left",
+                       "shot":  "Shot 3",
+                       "where":  "On the door plate above the corridor door, upper left",
+                       "seconds":  8,
+                       "fallback":  "A plain blank door plate.",
+                       "things":  [
+                                      {
+                                          "card":  "plate",
+                                          "option":  0,
+                                          "thing":  "A brass door plate with room left for a longer title."
+                                      },
+                                      {
+                                          "card":  "plate",
+                                          "option":  1,
+                                          "thing":  "A door plate missing its decorative letters."
+                                      },
+                                      {
+                                          "card":  "plate",
+                                          "option":  2,
+                                          "thing":  "A door plate with a tiny hinge above the vowels."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Consolidation",
+                       "place":  "Window sill at the corridor end, right third",
+                       "shot":  "Shot 4",
+                       "where":  "On the sill of the end window, right third",
+                       "seconds":  8,
+                       "fallback":  "A bare sill with a dusty key impression.",
+                       "things":  [
+                                      {
+                                          "card":  "rent",
+                                          "option":  0,
+                                          "thing":  "A coin slot fitted to the window latch."
+                                      },
+                                      {
+                                          "card":  "rent",
+                                          "option":  1,
+                                          "thing":  "One grey shirt drying on a line beyond the glass."
+                                      },
+                                      {
+                                          "card":  "rent",
+                                          "option":  2,
+                                          "thing":  "An umbrella stand on the sill with one small flag."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Betrayal",
+                       "place":  "Collection tin on the bottom step, lower right",
+                       "shot":  "Shot 3",
+                       "where":  "On the bottom step, lower-right foreground",
+                       "seconds":  6,
+                       "fallback":  "A blank slip in the collection tin.",
+                       "things":  [
+                                      {
+                                          "card":  "key",
+                                          "option":  0,
+                                          "thing":  "A ring of commemorative keys dropped in the collection tin."
+                                      },
+                                      {
+                                          "card":  "key",
+                                          "option":  1,
+                                          "thing":  "A wax impression and a candle end in the collection tin."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Betrayal",
+                       "place":  "Bulletin board at far right edge",
+                       "shot":  "Shot 7",
+                       "where":  "On the bulletin board, far right edge",
+                       "seconds":  10,
+                       "fallback":  "A blank notice pinned on the board.",
+                       "things":  [
+                                      {
+                                          "card":  "press",
+                                          "option":  0,
+                                          "thing":  "A corrected ward nameplate pinned on the board."
+                                      },
+                                      {
+                                          "card":  "press",
+                                          "option":  1,
+                                          "thing":  "A notice whose headline fills the whole sheet."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Betrayal",
+                       "place":  "Passer-by at right edge, waist height",
+                       "shot":  "Shot 5",
+                       "where":  "In the passer-by\u0027s hand at the right edge, waist height",
+                       "seconds":  4,
+                       "fallback":  "A plain folded newspaper.",
+                       "things":  [
+                                      {
+                                          "card":  "call.5",
+                                          "option":  0,
+                                          "thing":  "A blank invoice flapping in the passer-by\u0027s hand."
+                                      },
+                                      {
+                                          "card":  "call.5",
+                                          "option":  1,
+                                          "thing":  "A folded newspaper with your ear in the margin."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Collapse",
+                       "place":  "Counter beside firepot, lower left",
+                       "shot":  "Shot 1",
+                       "where":  "On the counter beside the firepot, lower-left foreground",
+                       "seconds":  8,
+                       "fallback":  "A bare patch on the counter beside the pot.",
+                       "things":  [
+                                      {
+                                          "card":  "salt",
+                                          "option":  0,
+                                          "thing":  "A gritty salt model of the Ministry beside the pot."
+                                      },
+                                      {
+                                          "card":  "salt",
+                                          "option":  1,
+                                          "thing":  "A small velvet rope around the salt cellar on the counter."
+                                      },
+                                      {
+                                          "card":  "salt",
+                                          "option":  2,
+                                          "thing":  "Two identical little salt towers on the counter."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Collapse",
+                       "place":  "Queue post, right third",
+                       "shot":  "Shot 3",
+                       "where":  "On the queue post, right third",
+                       "seconds":  8,
+                       "fallback":  "A blank queue card on the post.",
+                       "things":  [
+                                      {
+                                          "card":  "call.7",
+                                          "option":  0,
+                                          "thing":  "A tiny roof-council summons nailed to the queue post."
+                                      },
+                                      {
+                                          "card":  "call.7",
+                                          "option":  1,
+                                          "thing":  "A menu card with OPTIONAL crossed out in butter."
+                                      }
+                                  ]
+                   },
+                   {
+                       "ending":  "Collapse",
+                       "place":  "Third person in the queue, centre-right",
+                       "shot":  "Shot 4",
+                       "where":  "In the third person\u0027s hand in the queue, centre-right",
+                       "seconds":  6,
+                       "fallback":  "A plain folded ticket.",
+                       "things":  [
+                                      {
+                                          "card":  "call.6",
+                                          "option":  0,
+                                          "thing":  "A paper ticket printed HERE, AT LAST held under a thumb."
+                                      },
+                                      {
+                                          "card":  "call.6",
+                                          "option":  1,
+                                          "thing":  "A paper ticket printed DELAYED BY RECORDS held under a thumb."
+                                      }
+                                  ]
+                   }
+               ]
+}

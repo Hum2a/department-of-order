@@ -22,12 +22,12 @@ namespace Veyr
         {
             ui.Paper(T("briefing.irena-vale-strictly"),T("briefing.how-to-inherit"),
                 state.Biscuits?T("briefing.i-have-listed-2",Shift.Tin):T("briefing.i-have-listed"),94);
-            ui.Type(T("briefing.the-city-at"),186,290,904,29,17,Gold,true);
-            ui.Type(T("briefing.order-needs-35",state.Stability,state.Services,state.Tension),186,318,904,37,21);
-            ui.Type(T("briefing.your-witnesses"),186,362,904,29,17,Gold,true);
-            ui.Type(T("briefing.keep-loyalty-at",state.Loyalty,state.Trust),186,391,904,64,20);
-            ui.Type(T("briefing.the-top-floor"),186,459,904,29,17,Gold,true);
-            ui.Type(T("briefing.for-sables-chair"),186,488,904,61,20);
+            ui.Type(T("briefing.the-city-at"),186,290,904,29,ScaleLabel,Gold,true);
+            ui.Type(T("briefing.order-needs-35",state.Stability,state.Services,state.Tension),186,318,904,37,ScaleChoice);
+            ui.Type(T("briefing.your-witnesses"),186,362,904,29,ScaleLabel,Gold,true);
+            ui.Type(T("briefing.keep-loyalty-at",state.Loyalty,state.Trust),186,391,904,64,ScaleChoice);
+            ui.Type(T("briefing.the-top-floor"),186,459,904,29,ScaleLabel,Gold,true);
+            ui.Type(T("briefing.for-sables-chair"),186,488,904,61,ScaleChoice);
             ui.Choice(T("briefing.return-the-brief"),focus,186,555,902,46);
             ui.Foot(PatronLine);
         }

@@ -74,7 +74,7 @@ namespace Veyr
             earlier=new[]{Path.Combine(shelf,"CarbonCopy"),Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();aftermath=Records.OpenAftermath(book);
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
@@ -103,6 +103,7 @@ namespace Veyr
             audioBus=walker.gameObject.AddComponent<Foley>();
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
             speech=gameObject.AddComponent<Switchboard>();
+            LoadMoods();
             booth=new GameObject("Picture telephone").AddComponent<Booth>();
             booth.Init(cast,block,wall,trim);
             eye.cullingMask&=~(1<<Booth.Layer);
@@ -120,7 +121,7 @@ namespace Veyr
             }
             Apply();
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():ReviewRun());
+            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():ReviewRun());
         }
 
         void Apply()
@@ -132,7 +133,7 @@ namespace Veyr
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
-            if(quarter) quarter.Apply(state,prefs.calm,book,words);
+            if(quarter){quarter.Apply(state,prefs.calm,book,words);Remember();}
         }
         void SetupInput()
         {
@@ -183,7 +184,7 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);LeaveSheet();
+            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
@@ -268,8 +269,12 @@ namespace Veyr
             // Lips follow the waveform in the scene and on the picture telephone alike.
             var line=speech?speech.Caption:null;
             float level=line==null?0:speech.Mouth;
-            if(quarter&&(!busy||playing))quarter.Speak(line?.speaker,level);
-            if(booth)booth.Speak(level,prefs.calm);
+            if(quarter&&(!busy||playing))
+            {
+                StageMood(speech.Finished?null:line);
+                quarter.Speak(line?.speaker,level);
+            }
+            if(booth){TelephoneMood(speech.Finished?null:line);booth.Speak(level,prefs.calm);}
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
             eye.Render();
@@ -278,10 +283,10 @@ namespace Veyr
         void Update()
         {
             if(playing||riding)SceneInput();
-            Music();
-            if(playing)audioBus.music=prefs.score*(speech.Active?.57f:1);
+            Music();RetrySave();
+            if(playing)audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
             if(busy)return;
-            audioBus.music=prefs.score*(speech.Active?.57f:1);
+            audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
             if(settle>0)
             {
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);

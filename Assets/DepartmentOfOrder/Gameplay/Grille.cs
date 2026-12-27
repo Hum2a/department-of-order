@@ -69,9 +69,9 @@ namespace Veyr
                     float x=186+i*303;
                     ui.Slip(x+3,310,290,112,Inks[i],"fffaf0");
                     ui.Headline((i+1).ToString(),x+12,336,46,60,54,Inks[i],0,true,4);
-                    ui.Type(rules[i],x+66,326,222,90,21,Base,true);
+                    ui.Type(rules[i],x+66,326,222,90,ScaleChoice,Base,true);
                 }
-                ui.Type(last?T("tube.there-is-no"):T("tube.a-clean-run"),186,432,904,40,18,Teal);
+                ui.Type(last?T("tube.there-is-no"):T("tube.a-clean-run"),186,432,904,40,ScaleNumber,Teal);
                 ui.Choice(T("window.lift-the-shutter"),focus,186,482,902,55);
                 ui.Choice(T("window.let-malk-refuse"),focus,186,543,902,50);
                 return;
@@ -86,8 +86,8 @@ namespace Veyr
                 }
                 ui.Paper(T("window.complaints-window-return"),grille.Right==Grievance.Count?T("window.nobody-was-helped"):g==2?T("window.almost-nobody-was"):g==1?T("window.few-were-helped"):T("window.somebody-may-have"),
                     g==2?T("window.the-queue-has"):g==1?T("window.some-people-left"):T("window.the-queue-went"),96,true);
-                ui.Type(T("window.refused-spoiled-ignored",grille.Right,spoiled,missed),186,320,904,50,24,Cream,true);
-                ui.Type(g==0?T("tube.no-bonus-no"):last?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,22,Teal,true);
+                ui.Type(T("window.refused-spoiled-ignored",grille.Right,spoiled,missed),186,320,904,50,ScaleBody,Cream,true);
+                ui.Type(g==0?T("tube.no-bonus-no"):last?T("tube.it-goes-on"):T("tube.up-to-cr",g),186,380,904,42,ScaleChoice,Teal,true);
                 ui.Seal(state.Position,stampTime,prefs.calm,g==2?T("tube.commended"):g==1?T("tube.accepted"):T("tube.noted"));
                 ui.Choice(T("tube.back-to-the"),focus,186,484,902,58);
                 return;
@@ -95,19 +95,19 @@ namespace Veyr
             var result=grille.Result;
             bool open=result==StampResult.Waiting,hurry=open&&grille.TurnLeft<2;
             RushRoom(grille.Title,hurry,grille.TurnLeft/grille.TurnLength);
-            ui.Type(T("window.refused",grille.Right),620,28,220,50,22,Cream,true);
+            ui.Type(T("window.refused",grille.Right),620,28,220,50,ScaleChoice,Cream,true);
             // One mark for each person in the queue. The shape carries the result as well as the colour.
             for(int i=0;i<Grievance.Count;i++)
             {
                 var r=grille.ResultAt(i);float x=880+i*41;
                 ui.Box(x,38,32,32,i==grille.Index?Gold:Line);if(i!=grille.Index)ui.Box(x+2,40,28,28,Base);
-                ui.Type(r==StampResult.Refused?T("window.no"):r==StampResult.Waiting?"":"X",x,38,32,32,r==StampResult.Refused?16:22,i==grille.Index?Base:r==StampResult.Refused?Teal:Error,true,true);
+                ui.Type(r==StampResult.Refused?T("window.no"):r==StampResult.Waiting?"":"X",x,38,32,32,r==StampResult.Refused?ScaleCaption:ScaleChoice,i==grille.Index?Base:r==StampResult.Refused?Teal:Error,true,true);
             }
 
             // The person at the glass.
             ui.Slab(152,122,984,190,Red,12,4);ui.Slab(144,114,988,190,Cream,12,4);
-            ui.Type(T("window.at-the-window",grille.Index+1,Grievance.Count),172,124,560,30,17,"4d5b5c",true);
-            ui.Type("\""+grille.Complaint+"\"",172,154,936,138,36,Base,true);
+            ui.Type(T("window.at-the-window",grille.Index+1,Grievance.Count),172,124,560,30,ScaleLabel,"4d5b5c",true);
+            ui.Type("\""+grille.Complaint+"\"",172,154,936,138,ScaleDisplay,Base,true);
 
             string verdict=result==StampResult.Refused?T("window.refused-correctly"):result==StampResult.Mismatch?T("window.wrong-excuse"):
                 result==StampResult.TooSoon?T("window.too-soon"):result==StampResult.Smudged?T("window.stamped-twice"):
@@ -123,9 +123,9 @@ namespace Veyr
                 bool answer=grille.Reveal==i,mine=grille.Selected==i;
                 ui.Zone(x,380,322,232);
                 ui.Slab(x,380,322,232,answer?Teal:mine&&bad?Red:Inks[i],7);ui.Slab(x+6,386,310,220,Cream,7);
-                ui.Type(grille.Refusal(i),x+20,392,284,152,25,Base,true);
+                ui.Type(grille.Refusal(i),x+20,392,284,152,ScaleBody,Base,true);
                 ui.Slab(x+2,554,312,52,answer?Teal:mine&&bad?Red:Base,3);
-                ui.Type(answer?T("window.this-one"):mine&&bad?T("window.your-stamp"):keys[i],x+12,554,298,52,20,answer?Base:Cream,true,true);
+                ui.Type(answer?T("window.this-one"):mine&&bad?T("window.your-stamp"):keys[i],x+12,554,298,52,ScaleChoice,answer?Base:Cream,true,true);
             }
             if(open)Blurt(420,94,440,54);
         }

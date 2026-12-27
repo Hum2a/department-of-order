@@ -218,6 +218,17 @@ namespace Veyr
                 person.talk=speaker!=null&&Booth.Same(person.name,speaker)?level:0;
         }
 
+        // Authored moods change once per cue, not every mouth sample.
+        // Reset other actors so old expressions never leak across lines.
+        public void SetMood(string speaker,Expression expression,string gesture)
+        {
+            foreach(var person in citizens)
+            {
+                bool match=speaker!=null&&Booth.Same(person.name,speaker);
+                person.SetMood(match?expression:Expression.Neutral,match?gesture:"");
+            }
+        }
+
         void Update()
         {
             if(flagsStill||!pageant||!pageant.activeInHierarchy)return;

@@ -11,7 +11,28 @@ namespace Veyr
         public const string Base="0d0f12", Dim="24282d", Gold="e8ac57", Cream="f6ecd4",
             Teal="8fd7c4", Error="ff9f84", Muted="b4bbb8", Line="4a5055", Red="c4291c", Shade="000000d8";
         // One shared reading scale (1280x720 reference pixels before user scale).
-        public const int ScaleCaption=15, ScaleLabel=17, ScaleNumber=18, ScaleChoice=21, ScaleBody=23;
+        public const int ScaleCaption=15, ScaleLabel=17, ScaleNumber=18, ScaleChoice=21, ScaleBody=23, ScaleDisplay=36;
+        // A strip of effects in a narrow column. Lines break between effects, never inside one.
+        public static string Fold(string strip,int width)
+        {
+            var lines=new System.Text.StringBuilder();int run=0;
+            foreach(var part in strip.Split(new[]{"  "},System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                string item=part.Trim();if(item.Length==0)continue;
+                if(run>0&&run+3+item.Length>width){lines.Append('\n');run=0;}
+                if(run>0){lines.Append(" / ");run+=3;}
+                lines.Append(item);run+=item.Length;
+            }
+            return lines.ToString();
+        }
+        static bool OnScale(int px)=>px==ScaleCaption||px==ScaleLabel||px==ScaleNumber||px==ScaleChoice||px==ScaleBody||px==ScaleDisplay;
+        // A drawing grows and shrinks to fit its page. Its lettering takes the nearest reading size, the smaller of two.
+        public static int Nearest(float px)
+        {
+            int best=ScaleCaption;
+            foreach(int size in new[]{ScaleLabel,ScaleNumber,ScaleChoice,ScaleBody,ScaleDisplay})if(Mathf.Abs(size-px)<Mathf.Abs(best-px))best=size;
+            return best;
+        }
         public readonly struct StatChip
         {
             public readonly string text;public readonly bool gain,big,warn;
@@ -299,7 +320,7 @@ namespace Veyr
         {
             for(int i=0;i<active;i++)pool[i].gameObject.SetActive(false);
             hits.Clear();grounds.Clear();movers.Clear();hopping.Clear();rows.Clear();
-            active=0;chosen=-1;stamp=arrow=null;faint=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
+            active=0;chosen=-1;stamp=arrow=null;faint=null;offScale=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
             if(still)Discard();
         }
         T Element<T>(float x,float y,float w,float h,string tint) where T:Graphic
@@ -430,10 +451,12 @@ namespace Veyr
         }
         // Rows of short items, which are meant to stay on one line.
         readonly HashSet<string> strips=new HashSet<string>();
+        string offScale;
         public RectTransform Type(string line,float x,float y,float w,float h,int px,string c=Cream,bool bold=false,bool center=false)
         {
             string set=Closed(line);
             if(audit&&!ReferenceEquals(set,line)&&h<2.4f*px*size)strips.Add(set);
+            if(audit&&offScale==null&&!OnScale(px))offScale=$"(off-scale {px}) {set}";
             line=set;
             if(Pale(x+w/2,y+h/2))c=Printed(c);
             Weigh(line,x+w/2,y+h/2,c,px>=24||(bold&&px>=19));
@@ -486,6 +509,7 @@ namespace Veyr
                     if(audit&&set.lineCount>1&&strips.Contains(t.text))return "(row broke in two) "+t.text;
                     if(audit&&set.lineCount>1&&t.text.IndexOf('\n')<0&&OneLine(t,t.resizeTextMaxSize,t.rectTransform.rect.width)>set.fontSizeUsedForBestFit/t.pixelsPerUnit+1)Folded.Add(t.text);
                 }
+            if(offScale!=null)return offScale;
             return faint;
         }
         // A live picture in the same retained pool as the type.
@@ -508,6 +532,19 @@ namespace Veyr
         static int Tight(string s)
         {
             int n=0;for(int i=0;i<s.Length;i++)if(s[i]!=' '||(i>0&&s[i-1]!=' '))n++;return n;
+        }
+        // Poster letters get the same single-gap cleanup as IBM Plex Mono.
+        static string TightText(string s)
+        {
+            if(s.IndexOf("  ",System.StringComparison.Ordinal)<0)return s;
+            var b=new System.Text.StringBuilder(s.Length);
+            bool sp=false;
+            for(int i=0;i<s.Length;i++)
+            {
+                if(s[i]==' '){if(!sp){b.Append(' ');sp=true;}}
+                else {b.Append(s[i]);sp=false;}
+            }
+            return b.ToString();
         }
         // One line of a crooked menu. The chosen line is red, larger, pushed out and carries an arrow.
         public void Choice(string label,int focus,float x,float y,float w,float h,string hint="",bool allowed=true)
@@ -546,10 +583,11 @@ namespace Veyr
             void Words(bool lit)
             {
                 string tone=lit||allowed?Cream:Error;
-                if(hint.Length==0&&h>=40&&Tight(label)<=34&&Lettering.Can(label))
-                    Headline(label,x+66,y+4,w-82,h-8,Mathf.Min(24,h*.46f)*(lit?1.12f:1),tone);
-                else Type(label,x+66,y,w-80,hint.Length==0?h:h*.56f,21,tone,true);
-                if(hint.Length!=0) Type(hint,x+66,y+h*.5f,w-84,h*.43f,17,lit?Cream:allowed?Teal:Error);
+                string poster=TightText(label);
+                if(hint.Length==0&&h>=40&&Tight(label)<=34&&Lettering.Can(poster))
+                    Headline(poster,x+66,y+4,w-82,h-8,Mathf.Min(24,h*.46f)*(lit?1.12f:1),tone);
+                else Type(label,x+66,y,w-80,hint.Length==0?h:h*.56f,ScaleChoice,tone,true);
+                if(hint.Length!=0) Type(hint,x+66,y+h*.5f,w-84,h*.43f,ScaleLabel,lit?Cream:allowed?Teal:Error);
             }
             rows.Add((first,words,active));
             if(on)
@@ -710,20 +748,20 @@ namespace Veyr
             if(body.Length>0)Type(body,x+38,y+138,w-82,bh,ScaleBody);
             return y+148+bh;
         }
-        public void Paper(string kicker,string title,string body,float bodyHeight=143,bool stamped=false)
+        public void Paper(string kicker,string title,string body,float bodyHeight=143,bool stamped=false,float shiftX=0,float bodyWidth=902)
         {
             Backdrop();
             int first=active;
-            Sheet(142,45,996,638);
-            Logo(1046,585,72,"d9ccae","f6ecd4");
-            Slab(176,64,644,34,Red,7,1);
-            Type(kicker,192,65,612,32,ScaleLabel,Cream,true);
+            Sheet(142+shiftX,45,996,638);
+            Logo(1046+shiftX,585,72,"d9ccae","f6ecd4");
+            Slab(176+shiftX,64,644,34,Red,7,1);
+            Type(kicker,192+shiftX,65,612,32,ScaleLabel,Cream,true);
             first=active;
-            Slab(113,113,992,76,Red,12,5);Slab(120,107,992,76,Base,12,5);
+            Slab(113+shiftX,113,992,76,Red,12,5);Slab(120+shiftX,107,992,76,Base,12,5);
             // A stamp lands on the right of the title, so the words make room for it.
-            Headline(title,186,114,stamped?640:890,62,46,Cream,1,false,.55f,Red);
+            Headline(title,186+shiftX,114,stamped?640:890,62,46,Cream,1,false,.55f,Red);
             Move(first,-420,0,turnedAt+.03f,.19f);Hop(active-1,active,turnedAt+.06f,.55f);
-            if(body.Length>0)Type(body,186,192,902,bodyHeight,ScaleBody);
+            if(body.Length>0)Type(body,186+shiftX,192,bodyWidth,bodyHeight,ScaleBody);
         }
         public void Foot(string label) => Type(label,186,609,850,42,ScaleLabel,Muted);
         // A dark slip with a red edge, for a line that has to be read over the room.

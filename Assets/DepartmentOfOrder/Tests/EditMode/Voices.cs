@@ -42,6 +42,16 @@ namespace Veyr.Tests
                 CollectionAssert.AreEqual(takes[i],Gibberish.Speak(script.lines[i].text,cast[script.lines[i].speaker]),script.lines[i].id);
         }
 
+        [Test] public void AHurriedLineFitsItsSceneAndAShortOneIsLeftAlone()
+        {
+            foreach(var id in new[]{"scene.Ascension.1","scene.Ascension.2","scene.Ascension.6"})
+            {
+                int i=Array.FindIndex(script.lines,l=>l.id==id);var who=cast[script.lines[i].speaker];
+                Assert.LessOrEqual((float)Gibberish.Speak(script.lines[i].text,who,4.2f).Length/Voice.Rate,4.2f,id);
+                CollectionAssert.AreEqual(takes[i],Gibberish.Speak(script.lines[i].text,who,20),id);
+            }
+        }
+
         [Test] public void EveryPairDiffersInTwoOfPitchToneAndSpeed()
         {
             var heard=new List<(string name,double hz,double centre,double speed)>();

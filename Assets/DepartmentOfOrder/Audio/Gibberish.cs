@@ -11,6 +11,8 @@ namespace Veyr
     {
         const int Rate=Voice.Rate;
         const float Tail=.09f;    // Room for the last sound to die away.
+        const float Lead=.62f;    // The bells before an announcement.
+        const float Late=.1f;     // A voice is made as it is called for, and starts a moment after its caption.
         const double Tau=Math.PI*2;
 
         // One steady moment of the mouth. The synthesizer glides between neighbours.
@@ -264,7 +266,7 @@ namespace Veyr
         // Two municipal bells, slightly out of tune with each other since the inauguration.
         static float[] Chime(float[] speech)
         {
-            int gap=(int)(.62f*Rate);var data=new float[speech.Length+gap];
+            int gap=(int)(Lead*Rate);var data=new float[speech.Length+gap];
             Array.Copy(speech,0,data,gap,speech.Length);
             for(int bell=0;bell<2;bell++)
             {
@@ -279,9 +281,17 @@ namespace Veyr
         }
 
         // A full line, finished in the speaker's own throat and at the shared speaking level.
-        public static float[] Speak(string text,Cast who)
+        // With a room in seconds, a line that would overrun it is spoken faster at the same pitch.
+        public static float[] Speak(string text,Cast who,float room=0)
         {
-            var data=Voice.Level(Sing(Compose(text,who,false),who,(int)(Hash(text)&0x7FFFFFF)));
+            var sounds=Compose(text,who,false);
+            if(room>0)
+            {
+                float total=0;foreach(var s in sounds)total+=s.length;
+                float pace=(room-Late-Tail-(who.chime?Lead:0)-Math.Max(0,who.echo*4))/total;
+                if(pace<1)for(int i=0;i<sounds.Count;i++){var s=sounds[i];s.length*=pace;sounds[i]=s;}
+            }
+            var data=Voice.Level(Sing(sounds,who,(int)(Hash(text)&0x7FFFFFF)));
             return Voice.Shape(who.chime?Chime(data):data,who);
         }
         // One word of a broadcast, with no habits, no closing fall and nothing before the sound.

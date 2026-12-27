@@ -128,6 +128,35 @@ namespace DepartmentOfOrder.Editor
                         }
                     if(!string.IsNullOrEmpty(s.subjectName)&&!found){report.AppendLine($"[FAIL] {s.id}: no sign says {s.subjectName}");faults++;}
                 }
+                // D57 Ascension: every shot, face, sign and remembered object at all three aspects.
+                var stageTimes=new Dictionary<int,float[]>{
+                    {1,new[]{1f,4f,7.5f}},{2,new[]{8.5f,12f,15.5f}},{3,new[]{16.5f,20.5f,24.5f}},
+                    {4,new[]{25.5f,29.5f,33.5f}},{5,new[]{34.5f,38.5f,41.5f}},{6,new[]{42.5f,47.5f,51.5f}},
+                    {7,new[]{54f,56f,61f}}
+                };
+                foreach(var (name,aspect) in Aspects)
+                    foreach(var pair in stageTimes)
+                        foreach(float when in pair.Value)
+                        {
+                            Veyr.Stage.CameraWorld(pair.Key,when,out var pos,out var aim,out float fov);
+                            cam.aspect=aspect;cam.fieldOfView=fov;
+                            cam.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(aim-pos,pair.Key==3?Vector3.back:Vector3.up));
+                            foreach(var target in Veyr.Stage.FrameSubjects(pair.Key,when))
+                            {
+                                var right=cam.transform.right*target.radius;
+                                var up=cam.transform.up*target.radius;
+                                bool clear=true;
+                                foreach(var offset in new[]{Vector3.zero,right,-right,up,-up,(right+up).normalized*target.radius,(right-up).normalized*target.radius,(-right+up).normalized*target.radius,(-right-up).normalized*target.radius})
+                                {
+                                    var v=cam.WorldToViewportPoint(target.position+offset);
+                                    if(!Clear(v,aspect)){clear=false;break;}
+                                }
+                                measured++;
+                                if(clear)continue;
+                                report.AppendLine($"[FAIL] ascension-{pair.Key} t={when:0.0} ({name}): {target.name} touches the bars or leaves frame");
+                                faults++;
+                            }
+                        }
             }
             finally
             {

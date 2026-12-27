@@ -50,7 +50,7 @@ namespace Veyr
                 for(int i=0;i<frames;i++) {yield return null;times.Add(Time.unscaledDeltaTime*1000);}
                 double elapsed=Time.realtimeSinceStartupAsDouble-start;
                 times.Sort();
-                Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
+                Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {times[times.Count-1]:F2} ms max {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
             }
             yield return new WaitForEndOfFrame();
             string lost=ui.Clipped(out float least);
@@ -270,26 +270,27 @@ namespace Veyr
                 if(complete&&day==3)yield return Shot("13-dusk");
                 Require(area==Today.area&&quarter.look==state.Street,"Return to street");
                 Require(quarter.headline.text==book.Headline(state,state.Day),"Street headline");
-                if(day==10)yield return Shot("14-square-"+outcome);
-                if(day==10&&outcome==Ending.Ascension)
+                if(day==10)
                 {
-                    // The existing proclamation brings both signatories onto the square.
-                    // Only the review camera moves. Keep their actual poses and lighting.
-                    var here=walker.transform.position;
-                    float oldYaw=yaw,oldPitch=pitch,fov=eye.fieldOfView;
-                    foreach(var person in quarter.finals[(int)outcome].GetComponentsInChildren<Citizen>()){
-                        var actor=person.GetComponent<CounterAct>();
-                        if(!actor)continue;
-                        var focusPoint=person.transform.position+Vector3.up*(actor.supervisor?1f:.88f);
-                        var offset=actor.supervisor?new Vector3(.50f,.07f,2.55f):new Vector3(-1.72f,.07f,1.79f);
-                        var spot=person.transform.position+offset;
-                        var look=Quaternion.LookRotation(focusPoint-(spot+Vector3.up*1.63f)).eulerAngles;
-                        Position(spot,look.y,look.x);FindTarget();
-                        eye.fieldOfView=actor.supervisor?47:44;
-                        yield return Shot("14-standing-"+person.name);
+                    // The personnel file opens as soon as the last ending scene has finished.
+                    Require(mode==Mode.Review&&FinaleReview,"Personnel file after ending");
+                    Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
+                    File.Copy(file,Path.Combine(evidence,"Replay-"+outcome+".json"),true);
+                    yield return Shot("15-personnel-1-"+outcome);
+                    if(outcome==Ending.Ascension)
+                    {
+                        float keepScale=prefs.scale;
+                        prefs.scale=1.2f;ui.size=prefs.scale;Draw();
+                        yield return Shot("15-personnel-1-Ascension-120");
+                        prefs.scale=keepScale;ui.size=prefs.scale;Draw();
                     }
-                    eye.fieldOfView=fov;
-                    Position(here,oldYaw,oldPitch);FindTarget();
+                    Require(complete?state.Sheets==book.DayCount:state.Sheets==0,"Carbon count");
+                    Press(0);yield return Shot("15-personnel-2-"+outcome);
+                    Press(0);yield return WaitReady();Require(mode==Mode.Credits,"Credits");
+                    if(complete)yield return Shot("16-credits");
+                    Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
+                    Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));
+                    break;
                 }
                 if(complete)
                 {
@@ -303,18 +304,6 @@ namespace Veyr
                 }
                 yield return Route(-1.48f,"ticker",90);Use();
                 Require(mode==Mode.Review,"Closing notice");
-                if(day==10)
-                {
-                    Require(state.Outcome==outcome && state.Tape==tape && quarter.finals[(int)outcome].activeSelf,"Ending "+outcome);
-                    File.Copy(file,Path.Combine(evidence,"Replay-"+outcome+".json"),true);
-                    yield return Shot("15-"+outcome);
-                    Require(complete?state.Sheets==book.DayCount:state.Sheets==0,"Carbon count");
-                    Press();yield return WaitReady();Require(mode==Mode.Credits,"Credits");
-                    if(complete)yield return Shot("16-credits");
-                    Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
-                    Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));
-                    break;
-                }
                 Press();yield return WaitReady();
                 Require(state.Day==day+1 && Records.Load(book,file,out _).Day==state.Day,"Next shift");
             }
@@ -500,6 +489,10 @@ namespace Veyr
             yield return CampaignRun("0121102011221110001010011011010001111012002000200100100120000111010101101210",Ending.Consolidation,false);
             if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
             else yield return CampaignRun(fall,Ending.Collapse,false);
+            yield return AscensionLiveCheck();
+            yield return ShotsLiveCheck(Ending.Consolidation,"0121102011221110001010011011010001111012002000200100100120000111010101101210",false);
+            yield return ShotsLiveCheck(Ending.Betrayal,"1000102111200000110011001111001110121000001011000010100021111011100010010000",false);
+            yield return ShotsLiveCheck(Ending.Collapse,fall,true);
             Debug.Log($"DOO TEXT nothing clipped, smallest {smallest:F1} page pixels");
             Unfolded();
             Debug.Log("DOO FINISH");

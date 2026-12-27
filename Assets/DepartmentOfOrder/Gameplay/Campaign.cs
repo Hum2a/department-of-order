@@ -13,6 +13,7 @@ namespace Veyr
         string[] earlier;
         void SelectSlot(int n)
         {
+            retryAt=0;RetrySave();unsaved=null;
             slot=n;
             string dir=Path.GetDirectoryName(settings);
             file=Path.Combine(dir,"campaign-"+slot+".json");
@@ -102,7 +103,7 @@ namespace Veyr
         {
             bool final=state.Day==book.DayCount;
             ui.Paper(T("campaign.vale-personnel-review")+state.Clock,ReportName,Closing());
-            ui.Slab(182,327,906,34,Base,5);ui.Type(scores,198,327,878,34,18,Cream,true);
+            ui.Slab(182,327,906,34,Base,5);ui.Type(scores,198,327,878,34,ScaleNumber,Cream,true);
             string news;
             if(final)news=Today.update+"     /     "+RankName(state.Grade)+"     /     "+T("campaign.leads",T(state.SponsorId));
             else
@@ -116,7 +117,7 @@ namespace Veyr
                 else if(state.Empty)gossip+="\n"+T("campaign.no-biscuits-tonight",Shift.Tin);
                 news=gossip+"\n"+change+"    /    "+RankName(tomorrow.Grade)+"    /    "+tomorrow.Credits+T("campaign.cr")+book.At(tomorrow.Day).title;
             }
-            ui.Type(news,186,368,908,98,21);
+            ui.Type(news,186,368,908,98,ScaleChoice);
             if(Outside)
             {
                 ui.Choice(final?T("campaign.read-the-colophon"):T("campaign.begin-day")+(state.Day+1),focus,186,477,902,52);
