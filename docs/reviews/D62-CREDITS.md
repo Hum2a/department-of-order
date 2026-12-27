@@ -1,6 +1,6 @@
 # D62 · Credits draft — Form CR-10
 
-> **DRAFT ONLY — NOT IN THE GAME AND NOT FOR SHIP YET.** The current in-game credit is one short phrase (`flow.veyr-its-people`). This draft replaces it after the owner approves the name, studio line and AI wording. The owner's credited name and studio line are deliberately blank; no name or email has been guessed from Git history.
+> **The working version is now in `Content/Resources/Credits.json`.** The name, studio line and AI wording there still need the owner's approval. It credits `Hum2a`, the public name the game already used. No personal name or email has been guessed from Git history.
 
 ---
 
@@ -42,7 +42,9 @@ Check one: `[X]` Original work, with the assistance and borrowed fittings declar
 
 **Plain-English disclosure draft (for store pages and the credits footer, owner to approve):**
 
-> AI coding and writing assistants (including Codex, Claude and OpenCode) helped with code, writing and testing during development. The owner directed the work and approved what shipped. All artwork, music, sound effects and written content in the game are original project work or the listed third-party components; no AI-generated art, music or voices are shipped, and the game does not call an AI service while running.
+> AI assistants (Claude, Codex, OpenCode and Antigravity) helped write the code and the script. The people, places, pictures, voices and music are made by code they helped write. No image or music generator, stock art, samples or bought models are used, and no AI service runs while the game is played. The owner directed the work and approved what shipped.
+>
+> *Corrected by Claude on 27 December 2026. The earlier draft said no AI-generated art, music or voices are shipped. That could mislead: AI assistants wrote the code that makes all three. Store forms may count that as AI-made content, so check each store's current definition before answering.*
 
 Check one: `[ ]` Owner approves this wording as written. `[ ]` Owner will supply revised wording before implementation.
 
@@ -84,4 +86,4 @@ I have read the entries above and approve the credited name, the AI wording and 
 1. **Name and studio:** fill Part I's two blanks with the exact credited name and whether a studio/trading name should appear. No guessed personal name or email will be used.
 2. **AI wording:** approve, shorten or rewrite Part III — including which tools are named (Codex, Claude, OpenCode, Antigravity/other) and the plain-English sentence.
 3. **Wording scope:** confirm the project title and year for the Unity acknowledgement; final credits must match `docs/NOTICES.md` and fit at 120% text and both resolutions when implemented.
-4. **Implementation:** after approval, replace `flow.veyr-its-people` with the approved form and make the credits reachable from the title menu and after an ending (scrolling or paged, skippable). Not implemented in this draft.
+4. **Implementation:** built on `claude/D62-credits`. The form opens from the title menu and after an ending. Approving the wording, or changing `Credits.json`, is all that is left.

@@ -88,6 +88,7 @@ static class GuardChecks
         var griev = Load<GrievanceBook>("Grievances.json"); griev.Validate(10);
         var carbon = Load<CarbonBook>("Carbons.json"); carbon.Validate(book);
         var phrases = Load<Phrasebook>("Phrases.json"); phrases.Validate();
+        Load<CreditForm>("Credits.json").Validate();
 
         // 1. Invalid time is inert in Rush and Wire (as Grievance already does).
         float[] badTimes = { float.NaN, float.PositiveInfinity, float.NegativeInfinity, 0f, -0.001f, -1000f };
@@ -156,6 +157,10 @@ static class GuardChecks
         Bad<GrievanceBook>("Grievances.json", g => g.days[0] = null, g => g.Validate(10), "Grievance null day");
         Bad<GrievanceBook>("Grievances.json", g => g.days[0].slips[0] = null, g => g.Validate(10), "Grievance null slip");
         Bad<CarbonBook>("Carbons.json", c => c.sheets[0] = null, c => c.Validate(book), "Carbon null sheet");
+        Bad<CreditForm>("Credits.json", c => c.pages[0] = null, c => c.Validate(), "Credits null page");
+        Bad<CreditForm>("Credits.json", c => c.pages[1].entries[0].text = "A person did it all.", c => c.Validate(), "Credits hide the assistants");
+        Bad<CreditForm>("Credits.json", c => c.pages[3].entries[0].text = "Made with an engine.", c => c.Validate(), "Credits drop the Unity notice");
+        Bad<CreditForm>("Credits.json", c => c.pages[3].entries[2].text = "A typeface.", c => c.Validate(), "Credits drop the type licence");
         Bad<Phrasebook>("Phrases.json", p => p.phrases[0] = null, p => p.Validate(), "Phrase null phrase");
 
         Bad<AirBook>("Speeches.json", a => a.speeches[0] = null, a => a.Validate(10), "Air null speech");
