@@ -145,10 +145,10 @@ namespace Veyr
                 c.head.localRotation=Quaternion.Euler(tip+2+idle*7-flinch*6+first*4+breath-bounce*13,
                     focus-bodyYaw+idle*10,lean+6+flinch*6-second*8);
                 if(desk){
-                    c.armL.localRotation=Quaternion.Euler(4-43*second,9,-12-flinch*12);
-                    c.armR.localRotation=Quaternion.Euler(3-40*first,-6,14+flinch*15);
-                    c.handL.localRotation=Quaternion.Euler(-133+27*second-12*salute,10,17);
-                    c.handR.localRotation=Quaternion.Euler(-136+38*first-idle*13,-6,-16);
+                    c.armL.localRotation=Quaternion.Euler(-6-27*second,8,-20-flinch*12);
+                    c.armR.localRotation=Quaternion.Euler(-8-22*first,-5,21+flinch*15);
+                    c.handL.localRotation=Quaternion.Euler(-129+12*second-4*salute,10,10);
+                    c.handR.localRotation=Quaternion.Euler(-128+14*first-idle*3,-6,-10);
                 }else{
                     c.armL.localRotation=Quaternion.Euler(stride-5-23*second,14,-15-flinch*15);
                     c.armR.localRotation=Quaternion.Euler(-stride-8-first*32,-9,18+flinch*17);
