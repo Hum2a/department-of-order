@@ -38,4 +38,3 @@ Satirical bureaucratic comedy with mild dark/absurdist themes (petty rules, cens
 | **IBM Plex Mono** | SIL Open Font License 1.1 | Reading font (`UI/` text) |
 | **Unity Input System** | Unity Companion License | Keyboard, mouse, gamepad input |
 | **TextMesh / uGUI (Unity UI)** | Unity Companion License | Canvas & text rendering |
-| **VeyrSpeech.dll** | Internal / project-authored | Optional Windows local speech bridge (verify VC++ redistributable on clean PC) |

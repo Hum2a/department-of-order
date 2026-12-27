@@ -1,9 +1,9 @@
 # Department of Order — Store Copy (Draft)
 
-Matches **Concept A** store art (`APPROVED` on the Last Loaf). Price, support address, store choice, and AI survey answer are **left blank for Humza (D89 / PRJ-2635)**.
+Matches **Concept A** store art (`APPROVED` on the Last Loaf), which Humza has not chosen yet. Price, support address, store choice, and AI survey answer are **left blank for Humza (D89 / PRJ-2635)**.
 
 ## Short Description (< 300 characters)
-> **258 characters** — Play a petty official in a fictional government that ruins public life for tiny, almost reasonable reasons. Stamp cases, sort pneumatic tubes, censor live broadcasts, and watch your decrees reshape the streets across ten shifts.
+> **228 characters** — Play a petty official in a fictional government that ruins public life for tiny, almost reasonable reasons. Stamp cases, sort pneumatic tubes, censor live broadcasts, and watch your decrees reshape the streets across ten shifts.
 
 ## Three Opening Hooks (Choose One)
 1. **The Bread Hook:** *"Soup is served lukewarm because a minister burned his tongue. Now it's your turn to sign the paperwork."*

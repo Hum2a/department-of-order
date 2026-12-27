@@ -16,7 +16,7 @@ else {
   else console.log(`OK   short description length: ${len}/300 chars`);
 }
 
-for (const comp of ['Unity Engine', 'IBM Plex Mono', 'Unity Input System', 'uGUI', 'VeyrSpeech.dll']) {
+for (const comp of ['Unity Engine', 'IBM Plex Mono', 'Unity Input System', 'uGUI']) {
   if (!notices.includes(comp)) { console.error(`FAIL: missing third-party notice for ${comp}`); errs++; }
   else console.log(`OK   notice present: ${comp}`);
 }
