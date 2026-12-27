@@ -50,25 +50,36 @@ namespace Veyr
 
         public bool TryGet(string id, out CardPicture pic) => byId.TryGetValue(id ?? "", out pic);
 
-        // Placement on the 1280x720 reference canvas: zero overlap with body text (x=186..1088),
-        // choices, stat chips, or screen edges.
         public static Vector2 Place(CardPicture pic, bool stamped, out float scale)
         {
+            if (stamped)
+            {
+                // Filed state is the hero after the headline: at least 2.5x old width.
+                if (pic.layout == "left-margin")
+                {
+                    scale = 1.48f;
+                    return new Vector2(822, 180);
+                }
+                float maxW = 450f, maxH = 264f;
+                scale = Mathf.Min(maxW / pic.width, maxH / pic.height);
+                return new Vector2(1098 - pic.width * scale, 186);
+            }
+            // While choosing: sheet shifts left 86px so pictures grow >= 1.5x with zero overlap.
             if (pic.layout == "left-margin")
             {
-                scale = 0.90f;
-                return new Vector2(12, stamped ? 172 : 180);
+                scale = 1.38f;
+                return new Vector2(1078, 174);
             }
-            scale = pic.width > 180 ? 0.78f : 0.92f;
-            float x = 1268 - pic.width * scale;
-            if (stamped) return new Vector2(x, 186);
+            float cScale = Mathf.Max(1.52f * (pic.width > 180 ? 0.78f : 0.92f), 268f / pic.width);
+            scale = Mathf.Min(cScale, 286f / pic.width, 200f / pic.height);
+            float x = 1266 - pic.width * scale;
             switch (pic.layout)
             {
-                case "right-plate":      return new Vector2(x, 200);
-                case "pinned-corner":    return new Vector2(x, 102);
-                case "bottom-right-tab": return new Vector2(x, 514);
-                case "top-right-stamp":  return new Vector2(x, 42);
-                default:                 return new Vector2(x, 200);
+                case "right-plate":      return new Vector2(x, 198);
+                case "pinned-corner":    return new Vector2(x, 128);
+                case "bottom-right-tab": return new Vector2(x, 424);
+                case "top-right-stamp":  return new Vector2(x, 86);
+                default:                 return new Vector2(x, 198);
             }
         }
 

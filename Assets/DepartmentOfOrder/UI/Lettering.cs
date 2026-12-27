@@ -58,7 +58,8 @@ namespace Veyr
             "> 0242a7a868 66a6a74c0c",
             "< 62a2480807 0646ac6c07",
             "+ 05959808 32626b3b",
-            "= 03838606 08888b0b"};
+            "= 03838606 08888b0b",
+            "% 00404404 70a03e0e 6aaaae6e"};
         static Dictionary<char,Vector2[][]> faces;
         static readonly Dictionary<char,float> widths=new Dictionary<char,float>();
         static readonly List<Vector2> scratch=new List<Vector2>();
