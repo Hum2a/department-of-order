@@ -20,7 +20,7 @@ namespace Veyr
             public AudioClip[] clips;
             public AudioSource[] parts;
             public float[] mix,goal;
-            public long[] written;
+            public long[] written;public long work;
             public int from,bar=-1,barFrames,length,last;
             public long heard;      // Frames played since it came in.
             public int Place=>(int)((from+heard)%length);
@@ -49,11 +49,11 @@ namespace Veyr
         public int Turns {get;private set;}
         public int Layers {get{int n=0;if(now!=null)foreach(float m in now.mix)if(m>.5f)n++;return n;}}
 
-        // The most sound held at once, as Unity keeps it: two channels of floats.
+        // The most sound held at once: finished sound as Unity keeps it, and the copyists' desks.
         public long Held {get;private set;}
         void Weigh(Stand seat)
         {
-            long sum=0;void Add(Stand s){if(s!=null)foreach(var c in s.clips)if(c)sum+=c.samples*8L;}
+            long sum=0;void Add(Stand s){if(s==null)return;sum+=System.Threading.Interlocked.Read(ref s.work);foreach(var c in s.clips)if(c)sum+=c.samples*8L;}
             Add(seat);Add(now);Add(next);foreach(var s in leaving)Add(s);foreach(var s in stings.Values)if(s!=seat)Add(s);
             Held=Math.Max(Held,sum);
         }
@@ -98,6 +98,7 @@ namespace Veyr
             {
                 int layers=s.cue.layers;var bands=new Band[layers];
                 for(int i=0;i<layers;i++){if(s.dropped)return;bands[i]=s.cue.Write(i);bands[i].Begin(s.from);}
+                long desk=0;foreach(var b in bands)desk+=b.Work;System.Threading.Interlocked.Exchange(ref s.work,desk);
                 bool once=s.cue.sting;int length=bands[0].Length;
                 for(int done=0;!once||done<length;)
                 {
@@ -114,6 +115,7 @@ namespace Veyr
                 }
             }
             catch(Exception e){s.fault=e;}
+            finally{System.Threading.Interlocked.Exchange(ref s.work,0);}
         }
         void Turn(Stand s)
         {
@@ -153,7 +155,7 @@ namespace Veyr
             if(waiting&&(now==null||now.level<.4f))
             {
                 if(now!=null)leaving.Add(now);
-                now=next;next=null;Turns++;
+                now=next;next=null;Turns++;Weigh(now);
                 now.parts=new AudioSource[now.cue.layers];double start=AudioSettings.dspTime+.06;
                 for(int i=0;i<now.parts.Length;i++)
                 {

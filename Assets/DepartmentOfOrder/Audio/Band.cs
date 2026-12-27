@@ -11,7 +11,7 @@ namespace Veyr
     {
         public const int Rate=32000;
         const double Tau=Math.PI*2;
-        const int Ring=1<<19,Mask=Ring-1,Lead=6*Rate;
+        const int Lead=6*Rate;
         enum Hit { Note, Kick, Stamp, Type, Brush, Ding, Carriage, Bell, Clang, Boom, Crash, Cup }
         struct Event {public int start;public Hit hit;public Voicing voice;public float hz,length,loud,pan;public uint seed;}
 
@@ -95,7 +95,10 @@ namespace Veyr
         public void Cup(float beat,float loud=1,float hz=1240,float pan=.42f)=>Strike(Hit.Cup,beat,loud*.13f,pan,hz);
 
         // ---- Playing ----
+        // Sound still to come. Only as long as the longest thing in the part, plus the page being read.
         float[] left,right,hall;
+        int Mask;
+        public long Work=>left==null?0:left.Length*12L;
         long at;
         Room roomLeft,roomRight;
         float lowL,lowR;
@@ -105,7 +108,9 @@ namespace Veyr
         // so the first sample already carries the echo of the last.
         public void Begin(int from=0)
         {
-            left=new float[Ring];right=new float[Ring];hall=new float[Ring];
+            float longest=0;foreach(var e in events)longest=Math.Max(longest,Longest(e));
+            int size=1<<14;while(size<(longest+.01f)*Rate+Rate)size*=2;Mask=size-1;
+            left=new float[size];right=new float[size];hall=new float[size];
             roomLeft=new Room(0);roomRight=new Room(37);lowL=lowR=0;at=from;
             if(!Loop){if(from!=0)throw new ArgumentException("A sting has only one beginning");return;}
             at=from-Lead;var quiet=new float[2*Rate];
@@ -113,6 +118,7 @@ namespace Veyr
         }
         public void Read(float[] stereo,int frames)
         {
+            if(frames>Rate)throw new ArgumentException("A page is at most a second");
             long end=at+frames;
             for(long k=(long)Math.Floor((double)at/Length);k<=(end-1)/Length;k++)
             {
@@ -171,6 +177,26 @@ namespace Veyr
         }
         void Put(long when,double y){int k=(int)(when&Mask);float v=(float)y;left[k]+=v*toLeft;right[k]+=v*toRight;hall[k]+=v*toHall;}
 
+        // How long each thing rings, and how much of it reaches the stairwell.
+        static void Ring(Hit hit,out float seconds,out float wet)
+        {
+            wet=seconds=0;
+            switch(hit)
+            {
+                case Hit.Kick:wet=.04f;seconds=.34f;break;case Hit.Stamp:wet=.3f;seconds=.3f;break;
+                case Hit.Type:wet=.05f;seconds=.05f;break;case Hit.Brush:wet=.08f;seconds=.12f;break;
+                case Hit.Ding:wet=.5f;seconds=1.5f;break;case Hit.Carriage:wet=.1f;seconds=.36f;break;
+                case Hit.Bell:wet=.6f;seconds=3.4f;break;case Hit.Clang:wet=.45f;seconds=.9f;break;
+                case Hit.Boom:wet=.35f;seconds=1.3f;break;case Hit.Crash:wet=.3f;seconds=1.8f;break;
+                case Hit.Cup:wet=.2f;seconds=.16f;break;
+            }
+        }
+        static float Longest(Event e)
+        {
+            if(e.hit!=Hit.Note){Ring(e.hit,out float seconds,out _);return seconds;}
+            float held=e.length+e.voice.release;
+            return e.voice.kind==Kind.String||e.voice.kind==Kind.Bar?Math.Min(e.voice.ring,held):held;
+        }
         void Sound(Event e,long when)
         {
             uint s=e.seed;
@@ -184,16 +210,7 @@ namespace Veyr
                 else Whistle(v,e.hz,e.length,when,s);
                 return;
             }
-            float wet=0,seconds=0;
-            switch(e.hit)
-            {
-                case Hit.Kick:wet=.04f;seconds=.34f;break;case Hit.Stamp:wet=.3f;seconds=.3f;break;
-                case Hit.Type:wet=.05f;seconds=.05f;break;case Hit.Brush:wet=.08f;seconds=.12f;break;
-                case Hit.Ding:wet=.5f;seconds=1.5f;break;case Hit.Carriage:wet=.1f;seconds=.36f;break;
-                case Hit.Bell:wet=.6f;seconds=3.4f;break;case Hit.Clang:wet=.45f;seconds=.9f;break;
-                case Hit.Boom:wet=.35f;seconds=1.3f;break;case Hit.Crash:wet=.3f;seconds=1.8f;break;
-                case Hit.Cup:wet=.2f;seconds=.16f;break;
-            }
+            Ring(e.hit,out float seconds,out float wet);
             Aim(e.loud,e.pan,wet);
             double low=0,mid=0,hz=e.hz;int count=(int)(seconds*Rate);
             for(int i=0;i<count;i++)
