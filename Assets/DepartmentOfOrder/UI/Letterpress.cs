@@ -11,7 +11,8 @@ namespace Veyr
         public const string Base="0d0f12", Dim="24282d", Gold="e8ac57", Cream="f6ecd4",
             Teal="8fd7c4", Error="ff9f84", Muted="b4bbb8", Line="4a5055", Red="c4291c", Shade="000000d8";
         // One shared reading scale (1280x720 reference pixels before user scale).
-        public const int ScaleCaption=15, ScaleLabel=17, ScaleNumber=18, ScaleChoice=21, ScaleBody=23;
+        public const int ScaleCaption=15, ScaleLabel=17, ScaleNumber=18, ScaleChoice=21, ScaleBody=23, ScaleDisplay=36;
+        static bool OnScale(int px)=>px==ScaleCaption||px==ScaleLabel||px==ScaleNumber||px==ScaleChoice||px==ScaleBody||px==ScaleDisplay;
         public readonly struct StatChip
         {
             public readonly string text;public readonly bool gain,big,warn;
@@ -299,7 +300,7 @@ namespace Veyr
         {
             for(int i=0;i<active;i++)pool[i].gameObject.SetActive(false);
             hits.Clear();grounds.Clear();movers.Clear();hopping.Clear();rows.Clear();
-            active=0;chosen=-1;stamp=arrow=null;faint=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
+            active=0;chosen=-1;stamp=arrow=null;faint=null;offScale=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
             if(still)Discard();
         }
         T Element<T>(float x,float y,float w,float h,string tint) where T:Graphic
@@ -430,10 +431,12 @@ namespace Veyr
         }
         // Rows of short items, which are meant to stay on one line.
         readonly HashSet<string> strips=new HashSet<string>();
+        string offScale;
         public RectTransform Type(string line,float x,float y,float w,float h,int px,string c=Cream,bool bold=false,bool center=false)
         {
             string set=Closed(line);
             if(audit&&!ReferenceEquals(set,line)&&h<2.4f*px*size)strips.Add(set);
+            if(audit&&offScale==null&&!OnScale(px))offScale=$"(off-scale {px}) {set}";
             line=set;
             if(Pale(x+w/2,y+h/2))c=Printed(c);
             Weigh(line,x+w/2,y+h/2,c,px>=24||(bold&&px>=19));
@@ -486,6 +489,7 @@ namespace Veyr
                     if(audit&&set.lineCount>1&&strips.Contains(t.text))return "(row broke in two) "+t.text;
                     if(audit&&set.lineCount>1&&t.text.IndexOf('\n')<0&&OneLine(t,t.resizeTextMaxSize,t.rectTransform.rect.width)>set.fontSizeUsedForBestFit/t.pixelsPerUnit+1)Folded.Add(t.text);
                 }
+            if(offScale!=null)return offScale;
             return faint;
         }
         // A live picture in the same retained pool as the type.
