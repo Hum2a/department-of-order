@@ -8,6 +8,7 @@ namespace Veyr
         public Transform maw, lip, lidL, lidR, browL, browR, pupilL, pupilR;
         public float distance, phase, posture, brow;
         public bool calm;
+        [System.NonSerialized] public float haste=1;
         // Set each frame by the exchange while this person is speaking.
         [System.NonSerialized] public float talk;
         [System.NonSerialized] public bool onAir;
@@ -86,7 +87,7 @@ namespace Veyr
             Stance=-1;Turning=false;
             if(distance>0)
             {
-                float pace=(1.08f+posture*.014f);
+                float pace=(1.08f+posture*.014f)*haste;
                 float seconds=distance/pace;
                 float half=seconds+.85f,a=route%(half*2),step=dt;
                 bool back=a>=half;

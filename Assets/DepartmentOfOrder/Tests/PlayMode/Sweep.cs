@@ -20,13 +20,14 @@ namespace Veyr.Tests
             yield return null;
             var q=Object.FindAnyObjectByType<Quarter>();
             var book=Records.Open();
-            // An arrival, then the busiest evening, when the tram stands in the square.
-            foreach(var state in new[]{Office.Replay(book,391,""),Office.Replay(book,391,"0000000110221")})
+            // An arrival, then the busiest evening, when the tram stands in the square. Then both
+            // again on the last day, with every improvement in the way.
+            foreach(var (state,built) in new[]{(Office.Replay(book,391,""),1),(Office.Replay(book,391,"0000000110221"),2),(Office.Replay(book,391,""),10),(Office.Replay(book,391,"0000000110221"),10)})
             {
-                q.Apply(state,true,book);Physics.SyncTransforms();
+                q.Apply(state,true,book);q.Improve(built);Physics.SyncTransforms();
                 var start=new Vector3(0,0,area==1||area>=5?state.Signed?5.47f:-12:area==3?-.68f:-5.96f);
                 var seen=Flood(start,area);
-                Debug.Log($"DOO SWEEP {SceneManager.GetActiveScene().name} {(state.Signed?"evening":"morning")} {seen.Count} cells, {seen.Count*Cell*Cell:F0} square metres, {q.points.Length} prompts");
+                Debug.Log($"DOO SWEEP {SceneManager.GetActiveScene().name} {(state.Signed?"evening":"morning")} improvements to day {built} {seen.Count} cells, {seen.Count*Cell*Cell:F0} square metres, {q.points.Length} prompts");
                 Assert.Greater(seen.Count,area==3?20:200);
                 foreach(var t in q.points)Assert.IsTrue(InReach(seen,t.transform.position,null),t.id+" out of reach");
                 foreach(var s in Records.OpenCarbons(book).sheets)

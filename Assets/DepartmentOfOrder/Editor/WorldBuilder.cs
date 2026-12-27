@@ -195,7 +195,7 @@ namespace DepartmentOfOrder.Editor
                         case "District_Lantern": Street(5);break;
                         case "District_Iron": Street(6);break;
                     }
-                    if(q.street)Visitors(book,scenes.Count);
+                    if(q.street){Visitors(book,scenes.Count);Works(book,scenes.Count);}
                     q.points=spots.ToArray();
                     if(spots.Select(p=>p.id).Distinct().Count()!=spots.Count || spots.Count==0) throw new Exception("Duplicate or empty targets");
                     Debug.Log("DOO layout "+name+" "+q.blocks.Count+" "+Hash128.Compute(JsonUtility.ToJson(new Layout {pieces=q.blocks})));

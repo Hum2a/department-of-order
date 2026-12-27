@@ -149,6 +149,18 @@ namespace Veyr
             InputSystem.RemoveDevice(controller);InputSystem.RemoveDevice(keyboard);
             Debug.Log("DOO INPUT key remap and persistence, duplicate rejection, gamepad journal, briefing and forward walk passed");
         }
+        // Photograph the improvement from the pavement it was put on.
+        IEnumerator Works(int day)
+        {
+            var parts=quarter.works[day-1].GetComponentsInChildren<MeshRenderer>();
+            var box=parts[0].bounds;foreach(var part in parts)box.Encapsulate(part.bounds);
+            Vector3 at=eye.transform.position;var turn=eye.transform.rotation;float lens=eye.fieldOfView;
+            bool high=box.center.y>3;
+            eye.transform.position=high?new Vector3(-1.5f,1.7f,box.center.z-3):new Vector3(box.center.x*.35f,1.63f,box.min.z-3);
+            eye.transform.rotation=Quaternion.LookRotation(box.center-eye.transform.position);eye.fieldOfView=62;
+            yield return Shot("17-improvement-"+day.ToString("00"));
+            eye.transform.SetPositionAndRotation(at,turn);eye.fieldOfView=lens;
+        }
         IEnumerator CampaignRun(string tape,Ending outcome,bool complete)
         {
             quickRoute=true;
@@ -162,6 +174,9 @@ namespace Veyr
                 Require(area==Today.area && state.Local==0,"Wake in correct district");
                 Require(!quarter.pageant.activeSelf,"Morning flags block the view");
                 if(complete)yield return SheetCheck();
+                for(int i=0;i<quarter.works.Length;i++)Require(!quarter.works[i]||quarter.works[i].activeSelf==i<day,"Improvement "+(i+1)+" on day "+day);
+                Require(quarter.works[day-1],"Nothing built on day "+day);
+                if(complete)yield return Works(day);
                 if(complete&&(day==2||day==3)) yield return Shot("10-"+DistrictName,150);
                 if(complete)
                 {

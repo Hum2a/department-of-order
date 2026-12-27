@@ -17,6 +17,8 @@ namespace Veyr
         public Material[] palette;
         public GameObject[] variants;
         public GameObject[] tiers=System.Array.Empty<GameObject>(), finals=System.Array.Empty<GameObject>();
+        // What each day improved in this ward. It stays for good.
+        public GameObject[] works=System.Array.Empty<GameObject>();
         public GameObject carriage;
         public GameObject[] visitors=System.Array.Empty<GameObject>();
         public Material rain;
@@ -155,7 +157,8 @@ namespace Veyr
             }
             for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
             for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);
-            foreach(var person in citizens) person.calm=calm;
+            foreach(var person in citizens){person.calm=calm;person.haste=s.Day>=Unhurried?.55f:1;}
+            Improve(s.Day);
             for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
             bool dark=look==District.Blackout;
             if(street)
@@ -181,6 +184,13 @@ namespace Veyr
             RenderSettings.fogColor=sky; RenderSettings.fogDensity=dark ? .034f : .022f;
             if(sun) {sun.intensity=dark ? .55f : look==District.Morning ? 1.65f : 1.02f; RenderSettings.sun=sun;}
             if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
+        }
+
+        // From the third day nobody may walk faster than the Deputy Minister.
+        public const int Unhurried=3;
+        public void Improve(int day)
+        {
+            for(int i=0;i<works.Length;i++)if(works[i])works[i].SetActive(i<day);
         }
 
         // Anyone in this scene with the speaker's family name moves their mouth with the line.
