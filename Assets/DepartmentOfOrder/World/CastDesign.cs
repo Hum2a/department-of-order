@@ -39,7 +39,7 @@ namespace Veyr
         static readonly Profile[] profiles={
             // Ilk: an upright type case with a sideways measuring jaw.
             new Profile("Ilk",5,28,16,5,18,0,4,-2,843,385,76,-28,178,1392,35,317,242,1584,86,
-                57,12,37,45,12,68,-90,36,1.61f,1.75f,30,.48f,
+                57,12,37,45,12,68,-90,36,1.61f,1.75f,33,.48f,
                 new(-158,18,30,44),new(-134,47,62,40),new(-94,96,105,17),new(-47,127,132,3),
                 new(8,132,128,0),new(65,112,112,-10),new(122,94,88,-25),new(153,42,49,-32)),
             // Voss: a solid kiln. Her broad apron and powerful shoulders are her authority.
