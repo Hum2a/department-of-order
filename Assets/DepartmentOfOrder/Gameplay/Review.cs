@@ -50,7 +50,7 @@ namespace Veyr
                 for(int i=0;i<frames;i++) {yield return null;times.Add(Time.unscaledDeltaTime*1000);}
                 double elapsed=Time.realtimeSinceStartupAsDouble-start;
                 times.Sort();
-                Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
+                Debug.Log($"DOO PERF {name} {frames} frames {1000*elapsed/frames:F2} ms mean {times[(int)(.95f*frames)]:F2} ms p95 {times[times.Count-1]:F2} ms max {frames/elapsed:F1} fps allocated {Profiler.GetTotalAllocatedMemoryLong()/1048576} MiB");
             }
             yield return new WaitForEndOfFrame();
             string lost=ui.Clipped(out float least);

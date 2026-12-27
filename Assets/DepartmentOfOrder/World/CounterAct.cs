@@ -14,9 +14,15 @@ namespace Veyr
         Mesh liveMesh;
         float breath, blink, nextBlink=2.4f, syllable, phrase, cool, nextDraw;
         float aim, focus, greet=10, pulse, hands, headBeat;
-        int count;
+        int count,authoredGesture; float cueAge;
         bool listening,atDesk;
         Expression drawn;
+        public void SetMood(Expression mood,string key)
+        {
+            expression=mood;
+            authoredGesture=key switch {"idle"=>1,"greet"=>2,"talkA"=>3,"talkB"=>4,"react"=>5,_=>0};
+            cueAge=0;nextDraw=0;
+        }
         public void Rest(Citizen c)
         {
             c.maw.localScale=new Vector3(1,.35f,1);
@@ -80,6 +86,15 @@ namespace Veyr
             pulse=count==0?0:Ease(phrase,.09f,.2f,.43f,.39f);
             bool first=(count&1)!=0;
             float idle=quiet||weight>.01f?0:Ease(Repeat(clock,supervisor?6.4f:4.3f),1.52f,.29f,.17f,.57f);
+            cueAge+=dt;
+            if(authoredGesture!=0){
+                float hold=quiet?1:SmoothStep(0,1,cueAge/.22f);
+                salute=authoredGesture==2?hold:0;
+                idle=authoredGesture==1?hold:0;
+                pulse=authoredGesture==3||authoredGesture==4?hold:0;
+                first=authoredGesture==3;
+                recoil=authoredGesture==5?hold:0;
+            }
             float accent=Max(salute,pulse);
             aim=Lerp(aim,face,1-Exp(-29*dt));
             focus=LerpAngle(focus,aim,1-Exp(-(supervisor?6:10)*dt));
@@ -93,7 +108,7 @@ namespace Veyr
             if(blink>nextBlink+.16f){blink=0;nextBlink=supervisor?3.7f:2.1f;}
             float close=quiet?0:Ease(blink,nextBlink,.05f,.03f,.08f);
             Expression state=expression;
-            if(state==Expression.Neutral){
+            if(authoredGesture==0&&state==Expression.Neutral){
                 if(!supervisor&&near&&greet<.44f)state=Expression.Alarmed;
                 else if(pulse>.65f&&first)state=supervisor?Expression.Smug:Expression.Suspicious;
             }
