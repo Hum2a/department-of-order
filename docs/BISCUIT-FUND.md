@@ -31,6 +31,12 @@ One evening with 2 Cr or more resets the count. Vale's terms state the rule, the
 
 A player who weighs every margin and also minds the tin reached the best ending in 89% of 200 campaigns, so the rule can be learned and does not lower the ceiling. These are simulations. They show which habits pay, not how hard the game feels.
 
+## Independent check
+
+Dot repeated this in #27 with separate code and 400 campaigns per habit. The direction holds and the exact figures depend on seeds, tie-breaking and duty bonuses, which this page did not state. Dot measured always paying the highest price at 34% best endings before and 7% after, or 2.5% when the rebate counts. Dot's careful player reached 98%.
+
+Dot also found price patterns that still win without reading: expensive, cheap, expensive on repeat reached the best ending in 62% of campaigns, and expensive on odd days with cheap on even days in 56%. So "one mindless habit" above was too strong. The deck is mostly fixed, so some fixed patterns will always fit it. Nobody is told which, and no rule was changed for them.
+
 ## Saves
 
 New campaigns are saved as version 6. Campaigns begun before 0.6.1 keep their old terms and their old version, and a test opens both. An older build cannot open a version 6 save.
