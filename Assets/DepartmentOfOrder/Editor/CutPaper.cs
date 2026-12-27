@@ -167,6 +167,7 @@ namespace DepartmentOfOrder.Editor
                     Stitch(c.coat);
                     Limbs(-1);Limbs(1);
                     player.Rest(c);
+                    c.hem=FitHem(c.coat,c.transform,vale?1:0,c.left.localPosition.y);
                     if(total+128>12000)throw new InvalidOperationException($"{name} exceeds budget at {total} triangles");
                     var path=Root+name+".prefab";
                     var old=AssetDatabase.LoadAssetAtPath<GameObject>(path);

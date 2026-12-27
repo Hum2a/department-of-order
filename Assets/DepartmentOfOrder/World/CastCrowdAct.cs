@@ -126,6 +126,7 @@ namespace Veyr
             var p=CastCrowdPlan.Of(Variant);
             SetLeg(c.left,c.shinL,c.footL,CastCrowdPlan.Step(p,cycle,weight));
             SetLeg(c.right,c.shinR,c.footR,CastCrowdPlan.Step(p,cycle+.5f,weight));
+            c.ShapeHem(weight);
         }
         static void SetLeg(Transform thigh,Transform knee,Transform boot,CastCrowdPlan.Leg l)
         {

@@ -147,7 +147,7 @@ namespace Veyr.Tests
                 var clear=lens.backgroundColor;
                 var full=new RenderTexture(lineup?100:432,lineup?68:864,24,RenderTextureFormat.ARGB32);
                 Material black=null;
-                var renderers=c.GetComponentsInChildren<MeshRenderer>();
+                var renderers=c.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).ToArray();
                 var restore=new List<Material[]>();
                 try{
                     lens.targetTexture=full;lens.farClipPlane=8;

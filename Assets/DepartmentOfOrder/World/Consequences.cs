@@ -131,10 +131,12 @@ namespace Veyr
             g.transform.localScale=Vector3.one*(.96f+.022f*(crowd.Count%5));
             var c=g.GetComponent<Citizen>();c.distance=0;c.phase=1.7f+crowd.Count*2.3f;crowd.Add(c);
             var parts=g.GetComponentsInChildren<MeshRenderer>(true);
+            // Cut-paper people carry every colour, faces included, on one printed sheet. They keep their own coat.
+            bool drawn=g.GetComponent<CastCrowdAct>()||g.GetComponent<CastAct>()||g.GetComponent<CounterAct>();
             var cloth=parts[0].sharedMaterial;
             foreach(var part in parts)
             {
-                if(part.sharedMaterial==cloth)part.sharedMaterial=street.palette[f.cloth];
+                if(!drawn&&part.sharedMaterial==cloth)part.sharedMaterial=street.palette[f.cloth];
                 // Buttons and eyebrows cast no shadow anybody would miss.
                 var size=part.transform.localScale;
                 if(part.GetComponent<MeshFilter>().sharedMesh==street.stone&&size.x*size.y<.02f)part.shadowCastingMode=ShadowCastingMode.Off;

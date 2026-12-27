@@ -35,6 +35,7 @@ namespace Veyr
         }
 
         float cx,cy,rx,open,slope,shape;
+        bool wearySmile;
         void Lids(float x,out float lo,out float hi)
         {
             float u=Clamp((x-cx)/rx,-1,1),r=Sqrt(Max(0,1-u*u));
@@ -116,6 +117,8 @@ namespace Veyr
             if(style==9&&mood==Expression.Delighted){h=10;cy+=4;angle=-6;}
             if(style==10&&mood==Expression.Smug){h*=.85f;tilt=4;look=0;}
             if(style==10&&mood==Expression.Suspicious){h*=1.7f;angle=6;look=0;}
+            // Collapse-only kindness: low lids and raised inner brows, not the delighted closed-eye arc.
+            if(wearySmile){h*=.73f;cy-=5;tilt=1;angle=-6;brow-=3;look=0;up-=3;}
             open=Max(1,h*(1-blink));slope=side*tilt;
             {
                 if(style==6)Spot(13,side*110,-44,30,16,3,8);
@@ -214,9 +217,10 @@ namespace Veyr
             if(p.Style==12&&mood==Expression.Smug){bend=15;gap=12;slant=2;smile=.5f;}
             if(p.Style==12&&mood==Expression.Delighted){bend=21;gap=21;smile=.72f;}
             if(p.Style>=13&&mood==Expression.Exhausted){gap=6;bend=-9;}
-            gap+=speaking*(24+vowel*17)*(gap>28?.4f:1);
+            if(wearySmile){w*=.73f;gap=3;bend=11;slant=1;shift=-2;smile=0;y-=3;}
+            gap+=speaking*(wearySmile?9+vowel*6:24+vowel*17)*(gap>28?.4f:1);
             w*=1+speaking*(vowel*.25f-.16f);
-            smile=Max(smile,speaking*vowel*.36f);
+            smile=wearySmile?0:Max(smile,speaking*vowel*.36f);
             int n=p.Style>=13?7:14;
             float lip=p.Style==6?7:p.Style==11?5:p.Style==10?3:4;
             int lipInk=p.Skin==8?9:14;
@@ -234,9 +238,9 @@ namespace Veyr
             }
         }
         public void Draw(Mesh target,int style,Expression mood,float speak=0,float vowel=.5f,
-            float blink=0,float gaze=0,float up=0,float accent=0)
+            float blink=0,float gaze=0,float up=0,float accent=0,bool wornSmile=false)
         {
-            p=CastDesign.Of(style);
+            p=CastDesign.Of(style);wearySmile=style==6&&wornSmile;
             vertices.Clear();triangles.Clear();uv.Clear();
             Eye(-1,mood,blink,gaze,up,speak,accent);
             Eye(1,mood,blink,gaze,up,speak,accent);

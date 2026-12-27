@@ -84,9 +84,9 @@ namespace Veyr
             bool repaint=c.enabled||!hasFace||lastMood!=p.Mood||Mathf.Abs(lastX-p.EyeX)>=.01f||Mathf.Abs(lastY-p.EyeY)>=.01f||Mathf.Abs(lastTalk-p.Talk)>=.02f;
             if(repaint){
             hasFace=true;lastMood=p.Mood;lastX=p.EyeX;lastY=p.EyeY;lastTalk=p.Talk;
-            var mood=(Expression)(int)p.Mood;
+            bool worn=p.Mood==Face.WornSmile; var mood=worn?Expression.Neutral:(Expression)(int)p.Mood;
             if(pair)pair.EndingFace(mood,p.Talk,p.EyeX,p.EyeY);
-            else if(cast)cast.EndingFace(mood,p.Talk,p.EyeX,p.EyeY);
+            else if(cast)cast.EndingFace(mood,p.Talk,p.EyeX,p.EyeY,worn);
             else{
                 // Generic NewClerk: real legacy head and eyelids, no substitute named face.
                 if(c.pupilL)c.pupilL.localPosition=c.pupilR.localPosition=new Vector3(p.EyeX*.008f,p.EyeY*.006f,0);

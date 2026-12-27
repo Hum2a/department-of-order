@@ -77,7 +77,7 @@ namespace Veyr {
 using UnityEngine;
 public enum Expression{ Neutral,Smug,Delighted,Alarmed,Sulking,Suspicious,Exhausted }
 public static class Portrait {public static Vector2 Ink(int i)=>new((i+.5f)/32,.5f);}
-public class Citizen{ public bool onAir,calm;
+public class Citizen{ public void ShapeHem(float weight){} public bool onAir,calm;
  public Transform transform=new(){name="root"},coat,head,left,right,armL,armR,shinL,shinR,footL,footR,handL,handR,maw;
 }
 }
