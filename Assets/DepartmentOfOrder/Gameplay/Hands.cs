@@ -257,13 +257,14 @@ namespace Veyr
             mode=Mode.Credits;focus=0;Draw();yield return Shot("31-credits");
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot("31-title-record");
         }
-        // Ten seconds of walking in each scene on the last evening, with every improvement built. These are
-        // uncapped offscreen frames, so they show what the game costs and not what a monitor displays.
+        // Ten seconds of walking in each scene on the last evening, with every improvement built, at the
+        // 120 frame cap players get. Offscreen, so it shows what the game costs and not what a monitor displays.
         IEnumerator Patrol()
         {
             state=Office.Replay(book,391,week);
             Require(state.Signed&&state.Day==10,"Last evening");
-            var all=new List<float>();
+            var all=new List<float>();Application.targetFrameRate=120;
+            int swept=System.GC.CollectionCount(0);
             foreach(int place in new[]{1,2,4,5,6})
             {
                 yield return Travel(place);mode=Mode.Walk;Draw();
@@ -281,7 +282,8 @@ namespace Veyr
                 }
                 all.AddRange(times);Patrolled("scene "+place,times);
             }
-            Patrolled("all",all);
+            Patrolled("all",all);Application.targetFrameRate=-1;
+            Debug.Log($"DOO PATROL {System.GC.CollectionCount(0)-swept} memory collections");
         }
         void Patrolled(string name,List<float> times)
         {
