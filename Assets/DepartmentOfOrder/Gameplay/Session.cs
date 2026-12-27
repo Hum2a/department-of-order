@@ -237,7 +237,7 @@ namespace Veyr
             if(walker.transform.position.y<-1)
             {
                 // There is nothing down there. Start again from the door.
-                Debug.Log($"DOO GROUND fell from {start}, floor under the door {Grounded(entry)}");
+                Debug.Log($"DOO GROUND fell from {start}, floor under the door {Grounded(entry)}, walker {walker.enabled}, floors {FindObjectsByType<BoxCollider>(FindObjectsSortMode.None).Length}, scenes {SceneManager.sceneCount}");
                 if(testing)Require(false,"Fell through the floor");
                 Position(entry,yaw,0);return;
             }

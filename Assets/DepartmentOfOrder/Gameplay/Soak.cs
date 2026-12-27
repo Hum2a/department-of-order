@@ -29,7 +29,20 @@ namespace Veyr
                 Require(walker.transform.position.y>-.1f,"No floor on arrival "+n+" in "+place);
                 yield return null;
             }
-            Debug.Log($"DOO ARRIVALS 120, ground late {lateGround} times");
+            // The one recorded fall came here: a finished city, the title, then a new campaign at a run.
+            quickRoute=true;
+            for(int n=0;n<60;n++)
+            {
+                state=Office.Replay(book,391,week);
+                yield return Travel(new[]{1,5,6}[n%3],true);
+                yield return Travel(1,false,true);
+                state=new Shift(391);staged.Clear();
+                yield return Travel(1);
+                yield return Route(6.1f,"door");
+                Require(walker.transform.position.y>-.1f,"No floor in a new campaign "+n);
+            }
+            quickRoute=false;
+            Debug.Log($"DOO ARRIVALS 120 and 60 new campaigns, ground late {lateGround} times");
             for(int lap=1;lap<=laps;lap++)
             {
                 var times=new List<float>();
