@@ -62,6 +62,13 @@ namespace Veyr
             return city;
         }
 
+        public static OverheardBook OpenOverheard(Book book, AftermathBook city)
+        {
+            var heard=Sheet<OverheardBook>("Overheard");
+            heard.Validate(book,city);
+            return heard;
+        }
+
         public static CreditForm OpenCredits()
         {
             var form=Sheet<CreditForm>("Credits");
