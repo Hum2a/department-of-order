@@ -156,7 +156,7 @@ namespace Veyr
             var box=parts[0].bounds;foreach(var part in parts)box.Encapsulate(part.bounds);
             Vector3 at=eye.transform.position;var turn=eye.transform.rotation;float lens=eye.fieldOfView;
             bool high=box.center.y>3;
-            eye.transform.position=high?new Vector3(-1.5f,1.7f,box.center.z-3):new Vector3(box.center.x*.35f,1.63f,box.min.z-3);
+            eye.transform.position=high?new Vector3(-1.5f,1.7f,box.center.z-3):new Vector3(box.center.x*.35f,1.63f,box.min.z-(day==5?.6f:3));
             eye.transform.rotation=Quaternion.LookRotation(box.center-eye.transform.position);eye.fieldOfView=62;
             yield return Shot("17-improvement-"+day.ToString("00"));
             eye.transform.SetPositionAndRotation(at,turn);eye.fieldOfView=lens;
