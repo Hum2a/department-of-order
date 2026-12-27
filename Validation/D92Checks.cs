@@ -79,11 +79,48 @@ static class D92Checks
             "Same delegates to the allocation-free comparison");
     }
 
+    static void AudioCleanup()
+    {
+        string foley = Game("Audio/Foley.cs");
+        string resonance = Game("Audio/Resonance.cs");
+        string conductor = Game("Audio/Conductor.cs");
+        Require(Regex.Matches(foley + conductor, @"void OnDestroy\(\)").Count == 1, "one OnDestroy tears down the sound bus");
+        string destroy = Method(foley, "void OnDestroy()");
+        Require(destroy.Length > 0 && destroy.Contains("Clear();") && destroy.Contains("ReleaseResonance();") &&
+            destroy.Contains("ReleaseConductor();") && destroy.Contains("ReleaseFoley();"),
+            "OnDestroy releases props, resonance, conductor and foley");
+        string own = Method(foley, "void ReleaseFoley()");
+        Require(own.Length > 0 && own.Contains("a.Stop()") && own.Contains("a.clip=null") && own.Contains("Destroy(c)"),
+            "Foley stops sources before destroying its clips");
+        foreach (var name in new[]
+        {
+            "bed", "motor", "keys", "shoes", "toy", "desk", "click", "thump", "bell", "step", "flick", "slap",
+            "sweep", "pop", "buzz", "klaxon", "slam", "bleep", "complaint"
+        })
+            Require(Regex.IsMatch(own, @"\b" + name + @"\b"), "Foley releases " + name);
+        string res = Method(resonance, "void ReleaseResonance()");
+        Require(res.Length > 0 && res.Contains("station.Stop()") && res.Contains("a.Stop()") &&
+            res.Contains("Destroy(station.gameObject)") && res.Contains("Destroy(c)"),
+            "Resonance stops and releases its sources and clips");
+        foreach (var name in new[] { "market", "foundry", "station", "rustle", "ring", "clack", "door" })
+            Require(Regex.IsMatch(res, @"\b" + name + @"\b"), "Resonance releases " + name);
+        string con = Method(conductor, "void ReleaseConductor()");
+        Require(con.Length > 0 && con.Contains("fanfare.Stop()") && con.Contains("Strike(now)") &&
+            con.Contains("Strike(next)") && con.Contains("leaving.Clear()") && con.Contains("stings.Clear()") &&
+            con.IndexOf("fanfare.Stop()", StringComparison.Ordinal) < con.IndexOf("foreach(var s in stings.Values)Strike(s)", StringComparison.Ordinal),
+            "Conductor stops the fanfare before releasing stings, parts and stands");
+        string strike = Method(conductor, "void Strike(Stand s)");
+        Require(strike.Length > 0 && strike.Contains("a.Stop()") && strike.IndexOf("a.Stop()", StringComparison.Ordinal) < strike.IndexOf("Destroy(a)", StringComparison.Ordinal) &&
+            strike.Contains("Destroy(c)") && strike.Contains("if(s==null||s.dropped)return;"),
+            "Strike never releases a stand twice or stops a clip after destroying it");
+    }
+
     public static void Run()
     {
         SettingsRecovery();
         ControllerPrompts();
         BoothSame();
-        Console.WriteLine($"PASS D92: {checks} checks (settings recovery, live controller prompts, allocation-free Booth.Same)");
+        AudioCleanup();
+        Console.WriteLine($"PASS D92: {checks} checks (settings recovery, live controller prompts, allocation-free Booth.Same, released audio)");
     }
 }

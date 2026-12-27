@@ -128,6 +128,7 @@ namespace Veyr
         }
         void Strike(Stand s)
         {
+            if(s==null||s.dropped)return;
             s.dropped=true;s.room.Release();
             if(s.parts!=null)foreach(var a in s.parts)if(a){a.Stop();a.clip=null;Destroy(a);}
             foreach(var c in s.clips)if(c)Destroy(c);
@@ -199,10 +200,17 @@ namespace Veyr
                 s.parts[i].volume=loud*duck*s.level*s.mix[i];
             }
         }
-        void OnDestroy()
+        void ReleaseConductor()
         {
-            if(now!=null)Strike(now);if(next!=null)Strike(next);
-            foreach(var s in leaving)Strike(s);foreach(var s in stings.Values)Strike(s);
+            if(fanfare){fanfare.Stop();fanfare.clip=null;}
+            if(now!=null){Strike(now);now=null;}
+            if(next!=null){Strike(next);next=null;}
+            foreach(var s in leaving)Strike(s);
+            leaving.Clear();
+            foreach(var s in stings.Values)Strike(s);
+            stings.Clear();
+            if(fanfare)Destroy(fanfare);
+            fanfare=null;
         }
     }
 }
