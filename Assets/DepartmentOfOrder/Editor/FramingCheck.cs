@@ -128,7 +128,6 @@ namespace DepartmentOfOrder.Editor
                         }
                     if(!string.IsNullOrEmpty(s.subjectName)&&!found){report.AppendLine($"[FAIL] {s.id}: no sign says {s.subjectName}");faults++;}
                 }
-            }
                 // D57 Ascension: every shot, face, sign and remembered object at all three aspects.
                 var stageTimes=new Dictionary<int,float[]>{
                     {1,new[]{1f,4f,7.5f}},{2,new[]{8.5f,12f,15.5f}},{3,new[]{16.5f,20.5f,24.5f}},
@@ -139,12 +138,13 @@ namespace DepartmentOfOrder.Editor
                     foreach(var pair in stageTimes)
                         foreach(float when in pair.Value)
                         {
-                            Stage.CameraWorld(pair.Key,when,out var pos,out var aim,out float fov);
+                            Veyr.Stage.CameraWorld(pair.Key,when,out var pos,out var aim,out float fov);
                             cam.aspect=aspect;cam.fieldOfView=fov;
                             cam.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(aim-pos,pair.Key==3?Vector3.forward:Vector3.up));
-                            foreach(var target in Stage.FrameSubjects(pair.Key,when))
+                            foreach(var target in Veyr.Stage.FrameSubjects(pair.Key,when))
                             {
-                                var right=cam.transform.right*target.radius,up=cam.transform.up*target.radius;
+                                var right=cam.transform.right*target.radius;
+                                var up=cam.transform.up*target.radius;
                                 bool clear=true;
                                 foreach(var offset in new[]{Vector3.zero,right,-right,up,-up,(right+up).normalized*target.radius,(right-up).normalized*target.radius,(-right+up).normalized*target.radius,(-right-up).normalized*target.radius})
                                 {
