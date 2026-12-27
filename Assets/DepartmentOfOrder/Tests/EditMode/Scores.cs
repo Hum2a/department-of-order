@@ -29,6 +29,19 @@ namespace Veyr.Tests
             }
         }
 
+        [Test] public void EveryKnockIsTheLiftDoorsHittingTheLeg()
+        {
+            int knocks=0;
+            foreach(var c in Foley.Ascension)if(c.sound=="knock")
+            {
+                knocks++;Assert.AreEqual(Stage.DoorLeg,Stage.DoorReach(c.at),.001f,"at "+c.at);
+                Assert.Less(Stage.DoorReach(c.at-.12f),Stage.DoorLeg-.1f,"still closing before "+c.at);
+            }
+            Assert.AreEqual(3,knocks);
+            for(float t=25;t<34;t+=.01f)Assert.LessOrEqual(Stage.DoorReach(t),Stage.DoorLeg+.0001f,"through the leg at "+t);
+            Assert.Less(Stage.DoorReach(33.9f),.5f,"they give up open");
+        }
+
         [Test] public void EveryCueJoinsKeepsItsLevelAndStaysUnderFullScale()
         {
             var faults=new List<string>();

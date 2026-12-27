@@ -42,7 +42,7 @@ namespace Veyr
         GameObject pen, stampArm, playerHand, thumb, badgeInt, badgeWorn, cup, form, clipboard;
         GameObject outsider, badgeOutsider, doorSeal, sealExt;
         Light lightSeal, lightCounter, lightLift, lightCabin, lightDawn, lightSealDoor, lightDoor;
-        Transform liftDoorL, liftDoorR, liftIndicator;
+        Transform liftDoorL, liftDoorR, liftIndicator, strayLeg;
         GameObject[] liftPips = Array.Empty<GameObject>();
         CounterAct actMalk, actVale;
         Citizen citSableExt, citSableInt, citSableDoor, citMalk, citVale;
@@ -124,7 +124,7 @@ namespace Veyr
         {
             Vector3 p, a;
             if (calm)
-                t = shot == 1 ? 4.4f : shot == 2 ? 12f : shot == 3 ? 16f : shot == 5 ? 38.5f : shot == 7 ? 61f : t;
+                t = shot == 1 ? 4.4f : shot == 2 ? 12f : shot == 3 ? 16f : shot == 4 ? 33f : shot == 5 ? 38.5f : shot == 7 ? 61f : t;
             if (shot == 1)
             {
                 float u = Smooth(Mathf.Clamp01(t / 8f));
@@ -149,8 +149,10 @@ namespace Veyr
             else if (shot == 4)
             {
                 p = new Vector3(0.22f, 1.55f, 1.35f);
-                a = new Vector3(1.80f, 1.36f, -4.78f);
-                fov = 46f;
+                // Eases in on the lift while Sable talks, in time to see what the doors are hitting. Any closer cuts off the floor number.
+                float u = Smooth(Mathf.Clamp01((t - 28.4f) / 2.8f));
+                a = new Vector3(1.80f, Mathf.Lerp(1.36f, 1.50f, u), -4.78f);
+                fov = Mathf.Lerp(46f, 41f, u);
             }
             else if (shot == 5)
             {
@@ -186,7 +188,7 @@ namespace Veyr
             {
                 Vector3 sw = SableWalk(t);
                 Add("Sable face", 1, sw + Vector3.up * 1.48f, .34f);
-                Add("Seal", 1, new Vector3(0f, 4.6f, 7.82f), .82f);
+                Add("Seal", 1, new Vector3(0f, 4.49f, 7.82f), .45f);
             }
             else if (shot == 2)
             {
@@ -205,6 +207,7 @@ namespace Veyr
                 Add("Sable face", 4, new Vector3(1.80f, 1.48f, z) + Vector3.up * .02f, .32f);
                 Add("Malk face", 4, new Vector3(1.10f, 1.48f, -0.20f), .32f);
                 Add("Remembered wall thing", 4, WallSpot, .46f);
+                if (t > 31f) Add("Leg in the doors", 4, new Vector3(1.44f, .55f, -3.93f), .14f);
                 Add("Lift indicator", 4, new Vector3(1.80f, 2.95f, -4.76f), .25f);
             }
             else if (shot == 5)
@@ -233,14 +236,14 @@ namespace Veyr
                     Add("Clerk face", 7, new Vector3(1.20f, 1.48f, .35f), .30f);
                     Add("New notice", 7, new Vector3(2.00f, 1.40f, .60f), .39f);
                 }
-                Add("Seal", 7, new Vector3(0f, 4.6f, 7.82f), .82f);
+                Add("Seal", 7, new Vector3(0f, 4.49f, 7.82f), .45f);
             }
             return list;
         }
 
         static float SableDeskZ(float t)
         {
-            return Mathf.Lerp(-3.05f, -5.48f, Smooth(Mathf.Clamp01((t - 25f) / 5.0f)));
+            return Mathf.Lerp(-3.05f, -6.05f, Smooth(Mathf.Clamp01((t - 25f) / 5.0f)));
         }
 
         public void Build(Quarter quarter, GameObject[] cast, Phrasebook words, FinaleScenePlace[] remembered, Camera lens, bool calm)
@@ -385,7 +388,8 @@ namespace Veyr
 
             // Ministry seal above the doors.
             var seal = new GameObject("Ministry seal"); seal.transform.SetParent(ext, false);
-            seal.transform.localPosition = new Vector3(0f, 4.6f, 7.82f);
+            // Between the ENTRANCE sign and the canopy, touching neither.
+            seal.transform.localPosition = new Vector3(0f, 4.49f, 7.82f); seal.transform.localScale = Vector3.one * .55f;
             Box(seal.transform, "Seal rim", Vector3.zero, new Vector3(1.46f, 1.46f, .07f), Scarlet);
             Box(seal.transform, "Seal dark", new Vector3(0, 0, -.04f), new Vector3(1.08f, 1.08f, .06f), Coal);
             Box(seal.transform, "Seal red", new Vector3(0, 0, -.075f), new Vector3(.76f, .76f, .05f), Scarlet);
@@ -504,9 +508,10 @@ namespace Veyr
             Box(ledger.transform, "Old title", new Vector3(.03f, .026f, -.10f), new Vector3(.26f, .004f, .018f), Ink);
             Box(ledger.transform, "Old title strike", new Vector3(.03f, .028f, -.10f), new Vector3(.29f, .004f, .012f), Red);
             inkLine = new GameObject("Signature ink"); inkLine.transform.SetParent(ledger.transform, false);
-            inkLine.transform.localPosition = new Vector3(-.13f, .027f, .13f);
+            // It starts on the player's left and climbs, as a signature should.
+            inkLine.transform.localPosition = new Vector3(.124f, .027f, .164f);
             Box(inkLine.transform, "Ink stroke", new Vector3(.13f, 0, 0), new Vector3(.26f, .004f, .018f), Ink);
-            inkLine.transform.localRotation = Quaternion.Euler(0, -12f, 0);
+            inkLine.transform.localRotation = Quaternion.Euler(0, 168f, 0);
             inkLine.SetActive(false);
             stampMark = new GameObject("Acting clerk stamp mark"); stampMark.transform.SetParent(ledger.transform, false);
             stampMark.transform.localPosition = new Vector3(-.06f, .030f, -.10f);
@@ -516,18 +521,10 @@ namespace Veyr
             stampMark.SetActive(false);
 
             // Props for the hand beats; only one shot's props are active at a time.
-            pen = new GameObject("Oren hand and pen"); pen.transform.SetParent(inside, false);
-            BuildHand(pen.transform, .23f, true, "Pen");
-            playerHand = new GameObject("Your signing hand"); playerHand.transform.SetParent(inside, false);
-            BuildHand(playerHand.transform, .24f, false, "Signing hand");
-            BuildPen(playerHand.transform, new Vector3(.10f, .03f, .15f), Quaternion.Euler(64, 0, -18));
-            stampArm = new GameObject("Oren stamp hand"); stampArm.transform.SetParent(inside, false);
-            BuildHand(stampArm.transform, .25f, true, "Stamp arm");
-            Box(stampArm.transform, "Stamp block", new Vector3(.12f, -.02f, .18f), new Vector3(.16f, .08f, .12f), Wood);
-            Box(stampArm.transform, "Stamp face", new Vector3(.12f, -.07f, .18f), new Vector3(.13f, .025f, .09f), Red);
-            Cyl(stampArm.transform, "Stamp handle", new Vector3(.12f, .08f, .18f), .05f, .13f, Wood);
-            thumb = new GameObject("Sable thumb"); thumb.transform.SetParent(inside, false);
-            BuildHand(thumb.transform, .15f, false, "Thumb"); thumb.SetActive(false);
+            pen = Hand("Oren hand and pen", Grips.Writing, 1.15f, true, Blue, Chalk);
+            playerHand = Hand("Your signing hand", Grips.Writing, 1.35f, false, Coal, Red);
+            stampArm = Hand("Oren stamp hand", Grips.Stamping, 1.25f, true, Blue, Chalk);
+            thumb = Hand("Sable taking hand", Grips.Taking, 1.25f, false, Coal, Brass);
 
             badgeInt = new GameObject("Badge on tray"); badgeInt.transform.SetParent(inside, false);
             Box(badgeInt.transform, "Badge", Vector3.zero, new Vector3(.13f, .018f, .085f), Brass);
@@ -565,21 +562,27 @@ namespace Veyr
             foreach (float x in new[] { -.59f, .59f })
                 foreach (float z in new[] { -.34f, .36f })
                     Box(deskRoot.transform, "Desk leg", new Vector3(x, .47f, z), new Vector3(.09f, .94f, .09f), Wood);
-            Box(deskRoot.transform, "Protruding leg", new Vector3(0, .47f, .26f), new Vector3(.10f, .94f, .22f), Wood);
+            // One leg has come loose and sticks straight out in front. It is the only part that does not fit in the lift.
+            strayLeg = new GameObject("Stray leg").transform; strayLeg.SetParent(deskRoot.transform, false);
+            strayLeg.localPosition = new Vector3(.17f, .80f, .36f);
+            // It crosses the doors at their middle and lolls to one side, so its length can be seen from the counter.
+            Vector3 loll = new Vector3(-.53f, -.25f, 1.26f); var lie = Quaternion.LookRotation(loll);
+            Box(strayLeg, "Protruding leg", loll * .5f, new Vector3(.16f, .16f, loll.magnitude), Chalk, lie);
+            Box(strayLeg, "Leg foot", loll, new Vector3(.26f, .26f, .12f), Brass, lie);
 
             // Lift on the far wall, right of the frosted entrance, doors and red indicator.
-            Box(inside, "Lift back", new Vector3(1.80f, 1.45f, -5.85f), new Vector3(2.0f, 2.9f, .12f), Coal);
-            Box(inside, "Lift side L", new Vector3(.80f, 1.45f, -5.16f), new Vector3(.10f, 2.9f, 1.38f), Wood);
-            Box(inside, "Lift side R", new Vector3(2.80f, 1.45f, -5.16f), new Vector3(.10f, 2.9f, 1.38f), Wood);
-            Box(inside, "Lift ceiling", new Vector3(1.80f, 2.86f, -5.16f), new Vector3(2.0f, .10f, 1.38f), Lamp);
-            Box(inside, "Lift floor", new Vector3(1.80f, .02f, -5.16f), new Vector3(2.0f, .04f, 1.38f), Tile);
+            Box(inside, "Lift back", new Vector3(1.80f, 1.45f, -6.45f), new Vector3(2.0f, 2.9f, .12f), Coal);
+            Box(inside, "Lift side L", new Vector3(.80f, 1.45f, -5.49f), new Vector3(.10f, 2.9f, 2.04f), Wood);
+            Box(inside, "Lift side R", new Vector3(2.80f, 1.45f, -5.49f), new Vector3(.10f, 2.9f, 2.04f), Wood);
+            Box(inside, "Lift ceiling", new Vector3(1.80f, 2.86f, -5.49f), new Vector3(2.0f, .10f, 2.04f), Lamp);
+            Box(inside, "Lift floor", new Vector3(1.80f, .02f, -5.49f), new Vector3(2.0f, .04f, 2.04f), Tile);
             foreach (float x in new[] { .76f, 2.84f })
                 Box(inside, "Lift jamb", new Vector3(x, 1.42f, -4.79f), new Vector3(.13f, 2.84f, .16f), Brass);
             Box(inside, "Lift lintel", new Vector3(1.80f, 2.84f, -4.79f), new Vector3(2.20f, .14f, .16f), Brass);
             liftDoorL = new GameObject("Lift door L").transform; liftDoorL.SetParent(inside, false);
             liftDoorR = new GameObject("Lift door R").transform; liftDoorR.SetParent(inside, false);
-            Box(liftDoorL, "Door panel L", Vector3.zero, new Vector3(.94f, 2.55f, .08f), Zinc);
-            Box(liftDoorR, "Door panel R", Vector3.zero, new Vector3(.94f, 2.55f, .08f), Zinc);
+            Box(liftDoorL, "Door panel L", Vector3.zero, new Vector3(DoorShut, 2.55f, .08f), Zinc);
+            Box(liftDoorR, "Door panel R", Vector3.zero, new Vector3(DoorShut, 2.55f, .08f), Zinc);
             Box(liftDoorL, "Door brass band L", new Vector3(0, -.55f, .047f), new Vector3(.80f, .08f, .02f), Brass);
             Box(liftDoorR, "Door brass band R", new Vector3(0, -.55f, .047f), new Vector3(.80f, .08f, .02f), Brass);
             lightCabin = new GameObject("Lift warm interior").AddComponent<Light>();
@@ -650,7 +653,7 @@ namespace Veyr
             stampArm.SetActive(false); thumb.SetActive(false); badgeInt.SetActive(false); cup.SetActive(false); form.SetActive(false);
             deskRoot.SetActive(false); outsider.SetActive(false); liftDoorL.gameObject.SetActive(true); liftDoorR.gameObject.SetActive(true);
             // The lift is built closed; shot 4 opens it.
-            PlaceLiftDoors(0f);
+            PlaceLiftDoors(DoorShut);
         }
 
         void boxHandle(Transform cupRoot)
@@ -658,22 +661,21 @@ namespace Veyr
             Box(cupRoot, "Cup handle", new Vector3(.062f, .01f, 0), new Vector3(.035f, .085f, .028f), Paper);
         }
 
-        void BuildPen(Transform parent, Vector3 at, Quaternion rot)
+        // The origin of a hand is whatever it is holding, so a pose says where the nib, the stamp or the badge is.
+        GameObject Hand(string name, Grips.Piece[] pieces, float size, bool left, int sleeve, int cuff)
         {
-            var g = new GameObject("Pen").transform; g.SetParent(parent, false); g.localPosition = at; g.localRotation = rot;
-            Cyl(g, "Pen barrel", new Vector3(0, .005f, 0), .018f, .18f, Ink);
-            Cyl(g, "Pen nib", new Vector3(0, .10f, 0), .012f, .035f, Brass);
-            Box(g, "Pen clip", new Vector3(.012f, .015f, 0), new Vector3(.008f, .08f, .008f), Brass);
-        }
-
-        void BuildHand(Transform parent, float size, bool left, string name)
-        {
-            var g = new GameObject(name).transform; g.SetParent(parent, false);
-            Box(g, "Sleeve", new Vector3(-size * .42f, .01f, -.12f), new Vector3(size * .60f, size * .60f, .62f), left ? Coal : Coal,
-                Quaternion.Euler(-18, 0, 0));
-            Box(g, "Cuff", new Vector3(-size * .30f, .0f, .12f), new Vector3(size * .56f, size * .50f, .08f), Red);
-            Box(g, "Hand", new Vector3(0, 0, .28f), new Vector3(size * .50f, size * .34f, .34f), Skin, Quaternion.Euler(-8, 0, 0));
-            Box(g, "Thumb", new Vector3(size * .24f, .02f, .36f), new Vector3(size * .22f, size * .22f, .24f), Skin, Quaternion.Euler(0, 18, 0));
+            var g = new GameObject(name); g.transform.SetParent(inside, false); g.transform.localScale = Vector3.one * size;
+            float side = left ? -1f : 1f;
+            foreach (var piece in pieces)
+            {
+                Vector3 a = piece.from, b = piece.to; a.x *= side; b.x *= side;
+                Vector3 along = b - a;
+                Box(g.transform, piece.name, (a + b) * .5f, new Vector3(piece.wide, piece.thick, along.magnitude),
+                    piece.finish == Grips.Sleeve ? sleeve : piece.finish == Grips.Cuff ? cuff : piece.finish,
+                    Quaternion.LookRotation(along, Mathf.Abs(along.normalized.y) > .95f ? Vector3.forward : Vector3.up));
+            }
+            g.SetActive(false);
+            return g;
         }
 
         void BuildTrayMemory(FinaleScenePlace place, Transform tray)
@@ -730,18 +732,34 @@ namespace Veyr
             }
         }
 
-        float OpenDoorAmount(float t)
+        // How far each folding lift door reaches across. Shut is half the opening; the leg stops them just short of that.
+        public const float DoorShut = .95f, DoorLeg = .85f, DoorOpen = .14f;
+        static readonly (float at, float reach)[] Doors =
         {
-            // Doors start open, close onto the protruding leg near the end of shot 4.
-            float close = Smooth(Mathf.Clamp01((t - 30.2f) / 1.35f));
-            return 1f - close;
+            (30.60f, DoorOpen), (31.60f, DoorLeg), (31.72f, DoorLeg), (32.02f, .42f), (32.35f, DoorLeg),
+            (32.47f, DoorLeg), (32.70f, .56f), (32.95f, DoorLeg), (33.12f, DoorLeg), (33.75f, .46f)
+        };
+
+        // Doors, leg. Doors, leg. Doors. Leg. Then they give up. The knocks in Foley land on the same three moments.
+        public static float DoorReach(float t)
+        {
+            if (t <= Doors[0].at) return Doors[0].reach;
+            for (int i = 1; i < Doors.Length; i++)
+            {
+                if (t > Doors[i].at) continue;
+                float u = (t - Doors[i - 1].at) / (Doors[i].at - Doors[i - 1].at);
+                // They gather speed as they close and ease off as they open.
+                u = Doors[i].reach > Doors[i - 1].reach ? u * u : Smooth(u);
+                return Mathf.Lerp(Doors[i - 1].reach, Doors[i].reach, u);
+            }
+            return Doors[Doors.Length - 1].reach;
         }
 
-        void PlaceLiftDoors(float open)
+        void PlaceLiftDoors(float reach)
         {
-            float gap = .47f + .38f * open;
-            if (liftDoorL) liftDoorL.localPosition = new Vector3(1.80f - gap, 1.36f, -4.72f);
-            if (liftDoorR) liftDoorR.localPosition = new Vector3(1.80f + gap, 1.36f, -4.72f);
+            // They fold up against the sides of the shaft, so the desk can pass between them.
+            if (liftDoorL) { liftDoorL.localPosition = new Vector3(.85f + reach * .5f, 1.36f, -4.72f); liftDoorL.localScale = new Vector3(reach / DoorShut, 1f, 1f); }
+            if (liftDoorR) { liftDoorR.localPosition = new Vector3(2.75f - reach * .5f, 1.36f, -4.72f); liftDoorR.localScale = new Vector3(reach / DoorShut, 1f, 1f); }
         }
 
         public void Pose(float t, float signProgress, bool signed, bool calm)
@@ -780,6 +798,7 @@ namespace Veyr
             if (form) form.SetActive(false);
             if (deskRoot) deskRoot.SetActive(false);
             if (outsider) outsider.SetActive(false);
+            if (inner && shot != 4) PlaceLiftDoors(DoorShut);
             switch (shot)
             {
                 case 1:
@@ -860,15 +879,16 @@ namespace Veyr
             else
             {
                 float u = Smooth(Mathf.Clamp01((t - 52f) / 5.5f));
-                sky = Color.Lerp(new Color(.58f, .42f, .34f), new Color(.83f, .55f, .40f), u);
+                // The sun clears the roofs while the camera backs away, so the square is brightest when the gate comes into view.
+                sky = Color.Lerp(new Color(.62f, .45f, .37f), new Color(1f, .73f, .52f), u);
                 RenderSettings.ambientMode = AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = sky * .95f; RenderSettings.ambientEquatorColor = sky * .70f; RenderSettings.ambientGroundColor = sky * .48f;
+                RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = sky * .84f; RenderSettings.ambientGroundColor = sky * .58f;
                 RenderSettings.fogColor = sky; RenderSettings.fogDensity = .019f;
                 if (cam) cam.backgroundColor = sky;
                 if (q.sun)
                 {
-                    q.sun.color = new Color(1f, .72f, .46f); q.sun.intensity = 1.55f;
-                    q.sun.transform.rotation = Quaternion.Euler(15f, 31f, 0f);
+                    q.sun.color = new Color(1f, .77f, .52f); q.sun.intensity = Mathf.Lerp(1.55f, 2.2f, u);
+                    q.sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(15f, 24f, u), 31f, 0f);
                 }
                 if (lightSeal) lightSeal.intensity = 2.6f;
                 if (lightDoor) lightDoor.intensity = 2.1f;
@@ -918,8 +938,10 @@ namespace Veyr
             float turn = Smooth(Mathf.Clamp01((lt - 4.1f) / 1.0f));
             ledger.transform.localPosition = new Vector3(-.27f - .04f * turn, 1.11f, -.02f + .06f * turn);
             ledger.transform.localRotation = Quaternion.Euler(0, 12f - 18f * turn, 0);
-            pen.transform.localPosition = Vector3.Lerp(new Vector3(-.38f, 1.22f, .10f), new Vector3(-.16f, 1.17f, .16f), Smooth(Mathf.Clamp01((lt - 4.2f) / 1.0f)));
-            pen.transform.localRotation = Quaternion.Euler(18f, -20f, -20f);
+            // He puts the nib on the line, below his own chin, and taps it twice.
+            pen.transform.localPosition = Vector3.Lerp(new Vector3(-.34f, 1.20f, .02f), new Vector3(-.13f, 1.143f, .19f), Smooth(Mathf.Clamp01((lt - 4.2f) / 1.0f)))
+                + Vector3.up * (.022f * (Pulse(lt, 5.5f, .1f, .1f) + Pulse(lt, 5.8f, .1f, .1f)));
+            pen.transform.localRotation = Quaternion.Euler(0f, 42f, 0f);
             pen.SetActive(lt > 4.2f);
             inkLine.SetActive(false); stampMark.SetActive(false); stampArm.SetActive(false); playerHand.SetActive(false);
         }
@@ -934,29 +956,34 @@ namespace Veyr
             bool mark = lt >= 5.2f;
             stampMark.SetActive(mark); inkLine.SetActive(signProgress > 0f);
             inkLine.transform.localScale = new Vector3(Mathf.Clamp01(signProgress), 1f, 1f);
-            // Fist and pen enter from the player's edge, then move along the signature line.
-            float into = Smooth(Mathf.Clamp01((lt - .7f) / .8f));
-            float writing = Smooth(Mathf.Clamp01(signProgress));
-            Vector3 hover = Vector3.Lerp(new Vector3(-.34f, 1.34f, .58f), new Vector3(-.42f, 1.18f, .47f), into);
-            Vector3 write = new Vector3(-.44f + .24f * writing, 1.15f, .45f - .04f * writing);
-            float lifting = Smooth(Mathf.Clamp01((lt - 4.5f) / .55f));
-            playerHand.transform.localPosition = Vector3.Lerp(signProgress > 0 ? write : hover, new Vector3(.18f, 1.34f, .62f), lifting);
-            playerHand.transform.localRotation = Quaternion.Euler(0, 180f + 12f - 8f * writing, 0);
+            // The nib comes in from the player's right, follows the ink, and leaves the way it came.
+            float into = Smooth(Mathf.Clamp01((lt - .5f) / .5f));
+            Vector3 away = new Vector3(-.62f, 1.24f, .86f);
+            Vector3 nib = inside.InverseTransformPoint(inkLine.transform.TransformPoint(new Vector3(.26f, .002f, 0f)));
+            if (signProgress > 0f && signProgress < 1f) nib += new Vector3(0f, 0f, .010f * Mathf.Sin(signProgress * 44f));
+            else if (signProgress <= 0f) nib += Vector3.up * .035f;
+            float lifting = Smooth(Mathf.Clamp01((lt - 4.1f) / .6f));
+            playerHand.transform.localPosition = Vector3.Lerp(Vector3.Lerp(away, nib, into), away, lifting);
+            playerHand.transform.localRotation = Quaternion.Euler(0, 164f, 0);
+            playerHand.SetActive(lifting < 1f);
+            // The stamp lands on its own mark.
             float stampDown = Pulse(lt, 4.9f, .28f, .35f);
-            stampArm.transform.localPosition = Vector3.Lerp(new Vector3(-.30f, 2.05f, -.35f), new Vector3(-.49f, 1.21f, -.24f), stampDown);
-            stampArm.transform.localRotation = Quaternion.Euler(0, -15f, 0);
-            stampArm.SetActive(lt > 4.85f && lt < 6.0f);
-            // Warm badge slides out; Sable's thumb closes over the patch.
+            Vector3 mark0 = inside.InverseTransformPoint(stampMark.transform.position);
+            stampArm.transform.localPosition = Vector3.Lerp(new Vector3(-.34f, 1.95f, -.40f), mark0 + Vector3.up * .004f, stampDown);
+            stampArm.transform.localRotation = Quaternion.Euler(0, -6f, 0);
+            stampArm.SetActive(lt > 4.85f && lt < 5.55f);
+            // Warm badge slides out into the clear; Sable's hand comes down on it and takes it back.
             float slide = Smooth(Mathf.Clamp01((lt - 6.1f) / 1.4f));
             Vector3 b0 = TraySpot + new Vector3(0, .055f, 0);
-            Vector3 b1 = new Vector3(-.24f, 1.10f, -.26f);
+            Vector3 b1 = new Vector3(.17f, 1.112f, -.05f);
             badgeInt.transform.localPosition = Vector3.Lerp(b0, b1, slide) + Vector3.up * (.08f * Pulse(lt, 6.0f, .25f, .4f));
             badgeInt.transform.localRotation = Quaternion.Euler(0, 0, 0);
-            float th = Smooth(Mathf.Clamp01((lt - 7.35f) / .45f));
-            thumb.transform.localPosition = Vector3.Lerp(new Vector3(-.52f, 1.35f, -.38f), b1 + new Vector3(-.02f, .07f, .02f), th);
-            thumb.transform.localRotation = Quaternion.Euler(20, 0, 18);
-            thumb.SetActive(lt >= 7.2f && lt < 9.1f);
-            if (lt >= 8.35f) badgeInt.SetActive(false);
+            float th = Smooth(Mathf.Clamp01((lt - 7.35f) / .45f)), back = Smooth(Mathf.Clamp01((lt - 8.1f) / .8f));
+            Vector3 taking = Vector3.Lerp(Vector3.Lerp(new Vector3(.17f, 1.36f, -.62f), b1, th), new Vector3(.17f, 1.30f, -.80f), back);
+            thumb.transform.localPosition = taking;
+            thumb.transform.localRotation = Quaternion.identity;
+            thumb.SetActive(lt >= 7.3f);
+            if (back > 0f) badgeInt.transform.localPosition = taking;
         }
 
         void PoseShot4(float t, float lt)
@@ -975,9 +1002,11 @@ namespace Veyr
             deskRoot.transform.localRotation = Quaternion.Euler(0, 0, 0);
             malkInt.transform.localPosition = new Vector3(1.10f, 0, -.20f);
             malkInt.transform.localRotation = Quaternion.Euler(0, 150f, 0);
-            float open = OpenDoorAmount(t);
-            PlaceLiftDoors(open);
-            bool caught = t >= 30.9f;
+            PlaceLiftDoors(DoorReach(t));
+            // The leg jumps each time it is hit.
+            float jolt = Pulse(t, 31.58f, .04f, .22f) + Pulse(t, 32.33f, .04f, .22f) + Pulse(t, 32.93f, .04f, .22f);
+            strayLeg.localRotation = Quaternion.Euler(-4f * jolt, 0f, 5f * jolt);
+            bool caught = t >= 31.6f;
             for (int i = 0; i < liftPips.Length; i++) liftPips[i].SetActive(!caught || i < 1);
             liftIndicator.localScale = Vector3.one * (caught ? 1f : 1f);
         }
