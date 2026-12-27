@@ -126,3 +126,33 @@ Source-extracted maximum triangle estimates: Sable 6,898; Voss 5,494; Avra 5,558
 The deliberate gesture now keeps its pose through the spoken line rather than resetting with every syllable. Esch holds with a slower entry; reduced motion reaches the same specified pose without bounce, overshoot or procedural blinking. Face geometry and expressions remain unchanged. Legs and route clock are unchanged. A source-level hem-clearance pass adjusted only the deeper lower coat cuts that were intersecting thighs during extreme poses.
 
 Source smoke: `dotnet run --project Builds/D54/EnsembleStudy/RestStudy.csproj --no-restore -- poses` generated the 35 colour/black views and 35 approximate telephone views; `-- feet` again passed 2,800 samples, max ankle drift and height error 0.0002 mm. Maximum source-estimated triangle counts: Sable 6,898; Voss 5,494; Avra 5,558; Esch 5,664; Ilk 4,652; Quen 4,664; Veil 4,316. Offline Roslyn World, Gameplay and Editor response builds from the installed references each returned 0, with the existing Session obsolete API warnings. `dotnet run --project Validation/Verify.csproj` exited 0 (52,608 legal paths, 4,096 campaigns, 14,820 campaign replays, 25,600 complaints windows, and all core checks). No Unity/editor/player process started, no scene rebuild, crowd, line mood table, or accepted pair changed. Final approval remains pending.
+
+## Live ensemble verification (27 December)
+
+All seven selective prefab rebuilds completed. Actual engine evidence: [Sable](media/d54-sable-actual.png), [Voss](media/d54-voss-actual.png), [Avra](media/d54-avra-actual.png), [Esch](media/d54-esch-actual.png), [Ilk](media/d54-ilk-actual.png), [Quen](media/d54-quen-actual.png), [Veil](media/d54-veil-actual.png), and [nine mesh silhouettes at 60 px](media/d54-lineup-actual.png). These combine the actual game encounter and telephone plus native 240x288 Unity renders. Wide shoulders and extended arm gestures are intentionally cropped by the shoulder-level phone camera. The standing proof lens now fits the entire model. Humza has not approved the seven.
+
+**Source:** baseline main `8438cacc4b6b65539b683890d21d42a730ce4432`; character player built from committed `b1902649f12ccf0f529899ca2fbeff220b0ea7e0`. Unity automatically reserialized Finish materials (legacy _Color/_MainTex aliases, opaque tag/motion-vector state) during the tests/build, so source.txt correctly contains `-dirty`; no cast source, mesh or profile was uncommitted. Do not claim a clean distributable or publish the generated player. Unity YAML includes serialization whitespace; no authored assets altered by hand.
+
+| Person | Actual triangles |
+| --- | ---: |
+| Sable | 6,898 |
+| Voss | 5,494 |
+| Avra | 5,558 |
+| Esch | 5,664 |
+| Ilk | 4,652 |
+| Quen | 4,664 |
+| Veil | 4,316 |
+
+Every mesh is within 12,000. The selective scene proof checked ten scene instance overrides and all seven prefab roots, transforms, Citizen IDs, GUIDs and unchanged pair/crowd/scene files. No full scene generator.
+
+Commands and results (exclusive slot, Unity 6000.7.1f1, two worker threads):
+- `dotnet run --project Validation/Verify.csproj`: exit 0.
+- `./Builds/EnsembleSlot.ps1 Group1` and `Group2`: exit 0. `Proof1`: exit 0. First `Proof2`: exit 2, Ilk Suspicious hat projected margin -0.0055 (required >0.005). Widened Ilk phone FOV 30 to 33; no facial geometry changed. Reran Proof2, Proof1 and Lineup, each 1/1 passed. All seven distinct expressions and two mouth poses, reduced-motion held talk gestures and triangle checks passed.
+- `./Builds/EnsembleSceneProof.ps1 -Group All -Base 8438cacc4b6b65539b683890d21d42a730ce4432`: exit 0; ten overrides verified, pair/crowd and scenes unchanged.
+- `./Builds/EnsembleSlot.ps1 EditMode`: 72/72 passed; `PlayMode`: 26/26 passed. `Build`: exit 0, 109,482,372 bytes, zero errors (baseline 108,774,228 bytes).
+- `./Builds/EnsembleSlot.ps1 Review -Height 1080` and `Review -Height 720`: both exit 0, all four endings, 107/107 synthesized voice jobs, text check passed, screenshots. 1080p peak private 1,142.3 MiB vs exact base 1,119.1 MiB (+23.2 MiB, within +25 MiB); working set 672.2 vs 665.8 MiB. 720p peak private 754.4 MiB, working set 360.2 MiB. These are offscreen scripted runs, not natural play.
+- `./Builds/EnsembleSlot.ps1 Hands -Height 1080`: exit 0. Mouse 315 presses, keyboard 349, gamepad 359; 120% text nothing clipped; patrol 5,979 frames, 8.37 ms mean, 8.43 p95, 9.03 p99, 19.2 ms worst, one over 16.7 ms. Peak private 1,112.1 MiB. Automatic immediate 720p attempts returned BUSY (23) because process shutdown had not settled; reran Review 720 separately.
+
+**Frame budget not fully met.** 1080p Review Archive street mean 3.38 ms, p95 4.63, max 22.26; Lantern mean 2.55, p95 3.36, max 5.19; Iron Ring mean 2.38, p95 2.63, max 50.41. Exact baseline Archive mean 2.38, p95 3.00 (baseline code did not record max). 720p also showed isolated spikes (NightLine square 28.29 ms max, Iron Ring 22.49 ms max). The strict every-frame 16.7 ms threshold remains unproven despite robust p95 at 1080p. A controlled, matched baseline/candidate profile is required to attribute the outliers; do not silently discard them. No claims about real controller feel, subjective motion comfort, natural play duration, sound quality or offline second machine.
+
+720p Hands and separate D54 mood lifecycle proof pending; no crowd construction or merge.
