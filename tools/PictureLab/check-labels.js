@@ -29,7 +29,7 @@ const wordWidth = (s, cap) => {
   return Math.max(0, w - Gap) * (cap / Rows);
 };
 
-// Title rows (h=40, w=392 -> text box w-82=310)
+// Title rows (h=35, w=392 -> text box w-82=310)
 const titleRows = [
   { label: 'New campaign  <  391  >', w: 310, h: 32, cap: 18.4 },
   { label: 'Continue   /   Day 10   16:00', w: 310, h: 32, cap: 18.4 },
@@ -37,6 +37,7 @@ const titleRows = [
   { label: 'Settings', w: 310, h: 32, cap: 18.4 },
   { label: 'Switch ledger   /   1 of 3', w: 310, h: 32, cap: 18.4 },
   { label: 'Who is responsible?', w: 310, h: 32, cap: 18.4 },
+  { label: 'Petty honours', w: 310, h: 32, cap: 18.4 },
   { label: 'Quit', w: 310, h: 32, cap: 18.4 },
 ];
 

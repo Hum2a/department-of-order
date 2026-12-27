@@ -206,6 +206,11 @@ namespace Veyr
             for(int i=0;i<form.pages.Length;i++)TurnForm(1);
             Require(sheet==form.pages.Length-1,"Last credits page");
             yield return Tap(new Hand{back=true});Require(mode==Mode.Title&&focus==4,"Credits closed by hand");
+            // The display case opens from the title, moves by shelf and by case, and hands the title back.
+            yield return PickRow(HonoursRow);yield return Settled();Require(mode==Mode.Honours&&focus==0,"Honours by hand");
+            MoveHonours(1,0);MoveHonours(0,1);Require(focus==1+HonoursWide,"One case along, one shelf down");
+            MoveHonours(0,1);MoveHonours(0,1);Require(focus==Citations.All.Length,"The way out is under the last shelf");
+            yield return Tap(new Hand{back=true});Require(mode==Mode.Title&&focus==HonoursRow,"Honours closed by hand");
             Debug.Log($"DOO HANDS {tag} first day, {presses} presses, {Time.realtimeSinceStartup-began:F0} s");
         }
         IEnumerator HandsRush(string tag)
@@ -314,6 +319,8 @@ namespace Veyr
             mode=Mode.Dossier;Draw();yield return Shot(set+"brief");
             mode=Mode.Credits;focus=0;Draw();yield return Shot(set+"credits");
             mode=Mode.Form;for(sheet=0;sheet<form.pages.Length;sheet++){Draw();yield return Shot(set+"form-"+(sheet+1));}sheet=0;
+            honours=new System.Collections.Generic.HashSet<string>();for(int i=0;i<Citations.All.Length;i+=2)honours.Add(Citations.All[i].id);
+            mode=Mode.Honours;focus=4;Draw();yield return Shot(set+"honours-won");focus=5;Draw();yield return Shot(set+"honours-not");focus=0;
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot(set+"title-record");
         }
         // Ten seconds of walking in each scene on the last evening, with every improvement built, at the

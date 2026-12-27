@@ -220,11 +220,10 @@ namespace Veyr
             Clock(rush.Left,hurry);
 
             // The waiting tube. Brass flange, pressure gauge, height, count and colour all carry the pressure.
-            bool crowded=rush.Queue.Count>=Rush.Capacity-1,worn=state.Day>=5;
+            bool worn=state.Day>=5;
             ui.Slab(146,118,158,356,worn?Gold:Line,6);
             ui.Slab(150,122,150,348,crowded?Red:Cream,5);ui.Slab(156,128,138,336,Base,5);
             for(int r=0;r<4;r++)ui.Box(152,156+r*84,146,3,worn?Gold:Dim);
-            float fill=Mathf.Clamp01((float)rush.Queue.Count/Mathf.Max(1,Rush.Capacity));
             ui.Box(132,128,10,336,Dim);
             ui.Box(132,128+336*(1-fill),10,336*fill,crowded?Error:fill>.5f?Gold:Teal);
             ui.Type(crowded?T("tube.tube-full"):T("tube.tube"),156,130,138,30,ScaleLabel,crowded?Error:Gold,true,true);

@@ -94,6 +94,7 @@ namespace Veyr
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
                 case Mode.Credits:Show(Mode.Review);break;
                 case Mode.Form:Show(formFrom,formRow);break;
+                case Mode.Honours:Show(Mode.Title,HonoursRow);break;
                 case Mode.Review:if(FinaleBack())break;Show(Mode.Walk);break;
                 case Mode.Note:Show(Mode.Walk);break;
                 default:pauseFrom=mode;priorFocus=focus;Show(Mode.Pause);break;
@@ -185,8 +186,10 @@ namespace Veyr
                     if(focus==2){optionsFrom=mode;Show(Mode.Options);}
                     if(focus==3){SelectSlot(slot%3+1);Draw();}
                     if(focus==4)OpenForm();
-                    else if(focus==5)Application.Quit();
+                    else if(focus==HonoursRow)OpenHonours();
+                    else if(focus==6)Application.Quit();
                     break;
+                case Mode.Honours:if(focus==Citations.All.Length)Back();break;
                 case Mode.Confirm:if(focus==0)Back();else Begin(false);break;
                 case Mode.Pause:
                     if(focus==0)Back();
@@ -287,6 +290,7 @@ namespace Veyr
         }
 
         Pictures pictures;
+        Letterheads letterheads;
         UnityEngine.Object prompted;
         float promptedAt=-9;
         void Draw()
@@ -316,10 +320,10 @@ namespace Veyr
                     ui.Slab(40,304,452,32,Cream,6,2);
                     ui.Type(T("flow.make-the-city"),58,304,420,32,ScaleNumber,Base,true);
                     if(prefs.endings!=0||prefs.carbons!=0)ui.Type(T("flow.on-record-of",Bits(prefs.endings),Bits(prefs.carbons)),58,339,397,26,ScaleCaption,Teal,true);
-                    for(int i=0;i<6;i++)
+                    for(int i=0;i<7;i++)
                     {
-                        string[] tLabels={T("flow.new-campaign")+seeds[seedChoice]+"  >",saved==null?T("flow.continue-no-file"):T("flow.continue-day")+saved.Day+"   "+saved.Clock,T("flow.settings"),T("flow.switch-ledger")+slot+T("flow.of-3"),T("flow.who-is-responsible"),T("flow.quit")};
-                        ui.Choice(tLabels[i],focus,54,368+44*i,392,40);
+                        string[] tLabels={T("flow.new-campaign")+seeds[seedChoice]+"  >",saved==null?T("flow.continue-no-file"):T("flow.continue-day")+saved.Day+"   "+saved.Clock,T("flow.settings"),T("flow.switch-ledger")+slot+T("flow.of-3"),T("flow.who-is-responsible"),T("honours.petty-honours"),T("flow.quit")};
+                        ui.Choice(tLabels[i],focus,54,368+38.5f*i,392,35);
                     }
                     ui.Type(T("flow.archive-quarter-v")+Application.version+"     /     "+revision,54,641,408,28,ScaleCaption,Muted,true);
                     break;
@@ -397,6 +401,7 @@ namespace Veyr
                     float sx=hasPic?-96f:0f;
                     ui.Paper(offer?header:c.IsCase?T("flow.desk-04")+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133,false,sx,902);
                     if(hasPic)pictures.Draw(ui,cardPic,false,-1,prefs.calm);
+                    else (letterheads??=Letterheads.Load()).Draw(ui,c.id);
                     if(offer)
                     {
                         ui.Slab(182+sx,282,906,40,Base,6);
@@ -451,6 +456,7 @@ namespace Veyr
                     else if(book.Dispatch(state)!="")ui.Type(T("flow.dispatch")+book.Dispatch(state),186,noteY,907,38,ScaleNumber,Gold);
                     ui.Seal(state.Position,stampTime,prefs.calm);
                     if(hasStampedPic)pictures.Draw(ui,stampedPic,true,stampedPick,prefs.calm);
+                    else (letterheads??=Letterheads.Load()).Draw(ui,stampedCard.id);
                     if(FirstBrief&&state.Day>1)Choices(186,choiceY,906,55,Goal(),T("flow.use-the-staff"));
                     else if(FirstBrief||state.Signed)Choices(186,choiceY,906,55,state.Signed?T("flow.read-appraisal"):Goal());
                     else Choices(186,choiceY,906,55,Current.IsCase?T("flow.open-next-case"):T("flow.take-the-call")+Current.speaker,T("flow.stand-up"));
@@ -463,6 +469,7 @@ namespace Veyr
                     ui.Type(Afterword(),186,416,904,58,ScaleChoice,Gold);
                     Choices(186,484,902,50,T("flow.return-to-title"),T("flow.who-is-responsible"));break;
                 case Mode.Form:DrawForm();break;
+                case Mode.Honours:DrawHonours();break;
                 case Mode.Carbon:DrawSheet();break;
                 case Mode.Journal:
                     bool fresh=page==state.Position;

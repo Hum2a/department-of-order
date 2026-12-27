@@ -115,7 +115,8 @@ namespace Veyr
                 ui.Slide(first, 0, 12, Lettering.Now, 0.14f);
         }
 
-        static void DrawOps(Letterpress ui, DrawOp[] ops, float ox, float oy, float s)
+        // Flat gives every shape one colour, for a thing not yet seen.
+        public static void DrawOps(Letterpress ui, DrawOp[] ops, float ox, float oy, float s, string flat = null)
         {
             if (ops == null) return;
             for (int i = 0; i < ops.Length; i++)
@@ -125,7 +126,7 @@ namespace Veyr
                 switch (op.t)
                 {
                     case "rect":
-                        ui.Box(ox + op.x * s, oy + op.y * s, op.w * s, op.h * s, op.c);
+                        ui.Box(ox + op.x * s, oy + op.y * s, op.w * s, op.h * s, flat ?? op.c);
                         break;
                     case "slab":
                         ui.Slab(ox + op.x * s, oy + op.y * s, op.w * s, op.h * s, op.c, op.lean * s);
@@ -138,7 +139,7 @@ namespace Veyr
                             scaled[k] = ox + op.p[k] * s;
                             scaled[k + 1] = oy + op.p[k + 1] * s;
                         }
-                        ui.Poly(op.c, scaled);
+                        ui.Poly(flat ?? op.c, scaled);
                         break;
                     case "oval":
                         float cx = ox + op.x * s, cy = oy + op.y * s;
@@ -148,7 +149,7 @@ namespace Veyr
                             float a = k * Mathf.PI * 2f / ovalScratch.Length;
                             ovalScratch[k] = new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry);
                         }
-                        ui.Shape(cx - rx, cy - ry, rx * 2f, ry * 2f, op.c, ovalScratch);
+                        ui.Shape(cx - rx, cy - ry, rx * 2f, ry * 2f, flat ?? op.c, ovalScratch);
                         break;
                     case "text":
                         if (!string.IsNullOrEmpty(op.s))
