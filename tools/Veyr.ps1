@@ -7,6 +7,7 @@ param(
     # For Probe: compare picture settings, and pick a graphics chip by number and part of its name, as in 1:Radeon.
     [switch]$Looks,
     [switch]$Pauses,
+    [switch]$Endings,
     [switch]$Sound,
     [string]$Gpu = ''
 )
@@ -49,7 +50,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
-    if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
+    if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Endings) { $arguments += '-veyEndings' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.

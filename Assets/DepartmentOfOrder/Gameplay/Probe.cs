@@ -42,6 +42,7 @@ namespace Veyr
             state=Office.Replay(book,391,week);Ledger("at the start");
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLooks")>=0){yield return Looks();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyPauses")>=0){yield return Pauses();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyEndings")>=0){yield return Finales();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             foreach(int round in new[]{1,2})
                 foreach(int place in new[]{1,2,3,4,5,6})
                 {
@@ -89,6 +90,39 @@ namespace Veyr
             }
             foreach(var c in counters.Values)c.Dispose();counters.Clear();
             Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
+        }
+        // Every ending as a player sees it: once at its own pace, then again hurried from cut to cut.
+        IEnumerator Finales()
+        {
+            var tapes=new[]{week,
+                "1000102111200000110011001111001110121000001011000010100021111011100010010000",
+                "0121102011221110001010011011010001111012002000200100100120000111010101101210",
+                "1021011021010120111002011000200021010001111000210000111100001001100110111000"};
+            foreach(bool hurried in new[]{false,true})
+                foreach(string tape in tapes)
+                {
+                    state=Office.Replay(book,391,tape);var ending=state.Outcome;
+                    Require(ending!=Ending.Pending,"No ending to time");
+                    yield return Travel(1);quarter.bare=false;quarter.Apply(state,prefs.calm,book,words);
+                    for(int i=0;i<30;i++)yield return null;
+                    busy=true;film=true;var times=new List<float>();var turns=new List<ulong>();var notes=new List<(int shot,float t,float ms,ulong cycles,int swept)>();
+                    StartCoroutine(ending==Ending.Ascension?PlayAscension():PlayShots(ending));
+                    ulong before=Cycles();int swept=GC.CollectionCount(0);float held=0;
+                    while(playing)
+                    {
+                        yield return null;
+                        if(!playing)break;
+                        float ms=Time.unscaledDeltaTime*1000;ulong now=Cycles();int gone=GC.CollectionCount(0);
+                        int shot=stage?stage.CurrentShot:shots?shots.CurrentShot:0;float t=stage?stage.CurrentTime:shots?shots.CurrentTime:0;
+                        times.Add(ms);turns.Add(now-before);if(ms>14)notes.Add((shot,t,ms,now-before,gone-swept));
+                        before=now;swept=gone;
+                        held+=ms/1000;if(hurried&&held>1.5f){held=0;nextBeat=true;}
+                    }
+                    film=false;busy=false;openFinaleAfterScene=false;
+                    double usual=Math.Max(1,turns.OrderBy(v=>v).ElementAt(turns.Count/2));
+                    foreach(var n in notes)Debug.Log($"DOO PROBE   slow in {ending} shot {n.shot} at {n.t:F2} s: {n.ms:F1} ms, own work {n.cycles/usual:F1}x usual, collections {n.swept}");
+                    Patrolled("ending "+ending+(hurried?" hurried":" in full"),times);
+                }
         }
         IEnumerator Desks(string tag)
         {
