@@ -380,7 +380,8 @@ namespace Veyr
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
             Recoil();
-            if(testing&&!keyTest) return;
+            // A test's controller comes and goes between checks. Nobody is holding it then.
+            if(testing&&!keyTest){pad=false;return;}
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
             if(mode==Mode.Bindings&&listening>=0){rowHold.Wait();sideHold.Wait();Capture(k,g);return;}
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;
