@@ -101,6 +101,11 @@ namespace Veyr.Tests
                 Assert.AreEqual(quiet+1,clerk.GetComponents<AudioSource>().Length);
                 var playing=clerk.GetComponents<AudioSource>().Single(a=>a.clip&&a.clip.name=="credits 0");
                 Assert.IsTrue(playing.isPlaying);
+                // The first scene of the game is played in silence.
+                bus.Perform("");yield return Wait(1.6f);
+                Assert.IsNull(bus.Playing);Assert.AreEqual(quiet,clerk.GetComponents<AudioSource>().Length);
+                bus.Perform("credits");yield return Wait(1);Assert.IsNull(bus.Playing,"The music did not wait");
+                yield return Until("credits");playing=clerk.GetComponents<AudioSource>().Single(a=>a.clip&&a.clip.name=="credits 0");
                 bus.music=0;yield return Wait(1);Assert.AreEqual(0,playing.volume,"The score setting is ignored");
             }
             finally{Object.Destroy(clerk);}

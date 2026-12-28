@@ -128,7 +128,9 @@ namespace Veyr
             }
             // During a scene.
             yield return SetReel(week.Length-1,1);keyTest=true;yield return Plug();
-            queued="intro";var trip=StartCoroutine(Travel(1));yield return Wait(120);
+            queued="intro";var trip=StartCoroutine(Travel(1));
+            bool hushed=true;for(int i=0;i<120;i++){yield return null;if(playing&&staging=="intro"&&tuned!="")hushed=false;}
+            Mishap(hushed&&tuned=="","no music is asked for during the intro");
             bool was=playing;Pull();yield return Wait(60);
             board=InputSystem.AddDevice<Keyboard>();yield return Settled();InputSystem.RemoveDevice(board);board=null;
             Mishap(was&&!busy&&(mode==Mode.Walk||mode==Mode.Pause),"pulled out during a scene, and the keys finish it");
