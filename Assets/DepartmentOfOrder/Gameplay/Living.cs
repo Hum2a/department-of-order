@@ -17,26 +17,52 @@ namespace Veyr
 
         // After the street and everything the clerk has done to it are standing. A new visit
         // starts everybody afresh. A filing only changes how they look at you.
-        void Populate(bool arriving)
+        readonly Dictionary<string,GameObject> resting=new Dictionary<string,GameObject>();
+        Citizen[] knownCrowd;
+        Transform knownCity;
+        void ParkExtras()
+        {
+            foreach(var c in habits)if(c)CastLifeAct.Detach(c);
+            foreach(var g in extras)if(g)
+            {
+                g.SetActive(false);g.transform.SetParent(transform,false);
+                if(resting.ContainsKey(g.name))Destroy(g);else resting.Add(g.name,g);
+            }
+            habits.Clear();extras.Clear();habitsFor="";
+        }
+        public void ReleaseSetup()
+        {
+            foreach(var g in resting.Values)if(g)Destroy(g);
+            resting.Clear();Quarter.Release();
+        }
+        void Populate(bool arriving)=>quarter.Schedule(PreparePeople(arriving));
+        IEnumerator PreparePeople(bool arriving)
         {
             using var cost=Frames.Mark("people");
             bool live=!quarter.bare&&state.Outcome==Ending.Pending;
             if(Outside)
             {
                 StreetPrints.Show(quarter,area,quarter.bare?0:state.Day);
-                if(arriving)quarter.Unname(cast);
-                var crowd=quarter.GetComponentsInChildren<Citizen>();
+                yield return null;
+                if(arriving)foreach(var step in quarter.Recast(cast))yield return step;
+                var city=quarter.GetComponent<Consequences>();
+                var root=city?city.Root:null;
+                if(arriving||knownCrowd==null||!object.ReferenceEquals(root,knownCity))
+                {
+                    knownCrowd=quarter.GetComponentsInChildren<Citizen>(true);
+                    knownCity=root;
+                }
+                var crowd=knownCrowd;
                 if(live)CastCrowdAct.ConfigureRankOrdered(state.Seed,area,state.Day,state.Grade,state.Tension,state.Trust,state.Services,crowd,arriving);
-                else foreach(var c in crowd)if(c.TryGetComponent<CastCrowdAct>(out var a))a.ClearRank();
+                else foreach(var c in crowd)if(c&&c.gameObject.activeInHierarchy&&c.TryGetComponent<CastCrowdAct>(out var a))a.ClearRank();
             }
             string due=live?area+"/"+state.Day:"";
             if(arriving||due!=habitsFor)
             {
-                foreach(var c in habits)if(c)CastLifeAct.Detach(c);
-                foreach(var g in extras)if(g)Destroy(g);
-                habits.Clear();extras.Clear();habitsFor=due;
+                ParkExtras();habitsFor=due;
                 if(live)foreach(var p in CastLifePlaces.For(state.Day,area))
                 {
+                    yield return null;
                     // A missing habit is a quieter street. It must never leave the clerk behind the curtain.
                     try{Occupy(p);}
                     catch(Exception e) when(!testing){Debug.LogWarning("Habit left out "+p.Moment+": "+e.Message);}
@@ -51,7 +77,18 @@ namespace Veyr
             {
                 var prefab=Array.Find(cast,g=>g&&Booth.Same(p.Person,g.name));
                 if(!prefab)throw new ArgumentException("Nobody to play "+p.Person);
-                var g=Quarter.Stand(prefab,quarter.transform,new Vector3(p.X,0,p.Z),p.Yaw,1,0,p.Day*1.3f);
+                var at=new Vector3(p.X,0,p.Z);
+                if(!resting.TryGetValue(p.Person,out var g)||!g)
+                    g=Quarter.Stand(prefab,transform,at,p.Yaw,1,0,p.Day*1.3f);
+                else
+                {
+                    resting.Remove(p.Person);
+                    g.GetComponent<Citizen>().phase=p.Day*1.3f;
+                }
+                g.transform.SetParent(quarter.transform,false);
+                g.transform.localPosition=at;
+                g.transform.localRotation=Quaternion.Euler(0,p.Yaw,0);
+                g.SetActive(true);
                 g.name=p.Person;extras.Add(g);who=g.GetComponent<Citizen>();
             }
             else if(p.Kind==CastLifePlaces.Anchor.DailyVisitor)
@@ -64,8 +101,9 @@ namespace Veyr
             else
             {
                 float near=2;
-                foreach(var c in quarter.GetComponentsInChildren<Citizen>())
+                foreach(var c in quarter.Residents)
                 {
+                    if(!c||!c.gameObject.activeInHierarchy)continue;
                     float away=Vector2.Distance(new Vector2(c.transform.localPosition.x,c.transform.localPosition.z),new Vector2(p.X,p.Z));
                     if(away<near&&c.TryGetComponent<CounterAct>(out var act)&&act.supervisor==(p.Kind==CastLifePlaces.Anchor.RecordsCounter)){near=away;who=c;}
                 }

@@ -17,6 +17,7 @@ namespace Veyr
         GameObject[] cast;
         GameObject root;
         Mesh drum;
+        bool quiet;
         string standing="";
 
         // Everything standing now, one child for each consequence. Null when the street is as it was.
@@ -29,14 +30,15 @@ namespace Veyr
                 if(places.Length==0)return null;
                 city=street.gameObject.AddComponent<Consequences>();
             }
+            city.quiet=calm;
             var key=new StringBuilder();
             foreach(var p in places)key.Append(p.id).Append(p.option).Append(' ').Append(p.stage).Append(p.label).Append(p.reacting).Append('|');
             if(key.ToString()!=city.standing)
             {
                 city.Clear();
                 city.street=street;city.words=words;city.cast=cast;
-                if(places.Length>0)city.Build(places);
                 city.standing=key.ToString();
+                if(places.Length>0)street.Schedule(city.Build(places));
             }
             foreach(var person in city.crowd)person.calm=calm;
             return city;
@@ -46,22 +48,23 @@ namespace Veyr
         void Clear()
         {
             if(root)DestroyImmediate(root);
-            foreach(var m in meshes)DestroyImmediate(m);
+            foreach(var m in meshes)if(m==drum)DestroyImmediate(m);else street.Return(m);
             meshes.Clear();crowd.Clear();root=null;drum=null;standing="";
         }
-        void OnDestroy(){foreach(var m in meshes)Destroy(m);}
+        void OnDestroy(){foreach(var m in meshes)if(m==drum||!street)Destroy(m);else street.Return(m);}
 
-        void Build(AftermathPlace[] places)
+        System.Collections.IEnumerator Build(AftermathPlace[] places)
         {
             root=new GameObject("Consequences");
             // Asleep until it is finished, so people wake up already in their places.
             root.SetActive(false);root.transform.SetParent(street.transform,false);
             drum=Drum();meshes.Add(drum);
-            foreach(var p in places)Raise(p);
+            foreach(var p in places)foreach(var step in Raise(p))yield return step;
+            foreach(var person in crowd)person.calm=quiet;
             root.SetActive(true);
         }
 
-        void Raise(AftermathPlace p)
+        System.Collections.IEnumerable Raise(AftermathPlace p)
         {
             var plan=new CityPlan(p,id=>words.Get(id));
             var g=new GameObject(p.id);g.transform.SetParent(root.transform,false);
@@ -73,8 +76,8 @@ namespace Veyr
             }
             foreach(var kv in sets)
             {
-                var mesh=new Mesh {name="Consequence "+p.id};
-                mesh.CombineMeshes(kv.Value.ToArray());
+                var mesh=street.Take("after/"+JsonUtility.ToJson(p)+"/"+kv.Key,out bool hit);
+                if(!hit){mesh.name="Consequence "+p.id;mesh.CombineMeshes(kv.Value.ToArray());}
                 var piece=new GameObject("Finish "+kv.Key,typeof(MeshFilter),typeof(MeshRenderer));
                 piece.transform.SetParent(g.transform,false);
                 piece.GetComponent<MeshFilter>().sharedMesh=mesh;
@@ -83,19 +86,21 @@ namespace Veyr
                 if(kv.Key==CityPlan.Glass)
                 {
                     // The rain's own shader reads a colour from every corner.
+                    if(!hit){
                     var white=new Color32[mesh.vertexCount];
                     for(int i=0;i<white.Length;i++)white[i]=new Color32(255,255,255,255);
-                    mesh.colors32=white;
+                    mesh.colors32=white;}
                     renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
                 }
-                mesh.UploadMeshData(true);meshes.Add(mesh);
+                if(!hit)mesh.UploadMeshData(true);
+                meshes.Add(mesh);yield return null;
             }
             foreach(var b in plan.solids)
             {
                 var wall=g.AddComponent<BoxCollider>();wall.center=b.center;wall.size=b.size;
             }
             foreach(var n in plan.notices)Letter(n,g.transform);
-            foreach(var f in plan.people)Place(f,g.transform);
+            foreach(var f in plan.people){Place(f,g.transform);yield return null;}
         }
 
         void Dress(MeshRenderer renderer,int finish)
