@@ -497,6 +497,7 @@ namespace Veyr
             if(!Lettering.Can(line))return Type(line,x,y,w,h,Mathf.RoundToInt(cap*1.1f),c,true,center);
             if(Pale(x+w/2,y+h/2))c=Printed(c);
             Weigh(line,x+w/2,y+h/2,c,cap>=18);
+            using var cost=Frames.Mark("page.headline");
             var set=Element<Lettering>(x,y,w,h,c,tilt);
             set.Set(line,cap*Mathf.Lerp(1,size,.6f),center,wild,patch==null?default(Color32):(Color32)Tint(patch),Tint(patch==Red?Cream:patch==Cream?Base:Cream));
             return set.rectTransform;
@@ -539,6 +540,7 @@ namespace Veyr
                 t.resizeTextMaxSize=requested;
                 return t.rectTransform;
             }
+            using var cost=Frames.Mark("page.fit");
             // Left alone, a label a little too long folds in two and shrinks. One line is often larger.
             if(h<2.4f*top&&line.Length*top*.4f>w&&line.IndexOf('\n')<0)
             {
