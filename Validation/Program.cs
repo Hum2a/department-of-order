@@ -8,6 +8,7 @@ D69Checks.Run(book);
 CastLifePlacementChecks.Run(book);
 EchoChecks.Run(book);
 GlyphChecks.Run();
+PageChecks.Run();
 PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 MoodChecks.Run();
