@@ -18,6 +18,7 @@ namespace Veyr
     {
         public const int Rate=30;
         public RenderTexture surface;
+        public Camera glass;
         public string ffmpeg,folder;
         readonly List<float> heard=new List<float>();
         readonly ConcurrentBag<byte[]> spare=new ConcurrentBag<byte[]>();
@@ -52,6 +53,7 @@ namespace Veyr
                 yield return new WaitForEndOfFrame();
                 int due=(int)((Time.realtimeSinceStartupAsDouble-began)*Rate)+1;
                 if(!rolling||due<=sent)continue;
+                glass.Render();
                 int copies=due-sent;sent=due;late+=copies-1;
                 AsyncGPUReadback.Request(surface,0,TextureFormat.RGBA32,r=>{
                     if(!spare.TryTake(out var data))data=new byte[surface.width*surface.height*4];
@@ -90,12 +92,17 @@ namespace Veyr
             Album("Evidence-Reel");lively=true;Application.targetFrameRate=60;AudioListener.volume=1;
             prefs.score=0;prefs.low=false;Apply();
             camera35=eye.gameObject.AddComponent<Film>();camera35.surface=proofSurface;camera35.folder=evidence;camera35.ffmpeg=args[at+1];
-            // Players see the pages laid straight over the picture. A second lens keeps the room's grading off them here too.
-            var canvas=ui.GetComponent<Canvas>();foreach(var part in canvas.GetComponentsInChildren<Transform>(true))part.gameObject.layer=5;eye.cullingMask&=~(1<<5);
-            var glass=new GameObject("Glass").AddComponent<Camera>();glass.transform.SetParent(eye.transform,false);
-            glass.cullingMask=1<<5;glass.nearClipPlane=.05f;glass.farClipPlane=2;glass.enabled=true;
-            var over=glass.GetUniversalAdditionalCameraData();over.renderType=CameraRenderType.Overlay;over.renderPostProcessing=false;
-            eye.GetUniversalAdditionalCameraData().cameraStack.Add(glass);canvas.worldCamera=glass;
+            // Players see the pages laid straight over the picture, untouched by the room's grading. A plain lens a
+            // long way from the city does the same: the finished picture behind, the pages in front.
+            var canvas=ui.GetComponent<Canvas>();
+            var glass=new GameObject("Glass").AddComponent<Camera>();glass.transform.position=new Vector3(0,-4000,0);
+            glass.nearClipPlane=.05f;glass.farClipPlane=2;glass.clearFlags=CameraClearFlags.SolidColor;glass.backgroundColor=Color.black;glass.enabled=false;
+            glass.targetTexture=new RenderTexture(proofSurface.width,proofSurface.height,24,RenderTextureFormat.ARGB32);
+            var plain=glass.GetUniversalAdditionalCameraData();plain.renderPostProcessing=false;plain.renderShadows=false;
+            var back=new GameObject("Picture",typeof(Canvas)).GetComponent<Canvas>();back.renderMode=RenderMode.ScreenSpaceCamera;back.worldCamera=glass;back.planeDistance=.3f;back.sortingOrder=-100;
+            var view=new GameObject("View",typeof(RectTransform)).AddComponent<UnityEngine.UI.RawImage>();view.transform.SetParent(back.transform,false);view.texture=proofSurface;
+            view.rectTransform.anchorMin=Vector2.zero;view.rectTransform.anchorMax=Vector2.one;view.rectTransform.sizeDelta=Vector2.zero;
+            canvas.worldCamera=glass;camera35.glass=glass;camera35.surface=glass.targetTexture;
             string only=at+2<args.Length?args[at+2]:"";
             bool Wanted(string name)=>only==""||only[0]=='-'||Array.IndexOf(only.Split(','),name)>=0;
 
