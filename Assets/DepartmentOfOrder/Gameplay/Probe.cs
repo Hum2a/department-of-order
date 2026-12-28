@@ -64,6 +64,25 @@ namespace Veyr
                         walker.transform.position=new Vector3(0,.07f,open?Mathf.Lerp(-12,5,along):Mathf.Lerp(-5.5f,1.5f,along));
                         yaw=(t%10<5?0:180)+Mathf.Sin(t*1.3f)*60;pitch=0;Look();});
                 }
+            yield return Travel(2);
+            foreach(var next in new[]{Mode.Title,Mode.Card,Mode.Journal,Mode.Pause,Mode.Options,Mode.Bindings,Mode.Dossier,Mode.Carbon,Mode.Honours,Mode.Credits})
+            {
+                state=Office.Replay(book,391,next==Mode.Card?week.Substring(0,30):week);page=0;sheet=0;wire=null;grille=null;rush=null;
+                bool opened=false;
+                yield return Sample("page "+next,2,t=>{if(!opened){opened=true;Show(next);Draw();}});
+                mode=Mode.Walk;Draw();yield return null;
+            }
+            // The three desk jobs on the busiest day, running by themselves.
+            state=Office.Replay(book,391,week);
+            for(int job=0;job<3;job++)
+            {
+                rush=job==0?new Rush(tubes.days[tubes.days.Length-1],391,false):null;
+                wire=job==1?new Wire(speeches.speeches[speeches.speeches.Length-1],391):null;
+                grille=job==2?new Grievance(complaints.For(10),391):null;
+                rushPhase=1;focus=0;mode=Mode.Rush;Draw();yield return null;
+                yield return Sample("desk job "+new[]{"tube","broadcast","window"}[job],8,t=>{if(rushPhase==1)RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));});
+                rush=null;wire=null;grille=null;rushPhase=0;mode=Mode.Walk;Draw();
+            }
             for(int sitting=1;sitting<=2;sitting++)
             {
                 for(int n=0;n<week.Length;n++)
@@ -84,7 +103,6 @@ namespace Veyr
         IEnumerator Looks()
         {
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
-            void Shade(bool on){foreach(var data in pipe.rendererDataList)foreach(var part in data.rendererFeatures)if(part is ScreenSpaceAmbientOcclusion)part.SetActive(on);}
             foreach(int place in new[]{5,1})
             {
                 prefs.low=false;Apply();yield return Travel(place);mode=Mode.Walk;Draw();for(int i=0;i<60;i++)yield return null;
@@ -92,7 +110,7 @@ namespace Veyr
                 {
                     prefs.low=look.StartsWith("low");Apply();Application.targetFrameRate=-1;
                     bool copies=look=="medium"||look=="low";pipe.supportsCameraOpaqueTexture=copies;pipe.supportsCameraDepthTexture=copies;
-                    pipe.shadowCascadeCount=look.Contains("cascade")?1:4;Shade(!look.Contains("no shade"));
+                    pipe.shadowCascadeCount=look.Contains("cascade")?1:4;Shade(pipe,!look.Contains("no shade"));
                     if(look=="medium two cascades")pipe.shadowCascadeCount=2;
                     for(int i=0;i<20;i++)yield return null;
                     var times=new List<float>();float began=Time.realtimeSinceStartup;
@@ -105,7 +123,7 @@ namespace Veyr
                     walker.transform.position=new Vector3(0,.07f,-6);yaw=0;Look();yield return Shot("50-"+place+"-"+look.Replace(' ','-'));
                 }
             }
-            prefs.low=false;pipe.supportsCameraOpaqueTexture=pipe.supportsCameraDepthTexture=false;pipe.shadowCascadeCount=4;Shade(true);Apply();
+            prefs.low=false;pipe.supportsCameraOpaqueTexture=pipe.supportsCameraDepthTexture=false;pipe.shadowCascadeCount=4;Shade(pipe,true);Apply();
         }
         IEnumerator Sample(string name,float seconds,Action<float> move)
         {

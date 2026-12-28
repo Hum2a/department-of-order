@@ -6,6 +6,7 @@ param(
     [ValidateSet(720,1080)][int]$Height = 1080,
     # For Probe: compare picture settings, and pick a graphics chip by number and part of its name, as in 1:Radeon.
     [switch]$Looks,
+    [switch]$Sound,
     [string]$Gpu = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -43,7 +44,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$Height.log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
-    if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11','-noaudio') }
+    if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11'); if (!$Sound) { $arguments += '-noaudio' } }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
