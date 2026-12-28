@@ -84,7 +84,7 @@ namespace Veyr
             var s=new Stand{cue=cue,from=from,clips=new AudioClip[cue.layers],mix=new float[cue.layers],goal=new float[cue.layers],written=new long[cue.layers]};
             var band=cue.Write(0);
             s.barFrames=(int)(cue.bar*band.Frame);s.length=band.Length;
-            for(int i=0;i<cue.layers;i++){int at=i;Waits.Time("music create",()=>s.clips[at]=AudioClip.Create(cue.id+" "+at,cue.sting?band.Length:Reel,2,Band.Rate,false));}
+            for(int i=0;i<cue.layers;i++)s.clips[i]=AudioClip.Create(cue.id+" "+i,cue.sting?band.Length:Reel,2,Band.Rate,false);
             Weigh(s);return s;
         }
         void Send(List<Stand> stands)
@@ -123,7 +123,7 @@ namespace Veyr
             // Never write over what is about to be heard. A full reel leaves the copyist waiting.
             if(!s.pages.TryPeek(out var p)||(!s.cue.sting&&s.written[p.layer]+Band.Rate>s.heard+Reel))return;
             s.pages.TryDequeue(out p);
-            Waits.Time("music page",()=>s.clips[p.layer].SetData(p.sound,p.at));s.written[p.layer]+=p.sound.Length/2;s.room.Release();
+            s.clips[p.layer].SetData(p.sound,p.at);s.written[p.layer]+=p.sound.Length/2;s.room.Release();
             if(p.sound.Length==Band.Rate*2&&spare.Count<6)spare.Enqueue(p.sound);
         }
         void Strike(Stand s)
@@ -131,7 +131,7 @@ namespace Veyr
             if(s==null||s.dropped)return;
             s.dropped=true;s.room.Release();
             if(s.parts!=null)foreach(var a in s.parts)if(a){a.Stop();a.clip=null;Destroy(a);}
-            foreach(var c in s.clips)if(c)Destroy(c);
+            foreach(var c in s.clips)if(c)Switchboard.Retire(c);
         }
 
         void Conduct(float dt)

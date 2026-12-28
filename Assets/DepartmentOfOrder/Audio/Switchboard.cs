@@ -100,9 +100,12 @@ namespace Veyr
         {
             pending=null;playing=null;
             if(!source)return;
-            Waits.Time("voice stop",source.Stop);
-            if(source.clip){var old=source.clip;Waits.Time("voice unload",()=>source.clip=null);Destroy(old);}
+            source.Stop();
+            if(source.clip){var old=source.clip;source.clip=null;Retire(old);}
         }
+        // Unloading a sound the mixer has only just let go of stops the whole game until its next block,
+        // about 20 ms. Give it time to finish first.
+        public static void Retire(AudioClip clip)=>Destroy(clip,.5f);
         void OnDestroy(){Silence();}
 
         // The only place a line becomes sound. A recorded performance for one id would replace it here.
@@ -136,9 +139,9 @@ namespace Veyr
                     if(working==Caption&&pending==null&&source.volume>0)
                     {
                         playing=job.Result;
-                        AudioClip made=null;Waits.Time("voice create",()=>made=AudioClip.Create(working.id,playing.data.Length,1,Voice.Rate,false));
-                        Waits.Time("voice fill",()=>made.SetData(playing.data,0));
-                        Waits.Time("voice play",()=>{source.clip=made;source.Play();});startedAt=Time.unscaledTime;
+                        source.clip=AudioClip.Create(working.id,playing.data.Length,1,Voice.Rate,false);
+                        source.clip.SetData(playing.data,0);
+                        source.Play();startedAt=Time.unscaledTime;
                         expected=Mathf.Max(expected,startedAt-cuedAt+(float)playing.data.Length/Voice.Rate+.35f);
                     }
                 }

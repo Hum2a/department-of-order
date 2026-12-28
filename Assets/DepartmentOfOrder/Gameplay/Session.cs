@@ -333,8 +333,8 @@ namespace Veyr
             if(booth){TelephoneMood(speech.Finished?null:line);booth.Speak(level,prefs.calm);}
             if(hands)hands.SetPageSettled(!ui.Moving&&HandRoom);
             if(!proofSurface)return;
-            Waits.Time("page layout",Canvas.ForceUpdateCanvases);
-            Waits.Time("scene drawing",eye.Render);
+            Canvas.ForceUpdateCanvases();
+            eye.Render();
         }
 
         void Update()
