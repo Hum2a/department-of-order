@@ -1,43 +1,31 @@
-# Department of Order — Player Guide, Privacy, Draft Terms & Help
+# Department of Order | Player guide and draft notices
 
-> **DRAFT — Not legal advice. For Humza to review before any public release (D89).**
+## Your first shift
 
-## 1. One-Page Player Guide
-- **Goal:** Work ten shifts (08:00–16:10 each) in the fictional city of Veyr. Read each dossier, pick a decree, play or skip the mid-shift desk duty, and walk the streets to see what your choices did.
-- **Controls:**
-  - **Menu / Case:** `Arrow Keys` / `WASD` / Mouse / `D-Pad` to move · `Enter` / `Space` / Click / `A` to confirm · `Esc` / `B` to pause or go back.
-  - **Walking:** `WASD` / Left Stick to move · Mouse / Right Stick to look · `Shift` to sprint (toggleable in Settings) · `E` to interact.
-  - **Desk Games:** `Left / Down / Right` (or rebindable keys / D-Pad / click) for **Tube** and **Window**; `E` / `A` / click for **Broadcast** cut.
-- **Comfort Options (Settings):** Text size (`100%`–`120%`), High Contrast, Reduced Motion, Desk Rush speed (`Standard` / `Relaxed` / `Skip`), Volume sliders (`Score`, `Effects`, `Atmosphere`, `Dialogue`), Key rebinding.
+Go through the Ministry doors, sign in at the left counter and take the lift. See Vale, then find desk 04. File eight decisions, sign the report and read the bulletin outside. Leave two credits for tomorrow’s biscuits. Across ten shifts, your decisions change the city and your prospects.
 
-## 2. Privacy Note (Draft)
-- **What is saved:** Your campaign progress, settings, earned citations (`citations.json`), and (only if you turn it on in Settings) an optional local play log.
-- **Where it is saved:** Strictly on your own PC under `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\PublicHours\`.
-- **What leaves your PC:** **Nothing.** The game makes zero network calls, creates no accounts, uses no analytics or telemetry, and contains no ads or in-app purchases.
+| Action | Default controls |
+|---|---|
+| Walk, look, run | WASD, mouse or arrows, left Shift. On a pad use the sticks and click the left stick to run. |
+| Choose or use | Up/down then Enter, E or click. D-pad and A on a pad. |
+| Journal, skip a line, pause while walking | J, Tab, Esc. On a pad use Y, X, B. During a scene Esc skips it. |
+| Sort post or refuse a complaint | Left, Down or Right, corresponding D-pad direction or click. At the window wait for STAMP ONE. |
+| Cut a broadcast word | Use, A on a pad or click as the word reaches the needle. |
 
-## 3. Simple Terms (Draft)
-- This game is a work of fiction. All districts, ministries, decrees, and characters are invented.
-- You receive a personal, non-transferable licence to play the copy you obtained.
-- Provided "as is" without warranties, to the extent permitted by local law.
-- Support contact: `[BLANK — Humza decision, D89]`.
+In Settings, try **Text size** (90–120%), **High contrast**, **Reduced motion**, **Your hands**, sprint toggle or **Desk rush** (Standard, Relaxed or Off). Nine keyboard actions can change. Menu safety keys and pad buttons stay fixed. For quieter play adjust Score, Effects, Atmosphere or Dialogue. Officials speak an invented language. Read the captions for meaning.
 
-## 4. Help for Common Problems
-- **"Windows protected your PC" (SmartScreen):** Unsigned builds trigger Windows SmartScreen. Click **More info → Run anyway** only if you trust the download source and verified the SHA-256 checksum.
-- **Lost or broken save:** Saves live in the folder listed under *Privacy Note* above. Back up that folder before manually editing or deleting anything.
-- **Controller not responding:** Plug in or connect the controller before opening the game; verify input in Settings.
-- **No sound / dialogue murmur:** Check Windows output device and the four volume sliders (*Score*, *Effects*, *Atmosphere*, *Dialogue*) in Settings.
-- **Low frame rate:** Lower *Graphics* to *Low* or *Medium* in Settings, close heavy background apps, and enable *Reduced Motion* if you prefer calmer transitions.
+## Keep your place
 
-## 5. Content Note
-Satirical bureaucratic comedy with mild dark/absurdist themes (petty rules, censorship jokes, fictional economic hardship, and non-graphic cartoon inconveniences). No real-world politics, slurs, gore, jump scares, or gambling mechanics.
+Use **Switch ledger** for three slots. Filing a decision saves progress. Quit from pause while walking. Continue in the same ledger from a safe entrance. If saving fails, retry before leaving. For a damaged file, preserve the whole folder before trying recovery. The game checks a backup and then a complete interrupted write. Do not replace your ledger to recover it.
 
-## 6. Third-Party Notices (Summary — full inventory in `docs/NOTICES.md`)
-| Component | Licence | Where Used |
-|---|---|---|
-| **Unity Engine (`6000.7.1f1`) & `UnityEngine.*` modules** | Unity Software License Terms | Runtime engine (`UnityPlayer.dll`, `UnityCrashHandler64.exe`, `Managed/`) |
-| **Unity Packages** (`Input System`, `URP`, `Core`, `Collections`, `Burst`, `TextMeshPro`, etc.) | Unity Companion License | Input, rendering, UI, Burst (`Managed/`) |
-| **Mono Runtime & Class Libraries** (`MonoBleedingEdge/`, `mscorlib.dll`, `System*.dll`) | MIT License (verify exact notices in `docs/NOTICES.md`) | Scripting runtime |
-| **Microsoft .NET BCL NuGet DLLs** (`System.Text.Json.dll`, `System.Memory.dll`, etc.) | MIT License (verify exact notices in `docs/NOTICES.md`) | JSON / memory helpers |
-| **Microsoft Direct3D 12 Agility SDK & DirectStorage** | Microsoft SDK Redistributable (verify terms in `docs/NOTICES.md`) | `D3D12/D3D12Core.dll`, `dstorage*.dll` |
-| **Microsoft Visual C++ 2015–2022 Runtime (App-Local)** | Microsoft Redistributable (ships beside `.exe`; no separate installer needed) | `concrt140.dll`, `msvcp140*.dll`, `vcruntime140*.dll` |
-| **IBM Plex Mono** (Regular & Bold, unmodified) | SIL Open Font License 1.1 (`docs/IBM-PLEX-LICENSE.txt`) | Reading font (embedded in `UI/Resources/Type`) |
+**Privacy draft.** Campaigns, preferences, citations and the optional host play log live under `%USERPROFILE%\AppData\LocalLow\Veyr Works\Department of Order\PublicHours`. Logging starts off. Play needs no account or internet. Keep logs private. Removing the extracted folder after quitting leaves saves separately on the PC.
+
+**Help.** For slow streets try Low graphics. For silence check Windows sound output and the four volume settings. For startup warnings or missing files stop and check the entire ZIP with the sender. See the [offline checklist](SECOND-PC-CHECKLIST.md). Support contact awaits Humza’s choice.
+
+**Content and terms draft.** This fictional satire includes authoritarianism, censorship and economic hardship. The review build is for private testing. Do not redistribute. Public terms and privacy wording require owner review.
+
+## Components
+
+The Unity Engine and packages including Input System, Mono and its collector, Microsoft class libraries, Direct3D 12, DirectStorage and app-local Visual C++ files have separate terms. IBM Plex Mono uses the [SIL Open Font License](../IBM-PLEX-LICENSE.txt). This summary does not replace the required texts. See the [notice inventory](../NOTICES.md) and [original assets](../ART-LICENSES.md).
+
+Sources · [Player instructions](../PLAY.md) · [Menu and text scale](../../Assets/DepartmentOfOrder/Gameplay/Flow.cs) · [Storage](../../Assets/DepartmentOfOrder/Gameplay/Session.cs) · [Recovery](../../Assets/DepartmentOfOrder/Content/Records.cs) · [Local play log](../playtest/PLAY-LOG.md)

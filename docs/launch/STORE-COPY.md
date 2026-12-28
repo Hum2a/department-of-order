@@ -1,41 +1,25 @@
-# Department of Order — Store Copy (Draft)
+# Department of Order | Private store draft
 
-Matches **Concept A** store art (`APPROVED` on the Last Loaf), which Humza has not chosen yet. Price, support address, store choice, and AI survey answer are **left blank for Humza (D89 / PRJ-2635)**.
+## Short Description
+> **196 characters** — Spend ten shifts in Veyr signing petty decrees. Buy a longer ruler to fix a short staircase, sort the Ministry’s post and decide who gets to sleep in on Sunday. Then walk home past your handiwork.
 
-## Short Description (< 300 characters)
-> **228 characters** — Play a petty official in a fictional government that ruins public life for tiny, almost reasonable reasons. Stamp cases, sort pneumatic tubes, censor live broadcasts, and watch your decrees reshape the streets across ten shifts.
+## Long description
 
-## Three Opening Hooks (Choose One)
-1. **The Bread Hook:** *"Soup is served lukewarm because a minister burned his tongue. Now it's your turn to sign the paperwork."*
-2. **The Stamp Hook:** *"You have a desk, a heavy red stamp, and ten shifts to make a fictional city slightly worse for completely sensible reasons."*
-3. **The Bureaucracy Hook:** *"The lift was removed because the Director once had to wait for it. Upstairs residents now shout their shopping down a tube."*
+The reading room leaks. You could fix the roof. Or you could declare it a public bath.
 
-## Long Description
-Welcome to **Department of Order**, a single-player, offline bureaucratic comedy set in the fictional city of Veyr.
+You’re a clerk in Veyr, and there’s a vacancy upstairs. Spend ten shifts trading favours between three rival offices. Leave enough in the tin for the Director’s biscuits. Take the lift back down and see what your signature did to the street.
 
-Over ten shifts (about an hour per campaign), you sit behind the counter making public life measurably worse for tiny, almost reasonable reasons—delivered completely straight.
+- Choose among 175 options across 76 decision cards. Watch the drawings change on 44 illustrated files.
+- Sort flying forms by seal, cut words from a live broadcast and match perfectly reasonable complaints to the right official excuse.
+- Revisit three districts, collect 24 petty citations and find four ways for your career to end.
+- Play solo in English with local saves. The officials speak an invented language with captions. Adjust the text, contrast, movement and desk-game pace.
 
-- **76 illustrated & letterheaded cards** with **175 choices** and **44 cut-paper case posters** that change the moment your stamp lands.
-- **Three mid-shift desk games** that test your hands:
-  - **Pneumatic Post:** sort flying canisters into brass chutes before pressure jams the tube.
-  - **Live Broadcast:** cut banned words off the air with a giant censor's stamp before the switchboard floods.
-  - **Complaints Window:** match citizens behind iron bars with the correct official excuse.
-- **A city that remembers:** your decrees reshape three walkable districts (*Archive Quarter*, *Lantern Ward*, *Iron Ring*), add queues and detours, and alter the faces in the crowd.
-- **Four endings & 24 petty citations** to collect across campaigns in your display case of *Petty Honours*.
-- **Built for comfort:** 100% / 120% text scaling, high contrast mode, reduced motion, full keyboard/mouse/controller support, and optional relaxed desk-game pacing.
+## Listing notes for Humza
 
-## Store Metadata
-- **Tags:** Comedy, Satire, First-Person, Narrative, Choices Matter, Stylized, Singleplayer, Short, Offline
-- **Features:** Single-player · Full controller support · Accessibility options (scaling, high contrast, reduced motion, relaxed speed) · Offline local saves · No accounts, ads, or microtransactions
-- **Price:** `[BLANK — Humza decision, D89]`
-- **Store choice:** `[BLANK — Humza decision, D89]`
-- **Support contact:** `[BLANK — Humza decision, D89]`
-- **AI disclosure answer:** `[BLANK — Humza decision, D89]`
+Windows x64, offline, first-person satire. Keyboard and mouse, with gamepad controls. Hold a full-controller claim for physical testing and leave duration out until first-time sessions. Content includes fictional authoritarianism, censorship jokes and petty hardship.
 
-## System Requirements *(Estimates — final figures pending D86)*
-- **OS:** Windows 10 / 11 (64-bit)
-- **Processor:** Dual-core 2.5 GHz or better *(estimate)*
-- **Memory:** 4 GB RAM *(estimate)*
-- **Graphics:** DirectX 11 compatible GPU, 1 GB VRAM *(estimate)*
-- **Storage:** 500 MB available space *(estimate)*
-- **Network:** None required (100% offline)
+**Suggested minimum, untested.** Windows 10 or 11 x64, four CPU cores, 8 GB RAM, DirectX 11 graphics comparable to a Ryzen 5000 laptop’s built-in Radeon and 200 MB storage. Allow extra space for the ZIP and extraction. Only one Windows 11 laptop was measured. Its two graphics chips do not establish a minimum.
+
+[Performance measurements](../reviews/D86-SPEED.md) · [Decision data](../../Assets/DepartmentOfOrder/Content/Resources/Docket.json) · [Pictures](../../Assets/DepartmentOfOrder/Content/Resources/Pictures.json) · [Citations](../../Assets/DepartmentOfOrder/Core/Citations.cs) · [Controls and districts](../PLAY.md)
+
+Humza approved the [trailer, loop, eight pictures and loaf end card](https://projects.humza.website/issues/PRJ-5393). Refresh the versioned title picture for D88. Store, price, support, content and AI answers remain [owner decisions](READY-OR-NOT.md).

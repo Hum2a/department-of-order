@@ -1,15 +1,16 @@
-# Department of Order — Gameplay Trailer Script (55 Seconds)
+# Approved trailer | Edit record
 
-No ending spoilers. Real gameplay starts in the first 3 seconds. Ready for Claude to capture in **D87**.
+Humza approved the second cut, silent post loop, eight pictures and loaf end card on 28 December 2026. The approved set stays private. [D96 approval and measurements](https://projects.humza.website/issues/PRJ-5393) · [Filming and fixes](https://github.com/Hum2a/department-of-order/pull/99) · [D88 title-picture follow-up](https://projects.humza.website/issues/PRJ-2634).
 
-| Time | Visual (Real Gameplay) | Audio / Music | On-Screen Text |
-|---|---|---|---|
-| **0:00–0:04** | Heavy red `APPROVED` stamp slams straight onto the Founder's loaf case poster (`loaf` → `opt`). Instant cut to 3D desk slam. | Crisp bass hit + rubber stamp *THWACK*. | *(none — let the loaf land)* |
-| **0:04–0:10** | Case card flips to *One flight short* (`stair`). Cursor picks `Buy a longer ruler`; poster snaps to resident leaping over the gap. | Typewriter clack + brisk upright-bass tick starts. | **PETTY POWER.** |
-| **0:10–0:16** | Quick whip-cut to *Rain from below* (`glass` → `PUBLIC BATH`): duck floats in reading room while custodian blows whistle. | Pneumatic *thoomp* + faint whistle chirp. | **SMALL REASONS.** |
-| **0:16–0:22** | Walk down *Lantern Ward* past queued citizens and a crooked government poster. | Muted footstep rhythm + soft street hum. | **ONE CITY. TEN SHIFTS.** |
-| **0:22–0:29** | **Pneumatic Post (`Tube.cs`):** canisters fly down brass pipes into trays. One misfile shows a jagged bite mark; `OK` flashes. | Brass rattle + *clack-clack* + comic *buzzer*. | **SORT THE POST.** |
-| **0:29–0:36** | **Live Broadcast (`Air.cs`):** tape rolls under glowing red lamp; giant censor stamp slams down on a banned word (`BEEP`). | Sprocket tick + crisp censor *BEEP* + murmur. | **CUT THE WORDS.** |
-| **0:36–0:43** | **Complaints Window (`Grille.cs`):** citizen behind iron bars scowls as heavy rubber stamp lands (`OK`). | Counter bell *DING* + heavy stamp *THUD*. | **REFUSE THE QUEUE.** |
-| **0:43–0:49** | Rapid 3-shot montage: `seal10` crouching figure, `casting` nose taps, `press` shrugging price list. | Music swells to crisp comic stinger. | **EVERY DECREE STICKS.** |
-| **0:49–0:55** | **Concept A Key Art** (`steam-main-1232x706.svg`): *Department of Order* — `APPROVED` slams across the loaf. | Final brass chime + single polite clap. | **DEPARTMENT OF ORDER** |
+| Seconds, rounded | Picture and existing caption artwork |
+|---|---|
+| 0–5.57 | The ceremonial loaf, edible portrait licence and RULES ARE RULES stamp. |
+| 5.57–9.97 | Lantern Ward and Pell. ONE CITY. TEN SHIFTS. / PETTY POWER. |
+| 9.97–18.33 | Longer ruler, Lio and public bath. SMALL REASONS. |
+| 18.33–28 | Sable, flying forms and Rusk. SORT THE POST. |
+| 28–39.60 | Broadcast bleep, Iron Ring and Sunday complaints. CUT THE WORDS. / REFUSE THE QUEUE. |
+| 39.60–49.60 | Pell’s ruling, pantry, soup, lift and armrest stamps. |
+| 49.60–55.33 | Sera and the title decree. EVERY DECREE STICKS. |
+| 55.33–59.33 | Loaf end card, four seconds. |
+
+Full-frame gameplay, original title music with recorded game sounds, 1,780 frames at 1080p30. The separate silent loop cuts on a flying letter after 281 frames. No ending footage. Refresh only the title-menu screenshot from the launch build because its version is visible.
