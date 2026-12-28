@@ -10,6 +10,7 @@
   if (!dialog || !items.length) return;
 
   let index = 0;
+  let lastTrigger = null;
 
   function show(i) {
     index = (i + items.length) % items.length;
@@ -23,6 +24,7 @@
 
   items.forEach(function (item, i) {
     item.addEventListener('click', function () {
+      lastTrigger = item;
       show(i);
       if (typeof dialog.showModal === 'function') {
         dialog.showModal();
@@ -30,6 +32,12 @@
         dialog.setAttribute('open', '');
       }
     });
+  });
+
+  dialog.addEventListener('close', function () {
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+    }
   });
 
   prevBtn.addEventListener('click', function () { show(index - 1); });
