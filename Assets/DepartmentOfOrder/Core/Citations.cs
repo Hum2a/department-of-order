@@ -126,19 +126,8 @@ namespace Veyr
 
     public static class CitationStore
     {
-        static readonly JsonSerializerOptions Json = new() { IncludeFields = true, WriteIndented = false };
-
-        public static string[] Load(string path)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Array.Empty<string>();
-                var file = JsonSerializer.Deserialize<CitationStoreFile>(File.ReadAllText(path), Json);
-                if (file == null || file.earned == null) return Array.Empty<string>();
-                return Clean(file.earned);
-            }
-            catch (Exception) { return Array.Empty<string>(); }
-        }
+        // The old display case still shows its original 24 slots.
+        public static string[] Load(string path)=>Clean(AchievementRecord.Load(path).Earned);
 
         static string[] Clean(IEnumerable<string> ids)
         {
@@ -162,19 +151,9 @@ namespace Veyr
 
         public static bool Save(string path, IEnumerable<string> ids)
         {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(path)) return false;
-                var full = Path.GetFullPath(path);
-                var dir = Path.GetDirectoryName(full);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                var tmp = full + ".tmp";
-                File.WriteAllText(tmp, JsonSerializer.Serialize(new CitationStoreFile { earned = Clean(ids) }, Json));
-                if (File.Exists(full)) File.Replace(tmp, full, null);
-                else File.Move(tmp, full);
-                return true;
-            }
-            catch (Exception) { return false; }
+            var record=AchievementRecord.Load(path);
+            foreach(var id in Clean(ids))record.Add(id);
+            return record.Save(path);
         }
     }
 }
