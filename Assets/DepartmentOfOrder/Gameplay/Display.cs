@@ -50,7 +50,8 @@ namespace Veyr
             if(Trying){if(focus==0)KeepScreen();else ReturnScreen();return;}
             switch(focus)
             {
-                case 0:draftKind=(draftKind+d+3)%3;break;
+                // Direct3D 12 has no exclusive screen and quietly gives a borderless one, so it is not offered.
+                case 0:draftKind=draftKind==0?2:0;break;
                 case 1:
                     if(draftKind==0)break;
                     var sizes=Sizes();var plan=Planned(draftKind,prefs.limit,draftWidth,draftHeight);
@@ -79,7 +80,7 @@ namespace Veyr
             int left=Mathf.CeilToInt(trialEnds-Time.unscaledTime);
             if(left!=trialShown){trialShown=left;Draw();}
         }
-        string KindName(int kind)=>kind==0?T("screen.full"):kind==1?T("screen.exclusive"):T("screen.window");
+        string KindName(int kind)=>kind==2?T("screen.window"):T("screen.full");
         string LimitName(int limit)=>limit==0?T("screen.match"):limit==1?T("screen.sixty"):limit==2?T("screen.half"):T("screen.unlimited");
         void ScreenPage()
         {

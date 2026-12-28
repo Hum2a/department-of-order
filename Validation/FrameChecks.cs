@@ -10,13 +10,15 @@ static class FrameChecks
             var plan=new DisplayPlan(1920,1080,hz);
             var test=new FrameLedger(100);
             for(int i=0;i<100;i++)test.Frame(1000d/hz,0,"desk");
-            Check(plan.VSync==1 && plan.Cap==-1 && test.Judder(hz)<1e-8);
+            Check(plan.VSync==0 && plan.Cap==hz && test.Judder(hz)<1e-8);
             Check(new DisplayPlan(1920,1080,hz,1,1).VSync==(hz<=60?1:hz<=120?2:3));
+            Check(new DisplayPlan(1920,1080,hz,2,2).Cap==(int)Math.Round(hz/2d) && new DisplayPlan(1920,1080,hz,0,3).Cap==-1);
+            Check(new DisplayPlan(1920,1080,hz,0,1).Cap==(int)Math.Round((double)hz/(hz<=60?1:hz<=120?2:3)) && new DisplayPlan(1920,1080,hz,1).Cap==-1);
             for(int i=0;i<100;i++)test.Frame(1000d/120,0,"desk");
             if(hz==100)Check(Math.Abs(test.Judder(hz)-5d/3)<.001);
         }
         var bad=new DisplayPlan(1024,768,0,234,-4,3000,3000);
-        Check(bad.Hz==60 && bad.Width==1024 && bad.Mode==ScreenKind.Borderless && bad.VSync==1);
+        Check(bad.Hz==60 && bad.Width==1024 && bad.Mode==ScreenKind.Borderless && bad.Cap==60 && new DisplayPlan(1920,1080,59.94).Cap==60);
         long clock=0;
         var f=new FrameLedger(1000,()=>clock);
         for(int i=0;i<1001;i++)f.Frame(i==0?999:10,0,"street");

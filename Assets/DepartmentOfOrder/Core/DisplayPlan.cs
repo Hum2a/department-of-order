@@ -30,11 +30,15 @@ namespace Veyr
                 Height=System.Math.Min(height,720);
             }
             Hz=hz>=1 && hz<=1000 ? hz : 60;
-            // Unity desktop honours the swap interval instead of targetFrameRate.
-            VSync=Limit==FrameLimit.Unlimited ? 0 : Limit==FrameLimit.Half ? 2 : 1;
+            // A window and a borderless screen are shown by the desktop, which never tears. Waiting for
+            // the swap as well makes frames late, worst where one graphics chip draws and another owns
+            // the screen. So those two keep time by a limit at the screen's own rate. See D101-SMOOTH.md.
+            int every=Limit==FrameLimit.Half ? 2 : 1;
             if(Limit==FrameLimit.Sixty)
-                while(VSync<4 && Hz>60.01*VSync) VSync++;
-            Cap=-1;
+                while(every<4 && Hz>60.01*every) every++;
+            bool swap=Mode==ScreenKind.Exclusive;
+            VSync=swap && Limit!=FrameLimit.Unlimited ? every : 0;
+            Cap=swap || Limit==FrameLimit.Unlimited ? -1 : (int)System.Math.Round(Hz/every);
         }
     }
 }

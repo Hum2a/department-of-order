@@ -63,6 +63,8 @@ namespace Veyr
         IEnumerator Start()
         {
             string[] args=Environment.GetCommandLineArgs();
+            var clock=System.Diagnostics.Stopwatch.StartNew();float engine=Time.realtimeSinceStartup;string opening="";long before=0;
+            void Step(string what){opening+=$", {what} {clock.ElapsedMilliseconds-before}";before=clock.ElapsedMilliseconds;}
             // Writing out where each ordinary line came from costs more than the line.
             Application.SetStackTraceLogType(LogType.Log,StackTraceLogType.None);
             string manifest=Path.Combine(Application.dataPath,"..","source.txt");
@@ -78,6 +80,7 @@ namespace Veyr
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();aftermath=Records.OpenAftermath(book);remarks=Records.OpenOverheard(book,aftermath);
+            Step("words");
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
@@ -96,14 +99,18 @@ namespace Veyr
             var bloom=vol.profile.Add<Bloom>();bloom.intensity.Override(.17f);bloom.threshold.Override(.87f);
             var vignette=vol.profile.Add<Vignette>();vignette.intensity.Override(.19f);
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
+            Step("settings and eye");
             audioBus=walker.gameObject.AddComponent<Foley>();
+            Step("sounds");
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;
             hands=PlayerHands.Create(ui.GetComponent<Canvas>());
+            Step("press and hands");
             speech=gameObject.AddComponent<Switchboard>();
             LoadMoods();
             booth=new GameObject("Picture telephone").AddComponent<Booth>();
             booth.Init(cast,block,wall,trim);
             eye.cullingMask&=~(1<<Booth.Layer);
+            Step("voices and booth");
             if(testing)
             {
                 AudioListener.volume=0;
@@ -119,7 +126,10 @@ namespace Veyr
             Apply();
             // Unpack the drawings now. The first case used to stop the game for a moment while it read them all.
             pictures=Pictures.Load();letterheads=Letterheads.Load();LoadHonourArt();
+            Step("drawings");
             yield return Travel(1,false,true);
+            Step("first street");
+            if(testing)Debug.Log($"DOO OPENING engine {engine*1000:F0} ms{opening}");
             if(testing) StartCoroutine(smooth?SmoothRun():Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
         }
 
@@ -193,11 +203,13 @@ namespace Veyr
         {
             foreach(var data in pipe.rendererDataList)foreach(var part in data.rendererFeatures)if(part is ScreenSpaceAmbientOcclusion)part.SetActive(on);
         }
+        // Low draws the world with about as many dots as a 1520 x 855 picture, however big the screen. Words stay sharp.
+        static float Fewer(bool low)=>low?Mathf.Clamp(Mathf.Sqrt(1300000f/Mathf.Max(1,Screen.width*Screen.height)),.45f,.78f):1;
         void Apply()
         {
             ApplyScreen();
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
-            if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;pipe.shadowCascadeCount=prefs.low?1:4;Shade(pipe,!prefs.low);}
+            if(!Application.isEditor && pipe) {pipe.renderScale=Fewer(prefs.low);pipe.shadowDistance=prefs.low?18:44;pipe.shadowCascadeCount=prefs.low?1:4;Shade(pipe,!prefs.low);}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
