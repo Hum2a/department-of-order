@@ -47,6 +47,8 @@ if (buildDir) {
   // Rules matching project-authored vs noticed third-party patterns in docs/NOTICES.md
   const isCovered = rel => {
     const base = path.basename(rel);
+    // Our own papers, and the licence texts that tools/collect-notices.js checks by hash.
+    if (/^(PLAY|ART-LICENSES)\.md$/.test(rel) || rel.startsWith('Third-Party-Notices/')) return true;
     if (rel === 'DepartmentOfOrder.exe' || rel === 'source.txt') return true;
     if (/^DepartmentOfOrder_Data\/Managed\/Veyr\..+\.dll$/.test(rel)) return true;
     if (/^DepartmentOfOrder_Data\/(app\.info|boot\.config|globalgamemanagers.*|level\d+|sharedassets.*|resources.*|RuntimeInitializeOnLoads\.json|ScriptingAssemblies\.json)$/.test(rel)) return true;

@@ -104,16 +104,25 @@ if ($Action -in 'Package','ExtractReview') {
                 throw "Package file mismatch for $($file.Name)"
             }
         }
+        node tools/collect-notices.js --check "$clean/Third-Party-Notices"
+        if ($LASTEXITCODE) { throw 'The extracted notices are incomplete.' }
         "Verified $($expected.Count) files by SHA-256 in Builds/$(Split-Path $clean -Leaf)"
         Invoke-VeyrPlayer $clean $true
         return
     }
     if (Test-Path (Join-Path $output 'VeyrSpeech.dll')) { throw 'Rebuild. This folder still holds the old speech library.' }
     if ((Test-Path $zip) -or (Test-Path $stage)) { throw "Package exists for this revision." }
+    node tools/collect-notices.js
+    if ($LASTEXITCODE) { throw 'The third-party notices are incomplete.' }
     [void][IO.Directory]::CreateDirectory($stage)
     Get-ChildItem $output | Where-Object { $_.Name -notmatch 'DoNotShip|BurstDebug|^Evidence-|BackUpThisFolder' } |
         Copy-Item -Destination $stage -Recurse
-    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md,docs/NOTICES.md,docs/IBM-PLEX-LICENSE.txt -Destination $stage
+    Copy-Item docs/PLAY.md,docs/ART-LICENSES.md -Destination $stage
+    Copy-Item Builds/Notices -Destination "$stage/Third-Party-Notices" -Recurse
+    node tools/private-paths.js $stage --check
+    if ($LASTEXITCODE) { throw 'The package holds a private folder path.' }
+    node tools/check-notices.js $stage
+    if ($LASTEXITCODE) { throw 'A packaged file has no notice.' }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
     Get-FileHash $zip,(Join-Path $stage 'DepartmentOfOrder.exe') | Format-List
@@ -160,6 +169,8 @@ try {
         $revision = git rev-parse HEAD
         if (git status --porcelain -- Assets Packages ProjectSettings) { $revision += '-dirty' }
         Set-Content Builds/CarbonCopy/source.txt $revision
+        node tools/private-paths.js $output
+        if ($LASTEXITCODE) { throw 'The build holds a private folder path.' }
     }
 } finally {
     $guard.ReleaseMutex()

@@ -26,6 +26,6 @@ Use **Switch ledger** for three slots. Filing a decision saves progress. Quit fr
 
 ## Components
 
-The Unity Engine and packages including Input System, Mono and its collector, Microsoft class libraries, Direct3D 12, DirectStorage and app-local Visual C++ files have separate terms. IBM Plex Mono uses the [SIL Open Font License](../IBM-PLEX-LICENSE.txt). This summary does not replace the required texts. See the [notice inventory](../NOTICES.md) and [original assets](../ART-LICENSES.md).
+The Unity Engine and packages including Input System, Mono and its collector, Microsoft class libraries, Direct3D 12, DirectStorage and app-local Visual C++ files have separate terms. IBM Plex Mono uses the [SIL Open Font License](../IBM-PLEX-LICENSE.txt). The package's `Third-Party-Notices` folder holds the exact texts and an index. See the [notice inventory](../NOTICES.md) and [original assets](../ART-LICENSES.md).
 
 Sources · [Player instructions](../PLAY.md) · [Menu and text scale](../../Assets/DepartmentOfOrder/Gameplay/Flow.cs) · [Storage](../../Assets/DepartmentOfOrder/Gameplay/Session.cs) · [Recovery](../../Assets/DepartmentOfOrder/Content/Records.cs) · [Local play log](../playtest/PLAY-LOG.md)
