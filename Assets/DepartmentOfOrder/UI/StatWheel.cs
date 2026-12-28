@@ -3,23 +3,23 @@ using UnityEngine;
 
 namespace Veyr
 {
-    // Thin drawer for the D103 six-spoke Ministry stat wheel.
+    // Thin drawer for the D103 six-spoke Ministry Brass & Seal Dial (Design A chosen).
     // Uses Letterpress public calls + D102 Icons only; creates no textures.
     public sealed class StatWheel
     {
         readonly Icons icons;
         public StatWheel(Icons icons = null) { this.icons = icons; }
 
-        // Recommended page positions (1280x720) — clears right-side picture (x>=980) and options (y>=368).
+        // Recommended page positions (1280x720) — clears right-side case picture and Flow.cs choices (x 100..1005).
         public static readonly Vector2 BadgeSpot = new Vector2(1214f, 650f);
-        public static readonly Vector2 PageSpot = new Vector2(1148f, 540f); // Layout A: bottom-right safe dock
-        public static readonly Vector2 FullSpot = new Vector2(440f, 368f);
+        public static readonly Vector2 PageSpot = new Vector2(1144f, 548f);
+        public static readonly Vector2 FullSpot = new Vector2(400f, 368f);
 
         public void Badge(Letterpress ui, Shift s, float cx = -1f, float cy = -1f)
         {
             if (ui == null || s == null) return;
             var p = WheelPlan.Build(s, WheelSize.Badge, cx < 0 ? BadgeSpot.x : cx, cy < 0 ? BadgeSpot.y : cy);
-            DrawWheel(ui, p, null);
+            DrawDial(ui, p);
         }
 
         public void Page(Letterpress ui, Shift s, ChoiceImpact? impact = null, bool locked = false,
@@ -28,7 +28,7 @@ namespace Veyr
             if (ui == null || s == null) return;
             var p = WheelPlan.Build(s, WheelSize.Page, cx < 0 ? PageSpot.x : cx, cy < 0 ? PageSpot.y : cy,
                                     impact, locked, textScale);
-            DrawWheel(ui, p, null);
+            DrawDial(ui, p);
         }
 
         public void Full(Letterpress ui, Shift s, Shift morning = null, ChoiceImpact? impact = null,
@@ -42,12 +42,11 @@ namespace Veyr
                         86, 66, 900, 34, 24, Letterpress.Cream);
 
             var p = WheelPlan.Build(s, WheelSize.Full, FullSpot.x, FullSpot.y, impact, locked, textScale);
-            DrawWheel(ui, p, morning);
+            DrawDial(ui, p);
 
-            // Right-hand dry report panel: 6 measures + comments + patrons + delta since morning.
-            float rx = 740f, ry = 128f;
-            ui.Box(rx, ry, 456, 466, Letterpress.Base);
-            ui.Box(rx + 4, ry + 4, 448, 458, Letterpress.Cream);
+            float rx = 716f, ry = 128f;
+            ui.Box(rx, ry, 480, 466, Letterpress.Base);
+            ui.Box(rx + 4, ry + 4, 472, 458, Letterpress.Cream);
             for (int i = 0; i < 6; i++)
             {
                 var sp = p.Spokes[i];
@@ -55,40 +54,59 @@ namespace Veyr
                 if (icons != null) icons.Draw(ui, sp.IconId, rx + 14, y + 6, 30, IconMode.Still);
                 string tag = sp.Trouble ? " [TROUBLE]" : "";
                 string dMorning = morning != null ? FormatDelta(WheelPlan.RawValue(s, i) - WheelPlan.RawValue(morning, i)) : "";
-                ui.Type($"{sp.Name}  {sp.NumberText}{dMorning}{tag}", rx + 52, y, 386, 22,
+                ui.Type($"{sp.Name}  {sp.NumberText}{dMorning}{tag}", rx + 52, y, 408, 22,
                         Letterpress.ScaleLabel, sp.Trouble ? Letterpress.Red : Letterpress.Base, true);
-                ui.Type(sp.Comment, rx + 52, y + 22, 386, 32,
+                ui.Type(sp.Comment, rx + 52, y + 22, 408, 32,
                         Letterpress.ScaleCaption, Letterpress.Dim, false);
             }
 
-            // Three patrons row at bottom of report card
-            ui.Box(rx + 14, ry + 408, 428, 2, Letterpress.Base);
+            ui.Box(rx + 14, ry + 408, 452, 2, Letterpress.Base);
             ui.Type($"Ceremony {s.Ceremony}   Works {s.Works}   Ledger {s.Ledger}",
-                    rx + 18, ry + 418, 420, 28, Letterpress.ScaleNumber, Letterpress.Base, true, true);
+                    rx + 18, ry + 418, 444, 28, Letterpress.ScaleNumber, Letterpress.Base, true, true);
             ui.Type(WheelPlan.Describe(p), 74, 622, 1130, 26, Letterpress.ScaleCaption, Letterpress.Dim, false, true);
         }
 
-        void DrawWheel(Letterpress ui, WheelPlan.Plan p, Shift morning)
+        // Design A: Octagonal dented Brass & Seal Dial with rivets, concentric rings, and crooked inspection tab.
+        void DrawDial(Letterpress ui, WheelPlan.Plan p)
         {
-            float cx = p.Cx, cy = p.Cy, r = p.Radius;
+            float cx = p.Cx, cy = p.Cy, r = p.Radius, pad = p.CardHalf;
+            float bevel = pad * 0.14f;
+            float[] Oct(float ox, float oy, float half, float cut) => new[] {
+                ox - half + cut, oy - half,  ox + half - cut, oy - half,
+                ox + half, oy - half + cut,  ox + half, oy + half - cut,
+                ox + half - cut, oy + half,  ox - half + cut, oy + half,
+                ox - half, oy + half - cut,  ox - half, oy - half + cut
+            };
 
-            // Paper backing plate with hard offset shadow
-            float pad = p.Size == WheelSize.Badge ? 44f : (p.Size == WheelSize.Page ? 106f : 236f);
-            ui.Box(cx - pad + 5, cy - pad + 6, pad * 2f, pad * 2f, Letterpress.Base);
-            ui.Box(cx - pad - 2, cy - pad - 2, pad * 2f + 4, pad * 2f + 4, Letterpress.Base);
-            ui.Box(cx - pad, cy - pad, pad * 2f, pad * 2f, Letterpress.Cream);
+            // Hard offset shadow -> Black ink rim -> Brass bezel -> Cream dial face
+            ui.Poly(Letterpress.Base, Oct(cx + 5, cy + 6, pad, bevel));
+            ui.Poly(Letterpress.Base, Oct(cx, cy, pad + 1, bevel));
+            ui.Poly(Letterpress.Gold, Oct(cx, cy, pad - 4, bevel * 0.9f));
+            ui.Poly(Letterpress.Cream, Oct(cx, cy, pad - 10, bevel * 0.8f));
 
-            // Outer hexagon ring
-            float[] outerPts = new float[12];
-            float[] troublePts = new float[12];
-            float[] valuePts = new float[12];
-            float[] prevPts = new float[12];
+            // Four tiny brass corner rivets (never look like buttons)
+            if (p.Size != WheelSize.Badge)
+            {
+                float rv = pad - 16f;
+                foreach (var (dx, dy) in new[] { (-rv + 12, -rv + 12), (rv - 12, -rv + 12), (rv - 12, rv - 12), (-rv + 12, rv - 12) })
+                {
+                    ui.Box(cx + dx - 3, cy + dy - 3, 6, 6, Letterpress.Base);
+                    ui.Box(cx + dx - 1.5f, cy + dy - 1.5f, 3, 3, Letterpress.Gold);
+                }
+            }
+
+            // Hex rings: outer (100), mid (65), trouble band
+            float[] outerPts = new float[12], midPts = new float[12], troublePts = new float[12];
+            float[] valuePts = new float[12], prevPts = new float[12];
             for (int i = 0; i < 6; i++)
             {
                 var sp = p.Spokes[i];
                 float rad = sp.AngleDeg * Mathf.Deg2Rad;
                 outerPts[i * 2] = cx + Mathf.Cos(rad) * r;
                 outerPts[i * 2 + 1] = cy + Mathf.Sin(rad) * r;
+                float mr = r * WheelPlan.VisualRadius(0.65f);
+                midPts[i * 2] = cx + Mathf.Cos(rad) * mr;
+                midPts[i * 2 + 1] = cy + Mathf.Sin(rad) * mr;
                 troublePts[i * 2] = cx + sp.Tx;
                 troublePts[i * 2 + 1] = cy + sp.Ty;
                 valuePts[i * 2] = cx + sp.X;
@@ -98,22 +116,22 @@ namespace Veyr
             }
 
             ui.Poly(Letterpress.Dim, outerPts);
-            // Trouble band (darker red-brown hatch ring inside)
+            ui.Poly("343a40", midPts);
             ui.Poly("c4291c33", troublePts);
 
-            // Value fill polygon — shifts colour if any spoke in trouble, plus explicit marks (never colour alone)
-            string fillCol = p.TroubleCount > 0 ? "c4291cc8" : "17594dc8";
+            // Calm teal fill by default; whole wheel turns alert red ONLY when 3+ spokes are in trouble.
+            string fillCol = p.WholeAlert ? "c4291cc8" : "17594dc8";
             ui.Poly(fillCol, valuePts);
 
-            // Spoke axes & trouble notch ticks
+            // Individual spoke axes & trouble markers (red ONLY on troubled spoke)
             for (int i = 0; i < 6; i++)
             {
                 var sp = p.Spokes[i];
                 float ox = outerPts[i * 2], oy = outerPts[i * 2 + 1];
-                DrawSegment(ui, cx, cy, ox, oy, p.Size == WheelSize.Badge ? 1.5f : 2f, Letterpress.Base);
+                DrawSegment(ui, cx, cy, ox, oy, sp.Trouble ? 3f : 1.8f, sp.Trouble ? Letterpress.Red : Letterpress.Base);
                 if (sp.Trouble)
                 {
-                    ui.Box(cx + sp.X - 5, cy + sp.Y - 5, 10, 10, Letterpress.Red);
+                    ui.Box(cx + sp.X - 5.5f, cy + sp.Y - 5.5f, 11, 11, Letterpress.Red);
                     ui.Box(cx + sp.X - 2, cy + sp.Y - 2, 4, 4, Letterpress.Cream);
                 }
                 else
@@ -133,7 +151,7 @@ namespace Veyr
                 }
             }
 
-            // Icons & numbers (skip numbers on Badge)
+            // High-contrast number pills + icons (skip numbers on Badge)
             if (p.Size != WheelSize.Badge)
             {
                 for (int i = 0; i < 6; i++)
@@ -144,9 +162,20 @@ namespace Veyr
                                    p.IconSize, sp.Trouble ? IconMode.Idle : IconMode.Still);
                     string lbl = p.Size == WheelSize.Full ? $"{sp.Name} {sp.NumberText}" : sp.NumberText;
                     if (sp.Trouble && p.Size == WheelSize.Page) lbl += "!";
-                    ui.Type(lbl, cx + sp.Lx, cy + sp.Ly, sp.Lw, sp.Lh,
-                            p.Size == WheelSize.Full ? Letterpress.ScaleLabel : Letterpress.ScaleCaption,
-                            sp.Trouble ? Letterpress.Red : Letterpress.Base, true, true);
+                    // Crisp dark pill for troubled spokes so numbers never blend into cream
+                    if (sp.Trouble)
+                    {
+                        ui.Box(cx + sp.Lx, cy + sp.Ly, sp.Lw, sp.Lh, Letterpress.Red);
+                        ui.Type(lbl, cx + sp.Lx, cy + sp.Ly, sp.Lw, sp.Lh,
+                                p.Size == WheelSize.Full ? Letterpress.ScaleLabel : Letterpress.ScaleCaption,
+                                Letterpress.Cream, true, true);
+                    }
+                    else
+                    {
+                        ui.Type(lbl, cx + sp.Lx, cy + sp.Ly, sp.Lw, sp.Lh,
+                                p.Size == WheelSize.Full ? Letterpress.ScaleLabel : Letterpress.ScaleCaption,
+                                Letterpress.Base, true, true);
+                    }
                 }
             }
         }

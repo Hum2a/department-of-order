@@ -21,8 +21,9 @@ public static class WheelChecks
         Require(WheelPlan.FillFor(4, 0) > WheelPlan.FillFor(4, 50) && WheelPlan.FillFor(4, 50) > WheelPlan.FillFor(4, 100), "Heat direction inverted");
         Require(WheelPlan.FillFor(0, 14) == 1f && WheelPlan.FillFor(0, 20) == 1f, "Credits full at 14");
 
-        // 3. No label box overlaps across all 3 sizes & text scales 0.90, 1.00, 1.22
+        // 3. No label box overlaps AND every label & icon stays STRICTLY inside card bounds at 90%, 100%, 122%
         var start = new Shift(391);
+        Require(!WheelPlan.Build(start, WheelSize.Page, 1144, 548).WholeAlert, "Day 1 wheel must NOT be whole-alert red");
         foreach (var size in new[] { WheelSize.Page, WheelSize.Full })
         {
             foreach (var ts in new[] { 0.90f, 1.00f, 1.22f })
@@ -31,6 +32,13 @@ public static class WheelChecks
                 for (int i = 0; i < 6; i++)
                 {
                     var a = p.Spokes[i];
+                    Require(a.Lx >= -p.CardHalf && a.Lx + a.Lw <= p.CardHalf &&
+                            a.Ly >= -p.CardHalf && a.Ly + a.Lh <= p.CardHalf,
+                            $"Label out of card bounds {size} ts={ts} spoke={a.Name}");
+                    float ih = p.IconSize * 0.5f;
+                    Require(a.Ix - ih >= -p.CardHalf && a.Ix + ih <= p.CardHalf &&
+                            a.Iy - ih >= -p.CardHalf && a.Iy + ih <= p.CardHalf,
+                            $"Icon out of card bounds {size} ts={ts} spoke={a.Name}");
                     for (int j = i + 1; j < 6; j++)
                     {
                         var b = p.Spokes[j];
