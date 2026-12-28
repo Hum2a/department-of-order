@@ -39,6 +39,7 @@ namespace Veyr
         Citizen[] citizens;
         void Awake()
         {
+            using var cost=Frames.Mark("city.awake");
             citizens=GetComponentsInChildren<Citizen>(true);
             // Batch by building cell and finish. Only share input geometry and explicit colliders.
             var sets = new Dictionary<Vector3Int,List<CombineInstance>>();
@@ -126,6 +127,7 @@ namespace Veyr
 
         public void Apply(Shift s, bool calm, Book book, Phrasebook words)
         {
+            using var cost=Frames.Mark("city.apply");
             string T(string id,params object[] values)=>values.Length==0?words.Get(id):words.Get(id,values);
             foreach(var sign in GetComponentsInChildren<Placard>(true))sign.Print(words);
             foreach(var spot in points)

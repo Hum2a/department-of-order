@@ -1,0 +1,83 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using UnityEngine;
+using Debug=UnityEngine.Debug;
+
+namespace Veyr
+{
+    // Opt-in with -veyReview -veySmooth, in a real window. Plays one short route with the player's
+    // own settings and says how long every frame took to reach the next, and what was in the slow ones.
+    public sealed partial class Session
+    {
+        bool smooth;
+        string stretch="start",passage="curtain";
+        long lastTick;int lastSwept;
+        readonly Dictionary<string,List<float>> stretches=new Dictionary<string,List<float>>();
+        void Clocked()
+        {
+            if(Frames.Book==null)return;
+            long now=Stopwatch.GetTimestamp();int swept=GC.CollectionCount(0);
+            if(lastTick!=0)
+            {
+                double ms=(now-lastTick)*1000.0/Stopwatch.Frequency;string at=lastPlace;
+                Frames.Book.Frame(ms,swept-lastSwept,at);
+                if(!stretches.TryGetValue(at,out var list))stretches[at]=list=new List<float>(4096);
+                list.Add((float)ms);
+            }
+            lastTick=now;lastSwept=swept;lastPlace=busy&&!playing?passage:stretch;
+        }
+        string lastPlace="start";
+
+        IEnumerator SmoothRun()
+        {
+            lively=true;prefs.low=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLow")>=0;prefs.tube=2;Apply();
+            double hz=Screen.currentResolution.refreshRateRatio.value;
+            Debug.Log($"DOO START smooth {Screen.width}x{Screen.height} {Screen.fullScreenMode} on {hz:F1} Hz, vsync {QualitySettings.vSyncCount}, limit {Application.targetFrameRate}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {(prefs.low?"low":"medium")}, first frame {Time.realtimeSinceStartup:F2} s after the engine");
+            IEnumerator Hold(string name,float seconds,Action<float> move=null)
+            {
+                stretch=name;float began=Time.realtimeSinceStartup;
+                for(float t=0;t<seconds;t=Time.realtimeSinceStartup-began){move?.Invoke(t);yield return null;}
+            }
+            Action<float> stroll=t=>{
+                bool open=Outside;float along=Mathf.PingPong(t/5,1);
+                walker.transform.position=new Vector3(0,.07f,open?Mathf.Lerp(-12,5,along):Mathf.Lerp(-5.5f,1.5f,along));
+                yaw=(t%10<5?0:180)+Mathf.Sin(t*1.3f)*60;pitch=0;Look();};
+            yield return Hold("settling",1);
+            Frames.Book=new FrameLedger(24000);lastTick=0;
+            yield return Hold("title",3);
+            foreach(int round in new[]{1,2})
+            {
+                state=Office.Replay(book,391,week.Substring(0,round==1?0:30));
+                foreach(int place in round==1?new[]{1,2,3,4}:new[]{5,2,6})
+                {
+                    destination=4;passage="curtain to "+place+(place==2?" again":"");if(round==1&&place==2)passage="curtain to 2";
+                    yield return Travel(place);
+                    yield return Hold("walk "+place,place==3?1.5f:5,stroll);
+                }
+            }
+            passage="curtain to 2 again";yield return Travel(2);
+            state=Office.Replay(book,391,week.Substring(0,30));
+            for(int n=0;n<6;n++)
+            {
+                if(state.Signed)state=Office.Advance(book,state,new StartShift(state.Day+1)).State;
+                way=1;Show(Mode.Card);yield return Hold("page",1.4f);
+                for(int f=0;f<Current.options.Length&&mode==Mode.Card;f++){focus=f;stretch="stamp";Choose();}
+                yield return Hold("stamp",1.5f);
+            }
+            foreach(var next in new[]{Mode.Journal,Mode.Options,Mode.Honours,Mode.Pause}){page=0;Show(next);yield return Hold("page",1);}
+            Show(Mode.Walk);
+            var done=Frames.Book;Frames.Book=null;
+            foreach(var s in stretches)
+            {
+                var v=s.Value.OrderBy(x=>x).ToArray();if(v.Length==0)continue;
+                int worst=Mathf.Max(1,Mathf.CeilToInt(v.Length*.01f));
+                Debug.Log($"DOO SMOOTH {s.Key}: {v.Length} frames, median {v[v.Length/2]:F1}, slowest 1% {v.Skip(v.Length-worst).Average():F1}, longest {v[v.Length-1]:F1} ms; over 16.7: {v.Count(x=>x>16.7f)}, 25: {v.Count(x=>x>25)}, 50: {v.Count(x=>x>50)}, 100: {v.Count(x=>x>100)}");
+            }
+            foreach(string line in done.Report(hz).Split('\n'))Debug.Log("DOO SMOOTH all "+line);
+            Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
+        }
+    }
+}

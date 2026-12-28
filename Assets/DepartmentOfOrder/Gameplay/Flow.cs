@@ -120,6 +120,7 @@ namespace Veyr
         }
         void Persist(string eventId)
         {
+            using var cost=Frames.Mark("save");
             try{Records.Save(file,state,eventId,fromBackup);saved=state;fromBackup=false;unsaved=null;}
             catch(Exception){unsaved=eventId;retryAt=Time.unscaledTime+3;}
         }
@@ -133,6 +134,7 @@ namespace Veyr
         }
         void SavePrefs()
         {
+            using var cost=Frames.Mark("settings");
             try{Records.Write(settings,JsonUtility.ToJson(prefs));}
             catch(Exception){notice=T("flow.settings-could-not");}
         }
@@ -304,6 +306,7 @@ namespace Veyr
         float promptedAt=-9;
         void Draw()
         {
+            using var cost=Frames.Mark("draw");
             ui.still=prefs.calm||(testing&&!lively);
             bool room=mode==Mode.Walk||mode==Mode.Scene;
             // Walking about, the same strip stays up whatever has been filed.

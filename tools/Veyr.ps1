@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Mishaps','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Reel','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Mishaps','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Reel','Smooth','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080,
@@ -9,6 +9,9 @@ param(
     [switch]$Pauses,
     [switch]$Endings,
     [switch]$Sound,
+    # For Smooth: a real window. -Full uses the whole screen, -Low the Low picture setting.
+    [switch]$Full,
+    [switch]$Low,
     [string]$Gpu = '',
     # For Reel: where ffmpeg.exe is, and which scenes to film. Empty films them all.
     [string]$Ffmpeg = '',
@@ -50,13 +53,14 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11'); if (!$Sound -and $Action -ne 'Reel') { $arguments += '-noaudio' } }
+    if ($Action -eq 'Smooth') { $arguments = @('-logFile',('"' + $playerLog + '"'),'-veyReview','-veySmooth'); if (!$Full) { $arguments += @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height) }; if ($Low) { $arguments += '-veyLow' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Mishaps') { $arguments += @('-veyHands','-veyMishaps') }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
     if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Endings) { $arguments += '-veyEndings' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Reel') { if (!(Test-Path -LiteralPath $Ffmpeg)) { throw 'Reel needs -Ffmpeg <path to ffmpeg.exe>' }; $arguments += @('-veyReel',('"' + $Ffmpeg + '"')); if ($Scenes) { $arguments += $Scenes } }
-    $window = 'Hidden'
+    $window = if ($Action -eq 'Smooth') {'Normal'} else {'Hidden'}
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
     $peak = 0; $private = 0; $passes = 0
@@ -79,7 +83,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     (Select-String '^DOO ' $playerLog).Line
     "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
 }
-if ($Action -in 'Review','Hands','Mishaps','Soak','City','Probe','Reel') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -in 'Review','Hands','Mishaps','Soak','City','Probe','Reel','Smooth') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }

@@ -66,7 +66,7 @@ namespace Veyr
             if(!Application.isEditor && File.Exists(manifest)) {
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
-            testing=Array.IndexOf(args,"-veyReview")>=0;
+            testing=Array.IndexOf(args,"-veyReview")>=0;smooth=testing&&Array.IndexOf(args,"-veySmooth")>=0;
             string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","PublicHours",Guid.NewGuid().ToString("N"))
                 : Path.Combine(Application.persistentDataPath,"PublicHours");
             string shelf=testing?path:Application.persistentDataPath;
@@ -94,7 +94,7 @@ namespace Veyr
             var vignette=vol.profile.Add<Vignette>();vignette.intensity.Override(.19f);
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
             audioBus=walker.gameObject.AddComponent<Foley>();
-            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
+            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;
             hands=PlayerHands.Create(ui.GetComponent<Canvas>());
             speech=gameObject.AddComponent<Switchboard>();
             LoadMoods();
@@ -117,7 +117,7 @@ namespace Veyr
             // Unpack the drawings now. The first case used to stop the game for a moment while it read them all.
             pictures=Pictures.Load();letterheads=Letterheads.Load();LoadHonourArt();
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
+            if(testing) StartCoroutine(smooth?SmoothRun():Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
         }
 
         // A settings file can be readable and still hold nonsense.
@@ -192,7 +192,7 @@ namespace Veyr
         }
         void Apply()
         {
-            QualitySettings.vSyncCount=0;Application.targetFrameRate=testing? -1 : 120;
+            QualitySettings.vSyncCount=0;Application.targetFrameRate=testing&&!smooth? -1 : 120;
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
             if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;pipe.shadowCascadeCount=prefs.low?1:4;Shade(pipe,!prefs.low);}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
@@ -244,10 +244,12 @@ namespace Veyr
                 if(area!=0)
                 {
                     SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(0));
-                    yield return SceneManager.UnloadSceneAsync(area);
+                    AsyncOperation gone;using(Frames.Mark("area.unload"))gone=SceneManager.UnloadSceneAsync(area);
+                    yield return gone;
                 }
-                yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
-                SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
+                AsyncOperation come;using(Frames.Mark("area.load"))come=SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
+                yield return come;
+                using(Frames.Mark("area.active"))SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
                 KeepClear();
             }
@@ -373,6 +375,7 @@ namespace Veyr
 
         void Update()
         {
+            Clocked();
             if(playing||riding)SceneInput();
             Music();RetrySave();
             if(!testing||keyTest)Mutter(Mathf.Min(.1f,Time.unscaledDeltaTime));
@@ -385,6 +388,7 @@ namespace Veyr
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
             Recoil();
+            if(smooth)return;
             // A test's controller comes and goes between checks. Nobody is holding it then.
             if(testing&&!keyTest){pad=false;return;}
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;

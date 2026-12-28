@@ -19,6 +19,7 @@ namespace Veyr
         // starts everybody afresh. A filing only changes how they look at you.
         void Populate(bool arriving)
         {
+            using var cost=Frames.Mark("people");
             bool live=!quarter.bare&&state.Outcome==Ending.Pending;
             if(Outside)
             {
