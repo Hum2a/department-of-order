@@ -29,7 +29,13 @@ namespace Veyr
         void Device(UnityEngine.InputSystem.Keyboard k,UnityEngine.InputSystem.Gamepad g,UnityEngine.InputSystem.Mouse mouse)
         {
             bool was=pad;
-            if(g==null||!g.added||!g.enabled)pad=false;
+            if(g==null||!g.added||!g.enabled)
+            {
+                // Pulled out, or the battery went. Stop the clock until somebody is ready.
+                if(pad&&!playing&&!riding&&(mode==Mode.Walk||mode==Mode.Rush&&rushPhase==1))
+                {pad=false;Back();notice=T("session.controller-unplugged");Draw();return;}
+                pad=false;
+            }
             else if(g.leftStick.IsActuated(.25f)||g.dpad.IsActuated()||g.buttonSouth.wasPressedThisFrame||g.buttonWest.wasPressedThisFrame||
                 g.buttonEast.wasPressedThisFrame||g.buttonNorth.wasPressedThisFrame||g.startButton.wasPressedThisFrame)pad=true;
             if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&(mouse.delta.IsActuated()||

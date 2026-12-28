@@ -123,8 +123,12 @@ namespace Veyr
         // A settings file can be readable and still hold nonsense.
         void Tidy()
         {
-            prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
-            prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
+            var usual=new Preferences();
+            float Keep(float v,float low,float high,float normal)=>float.IsNaN(v)?normal:Mathf.Clamp(v,low,high);
+            prefs.fov=Keep(prefs.fov,55,90,usual.fov);prefs.scale=Keep(prefs.scale,.9f,1.22f,usual.scale);
+            prefs.sense=Keep(prefs.sense,.04f,.32f,usual.sense);
+            prefs.fx=Keep(prefs.fx,0,1,usual.fx);prefs.room=Keep(prefs.room,0,1,usual.room);
+            prefs.score=Keep(prefs.score,0,1,usual.score);prefs.dialogue=Keep(prefs.dialogue,0,1,usual.dialogue);
             if(prefs.swap){prefs.use=1;prefs.swap=false;}
             prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
             ValidateBindings();
@@ -247,6 +251,8 @@ namespace Veyr
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
                 // The Ministry's doors stand proud of the wall behind them. Nobody gets their eyes inside one.
                 if(Outside){var stop=quarter.gameObject.AddComponent<BoxCollider>();stop.center=new Vector3(0,2.4f,8.4f);stop.size=new Vector3(5,4.8f,1);}
+                // The blackout shutters stand proud of the shop fronts too.
+                foreach(var part in quarter.GetComponentsInChildren<MeshRenderer>(true))if(part.name=="Shutter"&&!part.GetComponent<Collider>())part.gameObject.AddComponent<BoxCollider>();
             }
             quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
@@ -300,6 +306,8 @@ namespace Veyr
             float speed=sprint?5.65f:3.44f;
             var start=walker.transform.position;
             walker.Move((Vector3.ClampMagnitude(dir,1)*speed-Vector3.up*3.7f)*Mathf.Min(.05f,Time.deltaTime));
+            var aside=Vector3.ClampMagnitude(Citizen.Elbow(walker.transform.position),6*Mathf.Min(.05f,Time.deltaTime));
+            if(aside!=Vector3.zero)walker.Move(aside);
             if(walker.transform.position.y<-1)
             {
                 // There is nothing down there. Start again from the door.

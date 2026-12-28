@@ -156,26 +156,55 @@ namespace Veyr
                         if(walker.transform.position.y>-.5f)Visit(walker.transform.position);
                     }
                 }
-                var head=Vector3.up*1.63f;var start=entry+head;var found=new Dictionary<Renderer,(Vector3 at,int times)>();int whole=0;
+                // Everything drawn, as the exact box it was built from. The lens needs about a hand's width.
+                const float reach=.11f;
+                var head=Vector3.up*1.63f;var found=new Dictionary<string,(Vector3 at,Vector3 to,int times)>();int looked=0;
+                void Look2(string name,Matrix4x4 box,Bounds local)
+                {
+                    looked++;var inside=box.inverse;var size=box.lossyScale;
+                    var grown=local;grown.Expand(new Vector3(2*reach/Mathf.Max(.001f,Mathf.Abs(size.x)),2*reach/Mathf.Max(.001f,Mathf.Abs(size.y)),2*reach/Mathf.Max(.001f,Mathf.Abs(size.z))));
+                    foreach(var p in reached)if(grown.Contains(inside.MultiplyPoint3x4(p+head)))
+                    {found.TryGetValue(name,out var f);found[name]=(f.times==0?p:f.at,box.MultiplyPoint3x4(local.center),f.times+1);}
+                }
+                foreach(var piece in quarter.blocks)Look2($"block {piece.at} size {piece.size} turned {piece.angle} finish {piece.finish}",
+                    quarter.transform.localToWorldMatrix*Matrix4x4.TRS(piece.at,Quaternion.Euler(piece.angle),piece.size),quarter.stone.bounds);
                 foreach(var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
                 {
-                    if(!r.enabled||!r.gameObject.activeInHierarchy||r.gameObject.layer==Booth.Layer)continue;
-                    var b=r.bounds;if(b.Contains(start)){whole++;continue;}
-                    b.Expand(.12f);
-                    foreach(var p in reached)if(b.Contains(p+head)){found.TryGetValue(r,out var f);found[r]=(f.times==0?p:f.at,f.times+1);}
+                    if(!r.enabled||!r.gameObject.activeInHierarchy||r.gameObject.layer==Booth.Layer||r.name.StartsWith("Block ")||r.GetComponentInParent<Citizen>())continue;
+                    var made=r.GetComponent<MeshFilter>();if(!made||!made.sharedMesh)continue;
+                    Look2($"{r.name} of {(r.transform.parent?r.transform.parent.name:"-")} {r.transform.position} size {r.bounds.size}",r.localToWorldMatrix,made.sharedMesh.bounds);
                 }
                 float left=99,right=-99,near=99,far=-99;Vector3 pl=default,pr=default,pn=default,pf=default;
                 foreach(var p in reached){if(p.x<left){left=p.x;pl=p;}if(p.x>right){right=p.x;pr=p;}if(p.z<near){near=p.z;pn=p;}if(p.z>far){far=p.z;pf=p;}}
-                Debug.Log($"DOO NOSE place {place} stood in {reached.Count} spots, x {left:F2} to {right:F2}, z {near:F2} to {far:F2}, {whole} drawn round the whole place");
-                foreach(var (r,f) in found)Debug.Log($"DOO NOSE place {place} close to {r.name} of {r.transform.parent?.name} at {f.at} in {f.times} spots, box {r.bounds.center} {r.bounds.size}");
+                Debug.Log($"DOO NOSE place {place} stood in {reached.Count} spots, x {left:F2} to {right:F2}, z {near:F2} to {far:F2}, {looked} things looked at");
+                foreach(var one in found)Debug.Log($"DOO NOSE place {place} lens in {one.Key} from {one.Value.at} at {one.Value.times} spots");
+                Mishap(found.Count==0,$"every wall in place {place} keeps its distance, {found.Count} do not");
                 foreach(var (p,way,name) in new[]{(pl,270f,"left"),(pr,90f,"right"),(pn,180f,"near"),(pf,0f,"far")})
                 {Position(p,way,0);Draw();yield return Shot($"43-nose-{place}-{name}");}
                 int n=0;
-                foreach(var (r,f) in found)
+                foreach(var f in found.Values)
                 {
-                    if(++n>6)break;
-                    var to=r.bounds.center-(f.at+head);Position(f.at,Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg,0);Draw();yield return Shot($"44-close-{place}-{n}");
+                    if(++n>8)break;
+                    var to=f.to-(f.at+head);Position(f.at,Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg,0);Draw();yield return Shot($"44-close-{place}-{n}");
                 }
+                // Straight at everybody in turn, at a run.
+                float nearest=99;int met=0;
+                foreach(var person in FindObjectsByType<Citizen>(FindObjectsSortMode.None))
+                {
+                    if(person.gameObject.layer==Booth.Layer)continue;
+                    var spot=person.transform.position;Vector3 from=default;float best=99;
+                    foreach(var p in reached){float d=Mathf.Abs(Vector3.ProjectOnPlane(p-spot,Vector3.up).magnitude-1.4f);if(d<best){best=d;from=p;}}
+                    if(best>.3f)continue;
+                    met++;Position(from,0,0);
+                    for(int i=0;i<45;i++)
+                    {
+                        var to=person.transform.position-walker.transform.position;yaw=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
+                        Walk(Vector2.up,Vector2.zero,true);yield return null;
+                        nearest=Mathf.Min(nearest,Vector3.ProjectOnPlane(person.transform.position-walker.transform.position,Vector3.up).magnitude);
+                    }
+                    if(met==1)yield return Shot($"45-person-{place}");
+                }
+                if(met>0)Mishap(nearest>.36f,$"ran at {met} people in place {place}, nearest {nearest:F2} m");
             }
         }
     }
