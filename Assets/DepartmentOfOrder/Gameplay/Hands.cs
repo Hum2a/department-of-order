@@ -427,7 +427,10 @@ namespace Veyr
             noise=InputSystem.AddDevice<Mouse>();
             foreach(var d in InputSystem.devices)InputSystem.DisableDevice(d);
             prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();keyTest=true;film=false;
-            yield return Motion();
+            bool alone=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-veyMishaps")>=0;
+            if(!alone)yield return Motion();
+            yield return Mishaps();
+            if(alone){Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             mode=Mode.Title;focus=0;prefs.scale=1.2f;prefs.contrast=true;Apply();Draw();
             yield return Shot("30-title");
             board=InputSystem.AddDevice<Keyboard>();hand=InputSystem.AddDevice<Mouse>();

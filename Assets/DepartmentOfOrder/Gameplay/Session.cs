@@ -79,12 +79,8 @@ namespace Veyr
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
             LoadPreferences();
-            prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
-            prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
-            if(prefs.swap){prefs.use=1;prefs.swap=false;}
-            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
-            ValidateBindings();SetupInput();
+            Tidy();SetupInput();
             walker=new GameObject("Clerk",typeof(CharacterController)).GetComponent<CharacterController>();
             walker.height=1.83f;walker.radius=.31f;walker.center=new Vector3(0,.92f,0);
             walker.stepOffset=.28f;walker.minMoveDistance=0;
@@ -122,6 +118,16 @@ namespace Veyr
             pictures=Pictures.Load();letterheads=Letterheads.Load();LoadHonourArt();
             yield return Travel(1,false,true);
             if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
+        }
+
+        // A settings file can be readable and still hold nonsense.
+        void Tidy()
+        {
+            prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
+            prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
+            if(prefs.swap){prefs.use=1;prefs.swap=false;}
+            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
+            ValidateBindings();
         }
 
         bool ReadPreferences(string path)
