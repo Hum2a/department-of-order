@@ -156,6 +156,25 @@ const frames = [
   }
 ];
 
+// D108 round two: skin/hair/cloth reference colours sampled from the approved D54 phone close-ups
+// (docs/media/d54-<name>-mood.png, bottom-left 240x288 render). See docs/reviews/D108-PORTRAITS.md.
+const REF = {
+  malk:  { skinBase: 'ffb575', skinShade: 'c9875e', hairBase: 'd5d5c5', hairShade: '99b3ac', coatBase: '305c6f', coatShade: '163248' },
+  vale:  { skinBase: 'd06e45', skinShade: 'b45b39', hairBase: '211f2f', hairShade: '1c1c2d', coatBase: 'e22d34', coatShade: '8b1c27' },
+  sable: { skinBase: 'ffc489', skinShade: 'cd9b70', hairBase: 'cad0c9', hairShade: 'b4ccc6', coatBase: '953645', coatShade: '7d3344' },
+  ilk:   { skinBase: 'ffe29d', skinShade: 'daa876', hairBase: '221c2b', hairShade: '211b2a', coatBase: '318685', coatShade: '30637c' },
+  voss:  { skinBase: 'd0744d', skinShade: 'c1734d', hairBase: 'b15f2a', hairShade: '995c2d', coatBase: 'a82637', coatShade: '862331' },
+  quen:  { skinBase: 'ffd497', skinShade: 'dacd9a', hairBase: '241f2e', hairShade: '231e2d', coatBase: '34718d', coatShade: '2b4761' },
+  avra:  { skinBase: 'ffe29c', skinShade: 'b9a479', hairBase: '604a4c', hairShade: '494249', coatBase: '986d32', coatShade: '8d632d' },
+  veil:  { skinBase: 'ffd392', skinShade: 'e59f6f', hairBase: '221d2c', hairShade: '26243a', coatBase: 'efebd9', coatShade: 'bcaa95' },
+  esch:  { skinBase: 'e68053', skinShade: 'a4704f', hairBase: '664949', hairShade: '5c4749', coatBase: 'c26121', coatShade: 'aa551c' }
+};
+
+// Neck trapezoid: starts up inside the head, ends down inside the collar. Drawn before the collar
+// and before the head so the chin covers the top and the collar covers the bottom (no floating oval).
+const neckPoly = (shade, top, bottom, wTop = 22, wBot = 32) =>
+  p('body', shade, 80 - wTop / 2, top, 80 + wTop / 2, top, 80 + wBot / 2, bottom, 80 - wBot / 2, bottom);
+
 // ---------- Face parts shared by many people (returned already tagged with part) ----------
 function eyeOpen(cx, cy, rx, ry, white, iris, lookX = 0, lookY = 0, pr = 3.2) {
   return [
@@ -215,14 +234,14 @@ const portraits = [];
 // =====================================================================
 portraits.push({
   id: 'malk', name: 'Oren Malk', kind: 'cast', office: 'Records counter', frame: 'counter', habit: 'cup',
-  joke: [r('joke', C.ink, 48, 176, 64, 11), tx('joke', C.cream, 'I. VALE', 50, 177, 60, 9, 8, true)],
+  joke: [r('joke', C.ink, 48, 176, 64, 11), tx('joke', C.cream, 'O. MALK', 50, 177, 60, 9, 8, true)],
   moods: allMoods(m => {
     const cupDy = { Neutral: 0, Smug: -1, Delighted: -3, Alarmed: 3, Sulking: 2, Suspicious: -1, Exhausted: 4 }[m];
     const look = { Neutral: [0, 0], Smug: [2, -1], Delighted: [0, -1], Alarmed: [-2, 0], Sulking: [-2, 2], Suspicious: [3, 0], Exhausted: [0, 2] }[m];
     const browLift = { Neutral: 0, Smug: -2, Delighted: -3, Alarmed: -4, Sulking: 1, Suspicious: 1, Exhausted: 2 }[m];
     const brows = [
-      browBar('brows', 60, 57 + browLift, 20, 5, m === 'Suspicious' ? -14 : m === 'Alarmed' ? 10 : -5, 'd3d5cf'),
-      browBar('brows', 100, 57 + browLift - (m === 'Suspicious' ? 3 : 0), 20, 5, m === 'Suspicious' ? 12 : m === 'Alarmed' ? -10 : 5, 'd3d5cf')
+      browBar('brows', 60, 57 + browLift, 20, 5, m === 'Suspicious' ? -14 : m === 'Alarmed' ? 10 : -5, '4a3830'),
+      browBar('brows', 100, 57 + browLift - (m === 'Suspicious' ? 3 : 0), 20, 5, m === 'Suspicious' ? 12 : m === 'Alarmed' ? -10 : 5, '4a3830')
     ];
     let eyes;
     if (m === 'Delighted') eyes = [
@@ -254,20 +273,19 @@ portraits.push({
     if (m === 'Delighted' || m === 'Neutral') prop.push(p('prop', 'cfc7b4', 129, 129, 132, 133, 126, 134));
     return [
       p('back', C.ink, 22, 190, 20, 153, 34, 131, 52, 122, 80, 135, 107, 122, 125, 131, 140, 152, 143, 190),
-      o('back', C.ink, 82, 62, 36, 39),
-      p('body', '2b5677', 18, 190, 18, 154, 30, 132, 48, 121, 70, 132, 85, 138, 100, 132, 116, 121, 130, 132, 141, 153, 142, 190),
-      p('body', '20425c', 18, 190, 18, 154, 30, 132, 45, 137, 40, 161, 37, 190),
-      p('body', '20425c', 142, 190, 141, 153, 130, 132, 115, 137, 121, 160, 124, 190),
+      p('body', REF.malk.coatBase, 18, 190, 18, 154, 30, 132, 48, 121, 70, 132, 85, 138, 100, 132, 116, 121, 130, 132, 141, 153, 142, 190),
+      p('body', REF.malk.coatShade, 18, 190, 18, 154, 30, 132, 45, 137, 40, 161, 37, 190),
+      p('body', REF.malk.coatShade, 142, 190, 141, 153, 130, 132, 115, 137, 121, 160, 124, 190),
+      neckPoly(REF.malk.skinShade, 94, 142, 20, 32),
       p('body', C.cream, 64, 132, 94, 132, 90, 176, 74, 176),
-      p('body', '3a6888', 58, 125, 70, 133, 71, 156, 60, 143),
-      p('body', '3a6888', 106, 125, 94, 133, 93, 156, 104, 143),
+      p('body', '3c6072', 58, 125, 70, 133, 71, 156, 60, 143),
+      p('body', '3c6072', 106, 125, 94, 133, 93, 156, 104, 143),
       p('body', C.red, 63, 134, 74, 139, 62, 147), p('body', C.red, 96, 134, 86, 139, 98, 147), o('body', '8f1d17', 80, 140, 4, 4),
       o('body', C.gold, 88, 163, 2.4, 2.4),
-      o('body', C.skinD, 80, 122, 10, 13),
-      o('head', C.skin, 80, 76, 28, 31), o('head', C.skin, 51, 81, 6, 9), o('head', C.skin, 109, 81, 6, 9),
-      o('head', 'd8dbd4', 80, 46, 31, 18), o('head', 'cfd3cc', 51, 62, 9, 14), o('head', 'cfd3cc', 109, 62, 9, 14),
+      o('head', REF.malk.skinBase, 80, 76, 28, 31), o('head', REF.malk.skinBase, 51, 81, 6, 9), o('head', REF.malk.skinBase, 109, 81, 6, 9),
+      o('head', REF.malk.hairBase, 80, 46, 31, 18), o('head', REF.malk.hairShade, 51, 62, 9, 14), o('head', REF.malk.hairShade, 109, 62, 9, 14),
       p('head', 'e2e4de', 58, 37, 67, 17, 74, 38), p('head', 'e2e4de', 84, 35, 94, 15, 98, 40), p('head', 'e2e4de', 69, 34, 80, 24, 87, 40),
-      p('head', C.ink, 66, 48, 77, 43, 83, 47, 72, 52), p('head', C.ink, 88, 47, 96, 44, 103, 50, 94, 51),
+      p('head', '4a3830', 66, 48, 77, 43, 83, 47, 72, 52), p('head', '4a3830', 88, 47, 96, 44, 103, 50, 94, 51),
       o('head', 'd97a6c', 80, 88, 7, 6), o('head', 'f3c4b3', 78, 86, 2.5, 2),
       ...eyes, ...brows, ...mouth, ...prop
     ];
@@ -307,12 +325,12 @@ function valeEyes(m) {
 }
 portraits.push({
   id: 'vale', name: 'Irena Vale', kind: 'cast', office: 'Records counter', frame: 'counter', habit: 'pen',
-  joke: [r('joke', C.ink, 46, 176, 68, 11), tx('joke', C.gold, 'O. MALK', 48, 177, 64, 9, 8, true)],
+  joke: [r('joke', C.ink, 46, 176, 68, 11), tx('joke', C.gold, 'I. VALE', 48, 177, 64, 9, 8, true)],
   moods: allMoods(m => {
     const penRot = { Neutral: 0, Smug: 4, Delighted: -4, Alarmed: 5, Sulking: -6, Suspicious: 5, Exhausted: 6 }[m];
     const brows = [
-      browBar('brows', 60, 66 - (m === 'Alarmed' || m === 'Delighted' ? 3 : 0), 21, 3.5, m === 'Suspicious' ? 14 : m === 'Sulking' ? -16 : 6, '18161d'),
-      browBar('brows', 100, 66 - (m === 'Smug' ? 4 : m === 'Alarmed' ? 3 : 0), 21, 3.5, m === 'Suspicious' ? -10 : m === 'Sulking' ? 15 : -6, '18161d')
+      browBar('brows', 61, 68 - (m === 'Alarmed' ? 3 : m === 'Exhausted' ? 2 : 0), 21, 4.8, m === 'Suspicious' ? -20 : m === 'Sulking' ? 6 : -12, '18161d'),
+      browBar('brows', 99, 68 - (m === 'Smug' ? 4 : m === 'Alarmed' ? 3 : m === 'Exhausted' ? 2 : 0), 21, 4.8, m === 'Suspicious' ? 20 : m === 'Sulking' ? -6 : 12, '18161d')
     ];
     let mouth;
     const lip = C.lip, dark = '57171d';
@@ -333,28 +351,31 @@ portraits.push({
       p('prop', C.gold, 112, 157, 126, 159, 124, 164, 113, 162)
     ];
     return [
-      p('back', C.ink, 9, 129, 47, 118, 80, 132, 114, 115, 152, 128, 135, 155, 135, 190, 27, 190),
-      p('back', C.ink, 54, 40, 90, 22, 108, 45, 103, 70, 58, 68),
-      p('body', 'b52428', 12, 124, 48, 110, 80, 128, 113, 110, 148, 124, 134, 151, 128, 190, 32, 190, 28, 151),
-      p('body', 'd33232', 10, 124, 45, 108, 51, 128, 28, 145),
-      p('body', 'd33232', 150, 124, 115, 108, 109, 128, 132, 145),
-      p('body', '7e1a20', 28, 150, 44, 135, 50, 190, 32, 190),
-      p('body', '7e1a20', 132, 150, 116, 135, 110, 190, 128, 190),
-      p('body', C.cream, 66, 120, 94, 120, 86, 148, 76, 148),
-      p('body', '23202c', 73, 119, 87, 119, 84, 146, 80, 153, 76, 146),
-      p('body', C.gold, 69, 120, 74, 135, 78, 130, 76, 120),
-      p('body', C.gold, 91, 120, 86, 135, 82, 130, 84, 120),
-      p('body', '27232e', 28, 164, 132, 164, 126, 190, 34, 190),
-      p('body', C.ink, 34, 166, 126, 166, 126, 172, 34, 172),
-      o('body', C.gold, 80, 169, 4.5, 4.5), o('body', '8f1d17', 80, 169, 2, 2),
+      p('back', C.ink, 9, 129, 46, 116, 80, 130, 114, 115, 152, 127, 136, 154, 134, 190, 26, 190, 24, 151),
+      p('body', REF.vale.coatBase, 11, 127, 44, 111, 80, 126, 116, 111, 149, 127, 134, 152, 128, 190, 32, 190, 26, 152),
+      p('body', 'ec425b', 8, 127, 42, 108, 52, 127, 29, 143),
+      p('body', 'ec425b', 152, 127, 118, 108, 108, 127, 131, 143),
+      p('body', REF.vale.coatShade, 26, 152, 43, 136, 50, 190, 32, 190),
+      p('body', REF.vale.coatShade, 134, 152, 117, 136, 110, 190, 128, 190),
+      neckPoly(REF.vale.skinShade, 98, 136, 16, 24),
+      p('body', 'ffe7bb', 62, 110, 98, 110, 102, 128, 58, 128),
+      p('body', '363a54', 62, 111, 72, 127, 80, 143, 61, 135),
+      p('body', '363a54', 98, 111, 88, 127, 80, 143, 99, 135),
+      p('body', C.cream, 72, 126, 88, 126, 85, 147, 80, 154, 75, 147),
+      p('body', '211f2f', 76, 122, 84, 122, 83, 147, 80, 153, 77, 147),
+      p('body', C.gold, 61, 118, 78, 143, 82, 147, 74, 147, 60, 132, 58, 120),
+      p('body', C.gold, 99, 118, 82, 143, 78, 147, 86, 147, 100, 132, 102, 120),
       p('body', C.gold, 44, 130, 44, 139, 48, 139, 48, 132, 50, 132, 50, 139, 54, 139, 54, 132, 56, 132, 56, 139, 60, 139, 60, 130),
-      r('body', C.gold, 100, 152, 2, 17),
-      o('body', C.skinD, 80, 121, 8, 11),
-      o('head', C.skin, 80, 77, 24, 29), o('head', C.skinD, 55, 83, 4.5, 7), o('head', C.skinD, 105, 83, 4.5, 7),
-      o('head', '1b1922', 94, 37, 15, 13), o('head', '1b1922', 79, 49, 26, 13), p('head', '1b1922', 55, 62, 60, 44, 73, 60, 62, 70),
-      p('head', C.gold, 101, 29, 103, 30, 119, 12, 116, 11), p('head', C.gold, 112, 13, 120, 10, 121, 14, 115, 17),
-      p('head', C.gold, 50, 91, 58, 96, 53, 103), p('head', C.gold, 102, 96, 110, 91, 107, 103),
-      o('head', C.skinD, 80, 89, 2.6, 5),
+      p('body', '27232e', 28, 163, 132, 163, 126, 190, 34, 190),
+      p('body', C.ink, 34, 165, 126, 165, 126, 172, 34, 172),
+      o('body', C.gold, 80, 168.5, 4.8, 4.8),
+      o('head', REF.vale.skinBase, 80, 79, 22, 32), o('head', REF.vale.skinBase, 57, 86, 4.5, 7), o('head', REF.vale.skinBase, 103, 86, 4.5, 7),
+      p('head', REF.vale.hairShade, 52, 58, 62, 55, 61, 84, 53, 80), p('head', REF.vale.hairShade, 98, 56, 108, 58, 109, 80, 101, 84),
+      p('head', REF.vale.hairBase, 42, 56, 48, 44, 62, 35, 82, 31, 103, 33, 118, 41, 124, 52, 120, 62, 106, 58, 84, 55, 62, 58, 48, 62),
+      p('head', '3e3a50', 56, 46, 72, 36, 94, 34, 112, 40, 110, 45, 94, 39, 74, 41, 58, 50),
+      p('head', C.gold, 104, 32, 107, 35, 123, 19, 120, 17), p('head', C.gold, 117, 14, 127, 16, 123, 25),
+      p('head', C.gold, 54, 92, 60, 99, 54, 108, 48, 99), p('head', C.gold, 106, 92, 112, 99, 106, 108, 100, 99),
+      o('head', REF.vale.skinShade, 80, 91, 2.4, 5),
       ...valeEyes(m), ...brows, ...mouth, ...prop
     ];
   })
@@ -402,27 +423,26 @@ portraits.push({
     if (m === 'Smug' || m === 'Delighted') biscuit.push(p('prop', C.cream, 137, 141 + lift, 143, 146 + lift, 136, 148 + lift));
     return [
       p('back', C.ink, 12, 190, 14, 150, 26, 118, 42, 106, 80, 116, 118, 106, 134, 118, 146, 150, 148, 190),
-      p('back', C.ink, 62, 34, 80, 22, 100, 38, 97, 80, 66, 82),
-      p('body', '8f2030', 14, 190, 14, 150, 26, 118, 42, 105, 80, 114, 118, 105, 134, 118, 146, 150, 146, 190),
-      p('body', '6e1724', 14, 190, 14, 150, 26, 118, 42, 105, 51, 121, 36, 160, 34, 190),
-      p('body', '6e1724', 146, 190, 146, 150, 134, 118, 118, 105, 109, 121, 124, 160, 126, 190),
-      o('body', 'a42635', 32, 119, 23, 17), o('body', 'a42635', 128, 119, 23, 17),
+      p('body', REF.sable.coatBase, 14, 190, 14, 150, 26, 118, 42, 105, 80, 114, 118, 105, 134, 118, 146, 150, 146, 190),
+      p('body', REF.sable.coatShade, 14, 190, 14, 150, 26, 118, 42, 105, 51, 121, 36, 160, 34, 190),
+      p('body', REF.sable.coatShade, 146, 190, 146, 150, 134, 118, 118, 105, 109, 121, 124, 160, 126, 190),
+      o('body', 'a84050', 32, 119, 23, 17), o('body', 'a84050', 128, 119, 23, 17),
       p('body', C.gold, 19, 121, 49, 111, 53, 120, 25, 132), p('body', C.gold, 141, 121, 111, 111, 107, 120, 135, 132),
       p('body', C.gold, 23, 132, 41, 132, 36, 141, 33, 136, 30, 142, 27, 136),
       p('body', C.gold, 137, 132, 119, 132, 124, 141, 127, 136, 130, 142, 133, 136),
       p('body', 'c4291c', 38, 112, 58, 120, 124, 184, 105, 190, 36, 124),
       p('body', C.gold, 103, 172, 122, 180, 120, 188, 101, 180), p('body', C.cream, 109, 178, 116, 181, 114, 186, 107, 183),
       r('body', C.ink, 18, 186, 124, 4),
-      o('body', C.skinD, 80, 103, 13, 9),
+      neckPoly(REF.sable.skinShade, 84, 121, 20, 30),
       p('body', C.cream, 62, 101, 80, 111, 98, 101, 96, 114, 80, 122, 64, 114),
       p('body', C.red, 70, 112, 80, 118, 90, 112, 80, 107),
       r('body', C.gold, 52, 127, 20, 11),
       p('body', C.cream, 53, 136, 69, 136, 71, 143, 68, 146, 64, 142, 61, 146, 57, 142, 54, 146, 51, 143),
-      o('head', C.skin, 80, 70, 21, 23), o('head', C.skinD, 59, 74, 4, 6), o('head', C.skinD, 101, 74, 4, 6),
-      blob('head', 'd8dad4', 80, 49, 29, 16, 9, .09), o('head', 'e7e8e2', 75, 41, 13, 9), o('head', 'e7e8e2', 91, 43, 12, 8),
-      o('head', 'c4c8c2', 56, 61, 8, 12), o('head', 'c4c8c2', 104, 60, 8, 12),
+      o('head', REF.sable.skinBase, 80, 70, 21, 23), o('head', REF.sable.skinBase, 59, 74, 4, 6), o('head', REF.sable.skinBase, 101, 74, 4, 6),
+      blob('head', REF.sable.hairBase, 80, 49, 29, 16, 9, .09), o('head', 'e8e8d8', 75, 41, 13, 9), o('head', 'e8e8d8', 91, 43, 12, 8),
+      o('head', REF.sable.hairShade, 56, 61, 8, 12), o('head', REF.sable.hairShade, 104, 60, 8, 12),
       o('head', C.blush, 66, 78, 5, 4), o('head', C.blush, 94, 78, 5, 4),
-      o('head', C.skinD, 80, 77, 3.5, 4),
+      o('head', REF.sable.skinShade, 80, 77, 3.5, 4),
       ...eyes, ...brows, ...mouth, ...biscuit
     ];
   })
@@ -482,20 +502,20 @@ portraits.push({
     return [
       p('back', C.ink, 40, 190, 44, 147, 57, 126, 82, 132, 103, 124, 117, 139, 120, 166, 114, 190),
       p('back', C.ink, 58, 35, 80, 27, 106, 35, 108, 57, 58, 56),
-      p('body', '2c6a6e', 42, 190, 46, 147, 58, 125, 82, 132, 103, 123, 116, 139, 118, 166, 112, 190),
-      p('body', '1c4b50', 42, 190, 46, 147, 58, 125, 68, 139, 60, 168, 56, 190),
-      p('body', '1c4b50', 112, 190, 118, 166, 116, 139, 103, 123, 94, 140, 102, 166, 104, 190),
+      p('body', REF.ilk.coatBase, 42, 190, 46, 147, 58, 125, 82, 132, 103, 123, 116, 139, 118, 166, 112, 190),
+      p('body', REF.ilk.coatShade, 42, 190, 46, 147, 58, 125, 68, 139, 60, 168, 56, 190),
+      p('body', REF.ilk.coatShade, 112, 190, 118, 166, 116, 139, 103, 123, 94, 140, 102, 166, 104, 190),
+      neckPoly(REF.ilk.skinShade, 94, 136, 18, 26),
       p('body', C.cream, 69, 120, 91, 119, 86, 142, 80, 153, 74, 142),
-      p('body', '1c4b50', 73, 126, 80, 138, 87, 125, 86, 146, 80, 158, 74, 146),
+      p('body', REF.ilk.coatShade, 73, 126, 80, 138, 87, 125, 86, 146, 80, 158, 74, 146),
       o('body', C.gold, 91, 152, 1.8, 1.8), o('body', C.gold, 92, 160, 1.8, 1.8), o('body', C.gold, 92, 168, 1.8, 1.8),
-      o('body', C.skinD, 80, 118, 8, 10),
-      p('head', C.skin, 80, 72, 102, 62, 101, 86, 88, 103, 80, 108, 71, 103, 60, 86, 58, 62),
-      p('head', C.skinD, 56, 80, 62, 78, 62, 88, 57, 89), p('head', C.skinD, 98, 78, 104, 80, 103, 89, 98, 88),
-      p('head', '1d1e26', 57, 58, 66, 52, 61, 80, 55, 72), p('head', '1d1e26', 103, 56, 96, 52, 101, 78, 106, 70),
-      p('head', '2e7b78', 56, 54, 61, 34, 82, 27, 103, 34, 106, 53),
+      p('head', REF.ilk.skinBase, 80, 72, 102, 62, 101, 86, 88, 103, 80, 108, 71, 103, 60, 86, 58, 62),
+      p('head', REF.ilk.skinShade, 56, 80, 62, 78, 62, 88, 57, 89), p('head', REF.ilk.skinShade, 98, 78, 104, 80, 103, 89, 98, 88),
+      p('head', REF.ilk.hairBase, 57, 58, 66, 52, 61, 80, 55, 72), p('head', REF.ilk.hairShade, 103, 56, 96, 52, 101, 78, 106, 70),
+      p('head', '449588', 56, 54, 61, 34, 82, 27, 103, 34, 106, 53),
       p('head', '1b4f4d', 56, 50, 106, 48, 108, 57, 55, 58),
-      p('head', '1b4f4d', 86, 54, 132, 57, 138, 64, 94, 65, 60, 58),
-      p('head', '3d9691', 66, 38, 80, 31, 96, 36, 94, 42, 76, 37, 66, 45),
+      p('head', '6d9a97', 86, 54, 132, 57, 138, 64, 94, 65, 60, 58),
+      p('head', '5fb4aa', 66, 38, 80, 31, 96, 36, 94, 42, 76, 37, 66, 45),
       o('head', C.gold, 82, 44, 3, 3),
       ...ilkEyes(m), ...brows, ...mouth, ...prop
     ];
@@ -553,18 +573,18 @@ portraits.push({
     return [
       p('back', C.ink, 15, 190, 17, 154, 29, 130, 52, 117, 80, 123, 108, 117, 131, 130, 143, 154, 145, 190),
       o('back', C.ink, 80, 34, 18, 13), o('back', C.ink, 80, 66, 32, 32),
-      p('body', 'b3262b', 16, 190, 18, 154, 30, 130, 52, 117, 80, 122, 108, 117, 130, 130, 142, 154, 144, 190),
-      p('body', '861b20', 16, 190, 18, 154, 30, 130, 48, 126, 42, 158, 40, 190),
-      p('body', '861b20', 144, 190, 142, 154, 130, 130, 112, 126, 118, 158, 120, 190),
-      p('body', C.cream, 48, 120, 112, 120, 118, 190, 42, 190),
+      p('body', REF.voss.coatBase, 16, 190, 18, 154, 30, 130, 52, 117, 80, 122, 108, 117, 130, 130, 142, 154, 144, 190),
+      p('body', REF.voss.coatShade, 16, 190, 18, 154, 30, 130, 48, 126, 42, 158, 40, 190),
+      p('body', REF.voss.coatShade, 144, 190, 142, 154, 130, 130, 112, 126, 118, 158, 120, 190),
+      neckPoly(REF.voss.skinShade, 94, 134, 22, 30),
+      p('body', 'fcfee1', 48, 120, 112, 120, 118, 190, 42, 190),
       p('body', 'd8ccb0', 52, 122, 58, 132, 54, 190, 42, 190),
       p('body', 'e2d6bc', 56, 122, 52, 138, 48, 122), p('body', 'e2d6bc', 104, 122, 108, 138, 112, 122),
-      p('body', 'c9b892', 63, 158, 98, 158, 98, 162, 63, 162), p('body', 'c9b892', 79, 160, 83, 160, 83, 176, 79, 176),
-      o('body', C.skinD, 80, 115, 13, 12),
-      o('head', 'b86d49', 80, 76, 29, 29), o('head', 'a65b3b', 52, 79, 5, 7), o('head', 'a65b3b', 108, 79, 5, 7),
-      blob('head', 'b85c1d', 80, 49, 29, 14, 9, .08), o('head', 'b85c1d', 80, 32, 15, 11),
-      p('head', 'd07a2a', 53, 52, 38, 45, 57, 58), p('head', 'd07a2a', 107, 52, 122, 45, 103, 58),
-      p('head', '9a4514', 55, 53, 80, 47, 80, 50, 58, 58), p('head', '9a4514', 105, 53, 80, 47, 80, 50, 102, 58),
+      p('body', 'c9b892', 62, 157, 98, 157, 98, 162, 62, 162), p('body', 'c9b892', 79, 159, 83, 159, 83, 176, 79, 176),
+      o('head', REF.voss.skinBase, 80, 76, 29, 29), o('head', REF.voss.skinShade, 52, 79, 5, 7), o('head', REF.voss.skinShade, 108, 79, 5, 7),
+      blob('head', REF.voss.hairBase, 80, 49, 29, 14, 9, .08), o('head', REF.voss.hairBase, 80, 32, 15, 11),
+      p('head', 'dd823b', 53, 52, 38, 45, 57, 58), p('head', 'dd823b', 107, 52, 122, 45, 103, 58),
+      p('head', REF.voss.hairShade, 55, 53, 80, 47, 80, 50, 58, 58), p('head', REF.voss.hairShade, 105, 53, 80, 47, 80, 50, 102, 58),
       p('head', C.cream, 64, 45, 67, 42, 67, 45), p('head', C.cream, 95, 42, 99, 45, 95, 45),
       o('head', 'd48764', 62, 88, 7, 4.5), o('head', 'd48764', 98, 88, 7, 4.5),
       o('head', '8d4a32', 80, 84, 4.5, 4),
@@ -625,28 +645,27 @@ portraits.push({
       return op;
     });
     return [
-      p('back', C.ink, 48, 190, 48, 146, 58, 122, 80, 131, 102, 122, 112, 144, 114, 190),
-      p('back', C.ink, 38, 185, 60, 162, 80, 178, 74, 190, 40, 190),
-      p('back', C.ink, 122, 185, 100, 162, 80, 178, 86, 190, 120, 190),
-      p('back', C.ink, 54, 35, 80, 27, 106, 35, 106, 56, 54, 54),
-      o('back', C.ink, 80, 66, 23, 28),
-      p('body', '285572', 50, 190, 49, 146, 58, 121, 80, 130, 102, 121, 111, 144, 110, 190),
-      p('body', '347092', 38, 184, 60, 160, 78, 176, 72, 190, 40, 190),
-      p('body', '347092', 122, 184, 100, 160, 82, 176, 88, 190, 120, 190),
-      p('body', '1c3f56', 58, 121, 68, 134, 60, 158, 50, 146),
-      p('body', '1c3f56', 102, 121, 92, 134, 100, 158, 110, 146),
-      p('body', C.cream, 70, 120, 90, 120, 85, 143, 80, 151, 75, 143),
-      p('body', C.ink, 77, 124, 83, 124, 82, 151, 80, 157, 78, 151),
+      p('back', C.ink, 52, 122, 62, 112, 80, 120, 98, 112, 108, 122, 106, 148, 158, 190, 98, 190, 80, 154, 62, 190, 2, 190, 54, 148),
+      p('back', C.ink, 52, 38, 80, 28, 108, 38, 108, 56, 52, 55),
+      p('body', REF.quen.coatBase, 56, 122, 64, 115, 80, 123, 96, 115, 104, 122, 102, 146, 148, 190, 100, 190, 80, 158, 60, 190, 12, 190, 58, 146),
+      p('body', '3d7d99', 64, 150, 80, 158, 60, 190, 24, 190),
+      p('body', '3d7d99', 96, 150, 102, 146, 137, 190, 100, 190, 80, 158),
+      p('body', REF.quen.coatShade, 56, 124, 64, 130, 62, 145, 56, 148, 48, 150, 52, 134),
+      p('body', REF.quen.coatShade, 104, 124, 96, 130, 98, 145, 104, 148, 112, 150, 108, 134),
+      neckPoly(REF.quen.skinShade, 94, 134, 18, 26),
+      p('body', C.cream, 70, 120, 90, 120, 86, 143, 80, 151, 75, 143),
+      p('body', '211f2f', 77, 124, 83, 124, 82, 151, 80, 158, 78, 151),
       p('body', C.gold, 86, 133, 96, 145, 92, 148, 84, 136),
-      o('body', C.gold, 92, 155, 1.8, 1.8), o('body', C.gold, 92, 163, 1.8, 1.8), o('body', C.gold, 92, 171, 1.8, 1.8),
-      o('body', C.skinD, 80, 116, 8, 10),
-      o('body', C.skin, 111, 140, 6, 7),
-      o('head', C.skin, 80, 75, 21, 27), o('head', C.skinD, 58, 80, 4, 6), o('head', C.skinD, 102, 80, 4, 6),
-      p('head', '2a2320', 57, 54, 65, 51, 60, 72, 55, 66), p('head', '2a2320', 103, 54, 95, 51, 100, 72, 105, 66),
-      p('head', '2c5c7c', 56, 54, 54, 35, 80, 27, 106, 35, 104, 54),
-      p('head', '1c3e56', 54, 51, 82, 48, 112, 58, 84, 62, 52, 57),
-      p('head', C.gold, 56, 47, 104, 46, 104, 50, 56, 51),
-      o('head', C.gold, 80, 45, 3.2, 3.2), o('head', 'b9792d', 80, 45, 1.4, 1.4),
+      p('body', C.gold, 90, 154, 95, 157, 92, 160, 87, 157), p('body', C.gold, 90, 164, 95, 167, 92, 170, 87, 167),
+      p('body', REF.quen.coatBase, 100, 124, 110, 126, 123, 138, 118, 149, 103, 141),
+      o('body', REF.quen.skinBase, 111, 140, 6, 6.5),
+      o('head', REF.quen.skinBase, 80, 75, 21, 27), o('head', REF.quen.skinBase, 58, 80, 4, 6), o('head', REF.quen.skinBase, 102, 80, 4, 6),
+      p('head', REF.quen.hairBase, 57, 54, 64, 52, 62, 74, 56, 68), p('head', REF.quen.hairShade, 103, 54, 96, 52, 98, 74, 104, 68),
+      p('head', '3f6b7f', 50, 45, 54, 28, 80, 22, 106, 28, 110, 45),
+      p('head', '243f52', 48, 43, 112, 43, 113, 51, 47, 51),
+      p('head', '2b4b60', 34, 50, 80, 44, 126, 50, 124, 57, 80, 53, 36, 57),
+      p('head', C.gold, 52, 40, 108, 40, 108, 44, 52, 44),
+      o('head', C.gold, 80, 36, 6, 4), o('head', '7d5a22', 80, 36, 2.5, 1.5),
       ...quenEyes(m), ...brows, ...mouth, ...prop
     ];
   })
@@ -715,20 +734,20 @@ portraits.push({
     else mouth = [p('mouth', '6e3533', 73, 99, 80, 97, 87, 99, 86, 102, 80, 101, 73, 102)];
     return [
       p('back', C.ink, 29, 190, 35, 153, 47, 135, 66, 123, 80, 133, 96, 123, 113, 135, 121, 155, 123, 190),
-      o('back', C.ink, 79, 71, 27, 29), p('back', C.ink, 37, 63, 58, 51, 80, 54, 102, 50, 123, 61, 106, 68, 80, 64, 55, 69),
-      p('body', '99622c', 28, 190, 34, 153, 47, 135, 66, 122, 80, 132, 96, 122, 113, 135, 121, 155, 123, 190),
-      p('body', '7d4f22', 28, 190, 34, 153, 47, 135, 62, 139, 52, 166, 50, 190),
-      p('body', '7d4f22', 123, 190, 121, 155, 113, 135, 98, 139, 108, 166, 110, 190),
+      p('back', C.ink, 79, 64, 58, 52, 80, 55, 102, 51, 123, 62, 106, 69, 80, 66, 56, 70),
+      p('body', REF.avra.coatBase, 28, 190, 34, 153, 47, 135, 66, 122, 80, 132, 96, 122, 113, 135, 121, 155, 123, 190),
+      p('body', REF.avra.coatShade, 28, 190, 34, 153, 47, 135, 62, 139, 52, 166, 50, 190),
+      p('body', REF.avra.coatShade, 123, 190, 121, 155, 113, 135, 98, 139, 108, 166, 110, 190),
+      neckPoly(REF.avra.skinShade, 94, 134, 20, 28),
       p('body', '4a2628', 61, 121, 80, 138, 100, 121, 94, 148, 80, 158, 66, 148),
       p('body', C.cream, 72, 121, 89, 121, 85, 140, 80, 148, 75, 140),
       p('body', C.gold, 92, 148, 97, 153, 95, 159, 91, 154),
-      o('body', C.skinD, 80, 116, 9, 10),
-      o('head', C.skin, 80, 74, 23, 27), o('head', C.skinD, 56, 81, 4.5, 7), o('head', C.skinD, 104, 81, 4.5, 7),
-      p('head', '3f2b2b', 58, 56, 64, 52, 62, 78, 56, 68), p('head', '3f2b2b', 102, 56, 96, 52, 98, 77, 104, 68),
-      o('head', '4a3034', 80, 39, 22, 13),
-      p('head', '4a3034', 37, 61, 57, 49, 80, 53, 102, 48, 123, 60, 107, 68, 80, 64, 54, 69),
-      p('head', '2f1f23', 46, 58, 80, 52, 114, 57, 114, 61, 80, 57, 46, 62),
-      o('head', 'd99475', 80, 86, 4.5, 6), o('head', '8d5948', 80, 93, 3, 2),
+      o('head', REF.avra.skinBase, 80, 74, 23, 27), o('head', REF.avra.skinShade, 56, 81, 4.5, 7), o('head', REF.avra.skinShade, 104, 81, 4.5, 7),
+      p('head', REF.avra.hairShade, 58, 56, 64, 52, 62, 78, 56, 68), p('head', REF.avra.hairShade, 102, 56, 96, 52, 98, 77, 104, 68),
+      o('head', REF.avra.hairBase, 80, 39, 22, 13),
+      p('head', REF.avra.hairBase, 37, 61, 57, 49, 80, 53, 102, 48, 123, 60, 107, 68, 80, 64, 54, 69),
+      p('head', REF.avra.hairShade, 46, 58, 80, 52, 114, 57, 114, 61, 80, 57, 46, 62),
+      o('head', REF.avra.skinShade, 80, 86, 4.5, 6), o('head', '8d5948', 80, 93, 3, 2),
       ...avraEyes(m), ...brows, ...mouth, ...avraProp(m)
     ];
   })
@@ -775,24 +794,22 @@ portraits.push({
     ];
     const prop = env.map(op => op.t === 'poly' ? { ...op, p: rotPts(op.p.map((v, i) => v + (i % 2 === 1 ? propDy : 0)), 104, 160, propRot) } : { ...op, y: op.y + propDy });
     return [
-      p('back', C.ink, 40, 190, 40, 150, 46, 124, 92, 112, 114, 124, 120, 154, 122, 190),
-      o('back', C.ink, 80, 67, 25, 27),
-      p('body', 'efe9d7', 42, 190, 40, 150, 46, 124, 66, 116, 98, 112, 114, 124, 120, 154, 122, 190),
-      p('body', 'd8cfb6', 100, 115, 127, 102, 116, 133),
-      p('body', 'cfc7b0', 40, 190, 60, 168, 42, 165),
-      p('body', 'bdb59d', 112, 126, 48, 168, 50, 171, 116, 129),
-      p('body', 'd8cfb6', 66, 123, 80, 134, 86, 140, 72, 145, 64, 133),
-      p('body', 'd8cfb6', 94, 123, 80, 134, 74, 140, 88, 145, 96, 133),
-      p('body', C.cream, 69, 120, 84, 146, 76, 151, 71, 137, 66, 137, 65, 143),
-      o('body', C.red, 70, 151, 3.5, 3.5),
-      r('body', '8b816b', 44, 170, 74, 3),
-      o('body', C.skinD, 80, 113, 8, 10),
-      o('head', C.skin, 80, 73, 22, 26), o('head', C.skinD, 57, 79, 4, 6), o('head', C.skinD, 103, 79, 4, 6),
-      p('head', '3d2d27', 58, 56, 65, 51, 63, 78, 55, 69), p('head', '3d2d27', 102, 56, 95, 51, 97, 78, 106, 69),
-      p('head', 'f3edda', 52, 48, 54, 33, 82, 30, 106, 34, 108, 49, 102, 55, 58, 55),
-      p('head', 'dfd8c4', 54, 44, 82, 41, 106, 45, 102, 49, 82, 46, 58, 48),
-      p('head', 'c9c2ad', 79, 32, 82, 32, 81, 54, 78, 54),
-      o('head', 'c08a6e', 80, 85, 3.6, 5),
+      p('back', C.ink, 28, 190, 20, 150, 32, 124, 58, 110, 80, 119, 98, 108, 148, 99, 130, 130, 136, 152, 138, 190),
+      p('body', REF.veil.coatBase, 34, 190, 26, 150, 38, 126, 60, 114, 80, 122, 98, 110, 140, 102, 124, 131, 130, 152, 132, 190),
+      p('body', REF.veil.coatShade, 34, 190, 26, 150, 38, 126, 55, 130, 48, 160, 46, 190),
+      p('body', REF.veil.coatShade, 132, 190, 130, 152, 122, 133, 108, 140, 118, 164, 118, 190),
+      p('body', 'f7f3e4', 100, 112, 140, 102, 126, 131, 108, 124),
+      p('body', 'd9d1bb', 60, 114, 80, 132, 68, 147, 53, 131),
+      p('body', 'd9d1bb', 98, 112, 80, 132, 92, 147, 108, 128),
+      neckPoly(REF.veil.skinShade, 94, 134, 18, 26),
+      p('body', 'f8f3e2', 68, 120, 92, 120, 86, 146, 80, 152, 74, 146),
+      o('body', C.red, 71, 149, 3.5, 3.5),
+      p('body', 'b9b09b', 106, 148, 55, 178, 56, 181, 108, 151),
+      o('head', REF.veil.skinBase, 80, 73, 22, 26), o('head', REF.veil.skinBase, 57, 79, 4, 6), o('head', REF.veil.skinBase, 103, 79, 4, 6),
+      p('head', REF.veil.hairBase, 58, 56, 65, 51, 63, 78, 55, 69), p('head', REF.veil.hairShade, 102, 56, 95, 51, 97, 78, 106, 69),
+      p('head', 'f7f0dc', 50, 48, 54, 33, 82, 30, 108, 34, 112, 49, 104, 57, 58, 57),
+      p('head', 'd9d0b8', 54, 46, 82, 42, 108, 46, 102, 53, 82, 48, 58, 52),
+      o('head', REF.veil.skinShade, 80, 85, 3.6, 5),
       ...veilEyes(m), ...brows, ...mouth, ...prop
     ];
   })
@@ -844,25 +861,24 @@ portraits.push({
     ].map(op => ({ ...op, p: rotPts(op.p.map((v, i) => v + (i % 2 === 1 ? forkDy : 0)), 133, 172, forkRot) }));
     return [
       p('back', C.ink, 5, 190, 7, 152, 19, 126, 45, 112, 80, 120, 115, 112, 141, 126, 153, 152, 155, 190),
-      o('back', C.ink, 80, 82, 27, 26),
-      p('body', 'b36722', 6, 190, 8, 152, 20, 126, 46, 111, 80, 119, 114, 111, 140, 126, 152, 152, 154, 190),
-      p('body', '8b4c14', 6, 190, 8, 152, 20, 126, 44, 126, 34, 162, 32, 190),
-      p('body', '8b4c14', 154, 190, 152, 152, 140, 126, 116, 126, 126, 162, 128, 190),
+      p('body', REF.esch.coatBase, 6, 190, 8, 152, 20, 126, 46, 111, 80, 119, 114, 111, 140, 126, 152, 152, 154, 190),
+      p('body', REF.esch.coatShade, 6, 190, 8, 152, 20, 126, 44, 126, 34, 162, 32, 190),
+      p('body', REF.esch.coatShade, 154, 190, 152, 152, 140, 126, 116, 126, 126, 162, 128, 190),
+      neckPoly(REF.esch.skinShade, 96, 140, 26, 36),
       p('body', C.apron, 48, 134, 112, 134, 118, 190, 42, 190),
       p('body', '3a221a', 54, 136, 61, 113, 69, 115, 64, 140),
       p('body', '3a221a', 110, 136, 103, 113, 95, 115, 100, 140),
       p('body', '2f1c16', 62, 164, 98, 164, 98, 168, 62, 168),
       o('body', C.gold, 54, 146, 2, 2), o('body', C.gold, 106, 146, 2, 2), o('body', C.gold, 80, 135, 2.2, 2.2),
-      o('body', C.skinD, 80, 111, 14, 10),
-      o('body', C.skin, 126, 172, 9, 10),
-      p('head', C.skin, 80, 82, 104, 75, 104, 91, 92, 105, 80, 109, 68, 105, 56, 91, 56, 75),
-      o('head', C.skin, 53, 86, 7, 9), o('head', C.skin, 107, 86, 7, 9),
-      p('head', '2a2020', 56, 72, 60, 57, 80, 55, 100, 57, 104, 72, 96, 70, 80, 67, 64, 70),
-      p('head', '3e2920', 52, 57, 108, 57, 106, 63, 54, 63),
+      o('body', REF.esch.skinBase, 126, 172, 9, 10),
+      p('head', REF.esch.skinBase, 80, 82, 104, 75, 104, 91, 92, 105, 80, 109, 68, 105, 56, 91, 56, 75),
+      o('head', REF.esch.skinShade, 53, 86, 7, 9), o('head', REF.esch.skinShade, 107, 86, 7, 9),
+      p('head', REF.esch.hairBase, 56, 72, 60, 57, 80, 55, 100, 57, 104, 72, 96, 70, 80, 67, 64, 70),
+      p('head', REF.esch.hairShade, 52, 57, 108, 57, 106, 63, 54, 63),
       o('head', C.goldD, 66, 59, 11, 11), o('head', C.gold, 66, 59, 8.4, 8.4), o('head', '8fd7c4', 66, 59, 6.2, 6.2), o('head', 'd7f5eb', 63.5, 56.5, 1.8, 1.8),
       o('head', C.goldD, 94, 59, 11, 11), o('head', C.gold, 94, 59, 8.4, 8.4), o('head', '8fd7c4', 94, 59, 6.2, 6.2), o('head', 'd7f5eb', 91.5, 56.5, 1.8, 1.8),
       r('head', 'b9643f', 76, 58, 8, 3),
-      o('head', '8d4b30', 80, 89, 5.5, 4.2), o('head', '6e3e2e', 99, 91, 6, 2.6),
+      o('head', REF.esch.skinShade, 80, 89, 5.5, 4.2), o('head', '6e3e2e', 99, 91, 6, 2.6),
       ...eschEyes(m), ...brows, ...mouth, ...fork
     ];
   })
@@ -1185,14 +1201,49 @@ function umbrellaHat(color, dark, y, half = 50, style = 'flat') {
   ];
 }
 
+// Held rain umbrella: canopy above the left shoulder, visible shaft, hand wrapped around it and a small hooked grip.
+// Drawn only as prop shapes so every umbrella has a handle and a hand (no floating canopy over a head).
+function umbrellaProp(color, dark, skin, cuff, cx, y, half, style, gripY) {
+  const can = [];
+  if (style === 'dome') {
+    can.push(
+      p('prop', dark, cx - half, y + 2, cx - half * .78, y - 9, cx - half * .32, y - 16, cx, y - 19, cx + half * .32, y - 16, cx + half * .78, y - 9, cx + half, y + 2, cx, y + 5),
+      p('prop', color, cx - half + 4, y + 1, cx - half * .7, y - 7, cx - half * .28, y - 13, cx, y - 15.5, cx + half * .28, y - 13, cx + half * .7, y - 7, cx + half - 4, y - 1, cx, y + 1.5),
+      p('prop', dark, cx - 1.5, y - 19, cx + 1.5, y - 19, cx + 1, y - 25, cx - 1, y - 25)
+    );
+  } else if (style === 'tilt') {
+    can.push(
+      p('prop', dark, cx - half, y - 4, cx - half * .2, y - 15, cx + half, y - 1, cx + half - 2, y + 5, cx + half * .1, y + 2, cx - half, y + 4),
+      p('prop', color, cx - half + 5, y - 3, cx - half * .15, y - 12, cx + half - 5, y - 1, cx + half * .1, y - 2, cx - half + 5, y + 1)
+    );
+  } else if (style === 'ruffle') {
+    can.push(
+      p('prop', dark, cx - half, y, cx - half * .9, y - 5, cx - half * .55, y - 4, cx - half * .4, y - 12, cx, y - 10, cx + half * .4, y - 12, cx + half * .55, y - 4, cx + half * .9, y - 5, cx + half, y, cx + half * .55, y + 6, cx + half * .28, y + 3, cx, y + 9, cx - half * .28, y + 3, cx - half * .55, y + 6),
+      p('prop', color, cx - half + 5, y - 1, cx - half * .52, y - 3, cx - half * .38, y - 8, cx, y - 7, cx + half * .38, y - 8, cx + half * .52, y - 3, cx + half - 5, y - 1, cx, y + 3)
+    );
+  } else {
+    can.push(
+      p('prop', dark, cx - half, y, cx - half * .55, y - 7, cx, y - 10, cx + half * .55, y - 7, cx + half, y, cx + half * .5, y + 3, cx, y + 1, cx - half * .5, y + 3),
+      p('prop', color, cx - half + 4, y - 1, cx - half * .5, y - 7, cx, y - 9, cx + half * .5, y - 6, cx + half - 4, y - 1, cx, y - 2)
+    );
+  }
+  const top = y + 2, bottom = gripY + 24;
+  return [
+    ...can,
+    p('prop', '4a3a30', cx - 1.6, top, cx + 1.6, top, cx + 2.2, bottom, cx - 2.2, bottom),
+    o('prop', skin, cx, gripY, 7.5, 8.5),
+    p('prop', cuff, cx - 9, gripY + 6, cx + 8, gripY + 6, cx + 10, gripY + 15, cx - 9, gripY + 15),
+    p('prop', dark, cx - 2.2, bottom - 2, cx + 2.2, bottom - 2, cx + 5, bottom + 3, cx + 5, bottom + 8, cx + 1, bottom + 8, cx + 1, bottom + 4, cx - 2.5, bottom + 2)
+  ];
+}
+
 function addPublic(cfg) {
   const second = cfg.second;
   const built = {};
   for (const m of ['Neutral', second]) {
     const ops = [
-      // generic cut-paper shadow behind the bust
+      // cut-paper shadow behind the coat only; no dark oval behind the head (it read as a beard)
       p('back', C.ink, 32, 190, 33, 151, 43, 129, 63, 119, 80, 125, 99, 119, 118, 129, 128, 151, 130, 190),
-      o('back', C.ink, 80, 72, 29, 31),
       ...cfg.body(m),
       ...cfg.head(m),
       ...pubFeatures(cfg, m),
@@ -1217,19 +1268,21 @@ addPublic({
     p('body', 'b9762c', 30, 190, 32, 150, 42, 128, 62, 118, 80, 124, 98, 118, 118, 128, 128, 150, 130, 190),
     p('body', '8f5a1e', 30, 190, 32, 150, 42, 128, 58, 122, 52, 160, 50, 190),
     p('body', '8f5a1e', 130, 190, 128, 150, 118, 128, 102, 122, 108, 160, 110, 190),
+    neckPoly('a26a4b', 90, 132, 18, 26),
     p('body', C.cream, 64, 121, 96, 121, 88, 142, 80, 150, 72, 142),
     p('body', C.cream, 70, 126, 76, 144, 80, 152, 84, 144, 90, 126, 86, 162, 80, 170, 74, 162),
-    p('body', '6a4421', 94, 124, 99, 128, 80, 168, 76, 166),
-    o('body', 'c9a36b', 80, 114, 9, 9)
+    p('body', '6a4421', 94, 124, 99, 128, 80, 168, 76, 166)
   ],
   head: m => [
-    ...umbrellaHat('dfbd85', '8f693e', 27, 51, 'flat'),
     o('head', 'c58a64', 80, 73, 23, 25), o('head', 'a26a4b', 56, 78, 4, 6), o('head', 'a26a4b', 104, 78, 4, 6),
     blob('head', 'e9e4d8', 80, 51, 27, 15, 9, .08), o('head', 'f3efe2', 58, 66, 7, 13), o('head', 'f3efe2', 102, 66, 7, 13),
     o('head', 'f0ece0', 80, 89, 15, 7), p('head', 'd9d3c5', 67, 104, 73, 112, 80, 118, 87, 112, 93, 104, 86, 110, 80, 112, 74, 110),
     o('head', 'a26a4b', 80, 83, 3.5, 4)
   ],
-  prop: m => bagProp({}, 122, 151 + (m === 'Suspicious' ? 2 : 0), 'b78d55', '6a4b2b', true)
+  prop: m => [
+    ...bagProp({}, 122, 151 + (m === 'Suspicious' ? 2 : 0), 'b78d55', '6a4b2b', true),
+    ...umbrellaProp('dfbd85', '8f693e', 'c58a64', 'b9762c', 34, 26, 30, 'flat', 146)
+  ]
 });
 
 // Porter 2 / Rain long coat — tall, long dark hair, teal canopy, slate coat, teal satchel.
@@ -1241,20 +1294,22 @@ addPublic({
     p('body', '5c7480', 40, 190, 38, 148, 46, 126, 64, 117, 96, 117, 114, 126, 122, 148, 120, 190),
     p('body', '3e5560', 40, 190, 38, 148, 46, 126, 62, 121, 58, 158, 56, 190),
     p('body', '3e5560', 120, 190, 122, 148, 114, 126, 98, 121, 102, 158, 104, 190),
+    neckPoly('c39a80', 90, 132, 18, 26),
     p('body', C.cream, 66, 120, 94, 120, 88, 140, 80, 148, 72, 140),
     p('body', '327f82', 74, 148, 86, 148, 85, 190, 75, 190),
     p('body', '21575a', 56, 128, 61, 131, 112, 176, 108, 180),
-    o('body', C.cream, 79, 139, 2, 2), o('body', C.cream, 81, 151, 2, 2), o('body', C.cream, 82, 163, 2, 2),
-    o('body', 'c39a80', 80, 113, 8, 10)
+    o('body', C.cream, 79, 139, 2, 2), o('body', C.cream, 81, 151, 2, 2), o('body', C.cream, 82, 163, 2, 2)
   ],
   head: m => [
-    ...umbrellaHat('3c8e91', '21575a', 29, 44, 'dome'),
     o('head', 'e5c1a7', 80, 73, 21, 26), o('head', 'c39a80', 58, 78, 4, 6), o('head', 'c39a80', 102, 78, 4, 6),
     p('head', '3a2c26', 55, 60, 64, 44, 80, 40, 97, 45, 105, 60, 107, 96, 96, 114, 91, 90, 93, 58, 80, 52, 67, 58, 69, 90, 64, 114, 53, 96),
     p('head', '524039', 60, 51, 80, 44, 100, 51, 96, 59, 80, 54, 64, 59),
     o('head', 'c39a80', 80, 84, 3.2, 4.5)
   ],
-  prop: m => bagProp({}, 124, 148 + (m === 'Exhausted' ? 3 : 0), '3c8e91', '21575a', false)
+  prop: m => [
+    ...bagProp({}, 124, 148 + (m === 'Exhausted' ? 3 : 0), '3c8e91', '21575a', false),
+    ...umbrellaProp('3c8e91', '21575a', 'e5c1a7', '5c7480', 36, 34, 28, 'dome', 148)
+  ]
 });
 
 // Porter 3 / Rain rolled sleeves — stocky crop, warm canopy, burnt orange coat, satchel.
@@ -1266,21 +1321,23 @@ addPublic({
     p('body', 'b55e22', 24, 190, 24, 146, 36, 123, 58, 113, 102, 113, 124, 123, 136, 146, 136, 190),
     p('body', '8a4314', 24, 190, 24, 146, 36, 123, 54, 118, 48, 156, 46, 190),
     p('body', '8a4314', 136, 190, 136, 146, 124, 123, 106, 118, 112, 156, 114, 190),
+    neckPoly('b17a5b', 90, 132, 18, 26),
     p('body', C.cream, 62, 117, 98, 117, 90, 138, 80, 148, 70, 138),
     p('body', 'd39a76', 28, 158, 48, 150, 58, 174, 38, 180),
     p('body', 'd39a76', 132, 158, 112, 150, 102, 174, 122, 180),
     p('body', C.cream, 27, 168, 47, 160, 53, 178, 39, 184),
     p('body', C.cream, 133, 168, 113, 160, 107, 178, 121, 184),
-    p('body', '6a4421', 54, 126, 59, 129, 116, 170, 112, 174),
-    o('body', 'b17a5b', 80, 109, 10, 10)
+    p('body', '6a4421', 54, 126, 59, 129, 116, 170, 112, 174)
   ],
   head: m => [
-    ...umbrellaHat('e0c08a', '7b5a34', 29, 49, 'tilt'),
     o('head', 'd39a76', 80, 73, 24, 25), o('head', 'b17a5b', 55, 78, 4.5, 6.5), o('head', 'b17a5b', 105, 78, 4.5, 6.5),
     p('head', '2b2420', 56, 60, 62, 46, 80, 42, 98, 46, 104, 61, 101, 72, 94, 59, 80, 55, 66, 59, 59, 72),
     o('head', 'b17a5b', 80, 83, 4.2, 4.8)
   ],
-  prop: m => bagProp({}, 122, 152 + (m === 'Smug' ? -2 : 0), 'b58b52', '654726', false)
+  prop: m => [
+    ...bagProp({}, 122, 152 + (m === 'Smug' ? -2 : 0), 'b58b52', '654726', false),
+    ...umbrellaProp('e0c08a', '7b5a34', 'd39a76', 'd39a76', 34, 30, 30, 'tilt', 146)
+  ]
 });
 
 // Porter 4 / Rain bun — Black woman, high bun, red coat, cream canopy, tan tote.
@@ -1292,44 +1349,47 @@ addPublic({
     p('body', 'a3242c', 33, 190, 35, 146, 45, 125, 63, 117, 97, 117, 115, 125, 125, 146, 127, 190),
     p('body', '781a20', 33, 190, 35, 146, 45, 125, 61, 120, 55, 158, 53, 190),
     p('body', '781a20', 127, 190, 125, 146, 115, 125, 99, 120, 105, 158, 107, 190),
+    neckPoly('613828', 90, 132, 18, 26),
     p('body', C.cream, 65, 120, 95, 120, 88, 142, 80, 151, 72, 142),
     p('body', C.gold, 73, 146, 87, 146, 87, 150, 73, 150),
-    p('body', '4f3b25', 96, 128, 101, 132, 80, 170, 76, 168),
-    o('body', C.gold, 59, 79, 2.2, 3), o('body', C.gold, 101, 79, 2.2, 3),
-    o('body', '613828', 80, 111, 9, 10)
+    p('body', '4f3b25', 96, 128, 101, 132, 80, 170, 76, 168)
   ],
   head: m => [
-    ...umbrellaHat('e6d8b5', '8f805f', 27, 47, 'ruffle'),
     o('head', '7f4c36', 80, 73, 22, 25), o('head', '613828', 57, 78, 4, 6), o('head', '613828', 103, 78, 4, 6),
     p('head', '1c1a1c', 56, 61, 64, 44, 80, 40, 97, 45, 104, 62, 102, 76, 95, 61, 80, 56, 65, 61, 58, 76),
     o('head', '1c1a1c', 82, 34, 14, 12), o('head', '2e2a2e', 78, 31, 8, 5),
+    o('head', C.gold, 59, 79, 2.2, 3), o('head', C.gold, 101, 79, 2.2, 3),
     o('head', '613828', 80, 84, 4, 4.8), p('head', 'b95c50', 76, 91, 80, 92.5, 84, 91, 80, 95)
   ],
-  prop: m => bagProp({}, 123, 150 + (m === 'Delighted' ? -3 : 0), 'd3ae73', '7a5b33', true)
+  prop: m => [
+    ...bagProp({}, 123, 150 + (m === 'Delighted' ? -3 : 0), 'd3ae73', '7a5b33', true),
+    ...umbrellaProp('e6d8b5', '8f805f', '7f4c36', 'a3242c', 36, 32, 29, 'ruffle', 148)
+  ]
 });
 
 // Conductor 1 / Permit retiree — bald crown, white sides, long navy coat, permit paper.
 addPublic({
   id: 'conductor-retiree', name: 'Conductor 1 / Permit retiree', office: 'Night-line platform', frame: 'complaint-conductor', habit: 'form', second: 'Sulking',
-  skin: 'e3b89a', skinD: 'bf9477', irisC: '36414a', browC: '8c8983', lipC: '7f4640', browTilt: -3,
+  skin: 'e3b89a', skinD: 'bf9477', irisC: '36414a', browC: 'b4b1a8', lipC: '7f4640', browTilt: -3, ex1: 69, ex2: 92, eyeY: 71, my: 90,
   joke: [r('joke', C.ink, 35, 176, 78, 11), tx('joke', C.cream, 'COMPLAINT 05 · PERMIT', 37, 177, 74, 9, 5, true)],
   body: m => [
-    p('body', '2e4658', 35, 190, 36, 148, 45, 124, 64, 116, 96, 116, 115, 124, 124, 148, 125, 190),
-    p('body', '1e3140', 35, 190, 36, 148, 45, 124, 61, 119, 56, 156, 54, 190),
-    p('body', '1e3140', 125, 190, 124, 148, 115, 124, 99, 119, 104, 156, 106, 190),
-    p('body', '2e4658', 48, 132, 38, 104, 64, 120), p('body', '2e4658', 112, 132, 122, 104, 96, 120),
+    p('body', '2e4658', 33, 190, 34, 148, 43, 124, 60, 114, 80, 122, 100, 114, 117, 124, 126, 148, 127, 190),
+    p('body', '1e3140', 33, 190, 34, 148, 43, 124, 58, 120, 52, 156, 50, 190),
+    p('body', '1e3140', 127, 190, 126, 148, 117, 124, 102, 120, 108, 156, 110, 190),
+    p('body', '2e4658', 44, 134, 32, 100, 58, 116, 60, 128), p('body', '2e4658', 116, 134, 128, 100, 102, 116, 100, 128),
+    neckPoly('bf9477', 90, 132, 18, 26),
     p('body', C.cream, 64, 118, 96, 118, 88, 138, 80, 147, 72, 138),
     p('body', '4a6170', 72, 148, 88, 148, 86, 190, 74, 190),
     o('body', C.gold, 88, 158, 1.8, 1.8), o('body', C.gold, 88, 168, 1.8, 1.8), o('body', C.gold, 88, 178, 1.8, 1.8),
-    p('body', 'b78d55', 118, 151, 132, 149, 134, 172, 120, 174),
-    o('body', 'bf9477', 80, 110, 9, 10)
+    p('body', 'b78d55', 118, 151, 132, 149, 134, 172, 120, 174)
   ],
   head: m => [
-    o('head', 'e3b89a', 80, 72, 23, 26), o('head', 'bf9477', 56, 78, 4.5, 6.5), o('head', 'bf9477', 104, 78, 4.5, 6.5),
-    o('head', 'd9dbd5', 50, 68, 9, 14), o('head', 'd9dbd5', 110, 68, 9, 14),
-    p('head', 'd9dbd5', 53, 68, 57, 46, 65, 42, 72, 60, 64, 78), p('head', 'd9dbd5', 107, 68, 103, 46, 95, 42, 88, 60, 96, 78),
-    p('head', 'e3b89a', 61, 53, 80, 41, 99, 53, 95, 61, 80, 55, 65, 61),
-    o('head', 'bf9477', 80, 82, 4.2, 5), p('head', '9a6e5c', 76, 88, 80, 89, 84, 88, 80, 91)
+    o('head', 'e3b89a', 80, 70, 20, 26), o('head', 'bf9477', 57, 75, 4.5, 6.5), o('head', 'bf9477', 103, 75, 4.5, 6.5),
+    o('head', 'd9dbd5', 52, 68, 9, 13), o('head', 'd9dbd5', 108, 68, 9, 13),
+    p('head', 'd9dbd5', 55, 68, 58, 46, 66, 43, 72, 58, 63, 78), p('head', 'd9dbd5', 105, 68, 102, 46, 94, 43, 88, 58, 97, 78),
+    o('head', 'bf9477', 80, 79, 3.8, 4.6),
+    p('head', 'd9dbd5', 78, 82, 68, 82, 62, 88, 72, 90, 78, 86),
+    p('head', 'd9dbd5', 82, 82, 92, 82, 98, 88, 88, 90, 82, 86)
   ],
   prop: m => paperProp(124, 151 + (m === 'Sulking' ? 3 : 0), 7, C.red, m === 'Sulking')
 });
@@ -1340,21 +1400,22 @@ addPublic({
   skin: '81503a', skinD: '623a2a', irisC: '221715', browC: '211d1e', lipC: '853c34', browTilt: 3,
   joke: [r('joke', C.ink, 35, 176, 78, 11), tx('joke', C.cream, 'COMPLAINT 06 · TWO PERMITS', 37, 177, 74, 9, 5, true)],
   body: m => [
-    p('body', '2b7d72', 34, 190, 36, 147, 46, 123, 63, 115, 97, 115, 114, 123, 124, 147, 126, 190),
-    p('body', '1f5c55', 34, 190, 36, 147, 46, 123, 62, 118, 56, 156, 54, 190),
-    p('body', '1f5c55', 126, 190, 124, 147, 114, 123, 98, 118, 104, 156, 106, 190),
-    p('body', '2b7d72', 24, 190, 34, 156, 126, 156, 136, 190),
+    p('body', '2b7d72', 30, 190, 22, 150, 42, 120, 62, 112, 80, 121, 98, 112, 118, 120, 138, 150, 130, 190),
+    p('body', '1f5c55', 30, 190, 22, 150, 42, 120, 58, 118, 52, 156, 48, 190),
+    p('body', '1f5c55', 130, 190, 138, 150, 118, 120, 102, 118, 108, 156, 112, 190),
+    p('body', '2b7d72', 20, 190, 28, 153, 132, 153, 140, 190),
+    neckPoly('623a2a', 90, 132, 18, 26),
     p('body', C.cream, 64, 118, 96, 118, 88, 138, 80, 147, 72, 138),
     p('body', 'd0a660', 58, 126, 62, 130, 112, 170, 108, 174),
     p('body', 'c4291c', 78, 150, 86, 150, 86, 174, 78, 174),
-    o('body', C.gold, 82, 160, 1.8, 1.8), o('body', C.gold, 82, 168, 1.8, 1.8),
-    o('body', '623a2a', 80, 109, 9, 10)
+    o('body', C.gold, 82, 160, 1.8, 1.8), o('body', C.gold, 82, 168, 1.8, 1.8)
   ],
   head: m => [
-    o('head', '81503a', 80, 72, 22, 25), o('head', '623a2a', 57, 78, 4, 6), o('head', '623a2a', 103, 78, 4, 6),
-    blob('head', '25202a', 80, 56, 30, 22, 9, .05), p('head', '25202a', 53, 58, 58, 76, 68, 72, 66, 58), p('head', '25202a', 107, 58, 102, 76, 92, 72, 94, 58),
-    p('head', '25202a', 44, 72, 58, 64, 64, 82, 48, 88), p('head', '25202a', 116, 72, 102, 64, 96, 82, 112, 88),
-    p('head', '25202a', 59, 49, 80, 42, 102, 49, 98, 66, 80, 60, 62, 66),
+    o('head', '81503a', 80, 73, 20, 24),
+    blob('head', '25202a', 80, 54, 34, 21, 10, .05),
+    p('head', '25202a', 42, 60, 62, 50, 66, 80, 48, 96, 34, 86),
+    p('head', '25202a', 118, 60, 98, 50, 94, 80, 112, 96, 126, 86),
+    p('head', '2d2732', 60, 48, 80, 40, 100, 48, 98, 66, 80, 60, 62, 66),
     o('head', '623a2a', 80, 82, 4, 4.8)
   ],
   prop: m => [
@@ -1373,10 +1434,10 @@ addPublic({
     p('body', '1d435c', 38, 190, 34, 148, 46, 124, 62, 119, 52, 158, 46, 190),
     p('body', '1d435c', 122, 190, 126, 148, 114, 124, 98, 119, 108, 158, 114, 190),
     p('body', '3c7b96', 40, 148, 120, 148, 134, 184, 26, 184),
+    neckPoly('cfa486', 90, 132, 18, 26),
     p('body', C.cream, 64, 118, 96, 118, 88, 138, 80, 147, 72, 138),
     p('body', C.gold, 67, 138, 80, 148, 93, 138, 93, 143, 80, 153, 67, 143),
-    p('body', C.gold, 72, 154, 88, 154, 88, 158, 72, 158),
-    o('body', 'cfa486', 80, 109, 8, 10)
+    p('body', C.gold, 72, 154, 88, 154, 88, 158, 72, 158)
   ],
   head: m => [
     o('head', 'f0c9ad', 80, 73, 22, 25), o('head', 'cfa486', 57, 78, 4, 6), o('head', 'cfa486', 103, 78, 4, 6),
@@ -1395,21 +1456,23 @@ addPublic({
   skin: 'd9a98b', skinD: 'b9896b', irisC: '39434a', browC: '8c8783', lipC: '84463f', browTilt: -2,
   joke: [r('joke', C.ink, 35, 176, 78, 11), tx('joke', C.cream, 'COMPLAINT 08 · TWO PERMITS', 37, 177, 74, 9, 5, true)],
   body: m => [
-    p('body', 'b06e2a', 33, 190, 35, 148, 45, 125, 63, 117, 97, 117, 115, 125, 125, 148, 127, 190),
-    p('body', '84511b', 33, 190, 35, 148, 45, 125, 61, 120, 55, 158, 53, 190),
-    p('body', '84511b', 127, 190, 125, 148, 115, 125, 99, 120, 105, 158, 107, 190),
-    p('body', C.cream, 64, 119, 96, 119, 88, 139, 80, 148, 72, 139),
-    p('body', '9fc1c5', 62, 116, 98, 116, 102, 137, 86, 146, 80, 132, 74, 146, 58, 137),
-    p('body', '9fc1c5', 38, 136, 60, 120, 80, 134, 100, 120, 122, 136, 80, 166),
-    p('body', '7fa6aa', 53, 131, 61, 133, 59, 171, 49, 165),
-    p('body', '9fc1c5', 55, 126, 65, 130, 48, 186, 36, 178),
-    p('body', '6a4421', 96, 128, 101, 132, 118, 170, 114, 174),
-    o('body', 'b9896b', 80, 110, 8, 10)
+    p('body', 'b06e2a', 28, 190, 24, 158, 20, 138, 44, 120, 62, 114, 80, 121, 98, 114, 116, 124, 124, 150, 126, 190),
+    p('body', '84511b', 28, 190, 24, 158, 20, 138, 44, 120, 56, 126, 46, 156, 46, 190),
+    p('body', '84511b', 126, 190, 124, 150, 116, 124, 102, 124, 108, 156, 110, 190),
+    neckPoly('b9896b', 90, 132, 18, 26),
+    p('body', C.cream, 64, 118, 96, 118, 88, 139, 80, 148, 72, 139),
+    p('body', '9fc1c5', 60, 116, 100, 116, 104, 137, 86, 146, 80, 132, 74, 146, 56, 137),
+    p('body', '9fc1c5', 34, 134, 58, 118, 80, 132, 66, 150),
+    p('body', '7fa6aa', 44, 130, 54, 130, 42, 174, 30, 164),
+    p('body', '6a4421', 96, 128, 101, 132, 118, 170, 114, 174)
   ],
   head: m => [
-    o('head', 'd9a98b', 80, 73, 22, 25), o('head', 'b9896b', 57, 78, 4, 6), o('head', 'b9896b', 103, 78, 4, 6),
-    blob('head', 'a6a8a3', 80, 54, 28, 18, 9, .07), o('head', 'c3c5c0', 57, 68, 7, 12), o('head', 'c3c5c0', 103, 68, 7, 12),
-    p('head', '9fc1c5', 58, 53, 80, 42, 102, 53, 106, 72, 98, 62, 80, 56, 62, 62, 54, 72),
+    o('head', 'd9a98b', 80, 74, 21, 24), o('head', 'b9896b', 57, 79, 4, 6), o('head', 'b9896b', 103, 79, 4, 6),
+    o('head', 'c3c5c0', 56, 70, 6, 10), o('head', 'c3c5c0', 104, 70, 6, 10),
+    p('head', '9fc1c5', 54, 56, 58, 30, 80, 24, 102, 30, 108, 56, 104, 64, 58, 64),
+    p('head', '7fa6aa', 52, 57, 108, 55, 110, 65, 52, 67),
+    p('head', 'b7d3d6', 96, 40, 112, 34, 118, 48, 104, 54),
+    p('head', '7fa6aa', 104, 56, 116, 52, 128, 88, 126, 118, 114, 122, 112, 90),
     o('head', 'b9896b', 80, 82, 3.8, 4.8)
   ],
   prop: m => [
@@ -1427,11 +1490,10 @@ addPublic({
     p('body', '2f6b6b', 36, 190, 36, 150, 46, 125, 64, 116, 96, 116, 114, 125, 124, 150, 124, 190),
     p('body', '1e4c4e', 36, 190, 36, 150, 46, 125, 62, 120, 56, 158, 54, 190),
     p('body', '1e4c4e', 124, 190, 124, 150, 114, 125, 98, 120, 104, 158, 106, 190),
+    neckPoly('a77658', 90, 132, 18, 26),
     p('body', C.cream, 64, 119, 96, 119, 88, 140, 80, 149, 72, 140),
     p('body', '1c3f42', 74, 148, 86, 148, 86, 190, 74, 190),
-    p('body', '4f3b2b', 56, 132, 61, 135, 114, 172, 110, 176),
-    o('body', C.gold, 59, 77, 2, 2.8), o('body', C.gold, 101, 77, 2, 2.8),
-    o('body', 'a77658', 80, 110, 8, 10)
+    p('body', '4f3b2b', 56, 132, 61, 135, 114, 172, 110, 176)
   ],
   head: m => [
     o('head', 'c99572', 80, 72, 21, 25), o('head', 'a77658', 58, 78, 4, 6), o('head', 'a77658', 102, 78, 4, 6),
@@ -1449,22 +1511,25 @@ addPublic({
   skin: 'e2b08e', skinD: 'bf8e6d', irisC: '35271f', browC: '5f4634', lipC: '7e433c', browTilt: 3,
   joke: [r('joke', C.ink, 35, 176, 78, 11), tx('joke', C.cream, 'FORM 12 · TWO STRIPES', 37, 177, 74, 9, 5, true)],
   body: m => [
-    p('body', 'e8e0cc', 33, 190, 34, 148, 44, 125, 62, 116, 98, 116, 116, 125, 126, 148, 127, 190),
-    p('body', 'c9bfa7', 33, 190, 34, 148, 44, 125, 60, 120, 54, 158, 52, 190),
-    p('body', 'c9bfa7', 127, 190, 126, 148, 116, 125, 100, 120, 106, 158, 108, 190),
+    p('body', 'e8e0cc', 32, 190, 33, 148, 42, 126, 61, 116, 80, 123, 99, 116, 118, 126, 128, 148, 128, 190),
+    p('body', 'c9bfa7', 32, 190, 33, 148, 42, 126, 58, 122, 52, 158, 50, 190),
+    p('body', 'c9bfa7', 128, 190, 128, 148, 118, 126, 102, 122, 108, 158, 110, 190),
+    neckPoly('bf8e6d', 90, 132, 18, 26),
     p('body', 'b07a2e', 52, 190, 52, 126, 68, 114, 92, 114, 108, 126, 108, 190),
     p('body', '84581d', 52, 190, 52, 126, 68, 114, 72, 128, 66, 160, 64, 190),
     p('body', 'e8e0cc', 68, 117, 80, 142, 92, 117, 88, 154, 80, 160, 72, 154),
     o('body', C.gold, 87, 144, 1.8, 1.8), o('body', C.gold, 87, 154, 1.8, 1.8), o('body', C.gold, 87, 164, 1.8, 1.8),
     p('body', '2f4c66', 66, 176, 94, 176, 96, 190, 64, 190),
-    p('body', '6a4b2b', 58, 132, 63, 135, 80, 165, 76, 169),
-    o('body', 'bf8e6d', 80, 109, 9, 10)
+    p('body', '6a4b2b', 58, 132, 63, 135, 80, 165, 76, 169)
   ],
   head: m => [
-    o('head', 'e2b08e', 80, 72, 24, 25), o('head', 'bf8e6d', 55, 78, 4.5, 6.5), o('head', 'bf8e6d', 105, 78, 4.5, 6.5),
-    p('head', '5f4634', 55, 64, 61, 47, 68, 46, 65, 74, 59, 78), p('head', '5f4634', 105, 64, 99, 47, 92, 46, 95, 74, 101, 78),
-    p('head', 'e2b08e', 62, 53, 80, 41, 98, 53, 94, 60, 80, 54, 66, 60),
-    o('head', 'bf8e6d', 80, 83, 4.4, 5)
+    o('head', 'e2b08e', 80, 72, 24, 23),
+    o('head', '5f4634', 53, 62, 8, 11), o('head', '5f4634', 107, 62, 8, 11),
+    p('head', '5f4634', 55, 65, 61, 48, 68, 47, 65, 75, 58, 80), p('head', '5f4634', 105, 65, 99, 48, 92, 47, 95, 75, 102, 80),
+    o('head', C.goldD, 67, 77, 12, 11), o('head', C.cream, 67, 77, 9, 8), o('head', C.goldD, 93, 77, 12, 11), o('head', C.cream, 93, 77, 9, 8),
+    p('head', C.goldD, 78, 75, 82, 75, 82, 78, 78, 78),
+    o('head', 'bf8e6d', 80, 83, 4.4, 5),
+    p('head', '5f4634', 70, 98, 90, 98, 87, 104, 80, 109, 73, 104)
   ],
   prop: m => [
     p('prop', 'b58b52', 28, 158, 48, 146, 64, 162, 60, 180, 30, 182),
@@ -1482,10 +1547,10 @@ addPublic({
     p('body', 'a6202a', 32, 190, 34, 148, 44, 125, 62, 117, 98, 117, 116, 125, 126, 148, 128, 190),
     p('body', '79161e', 32, 190, 34, 148, 44, 125, 60, 120, 54, 158, 52, 190),
     p('body', '79161e', 128, 190, 126, 148, 116, 125, 100, 120, 106, 158, 108, 190),
+    neckPoly('c39a82', 90, 132, 18, 26),
     p('body', 'e9e1cf', 50, 124, 66, 113, 80, 124, 94, 113, 110, 124, 112, 147, 96, 155, 80, 138, 64, 155, 48, 147),
     p('body', 'e9e1cf', 24, 128, 50, 122, 64, 150, 30, 154), p('body', 'e9e1cf', 136, 128, 110, 122, 96, 150, 130, 154),
-    p('body', 'cfc6b2', 62, 130, 68, 142, 73, 152, 76, 136),
-    o('body', 'c39a82', 80, 110, 8, 10)
+    p('body', 'cfc6b2', 62, 130, 68, 142, 73, 152, 76, 136)
   ],
   head: m => [
     o('head', 'e6bca4', 80, 73, 22, 25), o('head', 'c39a82', 57, 78, 4, 6), o('head', 'c39a82', 103, 78, 4, 6),
@@ -1505,10 +1570,10 @@ addPublic({
     p('body', '2f6f68', 34, 190, 36, 148, 46, 125, 63, 117, 97, 117, 114, 125, 124, 148, 126, 190),
     p('body', '1f504b', 34, 190, 36, 148, 46, 125, 62, 120, 56, 158, 54, 190),
     p('body', '1f504b', 126, 190, 124, 148, 114, 125, 98, 120, 104, 158, 106, 190),
+    neckPoly('a87053', 90, 132, 18, 26),
     p('body', C.cream, 64, 118, 96, 118, 88, 139, 80, 148, 72, 139),
     p('body', '4f3b2b', 95, 124, 100, 128, 78, 170, 74, 168),
-    p('body', '9fc1c5', 62, 155, 80, 152, 82, 176, 64, 179),
-    o('body', 'a87053', 80, 110, 8, 10)
+    p('body', '9fc1c5', 62, 155, 80, 152, 82, 176, 64, 179)
   ],
   head: m => [
     o('head', 'c98f6d', 80, 72, 22, 25), o('head', 'a87053', 57, 78, 4, 6), o('head', 'a87053', 103, 78, 4, 6),
@@ -1646,7 +1711,7 @@ function previewHtml(deck) {
   </section>
   <section id="sec-frames">
     <h2>5 · Frame styles</h2>
-    <p class="sub">Every office has its own frame; small jokes such as a wrong name label (Malk and Vale swapped) and a paper clip over a face are drawn over the portrait.</p>
+    <p class="sub">Every office has its own frame; small jokes such as each person's own name plate, Sable's plate saying THE CHAIR, and a paper clip over a face are drawn over the portrait.</p>
     <div id="frames" class="row"></div>
   </section>
 </main>

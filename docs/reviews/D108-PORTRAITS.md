@@ -1,6 +1,6 @@
 # D108 — Portraits: a face next to every person's words
 
-Branch `opencode/D108-portraits`, fresh from `origin/main` at `676c509`. Ticket [PRJ-6247](https://projects.humza.website/issues/PRJ-6247). Draft only. No Unity Editor was opened; all artwork is original cut-paper DrawOps in the project's own shape vocabulary, drawn in code and checked outside the engine.
+Branch `opencode/D108-portraits`, fresh from `origin/main` at `676c509`; second round on the same branch after Claude's review of `e67ae3e`. Ticket [PRJ-6247](https://projects.humza.website/issues/PRJ-6247). Draft only. No Unity Editor was opened; all artwork is original cut-paper DrawOps in the project's own shape vocabulary, drawn in code and checked outside the engine.
 
 ## What is in the branch
 
@@ -8,13 +8,13 @@ Branch `opencode/D108-portraits`, fresh from `origin/main` at `676c509`. Ticket 
 | --- | --- |
 | `Assets/DepartmentOfOrder/Content/Resources/Portraits.json` (+ `.meta`) | 26 portraits, 102 drawn moods, 13 office frames. 160 × 190 grid, every mood ≤ 45 shapes, named parts `back, body, head, eyes, brows, mouth, prop`, all colours 6-digit hex. |
 | `Assets/DepartmentOfOrder/Core/PortraitMotion.cs` (+ `.meta`) | Pure C# acting: deterministic blink, breathing head, talking mouth, one personal habit per portrait, jump on mood change; reduced motion is completely still while `SetMood` still changes the mood. |
-| `Assets/DepartmentOfOrder/UI/Portraits.cs` | Thin drawer: `Portraits.Load()`, `Find`, `ForSpeaker`, `IdForSpeaker`, `MoodFor`, `PublicFor(day,row)`, `PublicForText(text)`, `Bust` 150×180, `Card` 64×76, `Chip` 34×34 (head only, cropped square). Draws only through `Letterpress` public calls (`Box`, `Slab`, `Poly`, `Shape`, `Type`). Returns a `PortraitView` with `Pose(PortraitPose)` / `Rest()` so motion moves the drawn shapes without redrawing the page. |
+| `Assets/DepartmentOfOrder/UI/Portraits.cs` (+ `.meta`, guid `11194d4a42919512e0734b603b9ebabc`) | Thin drawer: `Portraits.Load()`, `Find`, `ForSpeaker`, `IdForSpeaker`, `MoodFor`, `PublicFor(day,row)`, `PublicForText(text)`, `Bust` 150×180, `Card` 64×76, `Chip` 34×34 (head only, cropped square). Draws only through `Letterpress` public calls (`Box`, `Slab`, `Poly`, `Shape`, `Type`). Returns a `PortraitView` with `Pose(PortraitPose)` / `Rest()` so motion moves the drawn shapes without redrawing the page. |
 | `Assets/DepartmentOfOrder/UI/Veyr.UI.asmdef` | Adds `Veyr.Core` so `PortraitView.Pose` can take `PortraitPose`. |
 | `Validation/PortraitChecks.cs` + one call line in `Validation/Program.cs` | 26 pure motion checks. |
-| `tools/PictureLab/build-portraits.js` | Deterministic source builder for `Portraits.json` and `preview-portraits.html`. |
-| `tools/PictureLab/check-portraits.js` | 25,989 zero-dependency checks: required cast/special/public, moods, limits, seven parts, geometry inside 160×190, all script speakers have a face, 34 px chip readability (colour-aware) and silhouette distinctness. |
+| `tools/PictureLab/build-portraits.js` | Deterministic source builder for `Portraits.json` and `preview-portraits.html`; holds the D54 reference palette `REF` and the shared neck/umbrella helpers. |
+| `tools/PictureLab/check-portraits.js` | 27,915 zero-dependency checks: required cast/special/public, moods, limits, seven parts, geometry inside 160×190, all script speakers have a face, D54 skin/hair/coat reference values for all nine, own name plates, joined neck polygons tucked behind collars, no floating neck ovals, no dark ovals behind public heads, Porter umbrella shafts + gripping hands, every file/folder under `Assets` has a `.meta` with a unique guid, 34 px chip readability and silhouette thresholds. |
 | `tools/PictureLab/preview-portraits.html` | Self-contained local preview: every portrait and every drawn mood; a living row with blink, breathe, talking mouths, habits and mood jump; silhouettes; all three sizes; high contrast; reduced motion; frames. URL flags: `?contrast=1`, `?silhouette=1`, `?reduced=1`, `?talk=0`, `?mood=Smug`, `?focus=live|sheet|silhouettes|sizes|frames`, `?bare=1`. |
-| `docs/reviews/D108-portraits/` | `full-sheet.png`, `silhouettes.png`, `beside-3d.png`, `sizes.png`, `sizes-high-contrast.png`, `motion-live.png`, `motion-reduced.png`, `frames.png`. |
+| `docs/reviews/D108-portraits/` | Rebuilt round-two evidence: `full-sheet.png`, `silhouettes.png`, `beside-3d.png`, `references.png`, `sizes.png`, `sizes-high-contrast.png`, `motion-live.png`, `motion-reduced.png`, `frames.png`. |
 
 ### How the moods resolve
 
@@ -25,21 +25,39 @@ Branch `opencode/D108-portraits`, fresh from `origin/main` at `676c509`. Ticket 
 - **The player** (`player-clerk`, `player-commissioner`, `player-director`): `Neutral` and `Delighted`; other expressions map to nearest. All three are faceless by design: seen from behind, coat and badge first.
 - **Twelve public**: two each (listed below); every portrait's `moodMap` maps all seven names onto a drawn mood so `portraits.MoodFor(speaker, expression)` is always total.
 
+## D54 reference colours sampled for the nine named cast
+
+Every number below is the 5×5 median colour sampled from the approved D54 phone close-up in the bottom-left of `docs/media/d54-<name>-mood.png` (a 240×288 render, shown at 2× in `references.png`); Quen's thin sideburn is a single-pixel sample. The “portrait” value is the hex now used by `tools/PictureLab/build-portraits.js` and stored in `Portraits.json`; all nine match their reference for skin, hair/headwear and clothing. `check-portraits.js` holds the same `CAST_REF` table and fails if a face fill or any of these six colours drifts.
+
+| Person | Approved D54 picture | Skin base / shade (ref → portrait) | Hair or headwear base / shade (ref → portrait) | Clothing base / shade (ref → portrait) |
+| --- | --- | --- | --- | --- |
+| Oren Malk | `d54-malk-mood.png` | `#ffb575` / `#c9875e` → same | `#d5d5c5` / `#99b3ac` → same | `#305c6f` / `#163248` → same |
+| Irena Vale | `d54-vale-mood.png` | `#d06e45` / `#b45b39` → same | `#211f2f` / `#1c1c2d` → same (flat beret) | `#e22d34` / `#8b1c27` → same |
+| Director Sable | `d54-sable-mood.png` | `#ffc489` / `#cd9b70` → same | `#cad0c9` / `#b4ccc6` → same | `#953645` / `#7d3344` → same |
+| Sera Ilk | `d54-ilk-mood.png` | `#ffe29d` / `#daa876` → same | `#221c2b` / `#211b2a` → same | `#318685` / `#30637c` → same |
+| Nima Voss | `d54-voss-mood.png` | `#d0744d` / `#c1734d` → same | `#b15f2a` / `#995c2d` → same | `#a82637` / `#862331` → same |
+| Lio Quen | `d54-quen-mood.png` | `#ffd497` / `#dacd9a` → same | `#241f2e` / `#231e2d` → same (sideburns) | `#34718d` / `#2b4761` → same |
+| Pell Avra | `d54-avra-mood.png` | `#ffe29c` / `#b9a479` → same | `#604a4c` / `#494249` → same (hat) | `#986d32` / `#8d632d` → same |
+| Rusk Veil | `d54-veil-mood.png` | `#ffd392` / `#e59f6f` → same | `#221d2c` / `#26243a` → same (sideburns) | `#efebd9` / `#bcaa95` → same |
+| Taro Esch | `d54-esch-mood.png` | `#e68053` / `#a4704f` → same | `#664949` / `#5c4749` → same | `#c26121` / `#aa551c` → same |
+
+The samples were taken from the flat forehead/jaw, hair mass or hat, and light/shadow of each coat; `references.png` shows the close-up, the finished portrait and both swatches side by side. Related cap, tie, apron and trim colours use the rest of the existing palette (for example Ilk's sampled teal cap `#449588`/visor `#6d9a97`, Quen's blue cap `#3f6b7f` and Vale's sampled white collar `#ffe7bb`, navy lapels `#363a54`).
+
 ## The people, matched to the finished 3D characters
 
-Approved D54 references: Malk/Vale turnarounds, the seven `d54-<name>-actual.png` street/phone/standing proofs and the D54 group expression sheets. See `docs/reviews/D108-portraits/beside-3d.png`.
+Approved D54 references: Malk/Vale turnarounds, the seven `d54-<name>-actual.png` street/phone/standing proofs and the D54 group expression sheets; colours from the phone close-ups above. See `docs/reviews/D108-portraits/beside-3d.png` and `references.png`.
 
 | Portrait | What matches the 3D character | Big feature / silhouette | Habit | Frame and joke |
 | --- | --- | --- | --- | --- |
-| **Oren Malk** | Pale pink face, white/silver tufted hair, round rose nose, blue coat, cream shirt, red bow tie, gold buttons, brown shoes hinted at bottom | Huge round spectacles (two big lenses, bridge and arm) | cup (rises and wobbles) | `counter`; label sticker reads **I. VALE** (swapped) |
-| **Irena Vale** | Warm tan skin, black swept bun with gold hairpin, gold diamond earrings, red tailored coat with sharp shoulder fins, white collar, dark tie/skirt, gold necklace, three lapel citations, belt diamond | Cat-eye winged eyes and shoulder-spike hourglass | pen (taps and turns in gloved hand) | `counter`; label reads **O. MALK** |
-| **Director Sable** | Tiny pale head in a huge maroon coat, white pompadour curls, pink cheeks, small pout, gold epaulettes and fringed shoulders, red sash, three lobed medal cluster, gold hem | Coat mountain with tiny head and massive epaulettes | biscuit (lifted, bitten in Smug/Delighted) | `director` gold scallops; plate **THE CHAIR** |
-| **Sera Ilk** | Pale angular face, dark side hair, teal compositor cap with long sideways visor and gold button, teal high-collar coat, cream blouse, gold buttons | Sideways teal visor and long golden measuring rule | rule (measuring tilt) | `archive`; tag **S. ILK / PROOF** |
-| **Nima Voss** | Broad warm-brown face, freckled cheeks, orange-red hair with top bun and side spikes, white hairpins, red coat, cream apron with straps and stitched pocket, blue trousers hidden | Square shoulders, hair bun and high ladle | ladle (stirs) | `lantern` striped awning; tag **N. VOSS / SOUP** |
-| **Lio Quen** | Narrow tan face, dark hair under blue conductor cap with gold band/badge and flat brim, narrow blue coat with gold buttons/cord, long split tails, cream collar, gold pocket watch and red hand | Tall narrow split-tail silhouette, cap, round watch on chain | watch (swings on its chain) | `tram` ticket perforations; tag **L. QUEN / LAST TRAM** |
-| **Pell Avra** | Long sad pale face with drooping lids, brown floppy wide-brim hat with band, ochre long coat with dark maroon collar, cream cuffs, gold buttons, dark trousers | Very wide droopy hat and huge ring of three gold keys | keys (jingle and swing) | `archive`; tag **P. AVRA / 13 DOORS** |
-| **Rusk Veil** | Tan face, dark sideburns, flat folded white paper cap, cream envelope coat with dog-ear shoulder, lower folded corner, diagonal fold seam and red wax seal, hands holding an envelope | Folded envelope coat and paper cap | paper/envelope (folds and lifts) | `archive`; tag **R. VEIL / BLANK** |
-| **Taro Esch** | Broad brown face, big ears, dark crop, two brass/teal goggles on forehead, red-brown cheek smudge, burnt-orange huge coat, dark riveted apron and straps, big hand, grey steel tuning fork | Biggest rounded shoulders and tall tuning fork | fork (hums and vibrates) | `iron` girders/rivets; tag **T. ESCH / 4 TONNES** |
+| **Oren Malk** | Pale peach face (`#ffb575`/`#c9875e`), silver-white tufted hair (`#d5d5c5`/`#99b3ac`), dark brows, round rose nose, blue coat (`#305c6f`/`#163248`), cream shirt, red bow tie, gold button, cup | Huge round spectacles (two big lenses, bridge and arm) | cup (rises and wobbles) | `counter`; label plate reads **O. MALK** (his own name) |
+| **Irena Vale** | Brown skin (`#d06e45`/`#b45b39`), longer oval face, heavy arched dark brows, flat wide dark beret with gold pin and short side hair (`#211f2f`/`#1c1c2d`), gold diamond earrings, white high collar (`#ffe7bb`), red tailored coat with sharp shoulder fins and gold piping (`#e22d34`/`#8b1c27`), navy lapels and cravat, three gold citations, belt diamond, pen | Cat-eye winged eyes, flat beret pin and shoulder-fin hourglass | pen (taps and turns in gloved hand) | `counter`; label reads **I. VALE** |
+| **Director Sable** | Tiny peach head (`#ffc489`/`#cd9b70`) in a huge maroon coat (`#953645`/`#7d3344`), white pompadour curls (`#cad0c9`/`#b4ccc6`), pink cheeks, small pout, gold epaulettes and fringed shoulders, red sash, three lobed medal cluster, gold hem | Coat mountain with tiny head and massive epaulettes | biscuit (lifted, bitten in Smug/Delighted) | `director` gold scallops; plate **THE CHAIR** |
+| **Sera Ilk** | Pale cream angular face (`#ffe29d`/`#daa876`), dark side hair (`#221c2b`/`#211b2a`), teal compositor cap with long sideways visor and gold button, teal high-collar coat (`#318685`/`#30637c`), cream blouse, gold buttons | Sideways teal visor and long golden measuring rule | rule (measuring tilt) | `archive`; tag **S. ILK / PROOF** |
+| **Nima Voss** | Broad warm-brown face (`#d0744d`/`#c1734d`), orange-copper hair with top bun and side spikes (`#b15f2a`/`#995c2d`), white hairpins, red coat (`#a82637`/`#862331`), cream apron with straps and stitched pocket, blue trousers hidden | Square shoulders, hair bun and high ladle | ladle (stirs) | `lantern` striped awning; tag **N. VOSS / SOUP** |
+| **Lio Quen** | Narrow pale-cream face (`#ffd497`/`#dacd9a`), dark sideburns (`#241f2e`/`#231e2d`), wide flat-topped blue conductor cap with gold band/badge and wide brim, blue coat (`#34718d`/`#2b4761`) with long split tails flaring wide at the bottom, cream shirt, gold trim and buttons, sleeve hand, gold pocket watch with red hand | Wide peaked cap over a slim torso and very wide split-tail V at the bottom | watch (swings on its chain) | `tram` ticket perforations; tag **L. QUEN / LAST TRAM** |
+| **Pell Avra** | Long pale-cream face (`#ffe29c`/`#b9a479`) with drooping lids, brown-mauve floppy wide-brim hat (`#604a4c`/`#494249`), ochre long coat (`#986d32`/`#8d632d`), dark maroon collar, cream cuffs, gold button, dark trousers, huge ring of three gold keys | Wide low hat and huge ring of three gold keys | keys (jingle and swing) | `archive`; tag **P. AVRA / 13 DOORS** |
+| **Rusk Veil** | Tan face (`#ffd392`/`#e59f6f`), dark sideburns (`#221d2c`/`#26243a`), flat folded white paper cap, broad cream envelope coat with dog-ear shoulder wing, wide lapels, lower fold and red wax seals (`#efebd9`/`#bcaa95`), hand holding an envelope | Broad folded envelope shoulder and dog-ear corner (much wider than Quen's top, narrower at the hem) | paper/envelope (folds and lifts) | `archive`; tag **R. VEIL / BLANK** |
+| **Taro Esch** | Broad orange-brown face (`#e68053`/`#a4704f`), big ears, dark crop (`#664949`/`#5c4749`), two brass/teal goggles on forehead, red-brown cheek smudge, burnt-orange coat (`#c26121`/`#aa551c`), dark riveted apron and straps, hand, grey steel tuning fork | Biggest rounded shoulders and tall tuning fork | fork (hums and vibrates) | `iron` girders/rivets; tag **T. ESCH / 4 TONNES** |
 | **Veyr Radio** | A machine, not a person: wooden radio cabinet, brass trim, cream faceplate, knobs, two round tuning-dial eyes, brass brow bars, speaker-grille mouth, antenna and side sound marks | Whole radio box with grille mouth | antenna (tilts) | `broadcast` wood/dial frame; **VEYR RADIO / 7.98** |
 | **Venn** | Cut-out sepia photo with a torn hole where the face should be, dark wet hair, damp blue-grey coat, white collar, return ticket with red punch in pocket | Blank torn face hole + large brass paper clip across it (joke) | paper/ticket flutter | `archive`; **VENN — FACE NOT FILED**; paper clip over the missing face |
 | **The Clerk (you)** | Back view, angular dark quiff, blue pressed jacket, white collar, red lanyard, gold-framed staff badge with silhouette icon, cream cuffs | Back of head only; red lanyard badge | paper | `badge-clerk`; **YOU — CLERK (UNPAID)** |
@@ -50,24 +68,26 @@ Approved D54 references: Malk/Vale turnarounds, the seven `d54-<name>-actual.png
 
 These follow the D64 street families and faces. Each has two drawn moods and an office frame (`complaint-porter`, `complaint-conductor`, `complaint-reader`); the `publicMap` in `Portraits.json` maps every speaker in `Overheard.json` (21 trade labels) to one of the twelve.
 
+Round-two public fixes, applied to all twelve: every public head lost the dark oval that sat behind it (it read as a beard around the jaw); each has one joined neck polygon drawn behind the head and tucked behind its collar/shirt; and the four porters now hold proper umbrellas (canopy above the left shoulder, visible shaft, a hand gripping it and a hooked handle) instead of floating canopies. Conductor 1 and Reader 2, Conductor 2 and Conductor 4 were redrawn to separate their silhouettes and faces.
+
 | Portrait | 3D reference | Drawn moods | Big thing / prop |
 | --- | --- | --- | --- |
-| Porter 1 / Rain scarf (`porter-scarf`) | Older woman, white hair/scarf, ochre coat, tan canopy | Neutral, Suspicious | Flat tan canopy, tagged satchel |
-| Porter 2 / Rain long coat (`porter-longcoat`) | Tall pale woman, long dark hair, slate long coat, teal bag/canopy | Neutral, Exhausted | Dome teal canopy, long hair, teal satchel |
-| Porter 3 / Rain rolled sleeves (`porter-crops`) | Stocky man, short dark crop, burnt-orange coat, bare rolled forearms | Neutral, Smug | Tilted cream canopy, satchel |
-| Porter 4 / Rain bun (`porter-bun`) | Black woman, high bun, red coat, tan bag | Neutral, Delighted | Ruffled round canopy with hanging beads, tan tote |
-| Conductor 1 / Permit retiree (`conductor-retiree`) | Older bald man with white side hair, long navy coat, cream collar, permit paper, satchel | Neutral, Sulking | Bald crown with white puffs and raised coat collar, permit paper |
-| Conductor 2 / Permit bob (`conductor-bob`) | Black woman, bob, teal short coat, gold strap, satchel + permit | Neutral, Alarmed | Broad bob, flared teal coat, satchel with permit |
-| Conductor 3 / Permit short coat (`conductor-cap`) | Pale woman, cream cap, blue flared short coat with gold trim, permit | Neutral, Delighted | Wide pale cap with brim, triangle metal trim, flared coat |
-| Conductor 4 / Permit wrap (`conductor-wrap`) | Older woman, grey hair, pale blue wrap, ochre long coat, teal satchel, permit | Neutral, Exhausted | Blue head-wrap with cape and hanging scarf tail, satchel + permit |
+| Porter 1 / Rain scarf (`porter-scarf`) | Older woman, white hair/scarf, ochre coat | Neutral, Suspicious | Held tan flat umbrella (shaft + hand + grip), tagged satchel |
+| Porter 2 / Rain long coat (`porter-longcoat`) | Tall pale woman, long dark hair, slate long coat, teal bag | Neutral, Exhausted | Held teal dome umbrella (shaft + hand + grip), long hair, teal satchel |
+| Porter 3 / Rain rolled sleeves (`porter-crops`) | Stocky man, short dark crop, burnt-orange coat, bare rolled forearms | Neutral, Smug | Held tilted cream umbrella (shaft + hand + grip), satchel |
+| Porter 4 / Rain bun (`porter-bun`) | Black woman, high bun, red coat, tan bag | Neutral, Delighted | Held ruffled cream umbrella (shaft + hand + grip), tan tote |
+| Conductor 1 / Permit retiree (`conductor-retiree`) | Older bald man with white side hair, long navy coat, cream collar, permit paper, satchel | Neutral, Sulking | Redrawn: tall egg head, big white side tufts and moustache, raised navy wing collar, permit paper |
+| Conductor 2 / Permit bob (`conductor-bob`) | Black woman, bob, teal short coat, gold strap, satchel + permit | Neutral, Alarmed | Redrawn: very wide dark bob, bell-shaped teal coat flaring low, satchel + permit |
+| Conductor 3 / Permit short coat (`conductor-cap`) | Pale woman, cream cap, blue flared short coat with gold trim, permit | Neutral, Delighted | Wide pale cap with brim, gold trim, flared coat, permit |
+| Conductor 4 / Permit wrap (`conductor-wrap`) | Older woman, grey hair, pale blue wrap, ochre long coat, teal satchel, permit | Neutral, Exhausted | Redrawn: tall blue head-wrap with knot and tail hanging to the right, asymmetric ochre coat with pale-blue shawl and hanging tail, satchel + permit |
 | Reader 1 / Form bun (`reader-bun`) | Woman, dark bun, teal long dress, dark shoulder bag, form | Neutral, Suspicious | High bun with crossed gold hair sticks, form |
-| Reader 2 / Form vest (`reader-vest`) | Older balding man, brown side hair, ochre vest over cream shirt, blue trousers, satchel, form | Neutral, Smug | Balding sides, big left satchel, cream form in right hand |
+| Reader 2 / Form vest (`reader-vest`) | Older balding man, brown side hair, ochre vest over cream shirt, blue trousers, satchel, form | Neutral, Smug | Redrawn: round gold reading spectacles, puffed brown side hair, brown chin beard, satchel, form |
 | Reader 3 / Form elder (`reader-elder`) | Elder woman, long white hair, red long dress, cream shawl, form | Neutral, Sulking | Long white hair, pointed cream shawl wings, form |
 | Reader 4 / Form braid (`reader-braid`) | Woman, long brown braid, teal short coat, pale shoulder bag, form | Neutral, Alarmed | Long braid looping out to the right with gold tie, form |
 
 ## Frames and small jokes
 
-Thirteen shared frame styles, each a `FrameDef` with `bg`, `back` and `over` ops: `counter` (Malk, Vale), `archive` (Ilk, Avra, Veil, Venn), `lantern` (Voss), `iron` (Esch), `director` (Sable), `tram` (Quen), `broadcast` (Radio), `badge-clerk`, `badge-commissioner`, `badge-director`, `complaint-porter`, `complaint-conductor`, `complaint-reader`. Per-portrait `joke` ops draw the wrong/odd name label plates and, on Venn, a five-bar brass paper clip over the missing face. Malk and Vale's name labels are swapped; Sable's plate says `THE CHAIR`; the player's say `CLERK (UNPAID)`, `COMMISSIONER (?)`, `DIRECTOR (ACTING)`.
+Thirteen shared frame styles, each a `FrameDef` with `bg`, `back` and `over` ops: `counter` (Malk, Vale), `archive` (Ilk, Avra, Veil, Venn), `lantern` (Voss), `iron` (Esch), `director` (Sable), `tram` (Quen), `broadcast` (Radio), `badge-clerk`, `badge-commissioner`, `badge-director`, `complaint-porter`, `complaint-conductor`, `complaint-reader`. Each of the nine named cast has their own name plate: `O. MALK`, `I. VALE`, `S. ILK / PROOF`, `N. VOSS / SOUP`, `L. QUEN / LAST TRAM`, `P. AVRA / 13 DOORS`, `R. VEIL / BLANK`, `T. ESCH / 4 TONNES`; Sable's plate says `THE CHAIR`. The player plates say `CLERK (UNPAID)`, `COMMISSIONER (?)`, `DIRECTOR (ACTING)`, and Venn has a five-bar brass paper clip over the missing face.
 
 ## Checks run here
 
@@ -76,27 +96,34 @@ node tools/PictureLab/build-portraits.js
 # Wrote 26 portraits, 13 frames; deterministic JSON + preview page
 
 node tools/PictureLab/check-portraits.js
-# PASS: 26 portraits, 13 frames, 102 drawn moods, 25989 checks.
-# cast 9 x 7 moods, radio, Venn (face missing, paper clip), 3 faceless player roles, 12 public x 2;
-# every script speaker has a face; max 45 shapes (limit 45).
-# 34px cast chip colours weakest pair avra vs veil 38.5%;
-# 34px public chip colours weakest pair porter-crops vs reader-bun 27.4%;
-# cast silhouettes weakest pair quen vs veil 6.3%;
-# public silhouettes weakest pair conductor-bob vs conductor-wrap 2.5%
+# PASS: 26 portraits, 13 frames, 102 drawn moods, 27915 checks.
+# 34px cast chip colours weakest pair quen vs avra 40.2%;
+# 34px public chip colours weakest pair porter-bun vs reader-bun 25.8%;
+# cast silhouettes weakest pair malk vs voss 9.1%;
+# public silhouettes weakest pair conductor-cap vs reader-bun 4.8%;
+# 34px cast chip silhouettes weakest pair malk vs voss 9.0%;
+# 34px public chip silhouettes weakest pair porter-bun vs reader-bun 5.4%;
+# redrawn silhouette quen/veil 12.1%;
+# redrawn silhouette conductor-bob/conductor-wrap 7.9%;
+# redrawn 34px bare chip conductor-retiree/reader-vest 20.2%
 
 dotnet run --project Validation/Verify.csproj
 # exit 0; PASS D108: 26 portrait motion checks
 ```
 
-Also done offline, without opening Unity: `Core/PortraitMotion.cs` + `UI/Portraits.cs` compiled cleanly (`0 warnings, 0 errors`) in a temporary `netstandard2.1` project against the installed Unity 6000.7.1 `UnityEngine.CoreModule.dll`, `UnityEngine.UI.dll` and `UnityEngine.JSONSerializeModule.dll` with a stub `Letterpress`. The full UI assembly was not built because Unity was not opened. Evidence images generated from `Portraits.json` with headless Chrome are in `docs/reviews/D108-portraits/` (`full-sheet.png` 1617×2792, `silhouettes.png` 1617×740, `beside-3d.png` 1697×1473, `sizes.png` / `sizes-high-contrast.png` 1500×838, `motion-live.png` / `motion-reduced.png` 1500×615, `frames.png` 1500×448).
+Round two added 1,926 checks (25,989 → 27,915): a recursive `Assets` walk (files and folders must each have a sibling `.meta`, every `.meta` needs a 32-hex guid, guids must be unique), the `CAST_REF` proof for all nine (main face fill/skin shade, hair/headwear, coat base/shade, own name plate), a joined-neck polygon behind the collar for every cast and public mood, no floating neck ovals, no `back` oval behind public heads, and Porter umbrella shafts with a gripping hand and no remaining floating canopy. Thresholds were raised from 20/10/6/2% to 35% cast chip colour, 20% public chip colour, 8.5% cast silhouette, 4.5% public silhouette, plus new 8% cast and 5% public 34 px chip-silhouette floors and explicit floors for the three redrawn pairs. `Assets/DepartmentOfOrder/UI/Portraits.cs.meta` now carries guid `11194d4a42919512e0734b603b9ebabc`; the repository CI check and the new walk check both see a `.meta` beside every asset.
+
+No C# changed in round two, so the round-one offline compile of `Core/PortraitMotion.cs` + `UI/Portraits.cs` (0 warnings, 0 errors, temporary `netstandard2.1` project against installed Unity 6000.7.1 DLLs with a stub `Letterpress`) still describes the same code. Unity was not opened. All evidence PNGs were rebuilt from the finished `Portraits.json` with headless Chrome: `full-sheet.png`, `silhouettes.png`, `sizes.png`, `sizes-high-contrast.png`, `motion-live.png`, `motion-reduced.png`, `frames.png`, plus the new `references.png` (D54 close-up + portrait + all six swatches per person) and `beside-3d.png` (Neutral + Delighted beside the D54 close-up).
 
 ## The three weakest portraits, honestly
 
-1. **Lio Quen vs Rusk Veil in silhouette.** Their black masks are the closest pair of the nine (6.3% of an 80×95 mask differs) because both are slim upright coats under a brimmed hat. Colour and props separate them easily (blue cap + gold watch vs white paper cap + envelope), but in pure silhouette Quen's split tails and Veil's dog-ear shoulder should be exaggerated further if Humza wants an instant read at tiny size.
-2. **Conductor 2 (bob) vs Conductor 4 (wrap).** The weakest public silhouette pair (2.5% difference in the 80×80 mask): both end up as a rounded head + coat + bag mass. Their faces, hair colours and head-wraps differ in colour, but the cut-paper outline could use more asymmetry (e.g. a much larger coat flare or higher shoulder for one).
-3. **Conductor 1 (retiree) vs Reader 2 (vest).** Both are balding men with a similar head oval; before colour their 34 px masks were only 2.9% apart. The coloured chips are clearly different (white side puffs and navy coat vs brown side hair, ochre vest and left satchel), but the bare face shapes are the least distinct pair in the set. Glasses or a stronger ear/jaw cut on Reader 2 would be the next redraw.
+The three pairs from Claude's review were redrawn and their measured separation improved: Quen/Veil full silhouette 6.3% → 12.1% (bare 34 px chip 18.3%); Conductor 2/4 full silhouette 2.5% → 7.9% (bare chip 22.4%); Conductor 1/Reader 2 bare 34 px chip 2.9% → 20.2% (full silhouette 5.7%). The weakest remaining matches after that work:
 
-Runner-up notes: Malk's cup is small at Card size; Sable's medals are a single scalloped plate at 34 px; Esch's goggles are partly hidden by the cap-like hair from far away. None affects Chip legibility in the colour check (weakest cast pair 38.5% different).
+1. **Oren Malk vs Nima Voss in silhouette** — the closest cast pair now: 9.1% of the full mask and 9.0% of the 34 px bare chip. Both are round heads over broad shoulders; Malk's blue coat and tiny spectacles vs Voss's bun and ladle separate them in colour, but the cut-paper outline is close. Malk's hair is also flatter than the D54 tufts, and his head reads a little tall because the bow tie sits low.
+2. **Sera Ilk vs Pell Avra in silhouette** — 9.4% of the full mask. Both are narrow upright busts wearing wide-brimmed headwear, and Ilk's measuring rule sits in roughly the same right-hand column as Avra's key ring; the teal/ochre colour split is immediate but the outline alone is not.
+3. **Conductor 3 / Permit short coat vs Reader 1 / Form bun** — the weakest public silhouette pair at 4.8% full mask (followed by Conductor 1/Reader 2 and Porter 2/Porter 4 at 5.7%). Both are tall headwear over narrow shoulders; Conductor 3's pale cap and blue coat are the plainest of the twelve public drawings, though its permit paper and gold trim keep it clear in colour.
+
+Runner-up details: Malk's cup is small at 64 px; Sable's medals read as one gold cluster at 34 px; Esch's goggles partly merge with his dark crop in the bare chip; the Porter umbrella hands are necessarily simple mitten ovals at Card size. None breaks the colour checks (weakest cast chip pair 40.2%, weakest public chip pair 25.8%).
 
 ## Handoff to Claude — exact places on each page
 
@@ -121,12 +148,14 @@ Load once after `pictures=Pictures.Load()` (e.g. a `Portraits portraits;` field 
 
 ## Limitations
 
-- No Unity Editor, no full Unity assembly compile, no PlayMode run and no human playtest. Visual approval is from the SVG preview/contact sheets (`docs/reviews/D108-portraits/`); the `PortraitView` transform signs (grid +y down, `-PropRot` for clockwise) match the preview by construction but are not engine-verified.
+- No Unity Editor, no full Unity assembly compile, no PlayMode run and no human playtest. Visual review in round two inspected every finished portrait and every drawn mood at full preview size beside its approved D54 close-up (`references.png`, `beside-3d.png`, `full-sheet.png`); the `PortraitView` transform signs (grid +y down, `-PropRot` for clockwise) match the preview by construction but are not engine-verified.
 - `UI/Portraits.cs` is a drawer only; wiring it into `Session`/`Flow` and deciding the final overlap on real pages is Claude's join (coordinates above are the safe handoff).
 - The SVG preview shows 160×190 shapes at browser scale; Unity's `Letterpress` text snapping (`Nearest`) and `Cutout` soft edges will make frame text slightly different from the browser font.
-- `Portraits.json` is generated by `tools/PictureLab/build-portraits.js`; edit the builder and rerun it rather than hand-editing JSON.
+- `Portraits.json` is generated by `tools/PictureLab/build-portraits.js`; edit the builder (and its `REF` palette) and rerun it rather than hand-editing JSON. The JSON schema, public calls and part names are unchanged from round one. `check-portraits.js` records the same D54 reference palette so skin/hair/coat colours cannot drift silently.
+- Only the nine named cast have D54 reference colours; the twelve public faces are drawn from their D64 descriptions and use the existing public palette.
 
 ## Checkpoint
 
-- Branch pushed: `opencode/D108-portraits`, draft PR only, not merged or deployed.
-- Next: Claude joins placement and motion in `Flow.cs`, `Carbon.cs`, `Grille.cs`, `Briefing.cs`, `Forms.cs`, `Overhear.cs` using the table above; run Unity compile/PlayMode and look at the real 720/1080 pages.
+- Branch `opencode/D108-portraits`, draft PR #118 only; not merged, force-pushed or deployed.
+- Second round complete: all eight review fixes are on the branch with rebuilt evidence and a `.meta` for `UI/Portraits.cs`.
+- Next: confirm PR #118 checks are green after the push; Claude then joins placement and motion in `Flow.cs`, `Carbon.cs`, `Grille.cs`, `Briefing.cs`, `Forms.cs`, `Overhear.cs` using the table above and runs Unity compile/PlayMode on the real 720/1080 pages.

@@ -1,6 +1,8 @@
 // Zero-dependency checks for Assets/DepartmentOfOrder/Content/Resources/Portraits.json.
 // Verifies everyone and every mood, limits, geometry inside the 160x190 frame, speakers in the
-// script, and that the 34px head-only chips and full silhouettes are genuinely distinguishable.
+// script, that the 34px head-only chips and full silhouettes are genuinely distinguishable,
+// the nine D54 reference colour sets, own name plates, joined necks, held Porter umbrellas,
+// no oval behind public heads, and a .meta beside every entry under Assets.
 const fs = require('fs');
 const path = require('path');
 
@@ -27,6 +29,26 @@ const PUBLIC = [
   'conductor-retiree', 'conductor-bob', 'conductor-cap', 'conductor-wrap',
   'reader-bun', 'reader-vest', 'reader-elder', 'reader-braid'
 ];
+
+// Reference colours sampled from each named cast member's approved D54 phone close-up
+// (docs/media/d54-<name>-mood.png, bottom-left 240x288 render, 5x5 median unless noted).
+// Recorded again with portrait values in docs/reviews/D108-PORTRAITS.md.
+const CAST_REF = {
+  malk:  { skinBase: 'ffb575', skinShade: 'c9875e', hairBase: 'd5d5c5', hairShade: '99b3ac', coatBase: '305c6f', coatShade: '163248' },
+  vale:  { skinBase: 'd06e45', skinShade: 'b45b39', hairBase: '211f2f', hairShade: '1c1c2d', coatBase: 'e22d34', coatShade: '8b1c27' },
+  sable: { skinBase: 'ffc489', skinShade: 'cd9b70', hairBase: 'cad0c9', hairShade: 'b4ccc6', coatBase: '953645', coatShade: '7d3344' },
+  ilk:   { skinBase: 'ffe29d', skinShade: 'daa876', hairBase: '221c2b', hairShade: '211b2a', coatBase: '318685', coatShade: '30637c' },
+  voss:  { skinBase: 'd0744d', skinShade: 'c1734d', hairBase: 'b15f2a', hairShade: '995c2d', coatBase: 'a82637', coatShade: '862331' },
+  quen:  { skinBase: 'ffd497', skinShade: 'dacd9a', hairBase: '241f2e', hairShade: '231e2d', coatBase: '34718d', coatShade: '2b4761' },
+  avra:  { skinBase: 'ffe29c', skinShade: 'b9a479', hairBase: '604a4c', hairShade: '494249', coatBase: '986d32', coatShade: '8d632d' },
+  veil:  { skinBase: 'ffd392', skinShade: 'e59f6f', hairBase: '221d2c', hairShade: '26243a', coatBase: 'efebd9', coatShade: 'bcaa95' },
+  esch:  { skinBase: 'e68053', skinShade: 'a4704f', hairBase: '664949', hairShade: '5c4749', coatBase: 'c26121', coatShade: 'aa551c' }
+};
+const CAST_NAMES = {
+  malk: 'O. MALK', vale: 'I. VALE', sable: 'THE CHAIR', ilk: 'S. ILK', voss: 'N. VOSS',
+  quen: 'L. QUEN', avra: 'P. AVRA', veil: 'R. VEIL', esch: 'T. ESCH'
+};
+const PORTERS = ['porter-scarf', 'porter-longcoat', 'porter-crops', 'porter-bun'];
 
 let errors = 0, checks = 0;
 const fail = msg => { console.error('FAIL:', msg); errors++; };
@@ -177,6 +199,76 @@ ok(publicIds.length === 12 && PUBLIC.every(id => publicIds.includes(id)), 'the t
 const venn = portraits.get('venn');
 ok(venn && venn.faceless === true, 'Venn must be a cut-out photo with the face missing');
 
+// ---- D108 round two: D54 reference colours, own name plates, joined necks, clean public heads, held umbrellas, metas ----
+for (const [id, name] of CAST) {
+  const p = portraits.get(id), ref = CAST_REF[id];
+  ok(!!p && !!ref, `${name}: has a recorded D54 reference palette`);
+  if (!p || !ref) continue;
+  const neutral = p.moods.find(m => m.mood === 'Neutral') || p.moods[0];
+  const shapes = neutral.shapes;
+  const has = (c, parts) => shapes.some(o => o.c === c && (!parts || parts.includes(o.part)));
+  const faceFill = shapes.some(o => {
+    if (o.part !== 'head' || o.c !== ref.skinBase) return false;
+    const b = bounds(o);
+    return b && b[0] < 70 && b[2] > 90 && b[1] < 80 && b[3] > 90;
+  });
+  ok(faceFill, `${name}: main face fill matches recorded D54 skin base #${ref.skinBase}`);
+  ok(has(ref.skinShade, ['head', 'body']), `${name}: skin shade matches recorded D54 sample #${ref.skinShade}`);
+  ok(has(ref.hairBase, ['head']) && has(ref.hairShade, ['head']), `${name}: hair/headwear matches recorded D54 samples #${ref.hairBase}/#${ref.hairShade}`);
+  ok(has(ref.coatBase, ['body']) && has(ref.coatShade, ['body']), `${name}: coat matches recorded D54 samples #${ref.coatBase}/#${ref.coatShade}`);
+  const plate = (p.joke || []).filter(o => o.t === 'text' && o.part === 'joke').map(o => o.s).join(' ');
+  ok(plate.includes(CAST_NAMES[id]), `${name}: own name plate reads ${CAST_NAMES[id]} (found "${plate}")`);
+  ok(!Object.entries(CAST_NAMES).some(([other, tag]) => other !== id && plate.includes(tag)), `${name}: name plate does not show another person's name`);
+}
+for (const p of deck.portraits || []) {
+  if (p.kind !== 'cast' && p.kind !== 'public') continue;
+  for (const md of p.moods || []) {
+    const where = `${p.id}/${md.mood}`;
+    const shapes = md.shapes || [];
+    const firstHead = shapes.findIndex(o => o.part === 'head');
+    const neckIdx = shapes.findIndex(o => {
+      if (o.part !== 'body' || o.t !== 'poly' || !Array.isArray(o.p) || o.p.length !== 8) return false;
+      const b = bounds(o);
+      return b && b[0] < 80 && b[2] > 80 && b[1] <= 100 && b[3] >= 118;
+    });
+    ok(neckIdx >= 0, `${where}: has one joined neck polygon behind the collar`);
+    if (neckIdx >= 0) {
+      ok(firstHead < 0 || neckIdx < firstHead, `${where}: neck is drawn behind the head`);
+      const nb = bounds(shapes[neckIdx]);
+      ok(shapes.some((o, i) => i > neckIdx && i < firstHead && o.part === 'body' && o.t !== 'text' && inside(o, 80, nb[3] - 3)), `${where}: neck ends tucked behind the collar or shirt`);
+    }
+    ok(!shapes.some(o => o.part === 'body' && o.t === 'oval' && Math.abs(o.x - 80) <= 2 && o.y >= 100 && o.y <= 135 && o.rx >= 6 && o.rx <= 16 && o.ry >= 6 && o.ry <= 16), `${where}: no separate floating neck oval`);
+    if (p.kind === 'public') ok(!shapes.some(o => o.part === 'back' && o.t === 'oval'), `${where}: no dark oval behind the head`);
+  }
+}
+for (const id of PORTERS) {
+  const p = portraits.get(id);
+  const shapes = p.moods[0].shapes;
+  const shaft = shapes.find(o => {
+    if (o.part !== 'prop' || o.t !== 'poly') return false;
+    const b = bounds(o);
+    return b && b[3] - b[1] >= 90 && b[2] - b[0] <= 8;
+  });
+  ok(!!shaft, `${id}: held rain umbrella has a visible shaft`);
+  if (shaft) {
+    const b = bounds(shaft), sx = (b[0] + b[2]) / 2;
+    ok(shapes.some(o => o.t === 'oval' && Math.abs(o.x - sx) <= 4 && o.y > b[1] + 20 && o.y < b[3] - 4 && o.rx >= 5 && o.rx <= 10), `${id}: a hand grips the umbrella shaft`);
+  }
+  ok(!shapes.some(o => o.part === 'head' && bounds(o) && bounds(o)[1] < 20), `${id}: no umbrella canopy floats above the head`);
+}
+// Every file and folder under Assets has a .meta companion, and every .meta guid is unique.
+function walkAssets(dir, out) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); out.push(p); if (e.isDirectory()) walkAssets(p, out); } return out; }
+const assetEntries = walkAssets(path.join(repo, 'Assets'), []).map(p => p.replace(/\\/g, '/'));
+for (const p of assetEntries) if (!p.endsWith('.meta')) ok(fs.existsSync(p + '.meta'), `asset needs a .meta: ${p.slice(p.indexOf('/Assets/') + 1)}`);
+ok(assetEntries.some(p => p.endsWith('/Assets/DepartmentOfOrder/UI/Portraits.cs.meta')), 'Assets/DepartmentOfOrder/UI/Portraits.cs.meta exists');
+const metaGuids = new Map();
+for (const p of assetEntries.filter(p => p.endsWith('.meta'))) {
+  const m = fs.readFileSync(p, 'utf8').match(/guid:\s*([0-9a-f]{32})/i);
+  const short = p.slice(p.indexOf('/Assets/') + 1);
+  ok(!!m, `meta has a 32-hex guid: ${short}`);
+  if (m) { const g = m[1].toLowerCase(); ok(!metaGuids.has(g), `duplicate meta guid ${g}: ${short} and ${metaGuids.get(g)}`); metaGuids.set(g, short); }
+}
+
 // ---- Every speaker in the script has a face ----
 const speakerFace = name => {
   if (!name) return false;
@@ -279,10 +371,20 @@ for (const p of deck.portraits || []) {
   if (p.kind === 'public') fullPublicMasks.set(p.id, raster(mood.shapes, 0, 0, W, 80, false));
 }
 const report = [];
-report.push(minPair(castIds, chipColors, '34px cast chip colours', .20, true));
-report.push(minPair(PUBLIC, chipColors, '34px public chip colours', .10, true));
-report.push(minPair(castIds, fullCastMasks, 'cast silhouettes', .06));
-report.push(minPair(PUBLIC, fullPublicMasks, 'public silhouettes', .02));
+report.push(minPair(castIds, chipColors, '34px cast chip colours', .35, true));
+report.push(minPair(PUBLIC, chipColors, '34px public chip colours', .20, true));
+report.push(minPair(castIds, fullCastMasks, 'cast silhouettes', .085));
+report.push(minPair(PUBLIC, fullPublicMasks, 'public silhouettes', .045));
+report.push(minPair(castIds, chips, '34px cast chip silhouettes', .08));
+report.push(minPair(PUBLIC, chips, '34px public chip silhouettes', .05));
+const namedPair = (a, b, masks, floor, label) => {
+  const d = diff(masks.get(a), masks.get(b));
+  ok(d >= floor, `${label} ${a} vs ${b} too alike (${(d * 100).toFixed(1)}% < ${(floor * 100).toFixed(1)}%)`);
+  return `${label} ${a}/${b} ${(d * 100).toFixed(1)}%`;
+};
+report.push(namedPair('quen', 'veil', fullCastMasks, .10, 'redrawn silhouette'));
+report.push(namedPair('conductor-bob', 'conductor-wrap', fullPublicMasks, .065, 'redrawn silhouette'));
+report.push(namedPair('conductor-retiree', 'reader-vest', chips, .15, 'redrawn 34px bare chip'));
 // Every portrait with a face has a mouth and eyes in its chip.
 for (const p of deck.portraits || []) {
   if (p.faceless) continue;
