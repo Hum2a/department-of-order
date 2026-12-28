@@ -249,10 +249,7 @@ namespace Veyr
                 yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
-                // The Ministry's doors stand proud of the wall behind them. Nobody gets their eyes inside one.
-                if(Outside){var stop=quarter.gameObject.AddComponent<BoxCollider>();stop.center=new Vector3(0,2.4f,8.4f);stop.size=new Vector3(5,4.8f,1);}
-                // The blackout shutters stand proud of the shop fronts too.
-                foreach(var part in quarter.GetComponentsInChildren<MeshRenderer>(true))if(part.name=="Shutter"&&!part.GetComponent<Collider>())part.gameObject.AddComponent<BoxCollider>();
+                KeepClear();
             }
             quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
@@ -298,6 +295,22 @@ namespace Veyr
         {
             walker.transform.rotation=Quaternion.Euler(0,yaw,0);
             eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
+        }
+        // Doors, shop fronts, posts and trims stand proud of the walls behind them. Nobody gets their eyes inside one.
+        void KeepClear()
+        {
+            void Stop(float x,float y,float z,float w,float h,float d)
+            {var stop=quarter.gameObject.AddComponent<BoxCollider>();stop.center=new Vector3(x,y,z);stop.size=new Vector3(w,h,d);}
+            float side=area==6?7.26f:Outside?9.28f:area==3?0:7.36f;
+            foreach(int s in new[]{-1,1})
+            {
+                if(side>0)Stop(s*(side+.5f),2.4f,-4,1,4.8f,40);
+                if(area==2)Stop(s*1.9f,1.6f,6.78f,.08f,3.14f,.1f);
+                if(area==6)Stop(s*6.28f,2.4f,9.4f,2.9f,4.8f,3.11f);
+            }
+            if(Outside)Stop(0,2.4f,8.4f,5,4.8f,1);
+            foreach(var part in quarter.GetComponentsInChildren<MeshRenderer>(true))
+                if((part.name=="Shutter"||part.name=="Standard")&&!part.GetComponent<Collider>())part.gameObject.AddComponent<BoxCollider>();
         }
         void Walk(Vector2 input,Vector2 turn,bool sprint)
         {

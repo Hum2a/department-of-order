@@ -170,7 +170,7 @@ namespace Veyr
                     quarter.transform.localToWorldMatrix*Matrix4x4.TRS(piece.at,Quaternion.Euler(piece.angle),piece.size),quarter.stone.bounds);
                 foreach(var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
                 {
-                    if(!r.enabled||!r.gameObject.activeInHierarchy||r.gameObject.layer==Booth.Layer||r.name.StartsWith("Block ")||r.GetComponentInParent<Citizen>())continue;
+                    if(!r.enabled||!r.gameObject.activeInHierarchy||r.gameObject.layer==Booth.Layer||r.name.StartsWith("Block ")||r.name.StartsWith("Finish ")||r.GetComponentInParent<Citizen>())continue;
                     var made=r.GetComponent<MeshFilter>();if(!made||!made.sharedMesh)continue;
                     Look2($"{r.name} of {(r.transform.parent?r.transform.parent.name:"-")} {r.transform.position} size {r.bounds.size}",r.localToWorldMatrix,made.sharedMesh.bounds);
                 }
