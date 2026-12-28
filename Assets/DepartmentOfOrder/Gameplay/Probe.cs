@@ -119,7 +119,7 @@ namespace Veyr
                 quarter.gameObject.SetActive(false);eye.enabled=false;ui.gameObject.SetActive(false);
                 yield return Sample("nothing drawn, limit "+cap,16,null);
                 quarter.gameObject.SetActive(true);eye.enabled=true;ui.gameObject.SetActive(true);
-                bool opened=false;yield return Sample("card page, limit "+cap,8,t=>{if(!opened){opened=true;Show(Mode.Card);Draw();}});
+                bool opened=false;yield return Sample("card page, limit "+cap,8,t=>{if(!opened){opened=true;state=Office.Replay(book,391,week.Substring(0,30));Show(Mode.Card);Draw();}});
                 mode=Mode.Walk;Draw();
             }
             Application.targetFrameRate=120;
