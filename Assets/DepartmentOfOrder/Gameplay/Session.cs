@@ -239,6 +239,8 @@ namespace Veyr
                 yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
+                // The Ministry's doors stand proud of the wall behind them. Nobody gets their eyes inside one.
+                if(Outside){var stop=quarter.gameObject.AddComponent<BoxCollider>();stop.center=new Vector3(0,2.4f,8.4f);stop.size=new Vector3(5,4.8f,1);}
             }
             quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;

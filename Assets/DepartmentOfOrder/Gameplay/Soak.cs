@@ -40,6 +40,12 @@ namespace Veyr
                 yield return Travel(1);
                 yield return Route(6.1f,"door");
                 Require(walker.transform.position.y>-.1f,"No floor in a new campaign "+n);
+                if(n==0)
+                {
+                    for(int i=0;i<90;i++){Walk(Vector2.up,Vector2.zero,true);yield return null;}
+                    Require(eye.transform.position.z<7.9f&&target?.id=="door","Eyes inside the Ministry doors");
+                    Debug.Log($"DOO GROUND pressed against the doors at {eye.transform.position.z:F2}");
+                }
             }
             // And if it ever happens again, the clerk is put back at the door and walks on.
             yield return Travel(1);

@@ -91,7 +91,7 @@ namespace Veyr
             prefs.score=0;prefs.low=false;Apply();
             camera35=eye.gameObject.AddComponent<Film>();camera35.surface=proofSurface;camera35.folder=evidence;camera35.ffmpeg=args[at+1];
             // Players see the pages laid straight over the picture. A second lens keeps the room's grading off them here too.
-            var canvas=ui.GetComponent<Canvas>();canvas.gameObject.layer=5;eye.cullingMask&=~(1<<5);
+            var canvas=ui.GetComponent<Canvas>();foreach(var part in canvas.GetComponentsInChildren<Transform>(true))part.gameObject.layer=5;eye.cullingMask&=~(1<<5);
             var glass=new GameObject("Glass").AddComponent<Camera>();glass.transform.SetParent(eye.transform,false);
             glass.cullingMask=1<<5;glass.nearClipPlane=.05f;glass.farClipPlane=2;glass.enabled=true;
             var over=glass.GetUniversalAdditionalCameraData();over.renderType=CameraRenderType.Overlay;over.renderPostProcessing=false;
@@ -117,7 +117,7 @@ namespace Veyr
                 yield return SetReel(Array.FindIndex(book.cards,c=>c.day==day),place);
                 Show(Mode.Walk);Position(new Vector3(0,.07f,-13),0,-4);for(int i=0;i<40;i++)yield return null;
                 camera35.Roll(name);
-                while(camera35.Seconds<10)
+                while(camera35.Seconds<10&&walker.transform.position.z<4.4f)
                 {
                     float t=camera35.Seconds;yaw=11*Mathf.Sin(t*.62f);pitch=-3+1.5f*Mathf.Sin(t*.5f);
                     Walk(new Vector2(0,.8f),Vector2.zero,false);yield return null;
@@ -164,6 +164,13 @@ namespace Veyr
                 camera35.Roll("title");Show(Mode.Title);yield return Until35(9);camera35.Cut();
             }
             film=false;
+            // Pressed against each indoor way out, to see that nobody looks through it. Only when asked for.
+            if(only=="noses")foreach(int place in new[]{1,2,3,4,5,6})foreach(int way in new[]{0,180})
+            {
+                yield return SetReel(week.Length-1,place);yaw=way;pitch=0;Look();
+                for(int i=0;i<240;i++){Walk(Vector2.up,Vector2.zero,true);yield return null;}
+                yield return Shot($"nose-{place}-{way}");
+            }
             Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
         }
         string Excuse()=>Array.Find(complaints.For(state.Day).slips,s=>s.complaint==grille.Complaint).refusal;

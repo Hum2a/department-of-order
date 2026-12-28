@@ -211,12 +211,12 @@ namespace Veyr
             if(still||!Lettering.Can(word))return;
             if(!band)
             {
-                var layer=new GameObject("Shout",typeof(RectTransform),typeof(Canvas));
+                var layer=new GameObject("Shout",typeof(RectTransform),typeof(Canvas)) {layer=gameObject.layer};
                 layer.transform.SetParent(root,false);
                 var c=layer.GetComponent<Canvas>();c.overrideSorting=true;c.sortingOrder=10;
                 T Add<T>(string tint,float w,float h) where T:Graphic
                 {
-                    var g=new GameObject(typeof(T).Name,typeof(RectTransform)).AddComponent<T>();
+                    var g=new GameObject(typeof(T).Name,typeof(RectTransform)) {layer=gameObject.layer}.AddComponent<T>();
                     g.transform.SetParent(layer.transform,false);g.raycastTarget=false;
                     g.rectTransform.sizeDelta=new Vector2(w,h);g.color=Tint(tint);return g;
                 }
@@ -334,7 +334,7 @@ namespace Veyr
             }
             if(!graphic)
             {
-                var go=new GameObject(typeof(T).Name,typeof(RectTransform));go.transform.SetParent(page,false);
+                var go=new GameObject(typeof(T).Name,typeof(RectTransform));go.layer=gameObject.layer;go.transform.SetParent(page,false);
                 graphic=go.AddComponent<T>();pool.Insert(active,graphic);
             }
             active++;
