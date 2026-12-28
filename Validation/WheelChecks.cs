@@ -74,6 +74,56 @@ public static class WheelChecks
             for (int t = 0; t < 3; t++)
                 Require(!string.IsNullOrWhiteSpace(WheelPlan.Comments[i, t]), $"Comment [{i},{t}] empty");
 
-        Console.WriteLine($"PASS D103 stat wheel: 6 spokes, Heat inverted, 0 label overlaps (90%/100%/122%), 18 comments, {checkedStates} real campaign states.");
+        // 6. D104 WheelShow: 24+ stamp words (<= 14 chars), no repeat within 6 stamps
+        Require(WheelShow.StampWords.Length >= 24, "At least 24 stamp words");
+        var recent = new Queue<string>();
+        var lastSeen = new Dictionary<string, int>();
+        for (int n = 0; n < 40; n++)
+        {
+            string w = WheelShow.PickStamp(n, recent, WheelNews.Big);
+            Require(w.Length <= 14, $"Stamp word '{w}' > 14 chars");
+            if (lastSeen.TryGetValue(w, out int prev)) Require(n - prev >= 6, $"Stamp '{w}' repeated within 6");
+            lastSeen[w] = n;
+        }
+
+        // 7. D104 WheelShow: 100 random campaigns — final frame matches real state, max 1.1 s, skipping safe
+        int showSteps = 0;
+        for (int run = 0; run < 100; run++)
+        {
+            var s = new Shift(200 + run);
+            for (int day = 1; day <= book.DayCount; day++)
+            {
+                if (s.Signed)
+                {
+                    var prev = s;
+                    s = Office.Advance(book, s, new StartShift(day)).State;
+                    var sh = WheelShow.Create(prev, s, WheelReason.Morning);
+                    Require(sh.Duration <= 1.101f, $"Morning show duration {sh.Duration} > 1.1 s");
+                    var end = WheelShow.Evaluate(sh, 99f);
+                    Require(end.Finished, "Skip to end finished");
+                    for (int i = 0; i < 6; i++) Require(end.Spokes[i].DisplayedValue == WheelPlan.RawValue(s, i), "Morning final matches state");
+                    showSteps++;
+                }
+                while (!s.Signed)
+                {
+                    var c = book.cards[s.Position];
+                    var legal = new List<int>();
+                    for (int k = 0; k < c.options.Length; k++)
+                        if (Office.File(book, s, new FileDecision(c.id, k)).Accepted) legal.Add(k);
+                    var prev = s;
+                    s = Office.File(book, s, new FileDecision(c.id, legal[rng.Next(legal.Count)])).State;
+                    var sh = WheelShow.Create(prev, s, WheelReason.Filed);
+                    Require(sh.Duration <= 1.101f, $"Show duration {sh.Duration} > 1.1 s");
+                    var mid = WheelShow.Evaluate(sh, sh.Duration * 0.4f);
+                    Require(mid.Spokes.Length == 6, "No spoke lost mid-show");
+                    var end = WheelShow.Evaluate(sh, sh.Duration + 0.1f);
+                    Require(end.Finished, "Show finishes cleanly");
+                    for (int i = 0; i < 6; i++) Require(end.Spokes[i].DisplayedValue == WheelPlan.RawValue(s, i), "Final matches real state");
+                    showSteps++;
+                }
+            }
+        }
+
+        Console.WriteLine($"PASS D103/D104 stat wheel & reactions: 6 spokes, Heat inverted, 0 overlaps, {WheelShow.StampWords.Length} stamps, {checkedStates} plans, {showSteps} animated transitions.");
     }
 }

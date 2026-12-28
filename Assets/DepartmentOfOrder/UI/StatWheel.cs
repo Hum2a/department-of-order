@@ -1,14 +1,88 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Veyr
 {
-    // Thin drawer for the D103 six-spoke Ministry stat wheel.
+    // Thin drawer for the D103 six-spoke Ministry stat wheel + D104 change animations.
     // Uses Letterpress public calls + D102 Icons only; creates no textures.
     public sealed class StatWheel
     {
         readonly Icons icons;
+        readonly Queue<string> recentStamps = new Queue<string>();
+        WheelShow.Show activeShow;
+        float showStart;
+
         public StatWheel(Icons icons = null) { this.icons = icons; }
+
+        public bool Busy => activeShow != null && (Lettering.Now - showStart) < activeShow.Duration;
+        public WheelShow.Show ActiveShow => activeShow;
+
+        public void Play(Shift before, Shift after, WheelReason reason, bool reducedMotion = false)
+        {
+            if (after == null) return;
+            if (Busy)
+            {
+                // Start seamlessly from whatever values are currently on screen.
+                var mid = WheelShow.Evaluate(activeShow, Lettering.Now - showStart);
+                var snap = new int[6];
+                for (int i = 0; i < 6; i++) snap[i] = mid.Spokes[i].DisplayedValue;
+                activeShow = WheelShow.Create(snap, after, reason, reducedMotion, recentStamps);
+            }
+            else if (before != null)
+            {
+                activeShow = WheelShow.Create(before, after, reason, reducedMotion, recentStamps);
+            }
+            showStart = Lettering.Now;
+        }
+
+        public void Finish()
+        {
+            if (activeShow != null) showStart = Lettering.Now - activeShow.Duration - 1f;
+        }
+
+        public void DrawShow(Letterpress ui, Shift fallback, float cx = -1f, float cy = -1f, float textScale = 1f)
+        {
+            if (ui == null) return;
+            if (activeShow == null || !Busy) { Page(ui, fallback, null, false, cx, cy, textScale); return; }
+            var frame = WheelShow.Evaluate(activeShow, Lettering.Now - showStart);
+            float x = cx < 0 ? PageSpot.x : cx, y = cy < 0 ? PageSpot.y : cy;
+
+            // Torn backing flash behind the wheel during slap/settle (never full-screen flash).
+            if (frame.PaperBehindAlpha > 0.05f)
+            {
+                ui.Poly(Letterpress.Red, x - 122, y - 98, x + 124, y - 108, x + 114, y + 110, x - 118, y + 102);
+            }
+
+            Page(ui, fallback, null, false, x + frame.OffsetX, y + frame.OffsetY, textScale);
+
+            // Paper tags (+6 / -4 with cut-paper triangle arrow) and trouble indicators
+            float r = 64f * frame.Scale;
+            for (int i = 0; i < 6; i++)
+            {
+                var sf = frame.Spokes[i];
+                if (!sf.Changed || sf.TagAlpha <= 0.05f) continue;
+                float rad = (-93f + i * 60f) * Mathf.Deg2Rad;
+                float tx = x + Mathf.Cos(rad) * (r + 54f);
+                float ty = y + Mathf.Sin(rad) * (r + 54f) + sf.TagLift;
+                string bg = sf.Good ? "17594d" : Letterpress.Red;
+                ui.Box(tx - 32, ty - 11, 64, 22, Letterpress.Base);
+                ui.Box(tx - 30, ty - 9, 60, 18, bg);
+                // Cut-paper triangle arrow so up/down differ by shape & direction, never colour alone.
+                if (sf.Delta > 0)
+                    ui.Poly(Letterpress.Cream, tx - 22, ty + 4, tx - 17, ty - 5, tx - 12, ty + 4);
+                else
+                    ui.Poly(Letterpress.Cream, tx - 22, ty - 4, tx - 17, ty + 5, tx - 12, ty - 4);
+                ui.Type(sf.TagText, tx - 10, ty - 9, 38, 18, Letterpress.ScaleCaption, Letterpress.Cream, true, true);
+            }
+
+            if (frame.ShowStamp && !string.IsNullOrEmpty(frame.StampWord))
+            {
+                ui.Box(x - 84, y - 134, 168, 30, Letterpress.Base);
+                ui.Box(x - 81, y - 131, 162, 24, Letterpress.Red);
+                ui.Type(frame.StampWord, x - 80, y - 130, 160, 22, Letterpress.ScaleCaption, Letterpress.Cream, true, true);
+            }
+        }
 
         // Recommended page positions (1280x720) — clears right-side picture (x>=980) and options (y>=368).
         public static readonly Vector2 BadgeSpot = new Vector2(1214f, 650f);
