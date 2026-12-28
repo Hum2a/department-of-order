@@ -26,7 +26,7 @@ namespace Veyr.Tests
                 var b=Records.Open();
                 var s=Office.Replay(b,391,"0000000000000");
                 Records.Save(path,s,"1/report/0");
-                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":7","\"version\":1"));
+                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":8","\"version\":1"));
                 var n=Office.Advance(b,Records.Load(b,path,out _),new StartShift(2));
                 Assert.IsTrue(n.Accepted);
                 Records.Save(path,n.State,n.Id);
@@ -37,7 +37,7 @@ namespace Veyr.Tests
             finally{File.Delete(path);File.Delete(path+".bak");}
         }
 
-        [TestCase("0020112000110110100010010010210000000111001001011100101110010001100001000211",Ending.Ascension)]
+        [TestCase("1010102120101000010002111001201020110100000000200001110101021111100111200020",Ending.Ascension)]
         [TestCase("1000102111200000110011001111001110121000001011000010100021111011100010010000",Ending.Betrayal)]
         [TestCase("0121102011221110001010011011010001111012002000200100100120000111010101101210",Ending.Consolidation)]
         [TestCase("1021011021010120111002011000200021010001111000210000111100001001100110111000",Ending.Collapse)]
@@ -148,7 +148,7 @@ namespace Veyr.Tests
                     var n=Office.File(b,s,new FileDecision("glass",0));
                     Assert.AreEqual(s.Loyalty+(earlier?3:1),n.State.Loyalty);
                     Records.Save(p,n.State,n.Id);
-                    StringAssert.Contains(earlier?"\"version\":6":"\"version\":7",File.ReadAllText(p));
+                    StringAssert.Contains(earlier?"\"version\":6":"\"version\":8",File.ReadAllText(p));
                     var back=Records.Load(b,p,out string note);
                     Assert.IsEmpty(note);Assert.AreEqual(earlier,back.Earlier);Assert.AreEqual(n.State.Loyalty,back.Loyalty);
                 }

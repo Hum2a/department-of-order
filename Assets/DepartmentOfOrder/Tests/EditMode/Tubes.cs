@@ -66,7 +66,7 @@ namespace Veyr.Tests
             try
             {
                 Records.Save(p,Office.Replay(Records.Open(),391,"00"),"1/brief/0");
-                StringAssert.Contains("\"version\":7",File.ReadAllText(p));
+                StringAssert.Contains("\"version\":8",File.ReadAllText(p));
             }
             finally{File.Delete(p);}
         }

@@ -194,7 +194,12 @@ namespace Veyr
             yield return Touch("door");yield return Settled();
             yield return GoTo(0,-5.5f);yield return Touch("back");yield return Settled();
             Require(Outside&&stagings==evenings,"Evening played twice");
+            // Somebody mutters as the clerk passes, and stops the moment the clerk is busy.
+            for(int i=0;i<600&&!Muttering;i++)Mutter(.1f);
+            Require(Muttering&&speech.Passing&&speech.Caption.text==street.Current.text,"Nobody muttered");
+            yield return Shot("30-"+tag+"-overheard");
             yield return GoTo(0,-1.48f);yield return Touch("ticker");Require(mode==Mode.Review,"Bulletin by hand");
+            yield return null;Require(!Muttering&&!street.Active,"Muttering over the bulletin");
             yield return PickRow(0);yield return Settled();
             Require(state.Day==2&&state.Local==0&&Records.Load(book,file,out _).Day==2,"Second morning by hand");
             yield return Tap(new Hand{back=true});Require(mode==Mode.Pause,"Pause by hand");
@@ -206,6 +211,11 @@ namespace Veyr
             for(int i=0;i<form.pages.Length;i++)TurnForm(1);
             Require(sheet==form.pages.Length-1,"Last credits page");
             yield return Tap(new Hand{back=true});Require(mode==Mode.Title&&focus==4,"Credits closed by hand");
+            // The display case opens from the title, moves by shelf and by case, and hands the title back.
+            yield return PickRow(HonoursRow);yield return Settled();Require(mode==Mode.Honours&&focus==0,"Honours by hand");
+            MoveHonours(1,0);MoveHonours(0,1);Require(focus==1+HonoursWide,"One case along, one shelf down");
+            MoveHonours(0,1);MoveHonours(0,1);Require(focus==Citations.All.Length,"The way out is under the last shelf");
+            yield return Tap(new Hand{back=true});Require(mode==Mode.Title&&focus==HonoursRow,"Honours closed by hand");
             Debug.Log($"DOO HANDS {tag} first day, {presses} presses, {Time.realtimeSinceStartup-began:F0} s");
         }
         IEnumerator HandsRush(string tag)
@@ -236,7 +246,9 @@ namespace Veyr
             yield return PickRow(0);
         }
         // Later screens that a first day never shows, at the same large size.
-        const string week="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+        const string week="1010102120101000010002111001201020110100000000200001110101021111100111200020";
+        // A thriftless one, for the evenings when the biscuit tin is empty twice running.
+        const string lean="0020112000110110100010010010210000000111001001011100101110010001100001000211";
         IEnumerator LargeType(string set)
         {
             var desk=state;
@@ -265,13 +277,17 @@ namespace Veyr
                     else {yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped speech "+lost);}
                 }
             var kept=state;fromFloor=true;
-            state=Office.Restore(Office.Replay(book,391,"0020112000110110100010010010210000000111001001011100101110010001100001000211"),1023);
+            state=Office.Restore(Office.Replay(book,391,week),1023);
             for(sheet=0;sheet<book.DayCount;sheet++)
             {
                 mode=Mode.Carbon;Draw();
                 if(sheet==0||sheet==7)yield return Shot(set+"sheet-"+(sheet+1));
                 else {yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped sheet "+lost);}
             }
+            mode=Mode.Walk;
+            foreach(var remark in remarks.remarks)foreach(var turn in remark.lines)
+            {speech.Overhear(turn.speaker,turn.voice,turn.text);Draw();yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped remark "+lost);}
+            speech.Skip();
             page=LastPage;mode=Mode.Journal;Draw();yield return Shot(set+"journal-full");
             // Every case, reply and decree in the game has to fit at the largest size.
             IEnumerator Fits(string what){yield return null;string lost=ui.Clipped(out float least);smallest=Mathf.Min(smallest,least);Require(lost==null,"Clipped "+what+" "+lost);}
@@ -304,16 +320,18 @@ namespace Veyr
                 }
             }
             target=null;
-            state=Office.Replay(book,391,week.Substring(0,book.Start(8)));focus=0;
+            state=Office.Replay(book,391,lean.Substring(0,book.Start(8)));focus=0;
             Require(state.Signed&&state.Day==7&&state.Empty&&state.Sulk==0,"First hungry evening");
             mode=Mode.Review;Draw();yield return Shot(set+"tin-low");
             // The second hungry evening in a row, which the recorded campaigns never reach.
-            state=Office.Replay(book,391,week.Substring(0,book.Start(9)));focus=0;
+            state=Office.Replay(book,391,lean.Substring(0,book.Start(9)));focus=0;
             Require(state.Signed&&state.Day==8&&state.Sulk==3,"Hungry evening");
             mode=Mode.Review;Draw();yield return Shot(set+"tin-sulk");
             mode=Mode.Dossier;Draw();yield return Shot(set+"brief");
             mode=Mode.Credits;focus=0;Draw();yield return Shot(set+"credits");
             mode=Mode.Form;for(sheet=0;sheet<form.pages.Length;sheet++){Draw();yield return Shot(set+"form-"+(sheet+1));}sheet=0;
+            honours=new System.Collections.Generic.HashSet<string>();for(int i=0;i<Citations.All.Length;i+=2)honours.Add(Citations.All[i].id);
+            mode=Mode.Honours;focus=4;Draw();yield return Shot(set+"honours-won");focus=5;Draw();yield return Shot(set+"honours-not");focus=0;
             prefs.endings=30;prefs.carbons=1023;state=kept;mode=Mode.Title;Draw();yield return Shot(set+"title-record");
         }
         // Ten seconds of walking in each scene on the last evening, with every improvement built, at the

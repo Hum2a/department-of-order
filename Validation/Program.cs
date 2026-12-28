@@ -1,13 +1,21 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Veyr;
 var json = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Docket.json");
 var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { IncludeFields = true });
 book.Validate();
+D69Checks.Run(book);
+CastLifePlacementChecks.Run(book);
 EchoChecks.Run(book);
 GlyphChecks.Run();
 PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 MoodChecks.Run();
+CrowdChecks.Run();
+RankCrowdChecks.Run();
+PlayerHandsChecks.Run();
+D92Checks.Run();
+EndingActChecks.Run();
+EndingGripChecks.Run();
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);
 Require(!Office.File(book, fresh, new FileDecision("report",0)).Accepted);
@@ -137,6 +145,9 @@ foreach(var c in book.cards)
 Require(reached.Count==totalChoices);
 Console.WriteLine("PASS 4096 campaigns");
 
+// D47 final balance: new terms (64 Loyalty, 52 Trust), old saves keep 62/48.
+BalanceChecks.Run(book);
+
 // The mid-shift post. A perfect hand always earns two, a wrong hand never does, and the
 // bonus survives replay without touching the shift that earned it.
 var tubes=JsonSerializer.Deserialize<TubeBook>(File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Tubes.json"),new JsonSerializerOptions{IncludeFields=true});
@@ -217,7 +228,7 @@ foreach(string tactic in new[]{"First","Last","Cash","Loyalty","Services","Trust
                 "Services"=>x.Services,
                 "Trust"=>x.Trust,
                 "Civic"=>Math.Min(x.Stability-35,Math.Min(x.Services-29,77-x.Tension)),
-                "Chair"=>new[]{x.Stability-35,x.Services-29,77-x.Tension,x.Loyalty-62,x.Trust-48}.Min()*10+
+                "Chair"=>new[]{x.Stability-35,x.Services-29,77-x.Tension,x.Loyalty-64,x.Trust-52}.Min()*10+
                     x.Standing/10+Math.Min(x.Credits,4),
                 _=>s.OfferAt(c)&&x.Flag(book,c.id)==s.Bid?1:0
             });
@@ -291,6 +302,8 @@ FinaleChecks.Run(book);
 ShotChecks.Run(book);
 // D77. Petty citations earned across campaigns.
 CitationChecks.Run(book);
+// D78. Overheard public remarks, fitting, drift and silence.
+OverheardChecks.Run(book);
 
 // D28. Solve from the visible words, before the window reveals its answer.
 CheckComplaints();

@@ -28,7 +28,7 @@ Do not merge, release, force-push, change the version, download or buy anything,
 |---|---|
 | Characters: `World/Cast*`, `CounterAct`, `Citizen`, `Grips`; `Editor/OtherPaper`, `OtherUniforms`, `CutPaper`, `CharacterHeads`, `CounterUniforms`, `Tailor` | Dot |
 | Pages, pictures and store art: `UI/`, `Pictures.json`, `tools/PictureLab`, layout in `Gameplay/Flow`, `Forms`, `Tube`, `Air`, `Grille` | Antigravity |
-| Words, rules and checks: `Core/`, `Content/Resources` except `Pictures.json` and `Moods.json`, `Validation/`, other `tools/`, `docs/` | OpenCode |
+| Words, rules and checks: `Core/`, `Content/Resources` except `Pictures.json` and `Moods.json`, `Validation/`, other `tools/`, `docs/` | OpenCode for D47 and D78; Antigravity for D79, D33 and D80, except `Core/` rules |
 | Endings, streets, sound and joining: `Gameplay/Ending`, `City`, `World/Stage`, `Consequences`, `Quarter`, `Audio/`, scenes, all of Unity | Claude |
 
 Need a change in someone else's area? Describe it on your ticket and Claude will join it. A new spoken line by a named character also needs an entry in `Moods.json`, or Verify fails. `gibberish` voices need no recording.
@@ -50,11 +50,11 @@ Reference PC, 1080: no frame over 16.7 ms, a 3,800-triangle target for each crow
 
 Work down your own list. Skip a ticket only while it is blocked, then come back to it.
 
-**Dot:** D64 crowd (PRJ-2636), D69 bug hunt (PRJ-2641), D67 acting in the last three endings (PRJ-2639, once Humza approves the shot sheets), D68 the player's hands (PRJ-2640), D65 characters around the city (PRJ-2637), D66 the public reacts to rank (PRJ-2638, after D64).
+**Dot:** D64 crowd (PRJ-2636), D69 bug hunt (PRJ-2641), D67 acting in the last three endings (PRJ-2639, once Humza approves the shot sheets), D68 the player's hands (PRJ-2640), D65 characters around the city (PRJ-2637), D66 the public reacts to rank (PRJ-2638, after D64). Then D90 the new clerk and ending extras (PRJ-4166), D91 coats, legs and Nima in Collapse (PRJ-4167).
 
-**Antigravity:** D58 the first ten pictures (PRJ-2621), D70 pictures for days 1 to 5 (PRJ-2642), D73 desk games (PRJ-2645), D71 pictures for days 6 to 10 (PRJ-2643), D72 conversation pages (PRJ-2644), D75 store art (PRJ-2647), D74 street print (PRJ-2646), D76 citation page (PRJ-2648, after D77).
+**Antigravity:** D58 the first ten pictures (PRJ-2621), D70 pictures for days 1 to 5 (PRJ-2642), D73 desk games (PRJ-2645), D71 pictures for days 6 to 10 (PRJ-2643), D72 conversation pages (PRJ-2644), D75 store art (PRJ-2647), D74 street print (PRJ-2646), D76 citation page (PRJ-2648, after D77). Then, taken over from OpenCode: D79 reading, hearing and control (PRJ-2651), D33 store words and notices (PRJ-2595, latest instructions from Claude), D80 last script pass (PRJ-2652, after D78), D63 playtest findings (PRJ-2626, once people have played). Then D93 legal notices for every shipped file (PRJ-5390), D94 old tickets against the evidence (PRJ-5391), D95 words on red (PRJ-5392).
 
-**OpenCode:** D57 the three shot sheets (PRJ-2620), D77 citations (PRJ-2649), D47 final balance (PRJ-2610, latest comment), D78 overheard remarks (PRJ-2650), D79 reading, hearing and control (PRJ-2651), D33 store words and notices (PRJ-2595, latest comment), D80 last script pass (PRJ-2652, after D77 and D78), D63 playtest findings (PRJ-2626, once people have played).
+**OpenCode:** D57 the three shot sheets (PRJ-2620), D77 citations (PRJ-2649), D47 final balance (PRJ-2610, latest comment), D78 overheard remarks (PRJ-2650). The rest of this queue moved to Antigravity. Then D92 four small bugs (see Projects), which may touch the files that ticket names.
 
 **Claude:** D81 join and check this batch (PRJ-2627), D85 join each new piece as it arrives (PRJ-2631), D82 Consolidation (PRJ-2628), D83 Betrayal (PRJ-2629), D84 Collapse (PRJ-2630), D49 final sound (PRJ-2612), D62 icon and opening (PRJ-2625), D86 speed and memory (PRJ-2632), D87 screenshots and trailer (PRJ-2633), D88 launch candidate (PRJ-2634).
 

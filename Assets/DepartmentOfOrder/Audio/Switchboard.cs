@@ -8,7 +8,7 @@ namespace Veyr
     // PCM only lives in the running process. Text is always the source of the subtitle.
     public sealed class Switchboard : MonoBehaviour
     {
-        [Serializable] public sealed class Line { public string id,speaker,text; }
+        [Serializable] public sealed class Line { public string id,speaker,text; [NonSerialized] public string voice; public string Voice=>voice??speaker; }
         [Serializable] public sealed class Script { public Cast[] cast; public Line[] lines; }
         sealed class Take { public float[] data,mouth; }
 
@@ -18,7 +18,9 @@ namespace Veyr
         Line pending,working;
         Take playing;
         Task<Take> job;
-        float cuedAt,startedAt,expected,room;
+        float cuedAt,startedAt,expected,room,level;
+        // Someone in the street is further away than someone on the line.
+        const float Afar=.6f;
         bool warned;
         public Line Caption {get; private set;}
         public int Processed {get; private set;}
@@ -28,7 +30,7 @@ namespace Veyr
         public bool Measuring;
         public float Volume
         {
-            set {source.volume=Mathf.Clamp01(value);if(value<=0)Silence();}
+            set {level=Mathf.Clamp01(value);Loudness();if(value<=0)Silence();}
         }
         public bool Active=>source&&source.isPlaying;
         // Seconds since this cue began, and whether its natural reading time has passed.
@@ -79,11 +81,19 @@ namespace Veyr
         }
         // Decision-dependent copy, read by a member of the cast. The caption keeps every word.
         public void Say(string speaker,string text)=>Begin(new Line {id="live",speaker=speaker,text=text});
+        // A passer-by borrows a voice from the cast, but keeps their own trade on the caption.
+        public Line Overhear(string who,string voice,string text)
+        {
+            var line=new Line {id="street",speaker=who,voice=voice,text=text};
+            Begin(line,.25f);return line;
+        }
+        public bool Passing=>Caption!=null&&Caption.voice!=null;
+        void Loudness()=>source.volume=level*(Passing?Afar:1);
         void Begin(Line line,float room=0)
         {
             Skip();
-            Caption=line;this.room=room;cuedAt=Time.unscaledTime;expected=1.1f+line.text.Length*.056f;
-            if(source.volume>0&&cast.ContainsKey(line.speaker))pending=line;
+            Caption=line;Loudness();this.room=room;cuedAt=Time.unscaledTime;expected=1.1f+line.text.Length*.056f;
+            if(source.volume>0&&cast.ContainsKey(line.Voice))pending=line;
         }
         public void Skip(){Silence();Caption=null;}
         void Silence()
@@ -136,7 +146,7 @@ namespace Veyr
             }
             if(pending==null)return;
             var next=working=pending;pending=null;
-            var who=cast[next.speaker];float space=room;
+            var who=cast[next.Voice];float space=room;
             job=Task.Run(()=>Render(next,who,space));
         }
     }

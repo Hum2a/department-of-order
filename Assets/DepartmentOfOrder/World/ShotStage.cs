@@ -15,6 +15,7 @@ namespace Veyr
 
         sealed class Prop
         {
+            public readonly List<(Body who, Grasp grasp)> held = new List<(Body, Grasp)>();
             public ShotThing thing;
             public Transform root, body, label;
             public Vector3 made;
@@ -26,6 +27,8 @@ namespace Veyr
             public Transform upper, fore;
             public float upperLength, foreLength;
             public Vector3 foreAxis;
+            public Quaternion upperRest, foreRest;
+            public bool stretched;
         }
         sealed class Body
         {
@@ -36,7 +39,8 @@ namespace Veyr
             public Transform gaze;
             public Limb left, right;
             public string mood = "";
-            public bool still, shown;
+            public bool still, shown, scored;
+            public CastEndingPlan.Actor role;
         }
         sealed class Reach
         {
@@ -189,7 +193,7 @@ namespace Veyr
             name.IndexOf("shadow", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("steam", StringComparison.OrdinalIgnoreCase) >= 0 ||
             name.IndexOf("sheen", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("flare", StringComparison.OrdinalIgnoreCase) >= 0 ||
             name.EndsWith("cuff") || name.EndsWith("sleeve") || (name.StartsWith("Red banner") && name.IndexOf(" fold", StringComparison.Ordinal) > 0) ||
-            name == "Saucer" || name == "Candle stub" || name == "Desk lamp glow";
+            name == "Ladle handle" || name == "Ladle bowl" || name == "Saucer" || name == "Candle stub" || name == "Desk lamp glow";
 
         Scene BuildScene(ShotFrame shot, int number)
         {
@@ -219,6 +223,7 @@ namespace Veyr
                     var lamp = Light(s.root.transform, l.at, l.color, l.power, l.range, l.from, l.to, l.shade, l.waver);
                     lamp.flare = l.flare; s.lamps.Add(lamp);
                 }
+            Lend(s, number);
             Dress(s, number);
             s.root.SetActive(false);
             return s;
@@ -248,7 +253,8 @@ namespace Veyr
                 Recall(p.body, th, number);
                 return p;
             }
-            if (th.type == "cylinder")
+            if (th.name == Cup) Mug(p, th);
+            else if (th.type == "cylinder")
                 p.body = Rod(p.root, th.name, Vector3.zero, th.radius * 2, th.h, th.color, null, th.emissive).transform;
             else if (th.type == "box" && (th.name == "Red banner L" || th.name == "Red banner R"))
             {
@@ -262,6 +268,8 @@ namespace Veyr
                 p.body = Box(p.root, th.name, Vector3.zero, new Vector3(th.w, th.h, th.type == "sign" ? Mathf.Max(.02f, th.d) : th.d), th.color, null, th.emissive).transform;
             if (th.type == "sign" && !string.IsNullOrEmpty(th.text))
                 p.label = Words(p.root, th.text, new Vector3(0, 0, -Mathf.Max(.02f, th.d) * .5f - .006f), th.w, th.h, string.IsNullOrEmpty(th.ink) ? Contrast(th.color) : th.ink);
+            // A card needs something to stand on.
+            if (th.name.StartsWith("Counter sign")) Box(p.root, "Sign stick", new Vector3(0, -th.h * .5f - .14f, .02f), new Vector3(.03f, .3f, .03f), "6e452b", null, false);
             return p;
         }
 
@@ -297,7 +305,7 @@ namespace Veyr
         // ---- the company ----
         static readonly Dictionary<string, string> Players = new Dictionary<string, string>
         {
-            {"Sable","Sable"},{"Malk","Malk"},{"Vale","Vale"},{"Nima","Voss"},{"NewClerk","Reader"},{"WorkerL","Porter"},{"WorkerR","Conductor"},
+            {"Sable","Sable"},{"Malk","Malk"},{"Vale","Vale"},{"Nima","Voss"},{"NewClerk","NewClerk"},{"WorkerL","WorkerL"},{"WorkerR","WorkerR"},
             {"Passer","Quen"},{"Minister","Veil"},{"QueueA","Porter"},{"QueueB","Avra"},{"QueueC","Ilk"},{"QueueD","Quen"},{"QueueE","Conductor"}
         };
 
@@ -307,6 +315,8 @@ namespace Veyr
             if (!company.TryGetValue(key, out var body))
             {
                 string want = Players.TryGetValue(th.cast, out var named) ? named : th.cast;
+                // Only the two people at the front are close enough to be somebody in particular.
+                if (th.name == "Queue 1" || th.name == "Queue 2") want = th.cast;
                 GameObject prefab = null;
                 foreach (var g in prefabs) if (g && g.name == want) prefab = g;
                 if (!prefab) throw new InvalidOperationException("Nobody plays " + th.cast);
@@ -319,8 +329,9 @@ namespace Veyr
                 c.distance = 0; c.haste = 1; c.calm = calm; c.phase = th.x * .37f + th.z * .21f + .4f;
                 c.Sit(body.gaze);
                 body.left = Measure(body.go.transform, c.armL, c.handL); body.right = Measure(body.go.transform, c.armR, c.handR);
+                body.scored = Enum.TryParse(th.cast, out body.role) && Enum.IsDefined(typeof(CastEndingPlan.Actor), body.role);
                 // The far end of a long queue only has to stand there.
-                body.still = th.z > 6.5f;
+                body.still = th.z > 6.5f && !th.cast.StartsWith("Worker", StringComparison.Ordinal);
                 if (body.still) c.enabled = false;
                 company.Add(key, body);
             }
@@ -370,6 +381,9 @@ namespace Veyr
                 bool left = Where(th, middle).x > Where(part.thing, middle).x;
                 if (th.name.IndexOf("left", StringComparison.Ordinal) > 0) left = false;
                 if (th.name.IndexOf("right", StringComparison.Ordinal) > 0) left = true;
+                if (Alone(part.body, Array.IndexOf(plan.shots, s.plan) + 1)) return true;
+                bool? acted = Busy(part.body, Array.IndexOf(plan.shots, s.plan) + 1, middle);
+                if (acted.HasValue) { part.reaches.Add(new Reach { hand = th, left = acted.Value, opens = opens, shuts = shuts }); return true; }
                 foreach (var other in part.reaches) if (other.left == left && other.opens < shuts - .05f && opens < other.shuts - .05f) left = !left;
                 part.reaches.Add(new Reach { hand = th, left = left, opens = opens, shuts = shuts });
                 return true;
@@ -519,10 +533,13 @@ namespace Veyr
         {
             if (CurrentShot < 1) return;
             var s = scenes[CurrentShot - 1];
+            // Not everybody has an animation to put an arm down again.
+            foreach (var body in company.Values) { Relax(body, body.left); Relax(body, body.right); }
             foreach (var part in s.parts)
             {
                 var body = part.body;
                 if (!body.go.activeSelf) continue;
+                Act(body, t);
                 if (part.walked != null && body.cast)
                 {
                     float at = (t - s.plan.start) * 20; int i = Mathf.Clamp((int)at, 0, part.walked.Length - 1), j = Mathf.Min(i + 1, part.walked.Length - 1);
@@ -532,17 +549,36 @@ namespace Veyr
                 }
                 foreach (var r in part.reaches)
                 {
-                    if (CurrentShot == plan.handShot) t = HandTime;
-                    float weight = Mathf.Clamp01((t - r.opens) / .28f) * Mathf.Clamp01((r.shuts - t) / .28f);
+                    float when = CurrentShot == plan.handShot ? HandTime : t;
+                    float weight = Mathf.Clamp01((when - r.opens) / .28f) * Mathf.Clamp01((r.shuts - when) / .28f);
                     if (weight <= 0) continue;
-                    Stretch(body.go.transform, r.left ? body.left : body.right, transform.TransformPoint(Where(r.hand, t)), Shots.Smooth(weight), r.left ? -1 : 1);
+                    Stretch(body.go.transform, r.left ? body.left : body.right, transform.TransformPoint(Where(r.hand, when)), Shots.Smooth(weight), r.left ? -1 : 1);
                 }
             }
+            Carry(s, CurrentShot == plan.handShot ? HandTime : t);
+        }
+
+        // The named cast follow a written performance. The set keeps their marks, their steps and whatever they reach for.
+        void Act(Body body, float t)
+        {
+            if (!body.scored || body.still) return;
+            bool written = CastEndingPlan.Find(plan.id, CurrentShot, body.role) is { HandsOnly: false };
+            if (body.citizen.enabled == written) body.citizen.enabled = !written;
+            if (written) CastEndingAct.Apply(body.citizen, plan.id, CurrentShot, body.role, t, calm, Mirrored(body, CurrentShot));
+        }
+
+        static void Relax(Body body, Limb l)
+        {
+            if (!l.stretched) return;
+            l.stretched = false;
+            if (Application.isPlaying && !body.still) return;
+            l.upper.localRotation = l.upperRest; l.fore.localRotation = l.foreRest;
         }
 
         static void Stretch(Transform root, Limb l, Vector3 target, float weight, float outward)
         {
             Quaternion upper = l.upper.localRotation, fore = l.fore.localRotation;
+            if (!l.stretched) { l.stretched = true; l.upperRest = upper; l.foreRest = fore; }
             Vector3 shoulder = l.upper.position, way = target - shoulder;
             float far = Mathf.Clamp(way.magnitude, Mathf.Abs(l.upperLength - l.foreLength) + .02f, l.upperLength + l.foreLength - .004f);
             way.Normalize();

@@ -35,6 +35,19 @@ namespace Veyr
                 +(t>.49f?.31f*Tone(82,t)*Mathf.Exp(-29*(t-.49f)):0));
         }
 
+        void ReleaseResonance()
+        {
+            var loops=new[]{market,foundry};
+            var clips=new AudioClip[]{market?market.clip:null,foundry?foundry.clip:null,station?station.clip:null,rustle,ring,clack,door};
+            if(station)station.Stop();
+            foreach(var a in loops)if(a)a.Stop();
+            foreach(var a in loops)if(a)a.clip=null;
+            if(station)station.clip=null;
+            if(station)Destroy(station.gameObject);
+            foreach(var c in clips)if(c)Destroy(c);
+            market=foundry=station=null;
+            rustle=ring=clack=door=null;
+        }
         public void Paper()=>keys.PlayOneShot(rustle,effects);
         public void Call()=>keys.PlayOneShot(ring,effects);
         public void Type()=>keys.PlayOneShot(clack,effects);

@@ -35,6 +35,7 @@ namespace Veyr
         }
 
         float cx,cy,rx,open,slope,shape;
+        bool wearySmile;
         void Lids(float x,out float lo,out float hi)
         {
             float u=Clamp((x-cx)/rx,-1,1),r=Sqrt(Max(0,1-u*u));
@@ -52,9 +53,10 @@ namespace Veyr
                 Column(ink,a,Clamp(y-d,lo,hi),Clamp(y+d,lo,hi),offset);
             }
         }
+        static int styleSteps(int style)=>style>=13?5:11;
         void Eye(int side,Expression mood,float blink,float gaze,float up,float speak,float accent)
         {
-            int style=p.Style,n=11,steps=8;
+            int style=p.Style,n=styleSteps(p.Style),steps=p.Style>=13?4:8;
             cx=side*p.EyeX;cy=p.EyeY;rx=p.EyeW;
             float h=p.EyeOpening,tilt=p.EyeTilt,brow=p.BrowY;
             float angle=p.Brow*.6f,pupil=style==10?12:style==11?14:style==9?18:15;
@@ -69,6 +71,11 @@ namespace Veyr
                 case 9: h*=.53f;tilt-=4;angle-=14;brow-=8;pupil*=1.25f;break;
                 case 10: h*=.69f;tilt+=2;angle=0;brow-=8;pupil*=.94f;break;
                 case 11: h*=side<0?.29f:.48f;tilt+=side<0?4:-4;angle-=9;brow-=7;pupil*=1.14f;break;
+                case 12:h*=side<0?.94f:.86f;angle-=9;tilt-=3;brow+=side<0?8:3;pupil*=1.08f;break;
+                case 13:h*=side<0?.44f:.48f;angle-=12;tilt-=9;brow-=6;pupil*=.72f;break;
+                case 14:h*=.37f;angle-=15;tilt-=13;brow-=8;pupil*=.67f;break;
+                case 15:h*=.43f;angle+=4;tilt+=2;brow-=10;pupil*=.72f;break;
+                case 16:h*=side<0?.41f:.53f;angle-=4;tilt-=2;brow-=9;pupil*=.72f;break;
             }
             shape=style switch{5=>.86f,6=>.08f,7=>.32f,8=>.65f,9=>.7f,10=>.98f,11=>0f,_=>.45f};
             switch(mood)
@@ -95,6 +102,10 @@ namespace Veyr
                 case Expression.Exhausted:
                     h*=.27f;tilt-=9;angle=-11;brow-=14;cy-=9;up-=7;break;
             }
+            if(style==12&&mood==Expression.Delighted){h=17;cy+=5;angle=-6;brow+=3;}
+            if(style==12&&mood==Expression.Smug){h*=1.16f;look=2;angle=-6;}
+            if(style>=13&&mood==Expression.Neutral){h*=.9f;}
+            if(style>=13&&mood==Expression.Exhausted){h=Max(4,h*1.45f);tilt=-4;angle=-9;cy+=2;}
             if(style==11&&mood==Expression.Sulking){brow+=9;h*=.7f;}
             if(style==8&&mood==Expression.Neutral){h*=.84f;tilt-=3;}
             if(style==11&&mood==Expression.Smug){h*=side<0?.57f:.88f;look=16;angle=side<0?-11:12;}
@@ -106,11 +117,15 @@ namespace Veyr
             if(style==9&&mood==Expression.Delighted){h=10;cy+=4;angle=-6;}
             if(style==10&&mood==Expression.Smug){h*=.85f;tilt=4;look=0;}
             if(style==10&&mood==Expression.Suspicious){h*=1.7f;angle=6;look=0;}
+            // Collapse-only kindness: low lids and raised inner brows, not the delighted closed-eye arc.
+            if(wearySmile){h*=.73f;cy-=5;tilt=1;angle=-6;brow-=3;look=0;up-=3;}
             open=Max(1,h*(1-blink));slope=side*tilt;
             {
                 if(style==6)Spot(13,side*110,-44,30,16,3,8);
                 if(style==11)Spot(13,side*81,-41,18,10,3,7);
                 if(style==8||style==9)Spot(p.Skin==8?9:13,side*67,style==8&&side<0?-53:-45,30,style==8&&side<0?13:9,3,7);
+                if(style==12)Spot(13,side*90,-34,17,9,3,5);
+                if(style==13||style==14)Spot(13,side*63,-46,19,7,3,4);
                 if(style==5&&side==1)Spot(18,95,-60,4,5,5,4);
             }
             for(int pass=0;pass<3;pass++){
@@ -160,6 +175,11 @@ namespace Veyr
             if(p.Style==6){w*=1.16f;gap=7;bend=-4;slant=5;}
             if(p.Style==8){w*=1.05f;gap=5;bend=-15;slant=-11;shift=6;}
             if(p.Style==11){w*=.65f;gap=7;bend=-11;slant=8;shift=6;}
+            if(p.Style==12){w*=1.08f;gap=8;bend=12;slant=-2;smile=.42f;}
+            if(p.Style==13){w*=.82f;gap=2;bend=-7;slant=4;}
+            if(p.Style==14){w*=.84f;gap=3;bend=-16;slant=-3;}
+            if(p.Style==15){w*=.92f;gap=2;bend=-2;slant=7;}
+            if(p.Style==16){w*=.91f;gap=2;bend=-4;slant=-9;}
             switch(mood)
             {
                 case Expression.Smug:w*=1.12f;bend=17;slant=13;shift=7;gap=8;smile=.62f;break;
@@ -194,10 +214,14 @@ namespace Veyr
             if(p.Style==11&&mood==Expression.Suspicious){w*=1.18f;shift=-5;gap=4;bend=-7;}
             if(p.Style==8&&mood==Expression.Delighted){gap=26;bend=24;}
             if(p.Style==10&&mood==Expression.Smug){gap=5;bend=19;slant=0;}
-            gap+=speaking*(24+vowel*17)*(gap>28?.4f:1);
+            if(p.Style==12&&mood==Expression.Smug){bend=15;gap=12;slant=2;smile=.5f;}
+            if(p.Style==12&&mood==Expression.Delighted){bend=21;gap=21;smile=.72f;}
+            if(p.Style>=13&&mood==Expression.Exhausted){gap=6;bend=-9;}
+            if(wearySmile){w*=.73f;gap=3;bend=11;slant=1;shift=-2;smile=0;y-=3;}
+            gap+=speaking*(wearySmile?9+vowel*6:24+vowel*17)*(gap>28?.4f:1);
             w*=1+speaking*(vowel*.25f-.16f);
-            smile=Max(smile,speaking*vowel*.36f);
-            const int n=14;
+            smile=wearySmile?0:Max(smile,speaking*vowel*.36f);
+            int n=p.Style>=13?7:14;
             float lip=p.Style==6?7:p.Style==11?5:p.Style==10?3:4;
             int lipInk=p.Skin==8?9:14;
             for(int pass=0;pass<4;pass++){
@@ -214,9 +238,9 @@ namespace Veyr
             }
         }
         public void Draw(Mesh target,int style,Expression mood,float speak=0,float vowel=.5f,
-            float blink=0,float gaze=0,float up=0,float accent=0)
+            float blink=0,float gaze=0,float up=0,float accent=0,bool wornSmile=false)
         {
-            p=CastDesign.Of(style);
+            p=CastDesign.Of(style);wearySmile=style==6&&wornSmile;
             vertices.Clear();triangles.Clear();uv.Clear();
             Eye(-1,mood,blink,gaze,up,speak,accent);
             Eye(1,mood,blink,gaze,up,speak,accent);

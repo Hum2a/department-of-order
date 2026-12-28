@@ -481,7 +481,7 @@ namespace Veyr
                 Back();Press(3);yield return WaitReady();SelectSlot(home);Draw();
                 Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" "+(age==2?"backup":"ledger")+" copied, original unchanged");
             }
-            const string rise="0020112000110110100010010010210000000111001001011100101110010001100001000211";
+            const string rise="1010102120101000010002111001201020110100000000200001110101021111100111200020";
             const string fall="1021011021010120111002011000200021010001111000210000111100001001100110111000";
             if(Screen.height<900)yield return CampaignRun(fall,Ending.Collapse,true);
             else yield return CampaignRun(rise,Ending.Ascension,true);

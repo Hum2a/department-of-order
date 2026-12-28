@@ -16,7 +16,7 @@ namespace Veyr
         {
             public float dialogue=.8f;
             public float sense=.12f,fov=68,scale=1,fx=.7f,room=.6f,score=.45f;
-            public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand;
+            public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand,hideHands;
             public int use;
             public int endings,carbons;    // What this player has seen, across every campaign.
             public int tube;    // 0 standard, 1 relaxed, 2 off.
@@ -27,7 +27,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form,Honours}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -74,14 +74,11 @@ namespace Veyr
             earlier=new[]{Path.Combine(shelf,"CarbonCopy"),Path.Combine(shelf,"Overtime"),Path.Combine(shelf,"Briefing"),Path.Combine(shelf,"Switchboard")};
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
-            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();aftermath=Records.OpenAftermath(book);
+            book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();aftermath=Records.OpenAftermath(book);remarks=Records.OpenOverheard(book,aftermath);
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
-            string known=settings;
-            foreach(string folder in earlier)if(!File.Exists(known))known=Path.Combine(folder,"campaign-preferences.json");
-            try{ if(File.Exists(known)) JsonUtility.FromJsonOverwrite(File.ReadAllText(known),prefs); }
-            catch(Exception){prefs=new Preferences();notice=T("session.unreadable-preferences-defaults");}
+            LoadPreferences();
             prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
             prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
@@ -102,6 +99,7 @@ namespace Veyr
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
             audioBus=walker.gameObject.AddComponent<Foley>();
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
+            hands=PlayerHands.Create(ui.GetComponent<Canvas>());
             speech=gameObject.AddComponent<Switchboard>();
             LoadMoods();
             booth=new GameObject("Picture telephone").AddComponent<Booth>();
@@ -124,6 +122,57 @@ namespace Veyr
             if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():ReviewRun());
         }
 
+        bool ReadPreferences(string path)
+        {
+            if(!File.Exists(path))return false;
+            try
+            {
+                string json=File.ReadAllText(path).Trim();
+                if(json.Length<2||json[0]!='{'||json[json.Length-1]!='}')return false;
+                var loaded=new Preferences();
+                JsonUtility.FromJsonOverwrite(json,loaded);
+                prefs=loaded;
+                return true;
+            }
+            catch(Exception){return false;}
+        }
+
+        string KeepDamagedPreferences(string path)
+        {
+            string keep=path+".damaged";
+            for(int n=1;File.Exists(keep);n++)keep=path+".damaged."+n;
+            try{File.Move(path,keep);return keep;}catch(Exception){return null;}
+        }
+
+        void LoadPreferences()
+        {
+            bool hadPrimary=File.Exists(settings);
+            if(hadPrimary)
+            {
+                if(ReadPreferences(settings))return;
+                string kept=KeepDamagedPreferences(settings);
+                if(ReadPreferences(settings+".bak"))
+                {
+                    if(kept!=null)try{File.Copy(settings+".bak",settings,true);}catch(Exception){}
+                    notice=T("session.preferences-recovered");
+                    return;
+                }
+            }
+            else if(ReadPreferences(settings+".bak"))
+            {
+                try{File.Copy(settings+".bak",settings,true);}catch(Exception){}
+                notice=T("session.preferences-recovered");
+                return;
+            }
+            foreach(string folder in earlier)
+            {
+                string old=Path.Combine(folder,"campaign-preferences.json");
+                if(ReadPreferences(old)||ReadPreferences(old+".bak"))return;
+            }
+            prefs=new Preferences();
+            if(hadPrimary)notice=T("session.unreadable-preferences-defaults");
+        }
+
         void Apply()
         {
             QualitySettings.vSyncCount=0;Application.targetFrameRate=testing? -1 : 120;
@@ -133,7 +182,7 @@ namespace Veyr
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
             ui.size=prefs.scale;ui.contrast=prefs.contrast;
-            if(quarter){quarter.Apply(state,prefs.calm,book,words);Remember();}
+            if(quarter){quarter.Apply(state,prefs.calm,book,words);Remember();Populate(false);}
         }
         void SetupInput()
         {
@@ -184,7 +233,7 @@ namespace Veyr
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
             }
-            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();LeaveSheet();
+            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
@@ -267,7 +316,7 @@ namespace Veyr
         void LateUpdate()
         {
             // Lips follow the waveform in the scene and on the picture telephone alike.
-            var line=speech?speech.Caption:null;
+            var line=speech&&!speech.Passing?speech.Caption:null;
             float level=line==null?0:speech.Mouth;
             if(quarter&&(!busy||playing))
             {
@@ -275,6 +324,7 @@ namespace Veyr
                 quarter.Speak(line?.speaker,level);
             }
             if(booth){TelephoneMood(speech.Finished?null:line);booth.Speak(level,prefs.calm);}
+            if(hands)hands.SetPageSettled(!ui.Moving&&HandRoom);
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
             eye.Render();
@@ -284,9 +334,10 @@ namespace Veyr
         {
             if(playing||riding)SceneInput();
             Music();RetrySave();
+            if(!testing||keyTest)Mutter(Mathf.Min(.1f,Time.unscaledDeltaTime));
             if(playing)audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
             if(busy)return;
-            audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
+            audioBus.music=prefs.score*hush*(speech.Active&&!speech.Passing?.57f:1);
             if(settle>0)
             {
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
@@ -368,6 +419,7 @@ namespace Veyr
             if(mode==Mode.Carbon&&(left||right)){TurnSheet(right?1:-1);return;}
             if(mode==Mode.Form&&(left||right)){TurnForm(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
+            if(mode==Mode.Honours&&(left||right||up||dn)){MoveHonours(right?1:left?-1:0,dn?1:-1);return;}
             if(mouse!=null && (mouse.delta.IsActuated()||mouse.leftButton.wasPressedThisFrame))
             {
                 int hit=ui.Hit(mouse.position.ReadValue());

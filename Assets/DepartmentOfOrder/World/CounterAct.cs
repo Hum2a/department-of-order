@@ -23,9 +23,11 @@ namespace Veyr
             authoredGesture=key switch {"idle"=>1,"greet"=>2,"talkA"=>3,"talkB"=>4,"react"=>5,_=>0};
             cueAge=0;nextDraw=0;
         }
+        internal void LifeFace(Expression mood,float blink){Paint(mood,0,0,blink,0,0,0);}
+        internal void LifeGreeting(){listening=false;greet=10;nextDraw=0;}
         public void Rest(Citizen c)
         {
-            c.maw.localScale=new Vector3(1,.35f,1);
+            c.ShapeHem(0);c.maw.localScale=new Vector3(1,.35f,1);
             Pose(c,0,0,0,0,0,0,0,0,0);
         }
         // Counter bounce from the little reader lamp. Keep the light out of the
@@ -47,10 +49,12 @@ namespace Veyr
         public void Show(Citizen c,Expression mood,float speak=0)
         {
             expression=mood;
-            headBeat=focus=breath=0;
+            c.ShapeHem(0);headBeat=focus=breath=0;
             Pose(c,0,0,0,0,0,0,0,0,0);
             Paint(mood,speak,.8f,0,0,0,0);
         }
+        public void EndingFace(Expression mood,float talk,float x,float y) => Paint(mood,talk,.5f,0,x*13,y*11,0);
+
         void Paint(Expression mood,float mouth,float shape,float shut,float eye,float up,float accent)
         {
             if(!liveMesh){

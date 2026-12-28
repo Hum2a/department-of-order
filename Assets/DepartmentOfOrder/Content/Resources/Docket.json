@@ -140,7 +140,7 @@
       "id": "open.2",
       "speaker": "PELL AVRA",
       "title": "Room thirteen",
-      "body": "Pell Avra, building steward. 'I keep thirteen mats, twelve keys and a very heavy ring. Which do you propose to make lighter?'",
+      "body": "Pell Avra, building steward. 'Thirteen mats, twelve keys, and a ring that ruins pockets. Which shall we make lighter?'",
       "link": "chair",
       "options": [
         {"label":"Take custody of the spare mat","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell writes your name in chalk across the coir.","echo":"The spare mat is billed to you as a second home."},
@@ -211,7 +211,7 @@
       "id": "close.2",
       "speaker": "IRENA VALE",
       "title": "A floor of your own",
-      "body": "'When your office moves upstairs, will the building have to come too?' Vale offers you the stair account.",
+      "body": "'When your desk moves upstairs, do the stairs come with it?' Vale slides the stair account across.",
       "link": "key",
       "options": [
         {"label":"Write a dedication to Vale","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Vale pins your dedication over Venn's.","echo":"Tenants now pay their stair rent to Vale."},
@@ -259,7 +259,7 @@
       "id": "call.3",
       "speaker": "RUSK VEIL",
       "title": "An absence of ink",
-      "body": "Rusk Veil prints for the Unwritten. 'Our tickets are blank. Surely they match any date you care to mention.'",
+      "body": "Rusk Veil prints for the Unwritten. 'Blank tickets never expire. Surely they suit whichever Tuesday you pick.'",
       "link": "fare",
       "options": [
         {"label":"Exhibit one in the audit hall","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The auditors take turns reading it aloud. Two find spelling mistakes.","echo":"The auditors bill you for the reading time."},
@@ -295,7 +295,7 @@
       "id": "close.3",
       "speaker": "OREN MALK",
       "title": "The minute book",
-      "body": "'I found a minute you haven't used,' says Malk. 'I can carry it forward or leave a little hole in the accounts.'",
+      "body": "'Found a spare minute,' says Malk. 'Carry it forward, or leave a tidy hole in the ledger?'",
       "link": "sleep",
       "options": [
         {"label":"Keep the hole for me","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren draws a small door around the gap and charges it rent.","echo":"The tenant's doormat is entered as furniture."},
@@ -427,7 +427,7 @@
       "id": "call.5",
       "speaker": "RUSK VEIL",
       "title": "The white edition",
-      "body": "'When we leave the page blank,' says Rusk, 'you get very busy filling it. I think we ought to charge you rent.'",
+      "body": "'When we leave a page blank,' says Rusk, 'you sprint to fill it. We really ought to charge ground rent.'",
       "link": "proof",
       "options": [
         {"label":"Recognise Rusk as a landlord","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Your desk owes the Unwritten half a sheet a week.","echo":"The Unwritten bills you for every blank line."},
@@ -559,7 +559,7 @@
       "id": "open.7",
       "speaker": "PELL AVRA",
       "title": "The estate of air",
-      "body": "'They have left me the penthouse,' Pell says. 'As you know, it has never been troubled by walls. I should like an address.'",
+      "body": "'They left me the penthouse,' Pell says. 'Never troubled by walls, of course. I only need a postcode.'",
       "link": "seals",
       "options": [
         {"label":"Offer the address of my desk","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell starts forwarding you the rain. Postage is due.","echo":"A weather bill arrives at your desk each morning."},

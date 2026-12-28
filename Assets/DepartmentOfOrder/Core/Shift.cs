@@ -166,10 +166,13 @@ namespace Veyr
         public int Standing=>Math.Max(Ceremony,Math.Max(Works,Ledger));
         public string SponsorId=>Standing==Ceremony?"patron.ceremony":Standing==Works?"patron.works":"patron.ledger";
         public District Yesterday { get; }
+        // Final balance (D47): new campaigns ask for 64 Loyalty and 52 Trust before the chair (was 62 and 48).
+        // Saved campaigns begun before this change keep the old thresholds; Records must save them as version 8.
+        public bool Balanced { get; }
         public Ending Outcome=>Day!=10||!Signed?Ending.Pending:
             Stability<35||Services<29||Tension>=78?Ending.Collapse:
             Loyalty<40 || (Trust<42 && Ceremony>Ledger) ? Ending.Betrayal :
-            Grade==2 && Loyalty>=62 && Standing>=55 && Trust>=48?Ending.Ascension:Ending.Consolidation;
+            Grade==2 && Loyalty>=(Balanced?64:62) && Standing>=55 && Trust>=(Balanced?52:48)?Ending.Ascension:Ending.Consolidation;
         public int Credits { get; } = 12;
         public int Stability { get; } = 55;
         public int Loyalty { get; } = 45;
@@ -200,7 +203,7 @@ namespace Veyr
             Services < 36 || Stability < 36 || Tension >= 65 ? District.Blackout :
             Loyalty > Services ? District.Jubilee : District.NightLine;
 
-        public Shift(int seed,bool legacy=false,bool biscuits=true,bool earlier=false) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; Earlier=earlier||!Biscuits; }
+        public Shift(int seed,bool legacy=false,bool biscuits=true,bool earlier=false,bool balanced=true) { Seed = seed; Legacy=legacy; Biscuits=biscuits&&!legacy; Earlier=earlier||!Biscuits; Balanced=balanced&&!legacy&&!Earlier; }
 
         // A ledger keeps the prices it was begun with, so a saved week never changes behind the player.
         public bool Earlier { get; }
@@ -218,16 +221,35 @@ namespace Veyr
         // This is a rebate after filing. The office must still cover the up-front cost.
         public int Bid=>Legacy||Day==1||Local==0?-1:(Variant(173+Day)+Tape[StartIndex]-'0')&1;
         public bool OfferAt(Card card)=>Bid>=0 && card.IsCase && Cases==Quota-1;
+        // The receipt and choice chips must use the change the reducer can actually
+        // apply, not the nominal option numbers (which may hit a 0/100 cap).
+        // Affordability and rank remain separate gates; locked options are hypothetical.
+        public ChoiceImpact Impact(Card card,int index)
+        {
+            var next=new Shift(this,card,index);
+            return new ChoiceImpact(next.Credits-Credits,next.Stability-Stability,
+                next.Loyalty-Loyalty,next.Services-Services,next.Tension-Tension,next.Trust-Trust,
+                next.Ceremony-Ceremony,next.Works-Works,next.Ledger-Ledger,OfferAt(card)&&index==Bid);
+        }
         public string Preview(Card card,int index,Phrasebook words=null)
         {
-            var o=card.options[index];
-            if(!OfferAt(card))return o.Forecast(words:words,earlier:Earlier);
-            int grant=index==Bid?3:0;
-            string impact=o.Forecast(grant,grant>0?2:0,grant>0?0:2,words,Earlier);
-            return grant<=0?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
+            var d=Impact(card,index);
+            var parts=new List<string>();
+            void Add(string id,string plain,int value){if(value!=0)parts.Add((words==null?plain:words.Get(id))+" "+value.ToString("+0;-0"));}
+            Add("effect.credits","Cr",d.Credits);Add("effect.order","Order",d.Stability);
+            Add("effect.loyalty","Loyalty",d.Loyalty);Add("effect.services","Services",d.Services);
+            Add("effect.heat","Heat",d.Tension);Add("effect.trust","Trust",d.Trust);
+            // The compact receipt shows the chosen patron, not all three factions.
+            // Impact exposes the other two actual losses for the UI owner too.
+            int patron=card.options[index].patron;
+            if(patron==1)Add("patron.ceremony","Ceremony",d.Ceremony);
+            else if(patron==2)Add("patron.works","Works",d.Works);
+            else if(patron==3)Add("patron.ledger","Ledger",d.Ledger);
+            string impact=string.Join("    ",parts);
+            return !d.Rebate?impact:words==null?"REBATE    "+impact:words.Get("effect.rebate",impact);
         }
         static int Clamp(int v)=>Math.Max(0,Math.Min(100,v));
-        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
+        internal Shift(Shift prev) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier,prev.Balanced)
         {
             Day=prev.Day+1; Tape=prev.Tape;StartIndex=prev.Position;Yesterday=prev.Street;
             // A bad week can cost a grade. A new appropriation always leaves a route back.
@@ -244,7 +266,7 @@ namespace Veyr
             Loyalty=Clamp(Loyalty-prev.Sulk);Services=Clamp(Services-prev.Sulk);Tension=Clamp(Tension+prev.Sulk);
             Ceremony=Carry(prev.Ceremony,35);Works=Carry(prev.Works,35);Ledger=Carry(prev.Ledger,35);
         }
-        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier)
+        internal Shift(Shift prev, Card c, int pick) : this(prev.Seed,prev.Legacy,prev.Biscuits,prev.Earlier,prev.Balanced)
         {
             Day=prev.Day;StartIndex=prev.StartIndex;Grade=prev.Grade;Yesterday=prev.Yesterday;
             var o = c.options[pick];
@@ -275,6 +297,15 @@ namespace Veyr
         }
     }
 
+    public readonly struct ChoiceImpact
+    {
+        public readonly int Credits,Stability,Loyalty,Services,Tension,Trust,Ceremony,Works,Ledger;
+        public readonly bool Rebate;
+        public ChoiceImpact(int credits,int stability,int loyalty,int services,int tension,int trust,
+            int ceremony,int works,int ledger,bool rebate)
+        {Credits=credits;Stability=stability;Loyalty=loyalty;Services=services;Tension=tension;Trust=trust;
+            Ceremony=ceremony;Works=works;Ledger=ledger;Rebate=rebate;}
+    }
     public readonly struct FileDecision
     {
         public readonly string CardId;
@@ -334,12 +365,12 @@ namespace Veyr
             return s.Keep(found);
         }
 
-        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true,bool earlier=false)
+        public static Shift Replay(Book b, int seed, string tape,bool legacy=false,string commend="",bool biscuits=true,bool earlier=false,bool balanced=true)
         {
             if (tape == null || tape.Length > b.cards.Length) throw new FormatException("Invalid ledger length");
             commend??="";
             if(commend.Any(c=>c<'0'||c>'2')||(legacy&&commend.Length>0))throw new FormatException("Invalid tube record");
-            var s = new Shift(seed,legacy,biscuits,earlier);
+            var s = new Shift(seed,legacy,biscuits,earlier,balanced);
             foreach (char pick in tape)
             {
                 if(s.Signed)s=Advance(b,s.Cite(commend.Substring(0,Math.Min(commend.Length,s.Day))),new StartShift(s.Day+1)).State;

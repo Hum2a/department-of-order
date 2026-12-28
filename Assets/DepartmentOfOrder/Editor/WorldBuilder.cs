@@ -182,7 +182,7 @@ namespace DepartmentOfOrder.Editor
                 if(name=="Boot")
                 {
                     var session=new GameObject("Continuity").AddComponent<Session>();
-                    session.cast=people;session.block=block;session.wall=finishes[Blue];session.trim=finishes[Brass];
+                    session.cast=people.Concat(EndingExtras()).ToArray();session.block=block;session.wall=finishes[Blue];session.trim=finishes[Brass];
                 }
                 else
                 {

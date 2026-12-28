@@ -29,9 +29,11 @@ namespace Veyr
         void Device(UnityEngine.InputSystem.Keyboard k,UnityEngine.InputSystem.Gamepad g,UnityEngine.InputSystem.Mouse mouse)
         {
             bool was=pad;
-            if(g!=null&&(g.leftStick.IsActuated(.25f)||g.dpad.IsActuated()||g.buttonSouth.wasPressedThisFrame||g.buttonWest.wasPressedThisFrame||
-                g.buttonEast.wasPressedThisFrame||g.buttonNorth.wasPressedThisFrame||g.startButton.wasPressedThisFrame))pad=true;
-            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
+            if(g==null||!g.added||!g.enabled)pad=false;
+            else if(g.leftStick.IsActuated(.25f)||g.dpad.IsActuated()||g.buttonSouth.wasPressedThisFrame||g.buttonWest.wasPressedThisFrame||
+                g.buttonEast.wasPressedThisFrame||g.buttonNorth.wasPressedThisFrame||g.startButton.wasPressedThisFrame)pad=true;
+            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&(mouse.delta.IsActuated()||
+                mouse.leftButton.wasPressedThisFrame||mouse.rightButton.wasPressedThisFrame||mouse.middleButton.wasPressedThisFrame)))pad=false;
             if(pad!=was)Draw();
         }
         static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);

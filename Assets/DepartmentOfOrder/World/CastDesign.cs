@@ -74,10 +74,31 @@ namespace Veyr
                 48,7,32,48,3,65,-76,32,1.337f,1.26f,20.3f,.36f,
                 new(-122,29,44,38),new(-111,73,79,29),new(-84,103,101,10),new(-26,116,124,0),
                 new(34,113,119,-4),new(87,94,102,-14),new(132,65,67,-18),new(147,34,41,-24))
+            ,// The replacement: tall pressed office crease, fresh forms, a paper-corner quiff.
+            new Profile("NewClerk",12,28,0,19,21,18,-2,1,882,402,82,0,202,1443,12,290,240,1643,10,
+                57,13,39,50,-3,72,-87,44,1.64f,1.56f,24f,.49f,
+                new(-147,29,42,40),new(-122,66,83,22),new(-81,106,114,6),new(-26,126,131,0),
+                new(25,127,125,-4),new(80,114,108,-11),new(131,89,82,-21),new(153,42,44,-29)),
+            // Queue front A reuses the D64 rain scarf proportions, but trades the umbrella for a closed warm wrap.
+            new Profile("QueueA",13,8,15,4,22,29,8,2,682,307,99,-8,218,1205,15,246,218,1390,22,
+                52,8,33,32,-9,57,-82,37,1.38f,1.5f,24f,.40f,
+                new(-125,35,45,12),new(-109,75,83,5),new(-48,121,99,1),new(27,121,106,-5),new(95,103,92,-12),new(126,60,60,-15)),
+            // Queue front B is a long thin wrapped commuter; no generic umbrella or office badge.
+            new Profile("QueueB",14,12,16,29,20,18,9,3,919,425,64,-22,185,1485,-7,295,259,1670,32,
+                43,6,30,34,-10,58,-85,35,1.61f,1.56f,24f,.51f,
+                new(-127,35,46,12),new(-109,78,83,5),new(-48,104,99,1),new(27,104,106,-5),new(95,88,92,-12),new(126,51,60,-15)),
+            // One ladder worker: barrel shoulder, practical square rolled sleeves and a knotted headcloth.
+            new Profile("WorkerL",15,28,16,17,4,0,6,4,730,330,104,0,271,1265,4,254,221,1450,0,
+                59,8,37,34,2,59,-84,40,1.44f,1.58f,24f,.45f,
+                new(-127,52,46,12),new(-109,105,83,5),new(-48,131,104,1),new(27,131,106,-5),new(95,111,92,-12),new(126,64,60,-15)),
+            // Other worker: long narrow sleeves, split work vest, low bun and high elbows.
+            new Profile("WorkerR",16,12,0,18,21,29,5,2,906,416,79,0,164,1493,12,300,252,1678,9,
+                43,8,30,35,2,58,-83,33,1.63f,1.6f,24f,.49f,
+                new(-127,34,46,12),new(-109,76,83,5),new(-48,103,99,1),new(27,103,106,-5),new(95,88,92,-12),new(126,51,60,-15))
         };
         public static Profile Of(int style)
         {
-            if(style<5||style>11)throw new System.ArgumentOutOfRangeException(nameof(style));
+            if(style<5||style>16)throw new System.ArgumentOutOfRangeException(nameof(style));
             return profiles[style-5];
         }
     }
