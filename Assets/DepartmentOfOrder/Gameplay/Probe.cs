@@ -41,6 +41,7 @@ namespace Veyr
             Application.targetFrameRate=120;
             state=Office.Replay(book,391,week);Ledger("at the start");
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLooks")>=0){yield return Looks();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyPauses")>=0){yield return Pauses();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             foreach(int round in new[]{1,2})
                 foreach(int place in new[]{1,2,3,4,5,6})
                 {
@@ -72,21 +73,7 @@ namespace Veyr
                 yield return Sample("page "+next,2,t=>{if(!opened){opened=true;ulong was=Cycles();Show(next);ulong shown=Cycles();Draw();Debug.Log($"DOO PROBE   opening {next}: {(shown-was)/1e6:F1} Mcycles to show, {(Cycles()-shown)/1e6:F1} to draw");}});
                 mode=Mode.Walk;Draw();yield return null;
             }
-            // The last of each desk job, opened and worked as the game does it.
-            foreach(string job in new[]{"tube","broadcast","window"})
-            {
-                int at=-1;
-                for(int n=week.Length-1;n>0&&at<0;n--)
-                {
-                    state=Office.Replay(book,391,week.Substring(0,n));
-                    if(!state.Signed&&RushDue&&(state.AtWindow?"window":state.OnAir?"broadcast":"tube")==job)at=n;
-                }
-                Require(at>0,"No "+job+" to time");if(at<0)continue;
-                yield return Travel(2);NextFile();for(int i=0;i<60;i++)yield return null;
-                focus=0;ChooseRush();
-                yield return Sample("desk job "+job+" on day "+state.Day,8,t=>{if(mode==Mode.Rush&&rushPhase==1)RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));});
-                Hush();rush=null;wire=null;grille=null;rushPhase=0;mode=Mode.Walk;Draw();
-            }
+            yield return Desks("");
             for(int sitting=1;sitting<=2;sitting++)
             {
                 for(int n=0;n<week.Length;n++)
@@ -102,6 +89,41 @@ namespace Veyr
             }
             foreach(var c in counters.Values)c.Dispose();counters.Clear();
             Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
+        }
+        IEnumerator Desks(string tag)
+        {
+            // The last of each desk job, opened and worked as the game does it.
+            foreach(string job in new[]{"tube","broadcast","window"})
+            {
+                int at=-1;
+                for(int n=week.Length-1;n>0&&at<0;n--)
+                {
+                    state=Office.Replay(book,391,week.Substring(0,n));
+                    if(!state.Signed&&RushDue&&(state.AtWindow?"window":state.OnAir?"broadcast":"tube")==job)at=n;
+                }
+                Require(at>0,"No "+job+" to time");if(at<0)continue;
+                yield return Travel(2);NextFile();for(int i=0;i<60;i++)yield return null;
+                focus=0;ChooseRush();
+                yield return Sample("desk job "+job+" on day "+state.Day+tag,8,t=>{if(mode==Mode.Rush&&rushPhase==1)RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));});
+                Hush();rush=null;wire=null;grille=null;rushPhase=0;mode=Mode.Walk;Draw();
+            }
+        }
+        // Where do the odd long waits come from? The same quiet loop with and without the game's own limit.
+        IEnumerator Pauses()
+        {
+            Font.textureRebuilt+=font=>Debug.Log($"DOO PROBE   letters redrawn for {font.name} at {Time.realtimeSinceStartup:F1}, {font.material.mainTexture.width}x{font.material.mainTexture.height}");
+            yield return Travel(1);mode=Mode.Walk;Draw();
+            foreach(int cap in new[]{120,-1,60})
+            {
+                Application.targetFrameRate=cap;
+                quarter.gameObject.SetActive(false);eye.enabled=false;ui.gameObject.SetActive(false);
+                yield return Sample("nothing drawn, limit "+cap,16,null);
+                quarter.gameObject.SetActive(true);eye.enabled=true;ui.gameObject.SetActive(true);
+                bool opened=false;yield return Sample("card page, limit "+cap,8,t=>{if(!opened){opened=true;Show(Mode.Card);Draw();}});
+                mode=Mode.Walk;Draw();
+            }
+            Application.targetFrameRate=120;
+            foreach(int round in new[]{1,2})yield return Desks(" round "+round);
         }
         // As fast as the machine can go, one saving at a time, in the two heaviest streets.
         IEnumerator Looks()
@@ -139,13 +161,13 @@ namespace Veyr
                 float ms=Time.unscaledDeltaTime*1000;ulong now=Cycles();int gone=GC.CollectionCount(0);long full=GC.GetTotalMemory(false);
                 if(full>heap)made+=full-heap;
                 times.Add(ms);turns.Add(now-before);
-                if(ms>14)notes.Add((t,ms,now-before,gone-swept,full-heap));
+                if(ms>(Application.targetFrameRate>0?14:8))notes.Add((t,ms,now-before,gone-swept,full-heap));
                 before=now;swept=gone;heap=full;
             }
             var sorted=turns.OrderBy(v=>v).ToArray();double usual=Math.Max(1,sorted[sorted.Length/2]);
             string C(string n)=>counters.TryGetValue(n,out var r)&&r.Valid?r.LastValue.ToString():"-";
             Debug.Log($"DOO PROBE {name}: {made/1024f/times.Count:F2} KB made per frame, own work {usual/1e6:F2} Mcycles usual, {sorted[(int)(sorted.Length*.99f)]/1e6:F2} p99, {sorted[sorted.Length-1]/1e6:F2} most; draws {C("Draw Calls Count")}, passes {C("SetPass Calls Count")}, triangles {C("Triangles Count")}, casters {C("Shadow Casters Count")}");
-            foreach(var n in notes)Debug.Log($"DOO PROBE   slow at {n.t:F2} s: {n.ms:F1} ms, own work {n.cycles/usual:F1}x usual, collections {n.swept}, heap {n.heap/1024f:+0;-0} KB");
+            foreach(var n in notes)Debug.Log($"DOO PROBE   slow at {n.t:F2} s ({began+n.t:F1} on the clock): {n.ms:F1} ms, own work {n.cycles/usual:F1}x usual, collections {n.swept}, heap {n.heap/1024f:+0;-0} KB");
             Patrolled(name,times);
         }
         void Ledger(string when)
