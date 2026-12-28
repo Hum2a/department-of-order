@@ -16,9 +16,15 @@ namespace Veyr
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentThread();
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool QueryThreadCycleTime(IntPtr thread,out ulong cycles);
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct Counts{public uint size,faults;public UIntPtr peakSet,set,peakPaged,paged,peakPool,pool,page,peakPage,own;}
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll",EntryPoint="K32GetProcessMemoryInfo")] static extern bool Memory(IntPtr process,ref Counts counts,uint size);
+        static float Private(){var c=new Counts();c.size=(uint)System.Runtime.InteropServices.Marshal.SizeOf<Counts>();return Memory(GetCurrentProcess(),ref c,c.size)?(ulong)c.own/1048576f:0;}
         static ulong Cycles(){QueryThreadCycleTime(GetCurrentThread(),out var c);return c;}
 #else
         static ulong Cycles()=>0;
+        static float Private()=>0;
 #endif
         readonly Dictionary<string,ProfilerRecorder> counters=new Dictionary<string,ProfilerRecorder>();
 
@@ -99,7 +105,7 @@ namespace Veyr
                     walker.transform.position=new Vector3(0,.07f,-6);yaw=0;Look();yield return Shot("50-"+place+"-"+look.Replace(' ','-'));
                 }
             }
-            prefs.low=false;pipe.supportsCameraOpaqueTexture=pipe.supportsCameraDepthTexture=true;pipe.shadowCascadeCount=4;Shade(true);Apply();
+            prefs.low=false;pipe.supportsCameraOpaqueTexture=pipe.supportsCameraDepthTexture=false;pipe.shadowCascadeCount=4;Shade(true);Apply();
         }
         IEnumerator Sample(string name,float seconds,Action<float> move)
         {
@@ -124,7 +130,7 @@ namespace Veyr
         {
             const float M=1048576f;
             string line="";foreach(var c in counters)if(c.Value.Valid&&c.Key.EndsWith("Memory"))line+=$", {c.Key.Replace(" Memory","")} {c.Value.CurrentValue/M:F0}";
-            Debug.Log($"DOO PROBE memory {when}: {line.TrimStart(',',' ')}, held {Profiler.GetTotalAllocatedMemoryLong()/M:F0}, driver {Profiler.GetAllocatedMemoryForGraphicsDriver()/M:F0}");
+            Debug.Log($"DOO PROBE memory {when}: private {Private():F0}, {line.TrimStart(',',' ')}, held {Profiler.GetTotalAllocatedMemoryLong()/M:F0}, driver {Profiler.GetAllocatedMemoryForGraphicsDriver()/M:F0}");
             void Kind<T>(string what,int show) where T:UnityEngine.Object
             {
                 var found=Resources.FindObjectsOfTypeAll<T>().Select(o=>(o,Profiler.GetRuntimeMemorySizeLong(o))).OrderByDescending(p=>p.Item2).ToArray();

@@ -4,9 +4,9 @@ param(
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080,
-    # For Probe: compare picture settings, and pick a graphics chip by number.
+    # For Probe: compare picture settings, and pick a graphics chip by number and part of its name, as in 1:Radeon.
     [switch]$Looks,
-    [int]$Gpu = -1
+    [string]$Gpu = ''
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -47,7 +47,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
-    if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Gpu -ge 0) { $arguments += @('-gpu',$Gpu) } }
+    if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
@@ -59,6 +59,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { throw "Player timed out. Inspect process $($process.Id)." }
         Start-Sleep -Milliseconds 300
     }
+    if ($Gpu -and !(Select-String ('Renderer:.*' + $Gpu.Split(':')[1]) $playerLog -Quiet)) { throw "Wrong graphics chip. Wanted $Gpu, got $((Select-String 'Renderer:' $playerLog | Select-Object -First 1).Line)" }
     $marker = if ($Verify) {'DOO FINISH'} else {'DOO preflight frame 60'}
     if ($process.ExitCode -or !(Select-String $marker $playerLog -Quiet) -or (Select-String 'Exception:|DOO FAIL' $playerLog -Quiet)) {
         throw "Inspect the private player log in Logs. Exit $($process.ExitCode)"
