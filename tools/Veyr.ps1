@@ -52,12 +52,14 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
-    $peak = 0; $private = 0
+    $peak = 0; $private = 0; $passes = 0
     while (!$process.HasExited) {
         $process.Refresh()
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
-        if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { throw "Player timed out. Inspect process $($process.Id)." }
+        if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
+        # A run that has thrown never finishes. Do not sit out the clock.
+        if ((++$passes % 30) -eq 0 -and $Verify -and (Test-Path $playerLog) -and (Select-String 'Exception:' $playerLog -Quiet -ErrorAction SilentlyContinue)) { Stop-Process -Id $process.Id -Force; throw "The game threw an exception and was stopped. Inspect $playerLog" }
         Start-Sleep -Milliseconds 300
     }
     if ($Gpu -and !(Select-String ('Renderer:.*' + $Gpu.Split(':')[1]) $playerLog -Quiet)) { throw "Wrong graphics chip. Wanted $Gpu, got $((Select-String 'Renderer:' $playerLog | Select-Object -First 1).Line)" }

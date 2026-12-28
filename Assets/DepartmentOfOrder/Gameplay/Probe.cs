@@ -65,23 +65,27 @@ namespace Veyr
                         yaw=(t%10<5?0:180)+Mathf.Sin(t*1.3f)*60;pitch=0;Look();});
                 }
             yield return Travel(2);
-            foreach(var next in new[]{Mode.Title,Mode.Card,Mode.Journal,Mode.Pause,Mode.Options,Mode.Bindings,Mode.Dossier,Mode.Carbon,Mode.Honours,Mode.Credits})
+            foreach(var next in new[]{Mode.Title,Mode.Card,Mode.Journal,Mode.Pause,Mode.Options,Mode.Bindings,Mode.Dossier,Mode.Carbon,Mode.Honours,Mode.Credits,Mode.Card,Mode.Options,Mode.Honours})
             {
                 state=Office.Replay(book,391,next==Mode.Card?week.Substring(0,30):week);page=0;sheet=0;wire=null;grille=null;rush=null;
                 bool opened=false;
-                yield return Sample("page "+next,2,t=>{if(!opened){opened=true;Show(next);Draw();}});
+                yield return Sample("page "+next,2,t=>{if(!opened){opened=true;ulong was=Cycles();Show(next);ulong shown=Cycles();Draw();Debug.Log($"DOO PROBE   opening {next}: {(shown-was)/1e6:F1} Mcycles to show, {(Cycles()-shown)/1e6:F1} to draw");}});
                 mode=Mode.Walk;Draw();yield return null;
             }
-            // The three desk jobs on the busiest day, running by themselves.
-            state=Office.Replay(book,391,week);
-            for(int job=0;job<3;job++)
+            // The last of each desk job, opened and worked as the game does it.
+            foreach(string job in new[]{"tube","broadcast","window"})
             {
-                rush=job==0?new Rush(tubes.days[tubes.days.Length-1],391,false):null;
-                wire=job==1?new Wire(speeches.speeches[speeches.speeches.Length-1],391):null;
-                grille=job==2?new Grievance(complaints.For(10),391):null;
-                rushPhase=1;focus=0;mode=Mode.Rush;Draw();yield return null;
-                yield return Sample("desk job "+new[]{"tube","broadcast","window"}[job],8,t=>{if(rushPhase==1)RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));});
-                rush=null;wire=null;grille=null;rushPhase=0;mode=Mode.Walk;Draw();
+                int at=-1;
+                for(int n=week.Length-1;n>0&&at<0;n--)
+                {
+                    state=Office.Replay(book,391,week.Substring(0,n));
+                    if(!state.Signed&&RushDue&&(state.AtWindow?"window":state.OnAir?"broadcast":"tube")==job)at=n;
+                }
+                Require(at>0,"No "+job+" to time");if(at<0)continue;
+                yield return Travel(2);NextFile();for(int i=0;i<60;i++)yield return null;
+                focus=0;ChooseRush();
+                yield return Sample("desk job "+job+" on day "+state.Day,8,t=>{if(mode==Mode.Rush&&rushPhase==1)RushFrame(Mathf.Min(.1f,Time.unscaledDeltaTime));});
+                Hush();rush=null;wire=null;grille=null;rushPhase=0;mode=Mode.Walk;Draw();
             }
             for(int sitting=1;sitting<=2;sitting++)
             {
