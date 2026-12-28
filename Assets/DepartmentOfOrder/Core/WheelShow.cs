@@ -10,16 +10,22 @@ namespace Veyr
     // Deterministic: same inputs + time t always return the same pose & cues.
     public static class WheelShow
     {
-        // 28 petty-office shouted rubber-stamp words (all <= 14 chars). Loss = success; gain = suspicious.
+        // 28 petty-office shouted rubber-stamp words (all <= 14 chars).
+        // Grouped by news flavour so a loss sounds like success and a gain sounds suspicious.
         public static readonly string[] StampWords =
         {
-            "CONTAINED",      "QUOTA MET",      "VERY TIDY",      "ON SCHEDULE",
-            "APPROVED LOSS",  "NOTED TWICE",    "SUSPICIOUS",     "AUDIT SOON",
-            "TOO POPULAR",    "MILD CONCERN",   "STILL FINE",     "FILING ERROR",
-            "LESS STEAM",     "NO COMMENT",     "WELL TRIMMED",   "DULY SHRUNK",
-            "EXPECTED",       "UNUSUAL GAIN",   "CALM DOWN",      "RECLASSIFIED",
-            "IN TRIPLICATE",  "ACTING ORDER",   "SLIGHTLY BAD",   "ALL IN ORDER",
-            "MORNING TAX",    "PROMOTED!",      "REASSIGNED",     "MIND THE LID"
+            // Loss-as-success (0..5)
+            "WELL TRIMMED", "APPROVED LOSS", "DULY SHRUNK", "VERY TIDY", "QUOTA MET", "ON SCHEDULE",
+            // Gain-as-suspicious (6..11)
+            "SUSPICIOUS", "TOO POPULAR", "AUDIT SOON", "UNUSUAL GAIN", "CALM DOWN", "NOTED TWICE",
+            // Trouble (12..17)
+            "CONTAINED", "STILL FINE", "MIND THE LID", "LESS STEAM", "NO COMMENT", "SLIGHTLY BAD",
+            // Healed (18..20)
+            "PATCHED UP", "PLASTERED", "ALL IN ORDER",
+            // General (21..24)
+            "IN TRIPLICATE", "ACTING ORDER", "FILING ERROR", "RECLASSIFIED",
+            // Specials (25..27)
+            "MORNING TAX", "PROMOTED!", "REASSIGNED"
         };
 
         public readonly struct Cue
@@ -87,20 +93,32 @@ namespace Veyr
             }
         }
 
-        // Picks a stamp word that has not appeared in the last 6 stamps.
-        public static string PickStamp(int seed, Queue<string> recent, WheelNews news)
+        // Picks a news-appropriate stamp word that has not appeared in the last 6 stamps.
+        public static string PickStamp(int seed, Queue<string> recent, WheelNews news, bool netGood = false)
         {
             if (news == WheelNews.Promotion) return Remember(recent, "PROMOTED!");
             if (news == WheelNews.Demotion) return Remember(recent, "REASSIGNED");
             if (news == WheelNews.Morning) return Remember(recent, "MORNING TAX");
-            int n = StampWords.Length - 3; // exclude the 3 special words from general rotation
-            int start = Math.Abs(seed) % n;
-            for (int k = 0; k < n; k++)
+
+            int from = 0, count = 25;
+            if (news == WheelNews.Trouble) { from = 12; count = 6; }
+            else if (news == WheelNews.Healed) { from = 18; count = 3; }
+            else if (netGood) { from = 6; count = 6; } // gains are suspicious!
+            else if (news == WheelNews.Big || news == WheelNews.Small) { from = 0; count = 6; } // losses are tidy!
+
+            int start = Math.Abs(seed) % count;
+            for (int k = 0; k < count; k++)
             {
-                string w = StampWords[(start + k) % n];
+                string w = StampWords[from + (start + k) % count];
                 if (recent == null || !recent.Contains(w)) return Remember(recent, w);
             }
-            return Remember(recent, StampWords[start]);
+            // Fallback across general pool so 6-stamp non-repeat ALWAYS holds
+            for (int k = 0; k < 25; k++)
+            {
+                string w = StampWords[(Math.Abs(seed) + k) % 25];
+                if (recent == null || !recent.Contains(w)) return Remember(recent, w);
+            }
+            return Remember(recent, StampWords[from + start]);
         }
 
         static string Remember(Queue<string> recent, string word)
@@ -120,7 +138,7 @@ namespace Veyr
             int[] deltas = new int[6];
             bool[] enterT = new bool[6], leaveT = new bool[6];
             var changed = new List<int>();
-            int maxAbs = 0, maxGood = 0, maxBad = 0;
+            int maxAbs = 0, maxGood = 0, maxBad = 0, netScore = 0;
             bool anyEnter = false, anyLeave = false;
 
             for (int i = 0; i < 6; i++)
@@ -139,11 +157,11 @@ namespace Veyr
                 if (leaveT[i]) anyLeave = true;
 
                 bool good = (i == 4) ? deltas[i] < 0 : deltas[i] > 0;
+                netScore += good ? abs : -abs;
                 if (good && abs > maxGood) maxGood = abs;
                 if (!good && abs > maxBad) maxBad = abs;
             }
 
-            // Biggest change first (deterministic tie-break by spoke index)
             changed.Sort((a, b) =>
             {
                 int cmp = Math.Abs(deltas[b]).CompareTo(Math.Abs(deltas[a]));
@@ -164,16 +182,16 @@ namespace Veyr
             float duration = reducedMotion ? 1.0f
                            : news == WheelNews.None ? 0.0f
                            : news == WheelNews.Small ? 0.50f
-                           : 1.10f; // hard cap: never over 1.1 s
+                           : 1.10f;
 
             int seed = afterShift.Seed + afterShift.Position * 31 + afterShift.Day * 7 + maxAbs;
-            string word = PickStamp(seed, recent, news);
+            string word = PickStamp(seed, recent, news, netScore > 0);
 
             var cues = new List<Cue>();
             if (!reducedMotion && news != WheelNews.None)
             {
                 cues.Add(new Cue("slap", 0.02f));
-                float span = Math.Max(0.20f, (duration == 0.50f ? 0.24f : 0.60f));
+                float span = duration == 0.50f ? 0.24f : 0.60f;
                 float step = changed.Count > 0 ? span / changed.Count : 0f;
                 for (int k = 0; k < changed.Count; k++)
                 {
@@ -204,7 +222,6 @@ namespace Veyr
             bool done = time >= show.Duration || show.News == WheelNews.None;
             float t = done ? show.Duration : Math.Max(0f, time);
 
-            // Reduced motion: zero movement; show final values & tags immediately for 1.0 s.
             if (show.ReducedMotion || done)
             {
                 var finalSpokes = new SpokeFrame[6];
@@ -220,38 +237,46 @@ namespace Veyr
                 return new Frame(1f, -3f, 0f, 0f, 0f, done, show.ReducedMotion && !done && show.News != WheelNews.None, show.StampWord, finalSpokes);
             }
 
-            // Phase 1 (0.00-0.15): wheel slaps onto page at an angle with torn paper behind.
-            // Phase 2 (0.15-0.75): each changed spoke snaps past target & settles, biggest first.
-            // Phase 3 (0.75-1.10): wheel rocks, settles, shrinks back.
             float dur = show.Duration;
             bool isSmall = show.News == WheelNews.Small;
             float p1End = isSmall ? 0.08f : 0.15f;
             float p2End = isSmall ? 0.36f : 0.75f;
 
             float scale = 1f, rot = -3f, ox = 0f, oy = 0f, paper = 0f;
-            if (t < p1End)
+            if (show.News == WheelNews.Morning)
+            {
+                // Distinct slow, sad vertical droop & sigh
+                float u = t / dur;
+                scale = Lerp(0.98f, 1.0f, EaseOut(u));
+                rot = -5.5f + (float)Math.Sin(u * Math.PI) * -3.5f;
+                oy = (float)Math.Sin(u * Math.PI) * 18f;
+                paper = (float)Math.Sin(u * Math.PI) * 0.45f;
+            }
+            else if (t < p1End)
             {
                 float u = t / p1End;
-                scale = isSmall ? Lerp(0.95f, 1.05f, u) : Lerp(1.38f, 1.08f, EaseOut(u));
-                rot = show.News == WheelNews.Morning ? Lerp(-8f, -5f, u) : Lerp(-11f, -4f, u);
-                ox = isSmall ? 0f : Lerp(22f, 0f, u);
-                oy = isSmall ? 0f : Lerp(-18f, 0f, u);
-                paper = isSmall ? 0.35f : 0.9f;
+                scale = isSmall ? Lerp(0.94f, 1.06f, u) : Lerp(1.42f, 1.09f, EaseOut(u));
+                rot = show.News == WheelNews.Promotion ? Lerp(10f, 3f, u) : Lerp(-13f, -4f, u);
+                ox = isSmall ? 0f : Lerp(24f, 0f, u);
+                oy = isSmall ? 0f : Lerp(-22f, 0f, u);
+                paper = isSmall ? 0.4f : 0.95f;
             }
             else if (t < p2End)
             {
                 float u = (t - p1End) / (p2End - p1End);
-                scale = isSmall ? 1.03f : 1.08f;
-                float tiltBias = show.News == WheelNews.Mixed ? -6.5f : (show.News == WheelNews.Morning ? -5f : -2f);
-                rot = tiltBias + (float)Math.Sin(u * Math.PI * 2f) * (isSmall ? 1.2f : 2.2f);
-                paper = isSmall ? 0.25f : 0.75f;
+                scale = show.News == WheelNews.Promotion ? 1.12f : (isSmall ? 1.04f : 1.08f);
+                float tiltBias = show.News == WheelNews.Mixed ? -8.5f
+                               : show.News == WheelNews.Demotion ? -7.5f
+                               : show.News == WheelNews.Promotion ? 3.5f : -2f;
+                rot = tiltBias + (float)Math.Sin(u * Math.PI * 2f) * (isSmall ? 1.4f : 2.8f);
+                paper = isSmall ? 0.25f : 0.8f;
             }
             else
             {
                 float u = (t - p2End) / Math.Max(0.01f, dur - p2End);
-                scale = Lerp(isSmall ? 1.03f : 1.08f, 1f, EaseOut(u));
-                rot = Lerp(show.News == WheelNews.Morning ? -5f : -2f, -3f, EaseOut(u));
-                paper = Lerp(0.75f, 0f, u);
+                scale = Lerp(isSmall ? 1.04f : 1.08f, 1f, EaseOut(u));
+                rot = Lerp(show.News == WheelNews.Demotion ? -7.5f : -2f, -3f, EaseOut(u));
+                paper = Lerp(0.8f, 0f, u);
             }
 
             float step = show.Order.Length > 0 ? (p2End - p1End) / show.Order.Length : 0.1f;
@@ -274,20 +299,15 @@ namespace Veyr
                 float af = WheelPlan.FillFor(i, show.After[i]);
                 float val, fill, tagA = 0f, tagLift = 0f, hitT = -1f;
 
-                if (t < sStart)
-                {
-                    val = show.Before[i];
-                    fill = bf;
-                }
+                if (t < sStart) { val = show.Before[i]; fill = bf; }
                 else if (t < sEnd)
                 {
                     float u = (t - sStart) / (sEnd - sStart);
-                    // Snap past the new value and settle back
-                    float over = u < 0.55f ? (u / 0.55f) * 1.18f : Lerp(1.18f, 1f, (u - 0.55f) / 0.45f);
+                    float over = u < 0.55f ? (u / 0.55f) * 1.22f : Lerp(1.22f, 1f, (u - 0.55f) / 0.45f);
                     val = Lerp(show.Before[i], show.After[i], Math.Min(1f, u * 1.15f));
                     fill = Math.Max(0f, Math.Min(1f, bf + (af - bf) * over));
                     tagA = 1f;
-                    tagLift = u * -12f;
+                    tagLift = u * -14f;
                     hitT = t - sStart;
                 }
                 else
@@ -295,7 +315,7 @@ namespace Veyr
                     val = show.After[i];
                     fill = af;
                     tagA = Clamp01(1f - (t - sEnd) / 0.35f);
-                    tagLift = -12f;
+                    tagLift = -14f;
                 }
 
                 string tag = $"{(d > 0 ? "+" : "")}{d}";
@@ -303,7 +323,7 @@ namespace Veyr
                     true, show.EnterTrouble[i], show.LeaveTrouble[i], good, tag);
             }
 
-            bool showStamp = t >= p1End && t <= dur * 0.90f && show.News != WheelNews.Small;
+            bool showStamp = t >= p1End && t <= dur * 0.92f && show.News != WheelNews.Small;
             return new Frame(scale, rot, ox, oy, paper, false, showStamp, show.StampWord, spokes);
         }
 

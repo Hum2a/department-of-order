@@ -146,29 +146,33 @@ const icons = [
     [...hitPop('lid', 0.34, 0, -10, -22, 1.15, 1.15),
      ...hitPop('steam', 0.34, 5, -9, 10, 1.3, 1.3)]),
 
-  icon('trust', 'measures', 'Trust', 'Two hands shaking — one sneakily holding a crossed finger.',
+  icon('trust', 'measures', 'Trust', 'Two clasping hands shaking — with red crossed fingers peeking behind.',
     [
-      // Left arm & sleeve
-      slab(B, 6, 24, 16, 20, 4, 'left'),
-      slab(T, 8, 26, 12, 16, 4, 'left'),
-      // Right arm & sleeve
-      slab(B, 42, 24, 16, 20, -4, 'right'),
-      slab(G, 44, 26, 12, 16, -4, 'right'),
-      // Clasp
-      poly(B, [19,25, 45,25, 45,44, 19,44], 'clasp'),
-      poly(C, [22,28, 42,28, 42,41, 22,41], 'clasp'),
-      rect(B, 29, 30, 3, 10, 'clasp'),
-      rect(B, 34, 30, 3, 10, 'clasp'),
-      // Crossed fingers peeking behind top
-      poly(B, [36,12, 42,10, 46,24, 38,24], 'cross'),
-      poly(R, [39,14, 44,12, 48,22, 41,23], 'cross'),
+      // Sneaky crossed fingers poking up clearly above handshake
+      poly(B, [36,8, 43,6, 48,22, 41,24], 'cross'),
+      poly(R, [38,10, 42,9, 46,21, 42,22], 'cross'),
+      poly(B, [29,11, 35,9, 41,24, 34,26], 'cross'),
+      poly(C, [31,13, 34,12, 39,23, 36,24], 'cross'),
+      // Left cuff + arm coming in from left
+      slab(B, 4, 24, 15, 22, 3, 'left'),
+      slab(T, 6, 26, 11, 18, 3, 'left'),
+      // Right cuff + arm coming in from right
+      slab(B, 45, 24, 15, 22, -3, 'right'),
+      slab(G, 47, 26, 11, 18, -3, 'right'),
+      // Classic angled clasped handshake palm
+      poly(B, [17,26, 30,22, 47,28, 45,42, 32,48, 17,41], 'clasp'),
+      poly(C, [20,28, 30,25, 44,30, 42,40, 32,45, 20,39], 'clasp'),
+      // Stacked gripping finger ridges so it unmistakably reads as HANDS
+      rect(B, 25, 31, 14, 3, 'clasp'),
+      rect(B, 24, 36, 14, 3, 'clasp'),
+      rect(B, 25, 41, 11, 2.5, 'clasp'),
     ],
     3.0,
     [...idleStill('clasp', 3.0, 2.0, { dx: 0, dy: 3, rot: 4, sx: 1, sy: 1 }, 2.45),
-     ...idleStill('cross', 3.0, 1.9, { dx: 2, dy: -3, rot: 8, sx: 1, sy: 1 }, 2.5)],
+     ...idleStill('cross', 3.0, 1.9, { dx: 2, dy: -3, rot: 9, sx: 1, sy: 1 }, 2.5)],
     0.30,
     [...hitPop('clasp', 0.30, 0, -5, -8, 1.12, 1.12),
-     ...hitPop('cross', 0.30, 3, -6, 14, 1.18, 1.18)]),
+     ...hitPop('cross', 0.30, 3, -6, 16, 1.2, 1.2)]),
 
   // === 3 PATRONS ===
   icon('patron-ceremony', 'patrons', 'Ceremony', 'A proud red square seal with a gold tassel.',
@@ -223,16 +227,22 @@ const icons = [
      ...hitPop('bar3', 0.28, 0, -4, 0, 1, 1.16)]),
 
   // === 3 RANKS ===
-  icon('rank-clerk', 'ranks', 'Clerk', 'A green eyeshade visor and one stubborn pencil.',
+  icon('rank-clerk', 'ranks', 'Clerk', 'A classic curved clerk eyeshade visor with a pencil tucked beside it.',
     [
-      slab(B, 10, 24, 44, 14, -4),
-      slab(T, 12, 26, 40, 10, -4),
-      poly(B, [12,34, 52,34, 56,48, 8,48]),
-      poly(C, [14,37, 50,37, 53,45, 11,45]),
-      // Pencil tucked behind ear
-      poly(B, [14,22, 46,12, 48,19, 16,29], 'pencil'),
-      poly(G, [17,22, 42,14, 44,18, 19,26], 'pencil'),
-      poly(R, [42,14, 46,13, 47,17, 43,18], 'pencil'),
+      // Curved green/teal eyeshade dome & band
+      oval(B, 30, 26, 18, 12),
+      oval(C, 30, 26, 14, 9),
+      // Sweeping translucent-teal visor brim angled down in front
+      poly(B, [8,32, 52,32, 58,46, 2,46], 'brim'),
+      poly(T, [12,35, 48,35, 53,43, 7,43], 'brim'),
+      // Cream glare streak on visor
+      poly(C, [15,36, 26,36, 20,42, 11,42], 'brim'),
+      // Headband strap stripe
+      rect(R, 14, 29, 32, 4),
+      // Stubby yellow pencil tucked clearly at right angle
+      poly(B, [36,24, 54,8, 59,13, 41,29], 'pencil'),
+      poly(G, [39,23, 52,11, 55,14, 42,26], 'pencil'),
+      poly(R, [51,10, 56,14, 53,16, 49,12], 'pencil'),
     ],
     3.2,
     idleStill('pencil', 3.2, 2.2, { dx: 2, dy: -2, rot: -6, sx: 1, sy: 1 }, 2.65),
@@ -314,28 +324,31 @@ const icons = [
     [...hitPop('mic', 0.26, 0, -4, 7, 1.08, 1.08),
      ...hitPop('cut', 0.26, -5, 2, -16, 1.2, 1.2)]),
 
-  icon('job-window', 'jobs', 'Window', 'Iron bars and a grumpy nose waiting for a NO.',
+  icon('job-window', 'jobs', 'Window', 'A grumpy face and big nose peeking between wide-spaced outer bars.',
     [
-      rect(B, 8, 10, 48, 44),
-      rect(C, 12, 14, 40, 36),
-      // Citizen peeking behind
-      oval(B, 32, 32, 10, 10, 'face'),
-      oval(G, 32, 32, 7, 7, 'face'),
-      rect(B, 28, 29, 3, 3, 'face'),
-      rect(B, 34, 29, 3, 3, 'face'),
-      // Bars
-      rect(B, 18, 12, 5, 40),
-      rect(B, 30, 12, 5, 40),
-      rect(B, 42, 12, 5, 40),
-      // Red shutter tag
-      poly(R, [10,12, 54,12, 54,22, 10,22], 'shutter'),
-      rect(C, 22, 15, 20, 4, 'shutter'),
+      // Window frame
+      rect(B, 6, 8, 52, 48),
+      rect(C, 10, 12, 44, 40),
+      // Big clear grumpy face FIRST in open center
+      oval(B, 32, 34, 14, 14, 'face'),
+      oval(G, 32, 34, 11, 11, 'face'),
+      rect(B, 25, 29, 5, 3, 'face'),
+      rect(B, 35, 29, 5, 3, 'face'),
+      // Big unmistakable nose
+      poly(B, [30,33, 35,33, 36,41, 29,41], 'face'),
+      rect(R, 26, 42, 12, 2.5, 'face'),
+      // Only two thin outer grille bars so face & nose read completely unobstructed
+      rect(B, 14, 10, 4, 44),
+      rect(B, 46, 10, 4, 44),
+      // Top red shutter lip
+      rect(R, 8, 10, 48, 8, 'shutter'),
+      rect(C, 22, 12, 20, 4, 'shutter'),
     ],
     2.8,
-    [...idleStill('shutter', 2.8, 1.7, { dx: 0, dy: 5, rot: 0, sx: 1, sy: 1 }, 2.2),
+    [...idleStill('shutter', 2.8, 1.7, { dx: 0, dy: 4, rot: 0, sx: 1, sy: 1 }, 2.2),
      ...idleStill('face', 2.8, 1.6, { dx: 2, dy: 0, rot: 0, sx: 1, sy: 1 }, 2.25)],
     0.30,
-    [...hitPop('shutter', 0.30, 0, 10, 0, 1.04, 1.08),
+    [...hitPop('shutter', 0.30, 0, 8, 0, 1.04, 1.08),
      ...hitPop('face', 0.30, 0, 3, 0, 0.94, 0.94)]),
 
   // === 7 MENU ROWS ===
@@ -367,16 +380,23 @@ const icons = [
     0.28,
     hitPop('arrow', 0.28, 7, 0, 0, 1.14, 1.1)),
 
-  icon('menu-settings', 'menu', 'Settings', 'A heavy stamped cog that grinds one notch.',
+  icon('menu-settings', 'menu', 'Settings', 'A heavy 8-tooth stamped cog that grinds one notch.',
     [
-      oval(B, 32, 32, 23, 23, 'gear'),
-      oval(G, 32, 32, 18, 18, 'gear'),
-      rect(B, 28, 6, 8, 52, 'gear'),
-      rect(G, 30, 8, 4, 48, 'gear'),
-      rect(B, 6, 28, 52, 8, 'gear'),
-      rect(G, 8, 30, 48, 4, 'gear'),
-      oval(B, 32, 32, 10, 10),
-      oval(C, 32, 32, 6, 6),
+      // 8 chunky projecting gear teeth (4 cardinal + 4 diagonal)
+      poly(B, [26,4, 38,4, 39,14, 25,14], 'gear'),
+      poly(B, [25,50, 39,50, 38,60, 26,60], 'gear'),
+      poly(B, [4,26, 14,25, 14,39, 4,38], 'gear'),
+      poly(B, [50,25, 60,26, 60,38, 50,39], 'gear'),
+      poly(B, [10,16, 16,10, 24,18, 18,24], 'gear'),
+      poly(B, [48,10, 54,16, 46,24, 40,18], 'gear'),
+      poly(B, [10,48, 18,40, 24,46, 16,54], 'gear'),
+      poly(B, [40,46, 46,40, 54,48, 48,54], 'gear'),
+      // Solid outer cog body
+      oval(B, 32, 32, 20, 20, 'gear'),
+      oval(G, 32, 32, 16, 16, 'gear'),
+      // Hollow center axle hole
+      oval(B, 32, 32, 8.5, 8.5),
+      oval(C, 32, 32, 5.5, 5.5),
     ],
     3.6,
     idleStill('gear', 3.6, 2.5, { dx: 0, dy: 0, rot: 22, sx: 1, sy: 1 }, 3.1),

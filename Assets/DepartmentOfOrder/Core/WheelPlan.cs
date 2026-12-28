@@ -7,6 +7,7 @@ namespace Veyr
     // Pure C# layout & data planner for the D103 six-spoke Ministry stat wheel.
     // All coordinates are in 1280x720 page space relative to the wheel's centre (cx, cy).
     // Heat fills as Heat FALLS so a full healthy polygon always means "good on every spoke".
+    // Only 3+ troubled spokes turn the whole wheel red; 1-2 mark only the troubled spoke(s).
     public static class WheelPlan
     {
         public static readonly string[] Names = { "Credits", "Order", "Loyalty", "Services", "Heat", "Trust" };
@@ -32,7 +33,7 @@ namespace Veyr
             public readonly float X, Y, Px, Py;        // current & preview tip (relative to centre)
             public readonly float Tx, Ty;              // trouble ring vertex
             public readonly float Ix, Iy;              // icon centre
-            public readonly float Lx, Ly, Lw, Lh;      // label box (guaranteed non-overlapping)
+            public readonly float Lx, Ly, Lw, Lh;      // label box (guaranteed inside card & non-overlapping)
             public readonly string NumberText, Comment, IconId, Name;
 
             public Spoke(int index, int value, int delta, bool overScale, bool trouble, bool inverted,
@@ -53,20 +54,20 @@ namespace Veyr
         public readonly struct Plan
         {
             public readonly WheelSize Size;
-            public readonly float Cx, Cy, Radius, IconSize;
+            public readonly float Cx, Cy, Radius, CardHalf, IconSize;
             public readonly float TextScale;
-            public readonly bool HasPreview, PreviewLocked;
+            public readonly bool HasPreview, PreviewLocked, WholeAlert;
             public readonly int WorstSpoke;
             public readonly int TroubleCount;
             public readonly Spoke[] Spokes;
 
-            public Plan(WheelSize size, float cx, float cy, float radius, float iconSize,
-                        float textScale, bool hasPreview, bool previewLocked,
+            public Plan(WheelSize size, float cx, float cy, float radius, float cardHalf, float iconSize,
+                        float textScale, bool hasPreview, bool previewLocked, bool wholeAlert,
                         int worstSpoke, int troubleCount, Spoke[] spokes)
             {
-                Size = size; Cx = cx; Cy = cy; Radius = radius; IconSize = iconSize;
+                Size = size; Cx = cx; Cy = cy; Radius = radius; CardHalf = cardHalf; IconSize = iconSize;
                 TextScale = textScale; HasPreview = hasPreview; PreviewLocked = previewLocked;
-                WorstSpoke = worstSpoke; TroubleCount = troubleCount; Spokes = spokes;
+                WholeAlert = wholeAlert; WorstSpoke = worstSpoke; TroubleCount = troubleCount; Spokes = spokes;
             }
         }
 
@@ -109,7 +110,6 @@ namespace Veyr
             }
         }
 
-        // Trouble threshold mapped into normalized fill [0..1]
         public static float TroubleFill(int spoke)
         {
             switch (spoke)
@@ -132,21 +132,29 @@ namespace Veyr
             return v / 100f;
         }
 
+        // Gives mid-range values (45-55) a readable footprint instead of a tiny centre blob.
+        public static float VisualRadius(float fill) => 0.16f + 0.84f * Math.Max(0f, Math.Min(1f, fill));
+
         public static int TierFor(int spoke, int value)
         {
             if (InTrouble(spoke, value)) return 0;
             return FillFor(spoke, value) >= 0.65f ? 2 : 1;
         }
 
-        // Deterministic layout builder. Safe at textScale 0.90, 1.00, 1.22 and every value 0..100.
+        public static float CardHalfFor(WheelSize size) =>
+            size == WheelSize.Badge ? 44f : (size == WheelSize.Page ? 124f : 264f);
+
+        // Deterministic layout builder. Every icon & label stays strictly inside [-CardHalf..+CardHalf]
+        // at textScale 0.90, 1.00, and 1.22.
         public static Plan Build(Shift s, WheelSize size, float cx, float cy,
                                  ChoiceImpact? impact = null, bool previewLocked = false,
                                  float textScale = 1f)
         {
-            float radius = size == WheelSize.Badge ? 34f : (size == WheelSize.Page ? 64f : 152f);
-            float iconSize = size == WheelSize.Badge ? 14f : (size == WheelSize.Page ? 22f : 34f);
-            float iconOrbit = radius + (size == WheelSize.Badge ? 9f : (size == WheelSize.Page ? 19f : 36f));
-            float labelOrbit = radius + (size == WheelSize.Badge ? 0f : (size == WheelSize.Page ? 42f : 74f));
+            float cardHalf = CardHalfFor(size);
+            float radius = size == WheelSize.Badge ? 31f : (size == WheelSize.Page ? 54f : 138f);
+            float iconSize = size == WheelSize.Badge ? 14f : (size == WheelSize.Page ? 22f : 32f);
+            float iconOrbit = radius + (size == WheelSize.Badge ? 8f : (size == WheelSize.Page ? 18f : 34f));
+            float labelOrbit = radius + (size == WheelSize.Badge ? 0f : (size == WheelSize.Page ? 42f : 72f));
             float ts = Math.Max(0.90f, Math.Min(1.22f, textScale));
 
             var spokes = new Spoke[6];
@@ -167,32 +175,35 @@ namespace Veyr
                 float pFill = FillFor(i, nextVal);
                 if (fill < worstFill) { worstFill = fill; worst = i; }
 
-                // Slightly crooked (-3 deg) so it feels like a dropped Ministry instrument.
+                // Slightly crooked (-3 deg) so it feels like a dropped Ministry brass dial.
                 float deg = -90f - 3f + i * 60f;
                 float rad = deg * (float)Math.PI / 180f;
                 float cs = (float)Math.Cos(rad), sn = (float)Math.Sin(rad);
 
-                float x = cs * radius * fill, y = sn * radius * fill;
-                float px = cs * radius * pFill, py = sn * radius * pFill;
-                float tf = TroubleFill(i);
-                float tx = cs * radius * tf, ty = sn * radius * tf;
+                float vf = VisualRadius(fill), vpf = VisualRadius(pFill), vtf = VisualRadius(TroubleFill(i));
+                float x = cs * radius * vf, y = sn * radius * vf;
+                float px = cs * radius * vpf, py = sn * radius * vpf;
+                float tx = cs * radius * vtf, ty = sn * radius * vtf;
 
                 float ix = cs * iconOrbit, iy = sn * iconOrbit;
-                float lw = (size == WheelSize.Full ? 116f : 56f) * ts;
-                float lh = (size == WheelSize.Full ? 36f : 20f) * ts;
+                float lw = (size == WheelSize.Full ? 104f : 44f) * ts;
+                float lh = (size == WheelSize.Full ? 28f : 18f) * ts;
                 float lx = cs * labelOrbit - lw * 0.5f;
                 float ly = sn * labelOrbit - lh * 0.5f;
-                // Push top/bottom labels gently clear of icons at 122% scale
                 if (size == WheelSize.Page)
                 {
-                    if (i == 0) ly -= 6f * ts;
-                    if (i == 3) ly += 6f * ts;
+                    if (i == 0) ly -= 5f;
+                    if (i == 3) ly += 5f;
                 }
                 else if (size == WheelSize.Full)
                 {
-                    if (i == 0) ly -= 10f * ts;
-                    if (i == 3) ly += 10f * ts;
+                    if (i == 0) ly -= 8f;
+                    if (i == 3) ly += 8f;
                 }
+                // Clamp strictly inside card margin (4px) so no label can ever fall off the dial.
+                float margin = 6f;
+                lx = Math.Max(-cardHalf + margin, Math.Min(cardHalf - margin - lw, lx));
+                ly = Math.Max(-cardHalf + margin, Math.Min(cardHalf - margin - lh, ly));
 
                 string numText = over ? $"{val}+" : val.ToString();
                 int tier = TierFor(i, val);
@@ -201,10 +212,11 @@ namespace Veyr
                     numText, Comments[i, tier], IconIds[i], Names[i]);
             }
 
-            return new Plan(size, cx, cy, radius, iconSize, ts, impact.HasValue, previewLocked, worst, troubleCount, spokes);
+            // Whole wheel turns alert-red ONLY when 3 or more spokes are in trouble.
+            bool wholeAlert = troubleCount >= 3;
+            return new Plan(size, cx, cy, radius, cardHalf, iconSize, ts, impact.HasValue, previewLocked, wholeAlert, worst, troubleCount, spokes);
         }
 
-        // Plain-words accessibility summary so every number is also available as text.
         public static string Describe(Plan plan)
         {
             var sp = plan.Spokes;
