@@ -119,7 +119,7 @@ namespace Veyr
             }
             Apply();
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():ReviewRun());
+            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():ReviewRun());
         }
 
         bool ReadPreferences(string path)
