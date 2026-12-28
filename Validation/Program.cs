@@ -11,6 +11,7 @@ GlyphChecks.Run();
 PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 MoodChecks.Run();
+HighlightChecks.Run();
 CrowdChecks.Run();
 RankCrowdChecks.Run();
 PlayerHandsChecks.Run();
