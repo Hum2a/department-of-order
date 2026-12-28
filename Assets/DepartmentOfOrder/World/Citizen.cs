@@ -53,6 +53,43 @@ namespace Veyr
             }
             return push;
         }
+        // The push above can lose when a wall or a second person pushes back. A step itself never goes
+        // closer than this: whatever pointed inward is turned aside, to the same side the push leans.
+        public const float Closest=.42f;
+        public static Vector3 GoRound(Vector3 at,Vector3 step)
+        {
+            var go=new Vector3(step.x,0,step.z);
+            for(int pass=0;pass<3;pass++)foreach(var person in about)
+            {
+                if(!Between(at,person,out var away))continue;
+                float d=away.magnitude,next=(away+go).magnitude;
+                if(d<.001f||next>=Closest||next>=d)continue;
+                var outward=away/d;float excess=-Vector3.Dot(go,outward)-Mathf.Max(0,d-Closest);
+                if(excess<=0)continue;
+                go+=outward*excess;
+                if(pass>0)continue;
+                var side=Quaternion.Euler(0,90,0)*outward;
+                go+=side*(Vector3.Dot(go,side)<-.2f*step.magnitude?-.5f:.5f)*excess;
+            }
+            if(Crowds(at,at+go))go=Vector3.zero;
+            return new Vector3(go.x,step.y,go.z);
+        }
+        // True when moving from one spot to another ends too close to somebody, and closer than before.
+        public static bool Crowds(Vector3 from,Vector3 to)
+        {
+            foreach(var person in about)
+            {
+                if(!Between(to,person,out var away))continue;
+                Between(from,person,out var was);
+                if(away.magnitude<Closest-.005f&&away.magnitude<was.magnitude-.0005f)return true;
+            }
+            return false;
+        }
+        static bool Between(Vector3 at,Citizen person,out Vector3 away)
+        {
+            away=at-person.transform.position;bool level=!person.onAir&&Mathf.Abs(away.y)<=1.2f;
+            away.y=0;return level;
+        }
         // A caption can reach an inactive resident before Awake; use the existing rigs.
         public void SetMood(Expression mood,string gesture)
         {
@@ -148,6 +185,17 @@ namespace Veyr
                     if(Waiting)ease=0;
                 }
                 else {ease=Mathf.MoveTowards(ease,1,dt*2.4f);step=dt*Mathf.Max(ease,.12f);}
+                // Coming out of a turn they have not looked yet. Nobody sets off into somebody already there.
+                if(step>0&&visitor&&!onAir)
+                {
+                    float Off(float r)
+                    {
+                        r%=half*2;bool home=r>=half;float far=Mathf.Min(seconds,home?r-half:r)*pace;
+                        return Vector3.ProjectOnPlane(start+facing*Vector3.forward*(home?distance-far:far)-visitor.position,Vector3.up).magnitude;
+                    }
+                    float next=Off(route+step);
+                    if(next<Closest+.03f&&next<Off(route)-.0001f){step=0;ease=0;}
+                }
                 route+=step;a+=step;
                 if(a>=half){a-=half;back=!back;}
                 float along=Mathf.Min(seconds,a)*pace;

@@ -320,9 +320,12 @@ namespace Veyr
             var dir=walker.transform.TransformDirection(new Vector3(input.x,0,input.y));
             float speed=sprint?5.65f:3.44f;
             var start=walker.transform.position;
-            walker.Move((Vector3.ClampMagnitude(dir,1)*speed-Vector3.up*3.7f)*Mathf.Min(.05f,Time.deltaTime));
+            walker.Move(Citizen.GoRound(start,(Vector3.ClampMagnitude(dir,1)*speed-Vector3.up*3.7f)*Mathf.Min(.05f,Time.deltaTime)));
             var aside=Vector3.ClampMagnitude(Citizen.Elbow(walker.transform.position),6*Mathf.Min(.05f,Time.deltaTime));
-            if(aside!=Vector3.zero)walker.Move(aside);
+            if(aside!=Vector3.zero)walker.Move(Citizen.GoRound(walker.transform.position,aside));
+            // Sliding along a wall can still end inside somebody. Step back to where there was room.
+            var ended=walker.transform.position;
+            if(Citizen.Crowds(start,ended))walker.Move(Vector3.ProjectOnPlane(start-ended,Vector3.up));
             if(walker.transform.position.y<-1)
             {
                 // There is nothing down there. Start again from the door.
