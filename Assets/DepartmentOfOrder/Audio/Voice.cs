@@ -2,16 +2,27 @@ using System;
 
 namespace Veyr
 {
-    // How one member of staff sounds. The same settings shape an installed Windows
-    // voice or, where none is available, the project's own formant murmur.
+    // How one member of staff sounds. The first group is the throat, the second the manner,
+    // and the last the sounds this accent of the official language is made from.
     [Serializable] public sealed class Cast
     {
         public string name;
-        public int profile,rate,pitch;
+        public int rate;
         public float shape,hz,tremor,drive,breath,echo;
-        public bool Valid=>!string.IsNullOrWhiteSpace(name)&&profile>=0&&profile<=5&&rate>=-4&&rate<=4&&
-            pitch>=-10&&pitch<=10&&shape>=.75f&&shape<=1.25f&&hz>=70&&hz<=280&&
-            tremor>=0&&tremor<=1&&drive>=0&&drive<=1&&breath>=0&&breath<=1&&echo>=0&&echo<=.3f;
+        public float swing,slope,drawl,crisp,nasal,stumble,hurry,fade,tune;
+        public bool chime;
+        public string sounds,vowels,endings,habits;
+        static bool Unit(float x)=>x>=0&&x<=1;
+        static bool From(string set,string allowed)
+        {
+            if(string.IsNullOrEmpty(set))return false;
+            foreach(char c in set)if(allowed.IndexOf(c)<0)return false;
+            return true;
+        }
+        public bool Valid=>!string.IsNullOrWhiteSpace(name)&&rate>=-4&&rate<=4&&shape>=.75f&&shape<=1.25f&&hz>=60&&hz<=280&&
+            Unit(tremor)&&Unit(drive)&&Unit(breath)&&echo>=0&&echo<=.3f&&Unit(swing)&&slope>=-8&&slope<=8&&Unit(drawl)&&
+            Unit(crisp)&&Unit(nasal)&&Unit(stumble)&&Unit(hurry)&&Unit(fade)&&Unit(tune)&&
+            From(sounds,"ptkbdmngsxzvlrwjhq")&&From(vowels,"aeiouyw")&&From(endings,"-mnglrtpk");
     }
 
     // Engine-free signal work, so loudness and separation can be measured outside Unity.
@@ -21,23 +32,10 @@ namespace Veyr
         public const float Target=.115f;    // Shared speaking level, about -18.8 dBFS.
         const double Tau=Math.PI*2;
 
-        public static float[] Trim(short[] pcm,int n)
-        {
-            if(n<=0||n>pcm.Length)return null;
-            int end=n-1,start=0;
-            while(start<end&&Math.Abs((int)pcm[start])<160)++start;
-            while(end>start&&Math.Abs((int)pcm[end])<160)--end;
-            start=Math.Max(0,start-200);end=Math.Min(n,end+1200);
-            if(end-start<2205)return null;
-            var data=new float[end-start];
-            for(int i=0;i<data.Length;i++)data[i]=pcm[i+start]/32768f;
-            return data;
-        }
-
         // Band limit for an office line, then give each speaker their own throat.
         public static float[] Shape(float[] source,Cast who)
         {
-            var noise=new Random(who.name.Length*131+who.pitch);
+            var noise=new Random(who.name.Length*131+who.rate);
             int tail=who.echo>0?(int)(who.echo*Rate*4):0;
             var data=new float[source.Length+tail];
             float lp=0,bass=0,env=0,hiss=0;
@@ -112,54 +110,6 @@ namespace Veyr
                 result[k]=(float)Math.Min(1,Math.Sqrt(sum/hop)*4.6);
             }
             return result;
-        }
-
-        static readonly float[][] vowels={
-            new[]{730f,1090,2440},new[]{530f,1840,2480},new[]{300f,2250,2950},new[]{560f,880,2410},new[]{330f,890,2240}};
-
-        // An original stand-in. A buzz through three resonators, one syllable per written
-        // vowel, with hiss for the consonants between. Expressive nonsense, never words.
-        public static float[] Murmur(string text,Cast who)
-        {
-            var rng=new Random(who.name.Length*977+text.Length);
-            float pace=.128f*(float)Math.Pow(.9,who.rate);
-            var notes=new System.Collections.Generic.List<(float at,int vowel,bool hush)>();
-            float clock=.03f;bool open=false;
-            foreach(char raw in text.ToLowerInvariant())
-            {
-                int v="aeiou".IndexOf(raw=='y'?'i':raw);
-                if(v>=0){if(!open){notes.Add((clock,v,false));clock+=pace*(.85f+.35f*(float)rng.NextDouble());}open=true;continue;}
-                open=false;
-                if("sftckpxz".IndexOf(raw)>=0){notes.Add((clock,0,true));clock+=.028f;}
-                else if(raw==' ')clock+=pace*.22f;
-                else if(".,!?".IndexOf(raw)>=0)clock+=pace*1.9f;
-            }
-            clock+=.12f;
-            var data=new float[(int)(Math.Min(9,clock)*Rate)];
-            for(int n=0;n<notes.Count;n++)
-            {
-                var note=notes[n];
-                int begin=(int)(note.at*Rate),length=(int)((note.hush?.045f:pace*1.25f)*Rate);
-                float lift=1+.11f*(float)Math.Sin(n*1.7f+who.pitch)+(n>notes.Count-3?(text.EndsWith("?")?.2f:-.1f):0);
-                var a=new double[3];var b=new double[3];double phase=0,last=0;
-                for(int i=0;i<length&&begin+i<data.Length;i++)
-                {
-                    double u=(double)i/length,shell=Math.Sin(Math.PI*Math.Min(1,u*1.02));
-                    double hiss=rng.NextDouble()*2-1;
-                    if(note.hush){data[begin+i]+=(float)((hiss-last)*.05*shell);last=hiss;continue;}
-                    phase+=who.hz*lift*(1-.06*u)/Rate;phase-=Math.Floor(phase);
-                    double buzz=(phase<.38?Math.Sin(Math.PI*phase/.38):0)-.24+hiss*.03;
-                    double x=0;
-                    for(int f=0;f<3;f++)
-                    {
-                        double r=Math.Exp(-Math.PI*(70+45*f)/Rate);
-                        double y=buzz*(1-r)+2*r*Math.Cos(Tau*vowels[note.vowel][f]*who.shape/Rate)*a[f]-r*r*b[f];
-                        b[f]=a[f];a[f]=y;x+=y/(1+f*.7);
-                    }
-                    data[begin+i]+=(float)(x*shell*.3);
-                }
-            }
-            return data;
         }
 
         // Median pitch by normalized autocorrelation, and the balance point of the spectrum.

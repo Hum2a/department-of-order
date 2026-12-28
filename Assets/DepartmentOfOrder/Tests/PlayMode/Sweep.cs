@@ -52,7 +52,7 @@ namespace Veyr.Tests
                     }
             }
         }
-        static bool InReach(Dictionary<Vector2Int,Vector3> seen,Vector3 at,Quarter sight)
+        internal static bool InReach(Dictionary<Vector2Int,Vector3> seen,Vector3 at,Quarter sight)
         {
             foreach(var foot in seen.Values)
             {
@@ -61,7 +61,7 @@ namespace Veyr.Tests
             }
             return false;
         }
-        static Dictionary<Vector2Int,Vector3> Flood(Vector3 start,int area)
+        internal static Dictionary<Vector2Int,Vector3> Flood(Vector3 start,int area)
         {
             var seen=new Dictionary<Vector2Int,Vector3>();var open=new Queue<Vector2Int>();
             var first=new Vector2Int(0,Mathf.RoundToInt(start.z/Cell));

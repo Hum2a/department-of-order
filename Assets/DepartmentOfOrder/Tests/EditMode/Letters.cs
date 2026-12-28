@@ -34,6 +34,18 @@ namespace Veyr.Tests
             foreach(var tube in Records.OpenTubes(book).days)Assert.IsTrue(Lettering.Can(tube.title),tube.title);
             foreach(var p in Records.OpenPhrases().phrases.Where(p=>p.id.StartsWith("flow.shout-")))Assert.IsTrue(Lettering.Can(p.text),p.text);
         }
+        [TestCase("V E Y R","VEYR")]
+        [TestCase("M I N I S T R Y    O F    C I V I C","MINISTRY OF CIVIC")]
+        [TestCase("I.  VALE      /      SUPERVISOR","I. VALE / SUPERVISOR")]
+        [TestCase("F O U N D E R ' S     J U B I L E E","FOUNDER'S JUBILEE")]
+        [TestCase("PACE A SECOND\nDO NOT PASS","PACE A SECOND\nDO NOT PASS")]
+        [TestCase("0\n4","0\n4")]
+        public void HandSpacedSignsCloseUpIntoWords(string painted,string read)=>Assert.AreEqual(read,Placard.Close(painted));
+        [TestCase("Cr   12       Order   56","Cr 12   Order 56")]
+        [TestCase("ARCHIVE     /     v1","ARCHIVE  /  v1")]
+        [TestCase("One.  Two. Three.","One.  Two. Three.")]
+        [TestCase("a    b\nc          d","a  b\nc   d")]
+        public void WideGapsCloseUpInTypewriterLetters(string set,string printed)=>Assert.AreEqual(printed,Letterpress.Closed(set));
         [Test] public void WordsShrinkUntilTheyFitAndKeepEveryLetter()
         {
             var go=new GameObject("Letters",typeof(RectTransform));

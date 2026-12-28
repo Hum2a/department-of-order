@@ -1,0 +1,11 @@
+# D91 - Nima's Collapse expressions (PRJ-4167)
+
+The bright smile in Collapse now waits for the fire. Shots 1 and 3 use exhausted and guilty expressions throughout. Shot 4's smugness and the unused insert smile are removed too. At 39.2 and 40.3 she is quietly attentive; at 42.4 and 44.6 her eyes stay low and she gives a small worn smile with softly lowered lids, a narrow mouth, and no teeth. It is an ending-only override, preserving the seven ordinary expressions. Alarm at 55.75 passes into the single full smile after the flare at 56.3, then exhaustion at 57.6. All shot times, speech windows, body/head/arm keys and hand contacts remain unchanged. Consolidation's smiles are untouched.
+
+![Textless Collapse acting proof](media/d91-collapse.png)
+
+Read left-to-right across the top, then the bottom: shots 1-6, shot 7 before the flare (55.3), and its warm moment (56.3). Hand-cut geometry and original face implementation, schematic set, not a game capture. First soft smile draft was still too open while speaking; narrowed the mouth and softened its eyebrows and lids, then inspected again at 2040x660. The post-flare close-up is the only full smile on the sheet.
+
+Offline ./docs/media/d67-acting-proof.ps1 exit 0 (both initial and refined run): 143 sampled active grips, zero own coat/head vertices inside; 31 adjacent C6/7 active grips, zero neighbouring head/coat/illustrative prop intersections. Pure tests in EndingActChecks sample every 1/60 second, require tired/guilty face for shots 1/3, worn-smile lower eyes only in S6, full smile only after 56 seconds, and correct calm cup expression. New facial geometry has the same column/triangle counts as neutral, no asset or additional runtime component. Shape calculations only change for style 6 when invoked from the ending; no additional redraw or allocation.
+
+Claude: join both D90 and D91 changes in CastAct/CastFace/CastEndingPlan without dropping either. D90 uses new character styles and changes only Betrayal acting; D91 changes only Collapse acting plus optional ending-only face parameter. In Unity check Nima at 4.2, 19, 42.4, 55.3 and 56.3 at 720/1080, including spoken mouth motion and reduced-motion shots. Keep the existing actual stage prop contacts and approved lines; no camera, audio, dialogue, or set changes. Actual game lighting and pacing are not certified here.

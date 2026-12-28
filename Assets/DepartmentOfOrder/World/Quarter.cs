@@ -150,6 +150,10 @@ namespace Veyr
                 callboard.text=s.Signed?s.Tension>=65?T("board.appeals-closed",s.Clock):s.Services<36?T("board.power-rationed",s.Clock):T("board.staff-released",s.Clock):
                     s.Local==0?T("board.next",s.Day,s.Clock,(s.Grade==2?T("rank.director"):s.Grade==1?T("rank.commissioner"):T("rank.clerk")).ToUpperInvariant()):T("board.in-attendance",s.Clock);
             if(liftFace)liftFace.text=s.Signed?T("board.discharge"):T("board.records");
+            foreach(var sign in GetComponentsInChildren<Placard>(true))
+            {
+                var type=sign.GetComponent<UnityEngine.UI.Text>();sign.Cut(type==decree||type==headline);
+            }
             if(carriage)carriage.SetActive(s.Signed);
             for(int i=0;i<visitors.Length;i++)
             {
@@ -191,6 +195,12 @@ namespace Veyr
             if(weather) {var e=weather.emission;e.rateOverTime=calm?0:dark?3400:1900;}
         }
 
+        public void Floor(string text)
+        {
+            if(!liftFace)return;
+            liftFace.text=text;liftFace.GetComponent<Placard>().Cut();
+        }
+
         // From the third day nobody may walk faster than the Deputy Minister.
         public const int Unhurried=3;
         // The title shows the square before anybody improved it.
@@ -206,6 +216,42 @@ namespace Veyr
         {
             foreach(var person in citizens)
                 person.talk=speaker!=null&&Booth.Same(person.name,speaker)?level:0;
+        }
+
+        // Authored moods change once per cue, not every mouth sample.
+        // Reset other actors so old expressions never leak across lines.
+        public void SetMood(string speaker,Expression expression,string gesture)
+        {
+            foreach(var person in citizens)
+            {
+                bool match=speaker!=null&&Booth.Same(person.name,speaker);
+                person.SetMood(match?expression:Expression.Neutral,match?gesture:"");
+            }
+        }
+
+        // Wakes up already in place. A person who starts elsewhere would keep walking there.
+        public static GameObject Stand(GameObject prefab,Transform parent,Vector3 at,float yaw,float scale,float walk,float phase)
+        {
+            var asleep=new GameObject("Wings");asleep.SetActive(false);
+            var g=Instantiate(prefab,asleep.transform);
+            var c=g.GetComponent<Citizen>();c.distance=walk;c.phase=phase;
+            g.transform.SetParent(parent,false);asleep.transform.SetParent(parent,false);
+            g.transform.localPosition=at;g.transform.localRotation=Quaternion.Euler(0,yaw,0);g.transform.localScale=Vector3.one*scale;
+            Destroy(asleep);return g;
+        }
+        // Malk and Vale have desks. Anybody in the street with their face is given an ordinary one.
+        public void Unname(GameObject[] cast)
+        {
+            for(int i=0;i<citizens.Length;i++)
+            {
+                var old=citizens[i];
+                if(!old||!old.TryGetComponent<CounterAct>(out var act))continue;
+                var t=old.transform;
+                var g=Stand(cast[act.supervisor?4:2],t.parent,t.localPosition,t.localEulerAngles.y,t.localScale.x,old.distance,old.phase);
+                g.transform.SetSiblingIndex(t.GetSiblingIndex());
+                old.gameObject.SetActive(false);Destroy(old.gameObject);
+                citizens[i]=g.GetComponent<Citizen>();
+            }
         }
 
         void Update()

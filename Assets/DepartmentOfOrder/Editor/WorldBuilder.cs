@@ -103,7 +103,7 @@ namespace DepartmentOfOrder.Editor
                 finishes[i]=Keep(m,"Finish"+i+".mat");
             }
             Pattern();
-            people=Enumerable.Range(0,12).Select(MakePerson).ToArray();
+            people=CutPair().Concat(Enumerable.Range(2,10).Select(MakePerson)).ToArray();
         }
         static GameObject Child(Transform p,string name,Vector3 at)
         {
@@ -182,7 +182,7 @@ namespace DepartmentOfOrder.Editor
                 if(name=="Boot")
                 {
                     var session=new GameObject("Continuity").AddComponent<Session>();
-                    session.cast=people;session.block=block;session.wall=finishes[Blue];session.trim=finishes[Brass];
+                    session.cast=people.Concat(EndingExtras()).ToArray();session.block=block;session.wall=finishes[Blue];session.trim=finishes[Brass];
                 }
                 else
                 {

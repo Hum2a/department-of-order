@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 using static Veyr.Letterpress;
+using Gesture=Veyr.PlayerHandsPlan.Action;
 
 namespace Veyr
 {
@@ -9,7 +10,9 @@ namespace Veyr
     {
         void Show(Mode next,int index=0)
         {
-            mode=next;focus=index;
+            if(next==Mode.Walk&&openFinaleAfterScene){openFinaleAfterScene=false;next=Mode.Review;index=0;}
+            var before=mode;mode=next;focus=index;Reach(Gesture.None,false);
+            if(next==Mode.Review&&FinaleReview)FinaleEnter();
             string cue=null;
             if(next==Mode.Card)cue=Current.id;
             else if(next==Mode.Stamp)cue=book.cards[state.Position-1].id+"."+state.Tape[state.Position-1];
@@ -21,8 +24,11 @@ namespace Veyr
             bool walking=mode==Mode.Walk;
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
+            if(announcer){if(stopped)announcer.Pause();else if(mode==Mode.Rush)announcer.UnPause();else Hush();}
             if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
-            Draw();
+            Draw();LogScreen();
+            if(next==Mode.Stamp)Reach(Gesture.Stamp,true);
+            else if(next==Mode.Card&&!Current.IsCase&&(before==Mode.Walk||before==Mode.Stamp||before==Mode.Rush))Reach(Gesture.Telephone,true);
         }
         void Note(string heading,string text){title=heading;body=text;Show(Mode.Note);}
         // Nothing is ever repealed. The list on the staff board only grows.
@@ -36,6 +42,9 @@ namespace Veyr
         {
             if(!target)return;
             audioBus.Key();
+            var gesture=PlayerHandsPlan.ForTarget(target.id,area);
+            if(target.id=="up"&&state.Local==0||target.id=="check"&&state.Local>0)gesture=Gesture.None;
+            bool rings=target.id=="desk";
             switch(target.id)
             {
                 case "door":StartCoroutine(Travel(2));break;
@@ -75,24 +84,30 @@ namespace Veyr
                     break;
                 default:Note(target.label,target.note);break;
             }
+            // The desk rings for itself. Everything else is a hand on the thing in front of you.
+            if(!rings||mode!=Mode.Card)Reach(gesture,mode!=Mode.Walk);
         }
         void Back()
         {
-            notice="";
+            notice="";way=mode==Mode.Walk||mode==Mode.Card||mode==Mode.Rush?1:-1;
             switch(mode)
             {
                 case Mode.Title:break;
                 case Mode.Dossier:Show(Mode.Journal,3);break;
                 case Mode.Carbon:if(fromFloor)Show(Mode.Walk);else Show(Mode.Journal,4);break;
-                case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,8);break;
+                case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,BindingsRow);break;
                 case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
-                case Mode.Options:SavePrefs();Show(optionsFrom);break;
+                case Mode.Options:SavePrefs();Log("comfort",TextSize,OnOff(prefs.contrast),OnOff(prefs.calm));Show(optionsFrom);break;
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
                 case Mode.Credits:Show(Mode.Review);break;
-                case Mode.Note:case Mode.Review:Show(Mode.Walk);break;
+                case Mode.Form:Show(formFrom,formRow);break;
+                case Mode.Honours:Show(Mode.Title,HonoursRow);break;
+                case Mode.Review:if(FinaleBack())break;Show(Mode.Walk);break;
+                case Mode.Note:Show(Mode.Walk);break;
                 default:pauseFrom=mode;priorFocus=focus;Show(Mode.Pause);break;
             }
+            way=1;
         }
         void Begin(bool resume)
         {
@@ -105,14 +120,24 @@ namespace Veyr
         }
         void Persist(string eventId)
         {
-            try{Records.Save(file,state,eventId,fromBackup);saved=state;fromBackup=false;}
-            catch(Exception){notice=T("flow.could-not-save");}
+            try{Records.Save(file,state,eventId,fromBackup);saved=state;fromBackup=false;unsaved=null;}
+            catch(Exception){unsaved=eventId;retryAt=Time.unscaledTime+3;}
+        }
+        // A checkpoint the disk refused. It stays on every page, and is tried again, until it is written.
+        string unsaved;
+        float retryAt;
+        void RetrySave()
+        {
+            if(unsaved==null||state==null||Time.unscaledTime<retryAt)return;
+            Persist(unsaved);if(unsaved==null)Draw();
         }
         void SavePrefs()
         {
             try{Records.Write(settings,JsonUtility.ToJson(prefs));}
             catch(Exception){notice=T("flow.settings-could-not");}
         }
+        // Settings rows that other code needs to find.
+        const int BindingsRow=11,MotionRow=13,DiaryRow=17;
         void Adjust(int d)
         {
             float Cycle(float v,float min,float max,float step)
@@ -121,31 +146,40 @@ namespace Veyr
             }
             switch(focus)
             {
+                // PICTURE (0-3)
                 case 0:prefs.low=!prefs.low;break;
                 case 1:prefs.fov=Cycle(prefs.fov,55,90,5);break;
-                case 2:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
-                case 3:prefs.scale=Cycle(prefs.scale,.9f,1.2f,.1f);break;
-                case 4:prefs.fx=Cycle(prefs.fx,0,1,.1f);break;
-                case 5:prefs.room=Cycle(prefs.room,0,1,.1f);break;
-                case 6:prefs.calm=!prefs.calm;break;
-                case 7:prefs.contrast=!prefs.contrast;break;
-                case 8:Show(Mode.Bindings);return;
-                case 9:prefs.toggle=!prefs.toggle;break;
-                case 10:prefs.score=Cycle(prefs.score,0,1,.05f);break;
-                case 11:prefs.invert=!prefs.invert;break;
-                case 12:prefs.hideHints=!prefs.hideHints;break;
-                case 13:RestoreLayout(!prefs.leftHand);break;
-                case 14:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
-                case 15:prefs.tube=(prefs.tube+d+3)%3;break;
+                case 2:prefs.scale=Cycle(prefs.scale,.9f,1.2f,.1f);break;
+                case 3:prefs.contrast=!prefs.contrast;break;
+                // SOUND (4-7)
+                case 4:prefs.score=Cycle(prefs.score,0,1,.05f);break;
+                case 5:prefs.fx=Cycle(prefs.fx,0,1,.1f);break;
+                case 6:prefs.room=Cycle(prefs.room,0,1,.1f);break;
+                case 7:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
+                // CONTROLS (8-12)
+                case 8:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
+                case 9:prefs.invert=!prefs.invert;break;
+                case 10:prefs.toggle=!prefs.toggle;break;
+                case BindingsRow:Show(Mode.Bindings);return;
+                case 12:RestoreLayout(!prefs.leftHand);break;
+                // COMFORT (13-15)
+                case MotionRow:prefs.calm=!prefs.calm;break;
+                case 14:prefs.hideHints=!prefs.hideHints;break;
+                case 15:prefs.hideHands=!prefs.hideHands;break;
+                // GAME (16-17)
+                case 16:prefs.tube=(prefs.tube+d+3)%3;break;
+                case DiaryRow:ToggleDiary();break;
                 default:Back();return;
             }
             Apply();Draw();
         }
         int LastPage=>state.Local==0?state.Position:state.Position-1;
-        void Page(int delta){page=Mathf.Clamp(page+delta,0,LastPage);Draw();}
+        // Which way the next page is thrown. Back is the other way.
+        int way=1;
+        void Page(int delta){page=Mathf.Clamp(page+delta,0,LastPage);way=delta<0?-1:1;Draw();way=1;}
         void Choose()
         {
-            audioBus.Key();notice="";
+            audioBus.Slap();ui.Press();notice="";
             switch(mode)
             {
                 case Mode.Title:
@@ -160,8 +194,11 @@ namespace Veyr
                     }
                     if(focus==2){optionsFrom=mode;Show(Mode.Options);}
                     if(focus==3){SelectSlot(slot%3+1);Draw();}
-                    if(focus==4)Application.Quit();
+                    if(focus==4)OpenForm();
+                    else if(focus==HonoursRow)OpenHonours();
+                    else if(focus==6)Application.Quit();
                     break;
+                case Mode.Honours:if(focus==Citations.All.Length)Back();break;
                 case Mode.Confirm:if(focus==0)Back();else Begin(false);break;
                 case Mode.Pause:
                     if(focus==0)Back();
@@ -178,9 +215,11 @@ namespace Veyr
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
                     if(!r.Accepted){notice=T(r.Message);Draw();break;}
                     lastForecast=state.Preview(Current,focus,words);ledgerBefore=prefs.calm?null:state;
-                    state=r.State;lastEvent=r.Id;reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
-                    Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;audioBus.ending=(int)state.Outcome;
-                    quarter.Apply(state,prefs.calm,book,words);stampTime=Time.unscaledTime;
+                    LogChoice(Current.id,state.Day,focus);
+                    state=r.State;lastEvent=r.Id;if(state.Outcome!=Ending.Pending)Log("ending",state.Outcome);
+                    reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
+                    Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
+                    quarter.Apply(state,prefs.calm,book,words);Populate(false);stampTime=Time.unscaledTime;
                     Show(Mode.Stamp);ui.Shout(Outcry(state.Position));break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
@@ -191,11 +230,13 @@ namespace Veyr
                 case Mode.Rush:ChooseRush();break;
                 case Mode.Note:Show(Mode.Walk);break;
                 case Mode.Review:
+                    if(FinaleReview){FinaleChoose();break;}
                     if(Outside && focus==0){if(state.Day==book.DayCount)Colophon();else NextMorning();}
                     else if(!Outside&&focus==1&&state.Day>1)StartCoroutine(Travel(Today.area,true));
                     else Show(Mode.Walk);
                     break;
-                case Mode.Credits:ReturnTitle();break;
+                case Mode.Credits:if(focus==1)OpenForm();else ReturnTitle();break;
+                case Mode.Form:if(focus==2)Back();else TurnForm(focus==0?1:-1);break;
                 case Mode.Carbon:if(focus==2)Back();else TurnSheet(focus==0?-1:1);break;
                 case Mode.Journal:
                     if(focus==2)Back();
@@ -234,7 +275,7 @@ namespace Veyr
             {
                 case "copy":return state.Flag(book,"arrival")==1?T("flow.malk-taps-his"):T("flow.malk-takes-venns");
                 case "sable":return state.Flag(book,"power")==0?T("flow.the-directors-seal"):T("flow.somewhere-upstairs-a");
-                case "report":return state.Trust>=48?T("flow.oren-has-already"):T("flow.orens-signature-is");
+                case "report":return state.Trust>=(state.Balanced?52:48)?T("flow.oren-has-already"):T("flow.orens-signature-is");
                 case "loaf":return state.Flag(book,"brief")==0?T("flow.vale-has-pencilled"):T("flow.transit-has-attached");
                 case "glass":return state.Flag(book,"minutes")==0?T("flow.the-second-bell"):T("flow.at-eleven-fifty");
                 case "ink":return state.Flag(book,"copy")==1?T("flow.malk-sends-a"):T("flow.venns-promotion-form");
@@ -257,11 +298,18 @@ namespace Veyr
             }
         }
 
+        Pictures pictures;
+        Letterheads letterheads;
+        UnityEngine.Object prompted;
+        float promptedAt=-9;
         void Draw()
         {
             ui.still=prefs.calm||(testing&&!lively);
+            bool room=mode==Mode.Walk||mode==Mode.Scene;
+            // Walking about, the same strip stays up whatever has been filed.
+            bool turned=ui.Enter(room?-1-(int)mode:(int)mode*1000003+(mode==Mode.Rush?rushPhase:0)*7919+state.Position*131+page*17+sheet,way,room);
             ui.ResetPage();
-            ui.Enter((int)mode*1000003+(mode==Mode.Rush?rushPhase:0)*7919+state.Position*131+page*17+sheet);
+            if(turned&&!room)audioBus.Sweep(way);
             void Choices(float x,float y,float w,float h,params string[] labels)
             {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
             string header=T("flow.day-of-filed",state.Day,state.Clock,RankName(state.Grade).ToUpperInvariant(),state.Cases,state.Quota);
@@ -275,49 +323,79 @@ namespace Veyr
                     ui.Poly(Red,-1200,-600,816,-600,288,1400,-1200,1400);
                     ui.Poly(Base,-1200,-600,782,-600,254,1400,-1200,1400);
                     ui.Dots(-170,-60,620,330,19,"c4291c66");
-                    ui.Logo(54,40,54,Red,Base);ui.Type("V E Y R      /      M C C      0 4",130,46,333,43,16,Cream,true);
+                    ui.Logo(54,40,54,Red,Base);ui.Type("V E Y R      /      M C C      0 4",130,46,333,43,ScaleCaption,Cream,true);
                     ui.Poly(Red,-1200,262,604,166,592,212,-1200,322);
                     ui.Headline(T("flow.department-of-order"),50,116,516,176,74,Cream,1,false,3,Red);
                     ui.Slab(40,304,452,32,Cream,6,2);
-                    ui.Type(T("flow.make-the-city"),58,304,420,32,19,Base,true);
-                    if(prefs.endings!=0||prefs.carbons!=0)ui.Type(T("flow.on-record-of",Bits(prefs.endings),Bits(prefs.carbons)),58,339,397,26,15,Teal,true);
-                    Choices(54,368,385,46,T("flow.new-campaign")+seeds[seedChoice]+"  >",saved==null?T("flow.continue-no-file"):T("flow.continue-day")+saved.Day+"   "+saved.Clock,T("flow.settings"),T("flow.switch-ledger")+slot+T("flow.of-3"),T("flow.quit"));
-                    ui.Type(T("flow.archive-quarter-v")+Application.version+"     /     "+revision,54,641,408,28,15,Muted,true);
+                    ui.Type(T("flow.make-the-city"),58,304,420,32,ScaleNumber,Base,true);
+                    if(prefs.endings!=0||prefs.carbons!=0)ui.Type(T("flow.on-record-of",Bits(prefs.endings),Bits(prefs.carbons)),58,339,397,26,ScaleCaption,Teal,true);
+                    for(int i=0;i<7;i++)
+                    {
+                        string[] tLabels={T("flow.new-campaign")+seeds[seedChoice]+"  >",saved==null?T("flow.continue-no-file"):T("flow.continue-day")+saved.Day+"   "+saved.Clock,T("flow.settings"),T("flow.switch-ledger")+slot+T("flow.of-3"),T("flow.who-is-responsible"),T("honours.petty-honours"),T("flow.quit")};
+                        ui.Choice(tLabels[i],focus,54,368+38.5f*i,392,35);
+                    }
+                    ui.Type(T("flow.archive-quarter-v")+Application.version+"     /     "+revision,54,641,408,28,ScaleCaption,Muted,true);
                     break;
                 case Mode.Walk:
                     ui.Slip(30,40,532,60);
                     ui.Slab(38,18,474,30,Red,6,1);
-                    ui.Type(header,54,18,448,30,15,Cream,true);
-                    ui.Type(Goal(),54,51,494,46,20,Cream,true);
+                    ui.Type(header,54,18,448,30,ScaleCaption,Cream,true);
+                    ui.Type(Goal(),54,51,494,46,ScaleChoice,Cream,true);
                     ui.Box(637,357,6,6,Cream).localRotation=Quaternion.Euler(0,0,45);
+                    if(target!=prompted){prompted=target;promptedAt=Time.unscaledTime;}
                     if(target)
                     {
+                        int first=ui.Mark;
                         ui.Slip(404,509,472,54);
                         ui.Slab(396,502,62,60,Cream,7,2);
                         ui.Headline(UseKey,402,514,50,36,30,Red,0,true);
-                        ui.Type(target.Prompt,476,509,388,54,21,Cream,true);
+                        ui.Type(target.Prompt,476,509,388,54,ScaleChoice,Cream,true);
+                        ui.Slide(first,0,54,promptedAt,.15f);
                     }
                     string guide=pad?T("flow.left-stick-walk"):
                         T("flow.walk-run-mouse",WalkKeys,KeyLabel(RunIndex),UseKey,KeyLabel(LogIndex),KeyLabel(HintsIndex));
-                    if(!prefs.hideHints){ui.Slip(161,654,958,42);ui.Type(guide,165,654,950,42,17,Cream,false,true);}
+                    if(!prefs.hideHints){ui.Slip(161,654,958,42);ui.Type(guide,165,654,950,42,ScaleLabel,Cream,false,true);}
                     break;
                 case Mode.Scene:DrawScene();break;
                 case Mode.Rush:DrawRush();break;
                 case Mode.Dossier:Dossier();break;
                 case Mode.Bindings:BindingPage();break;
                 case Mode.Options:
-                    ui.Backdrop();ui.Slab(233,20,826,690,Red,14);ui.Slab(227,14,826,690,Base,14);
-                    ui.Headline(T("flow.preferences-left-right"),262,30,759,40,30,Cream,.6f);
+                    ui.Backdrop();ui.Slab(113,26,1066,668,Red,14);ui.Slab(107,20,1066,668,Base,14);
+                    ui.Headline(T("flow.preferences-left-right"),148,38,980,44,32,Cream,.6f);
                     string Yes(bool v)=>v?T("flow.on"):T("flow.off");
-                    Choices(262,82,757,29,T("flow.graphics")+(prefs.low?T("flow.low"):T("flow.medium")),T("flow.field-of-view")+prefs.fov,
-                        T("flow.sensitivity")+prefs.sense.ToString("0.00"),T("flow.text-size")+prefs.scale.ToString("P0"),
-                        T("flow.effects")+prefs.fx.ToString("P0"),T("flow.atmosphere")+prefs.room.ToString("P0"),
-                        T("flow.reduced-motion")+Yes(prefs.calm),T("flow.high-contrast")+Yes(prefs.contrast),
-                        T("flow.keyboard-bindings-use")+KeyLabel(UseIndex),T("flow.sprint")+(prefs.toggle?T("flow.toggle"):T("flow.hold")),
-                        T("flow.score")+prefs.score.ToString("P0"),T("flow.invert-look")+Yes(prefs.invert),
-                        T("flow.walking-guide")+Yes(!prefs.hideHints),T("flow.switch-to")+(prefs.leftHand?T("flow.wasd"):T("flow.ijkl"))+T("flow.defaults"),
-                        T("flow.dialogue")+(prefs.dialogue<.01f?T("flow.muted"):prefs.dialogue.ToString("P0"))+(speech.Bridge?"":T("flow.wordless-murmur-captions")),
-                        T("flow.desk-rush")+(prefs.tube==0?T("flow.standard"):prefs.tube==1?T("flow.relaxed-slower-tube"):T("flow.off")),T("flow.save-and-return"));
+                    void Group(string name,float gx,float gy,float gw)
+                    {
+                        ui.Slab(gx,gy,gw,26,Red,6,1);
+                        ui.Type(name,gx+14,gy,gw-24,26,ScaleCaption,Cream,true);
+                    }
+                    // Left column: PICTURE + SOUND
+                    Group(T("flow.group-picture"),148,96,474);
+                    ui.Choice(T("flow.graphics")+(prefs.low?T("flow.low"):T("flow.medium")),focus,148,128,474,40);
+                    ui.Choice(T("flow.field-of-view")+prefs.fov,focus,148,170,474,40);
+                    ui.Choice(T("flow.text-size")+prefs.scale.ToString("P0"),focus,148,212,474,40);
+                    ui.Choice(T("flow.high-contrast")+Yes(prefs.contrast),focus,148,254,474,40);
+                    Group(T("flow.group-sound"),148,343,474);
+                    ui.Choice(T("flow.score")+prefs.score.ToString("P0"),focus,148,374,474,40);
+                    ui.Choice(T("flow.effects")+prefs.fx.ToString("P0"),focus,148,416,474,40);
+                    ui.Choice(T("flow.atmosphere")+prefs.room.ToString("P0"),focus,148,458,474,40);
+                    ui.Choice(T("flow.dialogue")+(prefs.dialogue<.01f?T("flow.muted"):prefs.dialogue.ToString("P0")),focus,148,500,474,40);
+                    // Right column: CONTROLS + COMFORT + GAME
+                    Group(T("flow.group-controls"),654,96,474);
+                    ui.Choice(T("flow.sensitivity")+prefs.sense.ToString("0.00"),focus,654,128,474,40);
+                    ui.Choice(T("flow.invert-look")+Yes(prefs.invert),focus,654,170,474,40);
+                    ui.Choice(T("flow.sprint")+(prefs.toggle?T("flow.toggle"):T("flow.hold")),focus,654,212,474,40);
+                    ui.Choice(T("flow.keyboard-bindings-use")+KeyLabel(UseIndex),focus,654,254,474,40);
+                    ui.Choice(T("flow.switch-to")+(prefs.leftHand?T("flow.wasd"):T("flow.ijkl"))+T("flow.defaults"),focus,654,296,474,40);
+                    Group(T("flow.group-comfort"),654,343,474);
+                    ui.Choice(T("flow.reduced-motion")+Yes(prefs.calm),focus,654,374,474,40);
+                    ui.Choice(T("flow.walking-guide")+Yes(!prefs.hideHints),focus,654,416,474,40);
+                    ui.Choice(T("flow.your-hands")+Yes(!prefs.hideHands),focus,654,458,474,40);
+                    Group(T("flow.group-game"),654,504,474);
+                    ui.Choice(T("flow.desk-rush")+(prefs.tube==0?T("flow.standard"):prefs.tube==1?T("flow.relaxed-slower-tube"):T("flow.off")),focus,654,535,474,40);
+                    ui.Choice(T("flow.play-log")+Yes(diary!=null),focus,654,577,474,40);
+                    // Save & return across the bottom (40px tall so it uses poster letters)
+                    ui.Choice(T("flow.save-and-return"),focus,148,624,980,40);
                     break;
                 case Mode.Confirm:
                     ui.Paper(T("flow.personnel-replacement"),T("flow.replace-the-active"),T("flow.a-new-shift"));
@@ -328,50 +406,80 @@ namespace Veyr
                 case Mode.Card:
                     var c=Current;
                     bool offer=state.OfferAt(c);
-                    ui.Paper(offer?header:c.IsCase?T("flow.desk-04")+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133);
+                    if(pictures==null)pictures=Pictures.Load();
+                    bool hasPic=pictures.TryGet(c.id,out var cardPic);
+                    float sx=hasPic?-96f:0f;
+                    ui.Paper(offer?header:c.IsCase?T("flow.desk-04")+header:c.speaker+"       /       "+state.Clock,c.title,Briefing()+c.body,offer?85:133,false,sx,902);
+                    if(hasPic)pictures.Draw(ui,cardPic,false,-1,prefs.calm);
+                    else (letterheads??=Letterheads.Load()).Draw(ui,c.id);
                     if(offer)
                     {
-                        ui.Slab(182,282,906,40,Base,6);
-                        ui.Slab(182,282,8,40,Gold,6);
-                        ui.Type(T("flow.bid")+Today.offers[state.Bid],205,282,874,40,19,Gold,true);
+                        ui.Slab(182+sx,282,906,40,Base,6);
+                        ui.Slab(182+sx,282,8,40,Gold,6);
+                        ui.Type(T("flow.bid")+Today.offers[state.Bid],205+sx,282,874,40,ScaleNumber,Gold,true);
                     }
-                    ui.Slab(182,327,744,32,Base,5);
-                    ui.Type(scores,198,327,718,32,18,Cream,true);
-                    if(Watch!=""){ui.Slab(938,325,152,36,Alarm?Red:Gold,6,2);ui.Type(Watch,942,325,144,36,16,Cream,true,true);}
+                    ui.Slab(182+sx,327,744,32,Base,5);
+                    ui.Type(scores,198+sx,327,718,32,ScaleNumber,Cream,true);
+                    if(Watch!=""){ui.Slab(938+sx,325,152,36,Alarm?Red:Gold,6,2);ui.Type(Watch,942+sx,325,144,36,ScaleCaption,Cream,true,true);}
                     if(!c.IsCase||offer)
                     {
-                        ui.Slab(849,61,244,42,offer?Red:Base,8,2);
-                        ui.Type(offer?T("flow.private-3-cr"):c.Report?T("flow.signature"):T("flow.direct-line"),849,61,244,42,17,Cream,true,true);
+                        ui.Slab(849+sx,61,244,42,offer?Red:Base,8,2);
+                        ui.Type(offer?T("flow.private-3-cr"):c.Report?T("flow.signature"):T("flow.direct-line"),849+sx,61,244,42,ScaleLabel,Cream,true,true);
                     }
                     for(int i=0;i<c.options.Length;i++)
                     {
                         var o=c.options[i];bool can=o.cost<=state.Credits && o.rank<=state.Grade;
-                        string fee=offer&&state.Bid==i&&o.cost>0?T("flow.pay")+o.cost+T("flow.first"):"";
-                        ui.Choice((o.rank==2?T("flow.director"):o.rank==1?T("flow.commissioner"):"")+o.label,focus,186,368+i*63,905,59,(can?"":o.rank>state.Grade?T("flow.rank-locked"):T("flow.over-budget"))+fee+state.Preview(c,i),can);
+                        int grant=offer&&state.Bid==i?3:0;
+                        var d=state.Impact(c,i);
+                        var chips=new System.Collections.Generic.List<StatChip>(6);
+                        void Add(string name,int v,bool invert=false){if(v!=0)chips.Add(new StatChip(name+" "+(v>0?"+":"")+v,invert?v<0:v>0,Mathf.Abs(v)>=5));}
+                        if(grant>0)chips.Add(new StatChip(T("flow.rebate-chip"),true,false,true));
+                        Add(T("effect.credits"),d.Credits);
+                        Add(T("effect.order"),d.Stability);
+                        Add(T("effect.loyalty"),d.Loyalty);
+                        Add(T("effect.services"),d.Services);
+                        Add(T("effect.heat"),d.Tension,true);
+                        Add(T("effect.trust"),d.Trust);
+                        if(o.patron>0)Add(T(o.patron==1?"patron.ceremony":o.patron==2?"patron.works":"patron.ledger"),o.patron==1?d.Ceremony:o.patron==2?d.Works:d.Ledger);
+                        string lead=(can?"":o.rank>state.Grade?T("flow.rank-locked").Trim():T("flow.over-budget").Trim());
+                        if(lead.Length==0&&offer&&state.Bid==i&&o.cost>0)lead=(T("flow.pay")+o.cost+T("flow.first")).Trim();
+                        ui.ChoiceChips((o.rank==2?T("flow.director"):o.rank==1?T("flow.commissioner"):"")+o.label,focus,186+sx,368+i*63,905,59,chips,lead,can);
                     }
-                    ui.Choice(c.IsCase?T("flow.stand-up-and"):T("flow.return-to-the"),focus,186,368+c.options.Length*63,905,40);
-                    ui.Foot(offer?T("flow.net-effects-shown"):state.Day>1?PatronLine+T("flow.other-offices-lose"):controls+"       "+(pad?"Y":KeyLabel(LogIndex))+T("flow.journal")); break;
+                    ui.Choice(c.IsCase?T("flow.stand-up-and"):T("flow.return-to-the"),focus,186+sx,368+c.options.Length*63,905,40);
+                    ui.Foot(offer?T("flow.net-effects-shown"):state.Day>1?PatronLine+T("flow.other-offices-lose"):controls+"       "+(pad?"Y":KeyLabel(LogIndex))+T("flow.journal"));
+                    break;
                 case Mode.Stamp:
                     var chosen=state.Decision(book,state.Position-1);
-                    ui.Paper(header,chosen.label,reply,143,true);
-                    ui.Type(lastForecast,186,337,904,43,22,Teal,true);
-                    ui.Slab(182,386,906,34,Base,5);ui.Type(scores,198,386,878,34,18,Cream,true);
+                    if(pictures==null)pictures=Pictures.Load();
+                    var stampedCard=book.cards[state.Position-1];
+                    int stampedPick=state.Tape[state.Position-1]-'0';
+                    bool hasStampedPic=pictures.TryGet(stampedCard.id,out var stampedPic);
+                    // A filed picture takes the right half down to y 450. Only the reply and forecast fold beside it;
+                    // the ledger, the dispatch and the choices keep the whole page underneath.
+                    float column=hasStampedPic?436:904,ledgerY=hasStampedPic?458:386,noteY=hasStampedPic?494:424,choiceY=hasStampedPic?536:470;
+                    ui.Paper(header,chosen.label,reply,hasStampedPic?178:143,true,0,hasStampedPic?436:902);
+                    ui.Type(hasStampedPic?Letterpress.Fold(lastForecast,26):lastForecast,186,hasStampedPic?374:337,column,hasStampedPic?78:43,ScaleChoice,Teal,true);
+                    ui.Slab(182,ledgerY,906,34,Base,5);ui.Type(scores,198,ledgerY,878,34,ScaleNumber,Cream,true);
                     if(!state.Signed&&state.OfferAt(Current))
-                        ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,424,907,38,18,Gold,true);
-                    else if(Alarm&&!state.Signed)ui.Type(Liability,186,424,907,38,18,Error,true);
-                    else if(state.Position>3) ui.Type(T("flow.dispatch")+state.Decision(book,state.Position-4).echo,186,424,907,38,18,Gold);
+                        ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,noteY,907,38,ScaleNumber,Gold,true);
+                    else if(Alarm&&!state.Signed)ui.Type(Liability,186,noteY,907,38,ScaleNumber,Error,true);
+                    else if(book.Dispatch(state)!="")ui.Type(T("flow.dispatch")+book.Dispatch(state),186,noteY,907,38,ScaleNumber,Gold);
                     ui.Seal(state.Position,stampTime,prefs.calm);
-                    if(FirstBrief&&state.Day>1)Choices(186,470,906,55,Goal(),T("flow.use-the-staff"));
-                    else if(FirstBrief||state.Signed)Choices(186,470,906,55,state.Signed?T("flow.read-appraisal"):Goal());
-                    else Choices(186,470,906,55,Current.IsCase?T("flow.open-next-case"):T("flow.take-the-call")+Current.speaker,T("flow.stand-up"));
+                    if(hasStampedPic)pictures.Draw(ui,stampedPic,true,stampedPick,prefs.calm);
+                    else (letterheads??=Letterheads.Load()).Draw(ui,stampedCard.id);
+                    if(FirstBrief&&state.Day>1)Choices(186,choiceY,906,55,Goal(),T("flow.use-the-staff"));
+                    else if(FirstBrief||state.Signed)Choices(186,choiceY,906,55,state.Signed?T("flow.read-appraisal"):Goal());
+                    else Choices(186,choiceY,906,55,Current.IsCase?T("flow.open-next-case"):T("flow.take-the-call")+Current.speaker,T("flow.stand-up"));
                     break;
-                case Mode.Review:Appraisal(scores);break;
+                case Mode.Review:if(FinaleReview)DrawFinalePage();else Appraisal(scores);break;
                 case Mode.Credits:
                     ui.Paper(T("flow.department-of-order-2",EndingName(state.Outcome).ToUpperInvariant()),T("flow.end-of-the"),
                         T("flow.veyr-its-people"));
-                    ui.Type(T("flow.10-shifts-44",RankName(state.Grade),state.Seed),186,363,904,51,23,Teal);
-                    ui.Type(Afterword(),186,416,904,58,20,Gold);
-                    Choices(186,484,902,55,T("flow.return-to-title"));break;
+                    ui.Type(T("flow.10-shifts-44",RankName(state.Grade),state.Seed),186,363,904,51,ScaleBody,Teal);
+                    ui.Type(Afterword(),186,416,904,58,ScaleChoice,Gold);
+                    Choices(186,484,902,50,T("flow.return-to-title"),T("flow.who-is-responsible"));break;
+                case Mode.Form:DrawForm();break;
+                case Mode.Honours:DrawHonours();break;
                 case Mode.Carbon:DrawSheet();break;
                 case Mode.Journal:
                     bool fresh=page==state.Position;
@@ -382,37 +490,43 @@ namespace Veyr
                     if(!fresh)
                     {
                         var prior=Office.Replay(book,state.Seed,state.Tape.Substring(0,page),state.Legacy,
-                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))),state.Biscuits);
+                            page==0||state.Commend==""?"":state.Commend.Substring(0,Mathf.Min(state.Commend.Length,book.cards[page-1].Day-(book.cards[page-1].Report?0:1))),state.Biscuits,state.Earlier,state.Balanced);
                         if(prior.Signed)prior=Office.Advance(book,prior,new StartShift(day)).State;
                         int pick=state.Tape[page]-'0';
                         int credits=Office.File(book,prior,new FileDecision(book.cards[page].id,pick)).State.Credits;
                         string reason=prior.OfferAt(book.cards[page])?(prior.Bid==pick?T("flow.envelope-taken"):T("flow.envelope-returned")):T("flow.filed");
-                        ui.Type(reason+"   /   "+prior.Clock+"   /   "+prior.Credits+T("flow.cr")+credits+T("flow.cr-2"),186,277,900,37,17,Gold,true);
+                        ui.Type(reason+"   /   "+prior.Clock+"   /   "+prior.Credits+T("flow.cr")+credits+T("flow.cr-2"),186,277,900,37,ScaleLabel,Gold,true);
                     }
                     string witness=!fresh&&book.cards[page].id==entry.topic?entry.after:book.Encounter(state,day);
-                    ui.Type(entry.visitor+"    /    "+witness,186,313,901,72,20,Teal);
+                    ui.Type(entry.visitor+"    /    "+witness,186,313,901,72,ScaleChoice,Teal);
                     Choices(186,388,902,31,T("flow.previous-entry"),T("flow.next-entry"),T("flow.close-ledger"),T("flow.read-vales-confidential"),state.Found==0?T("flow.loose-papers-none"):T("flow.venns-carbons-of",state.Sheets,book.DayCount));
                     if(state.Signed && Outside)ui.Choice(T("flow.read-the-closing"),focus,186,573,902,31);
                     ui.Foot(PatronLine+T("flow.left-right-browse"));break;
                 case Mode.Note:
-                    ui.Paper(T("flow.archive-field-note"),title,body,285);Choices(186,493,902,59,T("flow.close"));break;
+                    float by=ui.Memo(T("flow.archive-field-note"),title,body);
+                    float nw=body.Length<=160?760:body.Length<=320?880:996;
+                    float nx=(1280-nw)/2f+38;
+                    ui.Choice(T("flow.close"),focus,nx,by,nw-82,54);break;
             }
             var line=speech.Caption;
+            if(line!=null&&speech.Passing){if(notice=="")DrawMutter(line);line=null;}
             bool face=booth.Connect(line?.speaker);
+            TelephoneMood(speech.Finished?null:line);
             if(line!=null&&notice=="")
             {
                 // The side margin holds a picture of the caller at every supported aspect.
                 ui.Slab(4,529,138,190,Red,5,3);ui.Box(10,536,124,154,Base);
                 if(face)ui.Picture(booth.Tube,12,538,120,144);
                 else ui.Logo(40,568,64,Red,Base);
-                ui.Type(face?T("flow.line-open"):T("flow.tannoy"),10,690,124,26,14,Cream,true,true);
+                ui.Type(face?T("flow.line-open"):T("flow.tannoy"),10,690,124,26,ScaleCaption,Cream,true,true);
                 ui.Slab(156,661,986,55,Cream,8);ui.Slab(152,664,986,51,Base,8);
                 ui.Slab(148,658,186,46,Red,8,2);
                 ui.Headline(line.speaker,164,664,156,34,20,Cream,0,true);
-                ui.Type(line.text,350,665,663,49,19,Cream,true);
-                if(!playing)ui.Type(pad?T("flow.x-skip"):KeyLabel(SkipIndex)+T("flow.skip"),1017,667,108,49,15,Muted,true,true);
+                ui.Type(line.text,350,665,663,49,ScaleNumber,Cream,true);
+                if(!playing)ui.Type(pad?T("flow.x-skip"):KeyLabel(SkipIndex)+T("flow.skip"),1017,667,108,49,ScaleCaption,Muted,true,true);
             }
-            if(notice!=""){ui.Slip(193,663,894,48,Cream,Red);ui.Type(notice,200,663,880,48,19,Cream,true,true);}
+            if(unsaved!=null){ui.Slip(300,3,680,34,Cream,Red);ui.Type(T("flow.could-not-save"),306,3,668,34,ScaleCaption,Cream,true,true);}
+            if(notice!=""){ui.Slip(193,663,894,48,Cream,Red);ui.Type(notice,200,663,880,48,ScaleNumber,Cream,true,true);}
         }
     }
 }

@@ -50,7 +50,7 @@ namespace Veyr
             LeaveSheet();target=null;
             fromFloor=true;sheet=state.Day-1;Show(Mode.Carbon,2);
         }
-        void TurnSheet(int d){sheet=Mathf.Clamp(sheet+d,0,book.DayCount-1);audioBus.Paper();Draw();}
+        void TurnSheet(int d){sheet=Mathf.Clamp(sheet+d,0,book.DayCount-1);audioBus.Paper();way=d<0?-1:1;Draw();way=1;}
         void DrawSheet()
         {
             var s=carbons.sheets[sheet];
@@ -58,7 +58,7 @@ namespace Veyr
             ui.Paper(T("carbon.third-copy-of",state.Sheets,book.DayCount),T("carbon.sheet",s.day),"",0);
             ui.Box(192,196,898,246,Carbon);ui.Box(186,190,898,246,have?"efe6cf":Dim);
             string text=have?s.text:s.day>state.Day?T("carbon.this-one-hasnt"):s.day<state.Day?T("carbon.swept-up-the"):s.hint;
-            ui.Type(text,210,198,850,230,25,have?Carbon:Cream,true);
+            ui.Type(text,210,198,850,230,ScaleBody,have?Carbon:Cream,true);
             ui.Choice(T("carbon.previous-sheet"),focus,186,454,902,44);
             ui.Choice(T("carbon.next-sheet"),focus,186,504,902,44);
             ui.Choice(fromFloor?T("carbon.put-it-in"):T("carbon.back-to-the"),focus,186,554,902,44);

@@ -29,9 +29,11 @@ namespace Veyr
         void Device(UnityEngine.InputSystem.Keyboard k,UnityEngine.InputSystem.Gamepad g,UnityEngine.InputSystem.Mouse mouse)
         {
             bool was=pad;
-            if(g!=null&&(g.leftStick.IsActuated(.25f)||g.dpad.IsActuated()||g.buttonSouth.wasPressedThisFrame||g.buttonWest.wasPressedThisFrame||
-                g.buttonEast.wasPressedThisFrame||g.buttonNorth.wasPressedThisFrame||g.startButton.wasPressedThisFrame))pad=true;
-            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&mouse.delta.IsActuated()))pad=false;
+            if(g==null||!g.added||!g.enabled)pad=false;
+            else if(g.leftStick.IsActuated(.25f)||g.dpad.IsActuated()||g.buttonSouth.wasPressedThisFrame||g.buttonWest.wasPressedThisFrame||
+                g.buttonEast.wasPressedThisFrame||g.buttonNorth.wasPressedThisFrame||g.startButton.wasPressedThisFrame)pad=true;
+            if((k!=null&&k.anyKey.wasPressedThisFrame)||(mouse!=null&&(mouse.delta.IsActuated()||
+                mouse.leftButton.wasPressedThisFrame||mouse.rightButton.wasPressedThisFrame||mouse.middleButton.wasPressedThisFrame)))pad=false;
             if(pad!=was)Draw();
         }
         static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
@@ -48,6 +50,11 @@ namespace Veyr
             yield return "scene.dusk.Borrowed";
             foreach(Ending ending in Enum.GetValues(typeof(Ending)))
                 if(ending!=Ending.Pending)for(int i=1;i<=3;i++)yield return $"scene.{ending}.{i}";
+            yield return "scene.Ascension.4";
+            yield return "scene.Ascension.5";
+            yield return "scene.Ascension.6";
+            yield return "scene.Betrayal.4";
+            yield return "scene.Collapse.4";
         }
 
         static string Sentence(string headline)
@@ -65,23 +72,28 @@ namespace Veyr
                 case "intro":
                     beats.Add(new Beat {cue="scene.intro.1",kicker=T("curtain.veyr-07-58"),title=T("curtain.rain-as-scheduled"),
                         from=V(-3.4f,17,-15.5f),to=V(-1.2f,8.5f,-14.5f),aim=V(0,21,12),until=V(0,12,10),seconds=6.5f,lens=58});
-                    beats.Add(new Beat {cue="scene.intro.2",from=V(-1.35f,1.7f,-6.7f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=5,lens=42});
-                    beats.Add(new Beat {cue="scene.intro.3",from=V(2.2f,1.1f,-8.5f),to=V(.5f,2.1f,-6.2f),aim=V(0,9,9),until=V(0,6.4f,8),seconds=5.5f,lens=60});
+                    beats.Add(new Beat {cue="scene.intro.2",from=V(-1.25f,1.72f,-6.95f),to=V(-2.05f,1.65f,-6.05f),aim=guest,until=guest,seconds=5,lens=46});
+                    beats.Add(new Beat {cue="scene.intro.3",from=V(2.4f,1.4f,-9.4f),to=V(.4f,2.3f,-7.2f),aim=V(0,8.2f,9),until=V(0,6.2f,8),seconds=5.5f,lens=62});
                     beats.Add(new Beat {cue="scene.intro.4",kicker=T("curtain.department-of-order"),title=T("curtain.ten-days-to"),
-                        from=V(0,1.6f,.5f),to=V(0,1.65f,4.4f),aim=V(0,2.6f,8.4f),until=V(0,2.1f,8.4f),seconds=5.5f,lens=52});
+                        from=V(0,1.75f,-.8f),to=V(0,1.72f,2.2f),aim=V(0,2.5f,8.4f),until=V(0,2.15f,8.4f),seconds=5.5f,lens=56});
                     break;
                 case "morning":
+                    // Vary the ten morning establishing moves across three distinct camera tracks.
+                    int track=state.Day%3;
+                    Vector3 mFrom=track==0?V(-2.6f,1.25f,-14.8f):track==1?V(2.2f,2.1f,-15.2f):V(-.8f,3.1f,-15.6f);
+                    Vector3 mTo=track==0?V(-.5f,2.6f,-13.1f):track==1?V(.4f,2.4f,-12.8f):V(.3f,2.0f,-12.5f);
+                    Vector3 mAim=track==0?V(.6f,6.4f,9):track==1?V(-.5f,5.6f,9):V(0,5.2f,9);
                     beats.Add(new Beat {cue="scene.day."+state.Day,kicker=T("curtain.day",state.Day,DistrictName.ToUpperInvariant()),title=Today.title,
-                        from=V(-2.4f,1.1f,-14.4f),to=V(-.6f,2.7f,-12.9f),aim=V(1,7,9),until=V(0,4.6f,9),seconds=5.5f,lens=60});
-                    beats.Add(new Beat {cue="scene.decree."+state.Day,from=V(1.5f,1.5f,-12.4f),to=V(2.5f,1.45f,-11.1f),aim=V(3.35f,1.4f,-8.6f),until=V(3.35f,1.36f,-8.6f),seconds=4,lens=46});
+                        from=mFrom,to=mTo,aim=mAim,until=V(0,4.6f,9),seconds=5.5f,lens=62});
+                    beats.Add(new Beat {cue="scene.decree."+state.Day,from=V(1.9f,1.52f,-12.6f),to=V(2.75f,1.48f,-11.35f),aim=V(3.35f,1.42f,-8.6f),until=V(3.35f,1.4f,-8.6f),seconds=4,lens=50});
                     beats.Add(new Beat {kicker=T("curtain.waiting-in-the"),title=Today.visitor,
-                        from=V(-1.5f,1.7f,-6.6f),to=V(-2.15f,1.62f,-5.85f),aim=guest,until=guest,seconds=2.6f,lens=42});
+                        from=V(-1.25f,1.72f,-6.95f),to=V(-1.95f,1.66f,-6.05f),aim=guest,until=guest,seconds=2.6f,lens=46});
                     break;
                 case "dusk":
                     beats.Add(new Beat {cue="scene.dusk."+(state.Day==1&&state.Street==District.NightLine&&state.Flag(book,"power")!=1?"Borrowed":state.Street.ToString()),kicker=T("curtain.day",state.Day,state.Clock),title=ReportName,
-                        from=V(1.5f,3.4f,2.2f),to=V(.7f,1.9f,-.6f),aim=V(0,3,-12),until=V(0,2.2f,-12),seconds=4.5f,lens=62});
+                        from=V(1.6f,3.6f,3.1f),to=V(.8f,2.2f,.6f),aim=V(0,2.8f,-12),until=V(0,2.3f,-12),seconds=4.5f,lens=62});
                     beats.Add(new Beat {speaker=Radio,line=T("curtain.in-tonights-bulletin")+Sentence(book.Headline(state,state.Day))+".",
-                        from=V(2.5f,1.75f,1.9f),to=V(3.15f,1.5f,.45f),aim=V(3.41f,1.4f,-1.22f),until=V(3.41f,1.4f,-1.22f),seconds=3.6f,lens=48});
+                        from=V(2.15f,1.82f,3.05f),to=V(2.75f,1.62f,1.65f),aim=V(3.41f,1.46f,-1.22f),until=V(3.41f,1.46f,-1.22f),seconds=3.6f,lens=54});
                     break;
                 case "final":
                     string end="scene."+state.Outcome+".";
@@ -124,9 +136,12 @@ namespace Veyr
 
         IEnumerator Play(string name)
         {
+            if(name=="final"&&state.Outcome==Ending.Ascension){yield return PlayAscension();yield break;}
+            if(name=="final"&&state.Outcome!=Ending.Pending){yield return PlayShots(state.Outcome);yield break;}
             var beats=Script(name);
             if(beats.Count==0)yield break;
-            stagings++;playing=true;leaveScene=false;mode=Mode.Scene;Time.timeScale=1;audioBus.paused=false;
+            staging=name;if(name=="morning"&&!promoted)audioBus.Sting("morning");else if(name=="dusk")audioBus.Sting("evening");
+            promoted=false;stagings++;playing=true;leaveScene=false;mode=Mode.Scene;Time.timeScale=1;audioBus.paused=false;
             float began=Time.realtimeSinceStartup;
             bool live=!testing||keyTest||film;
             for(beatIndex=0;beatIndex<beats.Count&&!leaveScene;beatIndex++)
@@ -155,8 +170,10 @@ namespace Veyr
                     yield return null;
                 }
             }
+            Log("scene",name,state.Day,(int)((Time.realtimeSinceStartup-began)*1000),OnOff(leaveScene));
             if(live)Debug.Log($"DOO SCENE {name} {beats.Count} beats {Time.realtimeSinceStartup-began:F1} s {(leaveScene?"skipped":"complete")}");
-            speech.Skip();beat=null;playing=false;ui.Veil=1;
+            if(name=="final"&&state.Outcome!=Ending.Pending)openFinaleAfterScene=true;
+            speech.Skip();beat=null;playing=false;staging="";ui.Veil=1;
             eye.transform.localPosition=Vector3.up*1.63f;eye.fieldOfView=prefs.fov;Look();
         }
 
@@ -172,17 +189,18 @@ namespace Veyr
 
         void DrawScene()
         {
+            if(ascending){DrawAscensionScene();return;}
             ui.Poly(Red,-1200,-560,2480,-560,2480,113,-1200,13);ui.Poly("050608",-1200,-560,2480,-560,2480,104,-1200,8);
             ui.Poly(Red,-1200,686,2480,606,2480,1300,-1200,1300);ui.Poly("050608",-1200,694,2480,614,2480,1300,-1200,1300);
-            ui.Type(T("curtain.next-skip-scene",UseKey,CancelKey),880,16,374,32,16,Muted,false,true);
+            ui.Type(T("curtain.next-skip-scene",UseKey,CancelKey),880,16,374,32,ScaleCaption,Muted,false,true);
             if(beat==null||beat.title=="")return;
             float x=161,y=beat.list==null?545:398,w=640,h=beat.list==null?88:235;
             ui.Slip(x,y,w,h);
             ui.Slab(x+8,y-16,w*.72f,30,Red,6,2);
-            ui.Type(beat.kicker,x+24,y-16,w*.72f-30,30,16,Cream,true);
+            ui.Type(beat.kicker,x+24,y-16,w*.72f-30,30,ScaleCaption,Cream,true);
             ui.Headline(beat.title,x+27,y+22,w-50,56,44,Cream,1,false,1,Red);
             if(beat.list==null)return;
-            for(int i=0;i<beat.list.Length;i++)ui.Type(beat.list[i],x+27,y+92+i*44,w-40,40,21,i==beat.list.Length-1?Teal:Muted,true);
+            for(int i=0;i<beat.list.Length;i++)ui.Type(beat.list[i],x+27,y+92+i*44,w-40,40,ScaleChoice,i==beat.list.Length-1?Teal:Muted,true);
         }
 
         IEnumerator Fade(float target,float seconds)
@@ -205,7 +223,7 @@ namespace Veyr
                 t+=Mathf.Min(.05f,Time.unscaledDeltaTime);
                 float u=Mathf.SmoothStep(0,1,t/length);
                 int floor=Mathf.Clamp(Mathf.RoundToInt(up?u*7:7-u*7),0,7);
-                if(quarter.liftFace)quarter.liftFace.text=(floor==0?"G":floor.ToString("00"))+"     /     "+label;
+                quarter.Floor((floor==0?"G":floor.ToString("00"))+"     /     "+label);
                 if(!prefs.calm)
                 {
                     // It hesitates at six, exactly as advertised.

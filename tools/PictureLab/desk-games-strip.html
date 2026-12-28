@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D73 Desk Games Visual Strip (720p Aspect)</title>
+<style>
+  body{margin:0;padding:16px;background:#121114;color:#f6ecd4;font-family:system-ui,sans-serif}
+  h1{font-family:Impact,sans-serif;letter-spacing:.04em;margin:0 0 6px}
+  .sub{color:#d9ccae;font-size:13px;margin:0 0 18px}
+  h2{margin:20px 0 8px;font-family:Impact,sans-serif;color:#e8ac57;letter-spacing:.04em}
+  .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  .card{background:#0d0f12;border:3px solid #24282d;aspect-ratio:16/9;padding:8px;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .card.hurry{border-color:#ff9f84}
+  .card.good{border-color:#8fd7c4}
+  .card.bad{border-color:#c4291c}
+  .hdr{background:#c4291c;padding:2px 6px;font-size:9px;font-weight:700;display:flex;justify-content:space-between}
+  .body{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0}
+  .slip{background:#f6ecd4;color:#0d0f12;padding:6px 8px;font-size:10px;font-weight:700;border-top:4px solid #c4291c;text-align:center}
+  .gauge{width:8px;height:48px;background:#24282d;display:flex;align-items:flex-end}
+  .gauge i{display:block;width:100%;background:#8fd7c4}
+  .bar{height:5px;background:#24282d}.bar i{display:block;height:100%;background:#c4291c}
+  .badge{font-size:9px;font-weight:700;padding:1px 5px;background:#8fd7c4;color:#0d0f12}
+  .badge.bad{background:#c4291c;color:#f6ecd4}
+  .cap{font-size:10px;text-align:center;color:#d9ccae;margin-top:4px;font-family:monospace}
+  .vu{display:flex;gap:2px;align-items:flex-end;height:18px}
+  .vu i{display:block;width:4px;background:#c4291c}
+  .grille{position:relative;background:#f6ecd4;color:#0d0f12;padding:8px;font-size:9px;font-weight:700;border:2px solid #0d0f12}
+  .grille::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(13,15,18,.18) 18px 20px)}
+</style>
+</head>
+<body>
+<h1>D73 — Three Desk Games Visual Strip</h1>
+<p class="sub">Start, good move, mistake, last seconds, and Grade 2 / 1 / 0 at 16:9 (720p layout proportions). No timing, scoring, or rule changes.</p>
+
+<h2>1. Pneumatic Tube (Tube.cs — brass flanges, pressure gauge, OK/X hit badge)</h2>
+<div class="strip">
+  <div><div class="card"><div class="hdr"><span>PNEUMATIC POST</span><span>45</span></div><div class="body"><div class="gauge"><i style="height:25%"></i></div><div class="slip">DEED<br>20cr</div></div><div class="bar"><i style="width:95%"></i></div></div><div class="cap">Start (clean pressure)</div></div>
+  <div><div class="card good"><div class="hdr"><span>SORTED 6 · RUN 6</span><span>32</span></div><div class="body"><div class="gauge"><i style="height:40%"></i></div><div class="slip">CEREMONY</div><span class="badge">OK</span></div><div class="bar"><i style="width:70%"></i></div></div><div class="cap">Good move (OK badge)</div></div>
+  <div><div class="card bad"><div class="hdr"><span>SORTED 6</span><span>27</span></div><div class="body"><div class="gauge"><i style="height:75%;background:#e8ac57"></i></div><div class="slip">THAT WAS WORKS</div><span class="badge bad">X</span></div><div class="bar"><i style="width:58%"></i></div></div><div class="cap">Mistake (X badge)</div></div>
+  <div><div class="card hurry"><div class="hdr" style="background:#ff9f84;color:#0d0f12"><span>TUBE FULL</span><span>06</span></div><div class="body"><div class="gauge"><i style="height:95%;background:#ff9f84"></i></div><div class="slip" style="border-color:#ff9f84">URGENT</div></div><div class="bar"><i style="width:14%;background:#ff9f84"></i></div></div><div class="cap">Last seconds (hurry)</div></div>
+  <div><div class="card good"><div class="hdr"><span>RETURN</span><span>G2</span></div><div class="body"><div class="slip">COMMENDED<br><small style="color:#17594d">Up to +2 cr</small></div></div><div class="bar"><i style="width:100%;background:#8fd7c4"></i></div></div><div class="cap">Grade 2: Commended</div></div>
+  <div><div class="card"><div class="hdr"><span>RETURN</span><span>G1</span></div><div class="body"><div class="slip">ACCEPTED<br><small>Up to +1 cr</small></div></div><div class="bar"><i style="width:100%;background:#e8ac57"></i></div></div><div class="cap">Grade 1: Accepted</div></div>
+  <div><div class="card bad"><div class="hdr"><span>RETURN</span><span>G0</span></div><div class="body"><div class="slip">NOTED<br><small>No bonus</small></div></div><div class="bar"><i style="width:100%;background:#c4291c"></i></div></div><div class="cap">Grade 0: Noted</div></div>
+</div>
+
+<h2>2. Live Broadcast (Air.cs — sprocket tape, 10-bar VU meter, ON AIR tally)</h2>
+<div class="strip">
+  <div><div class="card"><div class="hdr"><span>ON AIR</span><span>42</span></div><div class="body"><div class="vu"><i style="height:6px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:15px"></i></div><div class="slip" style="border-bottom:3px dashed #0d0f12">Good morning</div></div><div class="bar"><i style="width:95%"></i></div></div><div class="cap">Start (sprocket tape)</div></div>
+  <div><div class="card good"><div class="hdr"><span>CUT 4 · RUN 4</span><span>31</span></div><div class="body"><div class="vu"><i style="height:16px"></i><i style="height:8px"></i><i style="height:14px"></i></div><div class="slip" style="background:#0d0f12;color:#f6ecd4">BEEP</div></div><div class="bar"><i style="width:68%"></i></div></div><div class="cap">Good cut (clean bleep)</div></div>
+  <div><div class="card bad"><div class="hdr"><span>CUT 4</span><span>25</span></div><div class="body"><div class="slip" style="background:#c4291c;color:#f6ecd4">OOPS</div></div><div class="bar"><i style="width:55%"></i></div></div><div class="cap">Mistake (innocent cut)</div></div>
+  <div><div class="card hurry"><div class="hdr" style="background:#ff9f84;color:#0d0f12"><span>ON AIR</span><span>07</span></div><div class="body"><div class="vu"><i style="height:18px;background:#ff9f84"></i><i style="height:16px;background:#ff9f84"></i><i style="height:18px;background:#ff9f84"></i></div><div class="slip">PLEASE STAND BY</div></div><div class="bar"><i style="width:16%;background:#ff9f84"></i></div></div><div class="cap">Last seconds (hurry)</div></div>
+  <div><div class="card good"><div class="hdr"><span>RETURN</span><span>G2</span></div><div class="body"><div class="slip">NOTHING WAS SAID</div></div><div class="bar"><i style="width:100%;background:#8fd7c4"></i></div></div><div class="cap">Grade 2: Commended</div></div>
+  <div><div class="card"><div class="hdr"><span>RETURN</span><span>G1</span></div><div class="body"><div class="slip">LITTLE WAS SAID</div></div><div class="bar"><i style="width:100%;background:#e8ac57"></i></div></div><div class="cap">Grade 1: Accepted</div></div>
+  <div><div class="card bad"><div class="hdr"><span>RETURN</span><span>G0</span></div><div class="body"><div class="slip">EVERYTHING SAID</div></div><div class="bar"><i style="width:100%;background:#c4291c"></i></div></div><div class="cap">Grade 0: Noted</div></div>
+</div>
+
+<h2>3. Complaints Window (Grille.cs — iron bars, patience sill, OK/X lane badge)</h2>
+<div class="strip">
+  <div><div class="card"><div class="hdr"><span>WINDOW 1/6</span><span>09</span></div><div class="body"><div class="grille">"My roof is wet."</div></div><div class="bar"><i style="width:90%"></i></div></div><div class="cap">Start (iron grille)</div></div>
+  <div><div class="card good"><div class="hdr"><span>REFUSED 3</span><span>06</span></div><div class="body"><div class="grille">REFUSED CORRECTLY</div><span class="badge">OK</span></div><div class="bar"><i style="width:60%;background:#8fd7c4"></i></div></div><div class="cap">Good refusal (OK badge)</div></div>
+  <div><div class="card bad"><div class="hdr"><span>REFUSED 3</span><span>04</span></div><div class="body"><div class="grille">WRONG EXCUSE</div><span class="badge bad">X</span></div><div class="bar"><i style="width:40%"></i></div></div><div class="cap">Mistake (X badge)</div></div>
+  <div><div class="card hurry"><div class="hdr" style="background:#ff9f84;color:#0d0f12"><span>WINDOW 6/6</span><span>01</span></div><div class="body"><div class="grille">"Any answer?"</div></div><div class="bar"><i style="width:12%;background:#ff9f84"></i></div></div><div class="cap">Last seconds (hurry)</div></div>
+  <div><div class="card good"><div class="hdr"><span>RETURN</span><span>G2</span></div><div class="body"><div class="slip">NOBODY HELPED</div></div><div class="bar"><i style="width:100%;background:#8fd7c4"></i></div></div><div class="cap">Grade 2: Commended</div></div>
+  <div><div class="card"><div class="hdr"><span>RETURN</span><span>G1</span></div><div class="body"><div class="slip">FEW WERE HELPED</div></div><div class="bar"><i style="width:100%;background:#e8ac57"></i></div></div><div class="cap">Grade 1: Accepted</div></div>
+  <div><div class="card bad"><div class="hdr"><span>RETURN</span><span>G0</span></div><div class="body"><div class="slip">SOMEBODY HELPED</div></div><div class="bar"><i style="width:100%;background:#c4291c"></i></div></div><div class="cap">Grade 0: Noted</div></div>
+</div>
+</body>
+</html>

@@ -3,7 +3,19 @@ using Veyr;
 var json = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Docket.json");
 var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { IncludeFields = true });
 book.Validate();
+D69Checks.Run(book);
+CastLifePlacementChecks.Run(book);
+EchoChecks.Run(book);
+GlyphChecks.Run();
+PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
+MoodChecks.Run();
+CrowdChecks.Run();
+RankCrowdChecks.Run();
+PlayerHandsChecks.Run();
+D92Checks.Run();
+EndingActChecks.Run();
+EndingGripChecks.Run();
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);
 Require(!Office.File(book, fresh, new FileDecision("report",0)).Accepted);
@@ -133,6 +145,9 @@ foreach(var c in book.cards)
 Require(reached.Count==totalChoices);
 Console.WriteLine("PASS 4096 campaigns");
 
+// D47 final balance: new terms (64 Loyalty, 52 Trust), old saves keep 62/48.
+BalanceChecks.Run(book);
+
 // The mid-shift post. A perfect hand always earns two, a wrong hand never does, and the
 // bonus survives replay without touching the shift that earned it.
 var tubes=JsonSerializer.Deserialize<TubeBook>(File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Tubes.json"),new JsonSerializerOptions{IncludeFields=true});
@@ -213,7 +228,7 @@ foreach(string tactic in new[]{"First","Last","Cash","Loyalty","Services","Trust
                 "Services"=>x.Services,
                 "Trust"=>x.Trust,
                 "Civic"=>Math.Min(x.Stability-35,Math.Min(x.Services-29,77-x.Tension)),
-                "Chair"=>new[]{x.Stability-35,x.Services-29,77-x.Tension,x.Loyalty-62,x.Trust-48}.Min()*10+
+                "Chair"=>new[]{x.Stability-35,x.Services-29,77-x.Tension,x.Loyalty-64,x.Trust-52}.Min()*10+
                     x.Standing/10+Math.Min(x.Credits,4),
                 _=>s.OfferAt(c)&&x.Flag(book,c.id)==s.Bid?1:0
             });
@@ -279,9 +294,21 @@ carbon.Validate(book);
     Require(s.Sheets==10&&plain.Sheets==0);
     Console.WriteLine("PASS ten carbon sheets, same week either way");
 }
+AftermathChecks.Run(book);
+
+// D57. The four finales: remembered choices, personnel file and exact figures.
+FinaleChecks.Run(book);
+// D57 round 7. The three remaining finales as shot data, and the Ascension proof fixture.
+ShotChecks.Run(book);
+// D77. Petty citations earned across campaigns.
+CitationChecks.Run(book);
+// D78. Overheard public remarks, fitting, drift and silence.
+OverheardChecks.Run(book);
 
 // D28. Solve from the visible words, before the window reveals its answer.
 CheckComplaints();
+GuardChecks.Run();
+BroadcastChecks.Run();
 void CheckComplaints()
 {
     var raw = File.ReadAllText("Assets/DepartmentOfOrder/Content/Resources/Grievances.json");
@@ -303,7 +330,7 @@ void CheckComplaints()
         for (int hand = 0; hand < hands.Length; hand++)
         {
             var g = new Grievance(day, seed, relaxed);
-            Require(g.Length == (relaxed ? 60 : 40) && g.Index == 0);
+            Require(g.Length == (relaxed ? 132 : 72) && g.Index == 0);
             int taps = 0;
             for (int i = 0; i < Grievance.Count; i++)
             {
@@ -385,10 +412,10 @@ void CheckComplaints()
     var edge = new Grievance(content.For(1), int.MinValue);
     Require(!edge.Tick(float.NaN) && !edge.Tick(float.PositiveInfinity) && !edge.Tick(-1) && edge.Elapsed == 0);
     Require(edge.Stamp(-1) == StampResult.Waiting && edge.Stamp(3) == StampResult.Waiting);
-    Require(edge.Stamp(0) == StampResult.TooSoon && edge.Tick(25) && edge.Index == 3);
+    Require(edge.Stamp(0) == StampResult.TooSoon && edge.Tick(edge.Length * .6f) && edge.Index == 3);
     Require(edge.ResultAt(1) == StampResult.Missed && edge.Tick(100) && edge.Over);
     var ticks = new Grievance(content.For(10), int.MaxValue);
-    for (int i = 0; i < 2000; i++) ticks.Tick(.02f);
+    for (int i = 0; i < 3600; i++) ticks.Tick(.02f);
     Require(ticks.Over && ticks.Grade == 0);
     // Reject ambiguous matches and length violations without changing the checked-in resource.
     var sample = content.For(1).slips[0];

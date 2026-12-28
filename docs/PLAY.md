@@ -1,5 +1,5 @@
 # Department of Order
-## Public Hours · Windows x64 · 0.8.0
+## Public Hours · Windows x64 · 0.8.2
 
 You have inherited a warm chair and a stranger's unfinished career. Director Sable wants a jubilee. Transit wants power for the night line. Supervisor Irena Vale has space for one name on her succession list.
 
@@ -65,13 +65,13 @@ Somebody goes out live to the whole city and you hold the delay button. Words ru
 
 Six people come to the glass, one at a time, and each wants something small. Read the request, then find the printed excuse that mentions the same thing. If somebody asks about a bench, refuse them with the excuse about the bench. Stamp it with Left, Down or Right, the matching D-pad direction, or a click.
 
-Wait for **STAMP ONE** before you press, about a second after each person arrives. Stamping early, stamping the wrong excuse or ignoring somebody wastes that paper, and a second stamp spoils one you got right. The queue moves on shortly after each stamp. Five or six correct refusals add 2 Cr to tomorrow's grant. Four add 1, if they used all three positions. A poor run costs nothing. Relaxed gives you half as much time again. You can let Malk refuse them instead.
+Wait for **STAMP ONE** before you press, about a second after each person arrives. Stamping early, stamping the wrong excuse or ignoring somebody wastes that paper, and a second stamp spoils one you got right. The queue moves on shortly after each stamp. Five or six correct refusals add 2 Cr to tomorrow's grant. Four add 1, if they used all three positions. A poor run costs nothing. You have twelve seconds for each person, or twenty-two on Relaxed, and nothing is lost by using them. You can let Malk refuse them instead.
 
 ## The rest of the week
 
 Read the closing bulletin on the way out, or open the journal in the square and select the last row. Choose Begin day to advance. Each day begins at an entrance in the assigned ward. Visit the check-in counter for the next call. From day two the terminal holds four cases, a conversation and an appraisal. The report previews tomorrow's rank and allocation. Look for a visitor to your left on the approach to the Ministry. Ask again after filing to see how your order landed. The bulletin across the square prints a headline based on a different lead case each day. The journal preserves the story if you missed them. Starting on day two you can take the staff pass at check-in and the staff exit after appraisal. Both shortcuts keep every decision.
 
-Ceremony deals in prestige. Works prefers dependable services. Ledger sells certainty at a price. Each favour buys four points with one office and costs a point with each rival. Leave at least 2 Cr in the tin every evening, because Director Sable buys his biscuits with it. He forgives one evening without. From the second in a row he takes it out on the city: Loyalty and Services each drop by 3 the next morning and Heat rises by 3, then 6 for every evening after that until you leave enough. A campaign started before 0.6.1 keeps its old terms. You carry unspent credits plus a basic grant of one credit, one more for each grade above Clerk and a seed-dependent bonus of zero to two. The morning ceiling is 14. On the last case of each later shift, one office offers a rebate. Match its marked choice to receive three credits and two extra Heat, or turn it down for two extra Trust. The row shows the net change. You must cover the full fee before the rebate. The city incurs daily costs even if no department asks for money.
+Ceremony deals in prestige. Works prefers dependable services. Ledger sells certainty at a price. Each favour buys four points with one office and costs a point with each rival. Leave at least 2 Cr in the tin every evening, because Director Sable buys his biscuits with it. He forgives one evening without. From the second in a row he takes it out on the city: Loyalty and Services each drop by 3 the next morning and Heat rises by 3, then 6 for every evening after that until you leave enough. A saved campaign keeps the terms and prices it was started with. You carry unspent credits plus a basic grant of one credit, one more for each grade above Clerk and a seed-dependent bonus of zero to two. The morning ceiling is 14. On the last case of each later shift, one office offers a rebate. Match its marked choice to receive three credits and two extra Heat, or turn it down for two extra Trust. The row shows the net change. You must cover the full fee before the rebate. The city incurs daily costs even if no department asks for money.
 
 A strong record can earn Commissioner from day three and Director from day seven. Very low Order or very high Heat can cost a grade. Some options require the appropriate seal. You can always choose at least one disposition with the money and rank you have. The last appraisal accounts for your service record, stability, trust and alliances. Walk back outside, read the final bulletin and select the colophon for credits and a return to title.
 
@@ -89,7 +89,11 @@ If the player will not start, check that you extracted all files and inspect Pla
 
 ## The switchboard
 
-Calls, greetings, reactions, scenes and closing lines are spoken. When the person calling has a face, the picture telephone at the lower left shows it and the lips follow the sound. Nine recurring people and Veyr Radio each have their own pitch, pace and tone. The game shapes installed Windows English voices for this. Without them it uses its own wordless murmur, and the caption always carries the full line. By default Tab or X dismisses a line without choosing anything. You do not need to install anything.
+Calls, greetings, reactions, scenes and closing lines are spoken. When the person calling has a face, the picture telephone at the lower left shows it and the lips follow the sound. Nine recurring people and Veyr Radio each have their own pitch, pace and tone. They speak the official language of Veyr, which nobody has understood for thirty years. The caption gives the meaning. The voices are made by the game and sound the same on every computer. By default Tab or X dismisses a line without choosing anything. You do not need to install anything.
+
+## Playtesting
+
+For a first-time player session, use the [one-page host guide](playtest/HOST-GUIDE.md) and the other pages in the [playtest kit](playtest/HOST-GUIDE.md): observation sheet, ten-question interview, consent note, optional [play log](playtest/PLAY-LOG.md) and [steps for another PC](playtest/ANOTHER-PC.md). The [review kit](REVIEW-KIT.md) keeps the capture notes. The play log is off until you turn it on.
 
 ## Limits
 

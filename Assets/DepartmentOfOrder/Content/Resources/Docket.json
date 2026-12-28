@@ -47,7 +47,7 @@
       "title": "03    Rain from below",
       "body": "The reading room is flooding. The reservoir beneath it was certified DRY by the Director's nephew, so there can't be any water. Readers with wet feet are being fined for contradicting a nephew.",
       "options": [
-        {"label":"Reclassify the room as a bath","cost":-2,"stability":-5,"loyalty":3,"services":-6,"tension":7,"trust":0,"reply":"The city gains a public bath. Nobody was told to bring a towel, so there is a fine for that. The custodian is issued a whistle.","echo":"The books swelled so much the doors stayed open."},
+        {"label":"Reclassify the room as a bath","cost":-2,"stability":-5,"loyalty":1,"loyaltyBefore":2,"services":-6,"tension":7,"trust":0,"reply":"The city gains a public bath. Nobody was told to bring a towel, so there is a fine for that. The custodian is issued a whistle.","echo":"The books swelled so much the doors stayed open."},
         {"label":"Lease a pump to the custodian","cost":4,"stability":6,"loyalty":-1,"services":7,"tension":-4,"trust":0,"reply":"The pump is approved to remove an unspecified dryness. The first thing it recovers is a refusal to fund the pump.","echo":"The reading room opened with a shelf of curled atlases."}
       ]
     },
@@ -140,10 +140,10 @@
       "id": "open.2",
       "speaker": "PELL AVRA",
       "title": "Room thirteen",
-      "body": "Pell Avra, building steward. 'I keep thirteen mats, twelve keys and a very heavy ring. Which do you propose to make lighter?'",
+      "body": "Pell Avra, building steward. 'Thirteen mats, twelve keys, and a ring that ruins pockets. Which shall we make lighter?'",
       "link": "chair",
       "options": [
-        {"label":"Take custody of the spare mat","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell writes your name in chalk across the coir.","echo":"Pell writes your name in chalk across the coir."},
+        {"label":"Take custody of the spare mat","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell writes your name in chalk across the coir.","echo":"The spare mat is billed to you as a second home."},
         {"label":"Present the ring to Sable","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The Director wears all twelve keys to lunch. Twelve families wait outside until pudding is over.","echo":"The Director wears every key to lunch."}
       ]
     },
@@ -155,8 +155,8 @@
       "body": "Nobody lives on the thirteenth floor, so nobody pays for it. The families below have been billed instead, as they enjoy the quiet. Ledger will let them off if it can charge for their windows.",
       "options": [
         {"label":"Sell Ledger the view","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Looking out now costs two credits. Residents who face a wall may apply for a refund and are sent a picture of the wall.","echo":"The view now appears under fixed assets."},
-        {"label":"Build a communal drying loft","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Pell opens the roof. Shirts billow over the avenue. The grey ones are sent back down for lowering the sky.","echo":"Pell opens the roof. Shirts billow over the avenue."},
-        {"label":"Declare the floor a state residence","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The palace sends an umbrella stand. Families below must tiptoe after six, in case it is asleep.","echo":"The palace sends an umbrella stand."}
+        {"label":"Build a communal drying loft","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Pell opens the roof. Shirts billow over the avenue. The grey ones are sent back down for lowering the sky.","echo":"A laundry tax is pinned to every clothesline."},
+        {"label":"Declare the floor a state residence","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The palace sends an umbrella stand. Families below must tiptoe after six, in case it is asleep.","echo":"A household allowance goes to the empty floor."}
       ]
     },
     {
@@ -179,8 +179,8 @@
       "body": "Nima Voss runs the firepot by the market. 'Your thirteenth floor ordered thirteen lunches. Nobody came down to eat them, so I've been fined for leaving customers hungry.'",
       "link": "loaf",
       "options": [
-        {"label":"Award Nima a royal warrant","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The warrant lets the Ministry eat for nothing. She hangs it just above the pot to catch the steam.","echo":"She hangs it just above the pot to catch the steam."},
-        {"label":"Pay for the meals downstairs","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima adds a chair to the counter in your name. Nobody else may use it. It was the good one.","echo":"Nima adds a chair to the counter in your name."}
+        {"label":"Award Nima a royal warrant","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The warrant lets the Ministry eat for nothing. She hangs it just above the pot to catch the steam.","echo":"Nima keeps a tab for the Ministry's steam."},
+        {"label":"Pay for the meals downstairs","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima adds a chair to the counter in your name. Nobody else may use it. It was the good one.","echo":"Your good place at the counter is let by the hour."}
       ]
     },
     {
@@ -190,8 +190,8 @@
       "title": "An expensive breeze",
       "body": "A breeze from the empty floor keeps opening official letters. One was about the Director's wig. Every window in the ward is to be nailed shut. Works offers to bottle the wind for the laundry instead.",
       "options": [
-        {"label":"Give Works the wind","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The laundry dries in half a minute. Its roof lands on a tram. The passengers are charged for shade.","echo":"The laundry dries in half a minute. Its roof lands on a tram."},
-        {"label":"Rent the breeze by the hour","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Fresh air is available between two and three. Ledger sells the first gust twice.","echo":"Ledger sells the first gust twice."}
+        {"label":"Give Works the wind","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The laundry dries in half a minute. Its roof lands on a tram. The passengers are charged for shade.","echo":"Works sells the laundry the same wind twice."},
+        {"label":"Rent the breeze by the hour","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Fresh air is available between two and three. Ledger sells the first gust twice.","echo":"A meter is fitted to every window latch."}
       ]
     },
     {
@@ -203,7 +203,7 @@
       "link": "stair",
       "options": [
         {"label":"Mint commemorative keys","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every household has to buy one. They open the Ministry biscuit tin, which has been moved.","echo":"The keys open the Ministry biscuit tin."},
-        {"label":"File the impression with Malk","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren seals the file with the cake's only candle.","echo":"Oren seals the file with the cake's only candle."}
+        {"label":"File the impression with Malk","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren seals the file with the cake's only candle.","echo":"Oren cuts himself a key to the thirteenth lock."}
       ]
     },
     {
@@ -211,11 +211,11 @@
       "id": "close.2",
       "speaker": "IRENA VALE",
       "title": "A floor of your own",
-      "body": "'When your office moves upstairs, will the building have to come too?' Vale offers you the stair account.",
+      "body": "'When your desk moves upstairs, do the stairs come with it?' Vale slides the stair account across.",
       "link": "key",
       "options": [
-        {"label":"Write a dedication to Vale","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Vale pins your dedication over Venn's.","echo":"Vale pins your dedication over Venn's."},
-        {"label":"Give Pell a carbon copy","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell folds it into a small and accurate house.","echo":"Pell folds it into a small and accurate house."}
+        {"label":"Write a dedication to Vale","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Vale pins your dedication over Venn's.","echo":"Tenants now pay their stair rent to Vale."},
+        {"label":"Give Pell a carbon copy","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell folds it into a small and accurate house. Rent is due on Friday.","echo":"Pell lets the paper house room by room."}
       ]
     },
     {
@@ -226,8 +226,8 @@
       "body": "Lio Quen, conductor of the last tram. 'I have seven minutes to turn a carriage around. I would like tomorrow to start a bit later.'",
       "link": "minutes",
       "options": [
-        {"label":"Lend Quen the Ministry clock","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The clock leaves on a child's fare.","echo":"The clock leaves on a child's fare."},
-        {"label":"Reserve midnight for Ceremony","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The palace books a minute of thunder. Children are asked to be impressed.","echo":"The palace books a minute of thunder."}
+        {"label":"Lend Quen the Ministry clock","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The clock leaves on a child's fare.","echo":"The Ministry now opens whenever Quen arrives."},
+        {"label":"Reserve midnight for Ceremony","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The palace books a minute of thunder. Children are asked to be impressed.","echo":"Every clock stops for a minute at midnight."}
       ]
     },
     {
@@ -237,7 +237,7 @@
       "title": "The extra hand",
       "body": "The station clock needs another hand for the extra hour. The public asked for numbers it could read. This was taken as criticism of the old ones. Ceremony proposes a finger pointing straight up.",
       "options": [
-        {"label":"Approve the finger","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every clock in the Ring now points at the same pigeon. Commuters who ask for the time are told to look up.","echo":"Every clock in the Ring now points at the same pigeon."},
+        {"label":"Approve the finger","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every clock in the Ring now points at the same pigeon. Commuters who ask for the time are told to look up.","echo":"A pigeon joins the clock office payroll."},
         {"label":"Install a departure pointer","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The platform now knows exactly how late the tram is. Sighing is restricted to the yellow line.","echo":"The platform can tell when to begin complaining."},
         {"label":"Seal a private interval","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"The cabinet has one minute a night to itself. The rest of the city stands still for it, for tidiness.","echo":"The cabinet conducts business in your minute."}
       ]
@@ -251,7 +251,7 @@
       "link": "dial",
       "options": [
         {"label":"Book the difference as a loan","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"The cake is held as security and gathers interest in the station vault. Nobody will say what kind it is.","echo":"The cake accrues interest in the station vault."},
-        {"label":"Honour both stubs","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Quen punches the cake for a return journey. Transit keeps the icing as a handling charge.","echo":"Quen punches the cake for a return journey."}
+        {"label":"Honour both stubs","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Quen punches the cake for a return journey. Transit keeps the icing as a handling charge.","echo":"Quen keeps the cake overnight as collateral."}
       ]
     },
     {
@@ -259,11 +259,11 @@
       "id": "call.3",
       "speaker": "RUSK VEIL",
       "title": "An absence of ink",
-      "body": "Rusk Veil prints for the Unwritten. 'Our tickets are blank. Surely they match any date you care to mention.'",
+      "body": "Rusk Veil prints for the Unwritten. 'Blank tickets never expire. Surely they suit whichever Tuesday you pick.'",
       "link": "fare",
       "options": [
-        {"label":"Exhibit one in the audit hall","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The auditors take turns reading it aloud.","echo":"The auditors take turns reading it aloud."},
-        {"label":"Overprint the Director's birthday","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every ticket is now valid for one day in March. Rusk thanks you for providing an edition date.","echo":"Rusk thanks you for providing an edition date."}
+        {"label":"Exhibit one in the audit hall","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The auditors take turns reading it aloud. Two find spelling mistakes.","echo":"The auditors bill you for the reading time."},
+        {"label":"Overprint the Director's birthday","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every ticket is now valid for one day in March. Rusk thanks you for providing an edition date.","echo":"March gains an extra holiday nobody gets to take."}
       ]
     },
     {
@@ -273,8 +273,8 @@
       "title": "The sleeper account",
       "body": "The depot has one warm alcove. It could take a bunk for the night crew or a desk for the man who counts them. The crew was asked to vote, so that there would be something to overrule.",
       "options": [
-        {"label":"Fit the bunk","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The crew gets a bunk, and a form to fill in for each dream. The morning foreman has to issue orders in a whisper.","echo":"The morning foreman has to issue orders in a whisper."},
-        {"label":"Install my travelling desk","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"You acquire a secretary who knows all the stops. The crew may warm its hands on your lamp by appointment.","echo":"You acquire a secretary who knows all the stops."}
+        {"label":"Fit the bunk","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The crew gets a bunk, and a form to fill in for each dream. The morning foreman has to issue orders in a whisper.","echo":"Each dream is filed before breakfast."},
+        {"label":"Install my travelling desk","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"You acquire a secretary who knows all the stops. The crew may warm its hands on your lamp by appointment.","echo":"Warm hands come out of the crew's wages."}
       ]
     },
     {
@@ -285,9 +285,9 @@
       "body": "The station owes the tower three whistle blasts. The tower would like them at four in the morning, to check that they work.",
       "link": "power",
       "options": [
-        {"label":"Sell a triple salute","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The station loses a window to applause. The ward is thanked for getting up.","echo":"The station loses a window to applause."},
-        {"label":"Return the blasts to Transit","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Quen saves one for the first snow. The other two are given to trams that have already left.","echo":"Quen saves one for the first snow."},
-        {"label":"Commission a quieter whistle","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The whistle receives a desk and a salary. Nobody hears the trams go, so nobody can be said to have missed one.","echo":"The whistle receives a desk and a salary."}
+        {"label":"Sell a triple salute","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The station loses a window to applause. The ward is thanked for getting up.","echo":"Glaziers send the ward an invoice for the window."},
+        {"label":"Return the blasts to Transit","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Quen saves one for the first snow. The other two are given to trams that have already left.","echo":"First snow is due at four in the morning."},
+        {"label":"Commission a quieter whistle","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The whistle receives a desk and a salary. Nobody hears the trams go, so nobody can be said to have missed one.","echo":"The new silence is rented out by the minute."}
       ]
     },
     {
@@ -295,11 +295,11 @@
       "id": "close.3",
       "speaker": "OREN MALK",
       "title": "The minute book",
-      "body": "'I found a minute you haven't used,' says Malk. 'I can carry it forward or leave a little hole in the accounts.'",
+      "body": "'Found a spare minute,' says Malk. 'Carry it forward, or leave a tidy hole in the ledger?'",
       "link": "sleep",
       "options": [
-        {"label":"Keep the hole for me","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren draws a small door around the gap.","echo":"Oren draws a small door around the gap."},
-        {"label":"Balance the account","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger bills you for the thank-you telegram.","echo":"Ledger bills you for the thank-you telegram."}
+        {"label":"Keep the hole for me","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren draws a small door around the gap and charges it rent.","echo":"The tenant's doormat is entered as furniture."},
+        {"label":"Balance the account","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger bills you for the thank-you telegram.","echo":"Ledger adds a handling fee to the telegram."}
       ]
     },
     {
@@ -310,8 +310,8 @@
       "body": "'The fiscal banquet is here,' says Nima. 'Which side of the table eats and which side pays?'",
       "link": "rent",
       "options": [
-        {"label":"Seat Ceremony by the stove","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The uniforms begin to soften at the seams. Guests from the ward are seated in the draught, for contrast.","echo":"The uniforms begin to soften at the seams."},
-        {"label":"Buy tickets for the kitchen","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The cooks sit down. The ministers learn that dinner doesn't happen by itself and demand an inquiry.","echo":"The cooks sit down. Dinner has to wait."}
+        {"label":"Seat Ceremony by the stove","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The uniforms begin to soften at the seams. Guests from the ward are seated in the draught, for contrast.","echo":"Guests pay extra to sit in the draught."},
+        {"label":"Buy tickets for the kitchen","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The cooks sit down. The ministers learn that dinner doesn't happen by itself and demand an inquiry.","echo":"Caterers put the dinner inquiry on the public account."}
       ]
     },
     {
@@ -321,9 +321,9 @@
       "title": "The white mountain",
       "body": "Ledger has carved the city's entire salt reserve into a model of the Ministry, as a birthday paperweight for the Director. It is too heavy to lift. Households have been told that flavour is a private matter.",
       "options": [
-        {"label":"Dissolve the west wing","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"For two hours the Ministry improves the soup. Anyone who enjoyed it is billed for demolition.","echo":"For two hours the Ministry improves the soup."},
-        {"label":"Charge admission to the pantry","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The public may look at the salt for one credit. Nima puts velvet ropes around the spoons.","echo":"Nima puts velvet ropes around the spoons."},
-        {"label":"Purchase an edible replica","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Two identical towers glisten under the lamps. The public may lick the cheaper one on alternate Thursdays.","echo":"Two identical towers glisten under the lamps."}
+        {"label":"Dissolve the west wing","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"For two hours the Ministry improves the soup. Anyone who enjoyed it is billed for demolition.","echo":"Flavour carries a new tariff from tomorrow."},
+        {"label":"Charge admission to the pantry","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The public may look at the salt for one credit. Nima puts velvet ropes around the spoons.","echo":"Viewing time is limited to one minute per credit."},
+        {"label":"Purchase an edible replica","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Two identical towers glisten under the lamps. The public may lick the cheaper one on alternate Thursdays.","echo":"Cheaper tower bookings run out next month."}
       ]
     },
     {
@@ -333,7 +333,7 @@
       "title": "A matter of precedence",
       "body": "Cutlery is now ranked by length. A guest with a long spoon was served before the Deputy Minister, who has small hands. Every spoon in the ward is to be shortened to match.",
       "options": [
-        {"label":"Hire out the long spoons","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Soup may be rented by the reach. The forks receive their own bill.","echo":"The forks receive their own bill."},
+        {"label":"Hire out the long spoons","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Soup may be rented by the reach. The forks receive their own bill.","echo":"Each extra inch of reach costs one credit more."},
         {"label":"Put medals on the spoons","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Guests stand every time a medal is lifted. The soup is thin and the Deputy is thorough. They are up for an hour.","echo":"Guests stand every time a spoon is lifted."}
       ]
     },
@@ -345,8 +345,8 @@
       "body": "Pell arrives with a folded chair. 'Our penthouse insists on being represented. I can sit here or sell the place.'",
       "link": "draft",
       "options": [
-        {"label":"Seat Pell in Venn's place","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell eats quietly and pockets the name card.","echo":"Pell eats quietly and pockets the name card."},
-        {"label":"Reserve it for a portrait","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The portrait declines a second helping. Nobody else may have one before it does.","echo":"The portrait declines a second helping."}
+        {"label":"Seat Pell in Venn's place","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell eats quietly and pockets the name card.","echo":"Pell's name is engraved at the head of the table."},
+        {"label":"Reserve it for a portrait","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The portrait declines a second helping. Nobody else may have one before it does.","echo":"A place is set for the portrait at every meal."}
       ]
     },
     {
@@ -357,8 +357,8 @@
       "body": "Nima's firepot feeds the whole lane. Ceremony wants it kept lit forever as a civic flame. Eating from it would be disrespectful. Letting it go out would be worse, so the lane will supply the wood.",
       "link": "salt",
       "options": [
-        {"label":"Consecrate the pot","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"A guard of honour takes turns stirring. The lane may queue up to smell it.","echo":"A guard of honour takes turns stirring."},
-        {"label":"Keep the ladle in service","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima renames the evening meal after you. The Ministry gets the first bowl, the second bowl and the lid.","echo":"Nima renames the evening meal after you."}
+        {"label":"Consecrate the pot","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"A guard of honour takes turns stirring. The lane may queue up to smell it.","echo":"A ticket is required to join the smell queue."},
+        {"label":"Keep the ladle in service","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima renames the evening meal after you. The Ministry gets the first bowl, the second bowl and the lid.","echo":"Washing up falls to the lane."}
       ]
     },
     {
@@ -369,9 +369,9 @@
       "body": "The banquet cost more than the debts it was honouring. The cooks' wages have gone missing. So has the pudding trolley.",
       "link": "spoon",
       "options": [
-        {"label":"Auction the autograph space","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Ledger wins by bidding the amount outstanding. The cooks are paid in autographs.","echo":"Ledger wins by bidding the amount outstanding."},
-        {"label":"Cover the cooks' wages","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Every kitchen in Lantern sends a clean apron. Ledger taxes them as gifts.","echo":"Every kitchen in Lantern sends a clean apron."},
-        {"label":"Take the chair and the account","patron":1,"rank":1,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Your portrait gets the last bun. It goes untouched.","echo":"Your portrait gets the last bun. It goes untouched."}
+        {"label":"Auction the autograph space","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Ledger wins by bidding the amount outstanding. The cooks are paid in autographs.","echo":"Autographs are redeemed at a quarter of face value."},
+        {"label":"Cover the cooks' wages","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Every kitchen in Lantern sends a clean apron. Ledger taxes them as gifts.","echo":"Cooks pay the delivery charge on their aprons."},
+        {"label":"Take the chair and the account","patron":1,"rank":1,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Your portrait gets the last bun. It goes untouched.","echo":"The cooks send your office a bill for their wages."}
       ]
     },
     {
@@ -382,8 +382,8 @@
       "body": "'A good deputy keeps a second napkin,' says Sable, handing you his. 'For the sum that won't wash off.'",
       "link": "bill",
       "options": [
-        {"label":"Charge it to the cabinet","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Sable tips himself for attending.","echo":"Sable tips himself for attending."},
-        {"label":"Offer my sleeve instead","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The stain looks a little like a seal.","echo":"The stain looks a little like a seal."}
+        {"label":"Charge it to the cabinet","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Sable tips himself ten percent for attending.","echo":"Sable's tip is paid from the cabinet's tea fund."},
+        {"label":"Offer my sleeve instead","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The stain looks a little like a seal.","echo":"The stain is registered as the department's seal."}
       ]
     },
     {
@@ -394,8 +394,8 @@
       "body": "Sera Ilk, chief compositor, presents two sheets of wet ink. 'One of these is Venn's. The other one is also Venn's.'",
       "link": "copy",
       "options": [
-        {"label":"Hire Ilk to date the ink","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ilk dates both sheets next Wednesday.","echo":"Ilk dates both sheets next Wednesday."},
-        {"label":"Trust Malk with the sheets","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren holds them up to the light and laughs once.","echo":"Oren holds them up to the light and laughs once."}
+        {"label":"Hire Ilk to date the ink","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ilk dates both sheets next Wednesday.","echo":"All Ministry ink is now dated next Wednesday."},
+        {"label":"Trust Malk with the sheets","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren holds them up to the light and laughs once.","echo":"Oren files one sheet and sells the other."}
       ]
     },
     {
@@ -405,9 +405,9 @@
       "title": "The brass alphabet",
       "body": "Someone misspelled your name on a door. So that it can't happen again, brass letters have been collected from street signs all over the city. They would make one very fine plate.",
       "options": [
-        {"label":"Buy a permanent signature","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk leaves a little room for a longer title. The post for nine streets is now delivered to you.","echo":"Ilk leaves a little room for a longer title."},
-        {"label":"Send the letters to Works","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The night depot can spell EVEN again. The other streets are told that their letters were decorative.","echo":"The night depot can spell EVEN again."},
-        {"label":"Insist on a removable surname","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ilk fits a tiny hinge above the vowels. Streets in need of a name may hire yours.","echo":"Ilk fits a tiny hinge above the vowels."}
+        {"label":"Buy a permanent signature","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk leaves a little room for a longer title. The post for nine streets is now delivered to you.","echo":"Nine streets buy stamps to reach you."},
+        {"label":"Send the letters to Works","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The night depot can spell EVEN again. The other streets are told that their letters were decorative.","echo":"Other streets must buy their letters back."},
+        {"label":"Insist on a removable surname","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ilk fits a tiny hinge above the vowels. Streets in need of a name may hire yours.","echo":"Your surname is rented out by the letter."}
       ]
     },
     {
@@ -418,8 +418,8 @@
       "body": "Every permit has an original. Ledger wants to lock them all in its vault, since having one at home makes people do things. Residents would be allowed to visit their permission.",
       "link": "plate",
       "options": [
-        {"label":"Rent Ledger the only copy","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"A small queue forms outside the vault. Joining it requires a permit, which is in the vault.","echo":"A small queue forms outside the vault."},
-        {"label":"Buy the morning edition","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"An original now arrives with the milk. It expires slightly before the milk does.","echo":"An original now arrives with the milk."}
+        {"label":"Rent Ledger the only copy","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"A small queue forms outside the vault. Joining it requires a permit, which is in the vault.","echo":"A place in the queue costs a credit an hour."},
+        {"label":"Buy the morning edition","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"An original now arrives with the milk. It expires slightly before the milk does.","echo":"Milk is held as security for the paper."}
       ]
     },
     {
@@ -427,11 +427,11 @@
       "id": "call.5",
       "speaker": "RUSK VEIL",
       "title": "The white edition",
-      "body": "'When we leave the page blank,' says Rusk, 'you get very busy filling it. I think we ought to charge you rent.'",
+      "body": "'When we leave a page blank,' says Rusk, 'you sprint to fill it. We really ought to charge ground rent.'",
       "link": "proof",
       "options": [
-        {"label":"Recognise Rusk as a landlord","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Your desk owes the Unwritten half a sheet a week.","echo":"Your desk owes the Unwritten half a sheet a week."},
-        {"label":"Print my likeness in the margin","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Rusk crops you neatly at the ear.","echo":"Rusk crops you neatly at the ear."}
+        {"label":"Recognise Rusk as a landlord","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Your desk owes the Unwritten half a sheet a week.","echo":"The Unwritten bills you for every blank line."},
+        {"label":"Print my likeness in the margin","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Rusk crops you neatly at the ear.","echo":"Your ear appears in every edition after this one."}
       ]
     },
     {
@@ -442,8 +442,8 @@
       "body": "Pell spots the same lock on Venn's desk drawer. Inside sits an old seal with the words ACTING FOR. Four thousand requests were refused because nobody could find it. Nobody had asked Venn.",
       "link": "key",
       "options": [
-        {"label":"Put it on display","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Portrait painters form a deputation about the word ACTING.","echo":"Portrait painters form a deputation about the word ACTING."},
-        {"label":"Enter the seal as collateral","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger lends you a drawer. The knob is extra.","echo":"Ledger lends you a drawer. The knob is extra."}
+        {"label":"Put it on display","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Portrait painters strike over the word ACTING. It ruins the chin.","echo":"Four thousand refused requests are approved at once."},
+        {"label":"Enter the seal as collateral","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger rents you a drawer. Opening it is extra.","echo":"Ledger now rents out the seal by the hour."}
       ]
     },
     {
@@ -453,9 +453,9 @@
       "title": "The duplicate wage",
       "body": "Two signatures entitle you to two salaries. The second one comes out of the cleaners' soap allowance.",
       "options": [
-        {"label":"Take a dividend on the spare","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Your second payslip arrives in the first envelope. The cleaners are told to use enthusiasm.","echo":"Your second payslip arrives in the first envelope."},
-        {"label":"Endow a chair for Records","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Vale tests the chair with both feet off the floor. The cleaners get some soap back. It has been used.","echo":"Vale tests the chair with both feet off the floor."},
-        {"label":"Pay for a second oath","patron":1,"rank":1,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The oath taker asks who will swear for you. The cleaners volunteer.","echo":"The oath taker asks who will swear for you."}
+        {"label":"Take a dividend on the spare","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Your second payslip arrives in the first envelope. The cleaners are told to use enthusiasm.","echo":"Soap money is halved again next month."},
+        {"label":"Endow a chair for Records","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Vale tests the chair with both feet off the floor. The cleaners get some soap back. It has been used.","echo":"Cleaners pay for the soap they returned."},
+        {"label":"Pay for a second oath","patron":1,"rank":1,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The oath taker asks who will swear for you. The cleaners volunteer.","echo":"Cleaners must swear again on their own time."}
       ]
     },
     {
@@ -466,8 +466,8 @@
       "body": "'I signed Venn out,' says Vale. 'He was still here while I did it. Which of us do you suppose left?'",
       "link": "carbon",
       "options": [
-        {"label":"Leave her name in the roll","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Vale returns the pencil with her teeth marks on it.","echo":"Vale returns the pencil with her teeth marks on it."},
-        {"label":"Offer her a place in my portrait","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Vale gets the chair. You get the easel.","echo":"Vale gets the chair. You get the easel."}
+        {"label":"Leave her name in the roll","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Vale returns the pencil with her teeth marks on it.","echo":"Vale stays on the roll and draws full pay."},
+        {"label":"Offer her a place in my portrait","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Vale gets the chair. You get the easel.","echo":"The painter bills you for Vale's extra face."}
       ]
     },
     {
@@ -478,8 +478,8 @@
       "body": "Taro Esch pours metal at Foundry Seven. 'The moulds remember the whistle. We ordered a bridge. Listen to what came out.'",
       "link": "whistle",
       "options": [
-        {"label":"Give Taro a second pour","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The second bridge sounds a third lower.","echo":"The second bridge sounds a third lower."},
-        {"label":"Invite the cabinet to a concert","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The first row receives padded helmets. The second row receives the first row's helmets, eventually.","echo":"The first row receives padded helmets."}
+        {"label":"Give Taro a second pour","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The second bridge sounds a third lower.","echo":"The city now sets its clocks by the lower note."},
+        {"label":"Invite the cabinet to a concert","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The first row receives padded helmets. The second row receives the first row's helmets, eventually.","echo":"Second-row passengers pay extra for late helmets."}
       ]
     },
     {
@@ -489,8 +489,8 @@
       "title": "The low bell",
       "body": "The new bell can be heard in every bedroom in the Ring. Works wants it to mark the shift. Ceremony wants it rung when Sable's breakfast egg is ready, so that the city can share the moment.",
       "options": [
-        {"label":"Let the foreman ring it","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The foundry starts early for the pleasure of ending early. Ceremony bangs a spoon outside in protest.","echo":"The foundry starts early for the pleasure of ending early."},
-        {"label":"Time the royal egg","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"It rings when the egg goes in and again when it comes out. Sable eats slowly to prolong the note. The Ring has been up since four.","echo":"Sable eats slowly to prolong the note."},
+        {"label":"Let the foreman ring it","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The foundry starts early for the pleasure of ending early. Ceremony bangs a spoon outside in protest.","echo":"Bedrooms in the Ring pay for the early alarm."},
+        {"label":"Time the royal egg","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"It rings when the egg goes in and again when it comes out. Sable eats slowly to prolong the note. The Ring has been up since four.","echo":"Ring residents pay for the egg's cooking time."},
         {"label":"Keep the clapper at my desk","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The bell is swung in silence twice a day. The Ring has to look as though it heard. Your telephone acquires a faint echo.","echo":"The upstairs telephone acquires a faint echo."}
       ]
     },
@@ -502,8 +502,8 @@
       "body": "Half a bridge stands over the canal. The rest was cancelled because the far bank never sent a thank-you card. Workers there swim to the early shift and are marked down for damp.",
       "link": "bell",
       "options": [
-        {"label":"Issue shares in the gap","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Children sail paper certificates through the gap. Swimmers are now trespassing on an investment.","echo":"Children sail paper certificates through the gap."},
-        {"label":"Complete the footspan","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Taro walks across to borrow a cup of sugar. The far bank is charged for the half it already had.","echo":"Taro walks across to borrow a cup of sugar."}
+        {"label":"Issue shares in the gap","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Children sail paper certificates through the gap. Swimmers are now trespassing on an investment.","echo":"A fence goes up across the gap for investors."},
+        {"label":"Complete the footspan","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Taro walks across to borrow a cup of sugar. The far bank is charged for the half it already had.","echo":"Taro pays a bridge toll for the sugar."}
       ]
     },
     {
@@ -514,8 +514,8 @@
       "body": "'My last tram stops in sight of the bell,' says Quen. 'Put the stop somewhere we can get out.'",
       "link": "sleep",
       "options": [
-        {"label":"Let Quen name the stop","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The sign reads HERE, AT LAST.","echo":"The sign reads HERE, AT LAST."},
-        {"label":"Name it after my office","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The sign reads DELAYED BY RECORDS.","echo":"The sign reads DELAYED BY RECORDS."}
+        {"label":"Let Quen name the stop","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The sign reads HERE, AT LAST.","echo":"Passengers must ask to get off at HERE, AT LAST."},
+        {"label":"Name it after my office","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The sign reads DELAYED BY RECORDS.","echo":"Tickets to the stop are printed DELAYED BY RECORDS."}
       ]
     },
     {
@@ -525,8 +525,8 @@
       "title": "The negative statue",
       "body": "The Ring's taps were melted down for a statue of Sable. He says it makes him look like a man made of taps. The workers offer a cast of the empty space around him instead.",
       "options": [
-        {"label":"Dedicate the hollow","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The public is invited to admire where he isn't. A pigeon demonstrates that the plinth is accessible.","echo":"A pigeon demonstrates that the plinth is accessible."},
-        {"label":"Recast the bronze as fittings","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The taps run again all over the Ring. Each one is shaped like Sable's nose, and drips.","echo":"The taps run again all over the Ring. Each one drips."}
+        {"label":"Dedicate the hollow","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The public is invited to admire where he isn't. A pigeon demonstrates that the plinth is accessible.","echo":"Visitors pay to admire the empty plinth."},
+        {"label":"Recast the bronze as fittings","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The taps run again all over the Ring. Each one is shaped like Sable's nose, and drips.","echo":"Every dripping tap sends a small invoice."}
       ]
     },
     {
@@ -537,9 +537,9 @@
       "body": "Every new casting needs an official mark, right down to the buckets. Three patrons offer the use of their hammers.",
       "link": "span",
       "options": [
-        {"label":"Pick the long ceremonial hammer","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Every girder carries a miniature sun. So does every bucket, which is why they leak.","echo":"Every girder carries a miniature sun."},
-        {"label":"Pick the worn Works stamp","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Taro stamps the last one twice, for luck. The spelling mistake becomes compulsory in schools.","echo":"Taro stamps the last one twice, for luck."},
-        {"label":"Commission a personal hallmark","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger keeps the die for your estate. Every bucket in the Ring now thanks you by name.","echo":"Ledger keeps the die for your estate."}
+        {"label":"Pick the long ceremonial hammer","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":2,"loyaltyBefore":2,"services":-3,"tension":3,"trust":-1,"reply":"Every girder carries a miniature sun. So does every bucket, which is why they leak.","echo":"Bucket makers pay for the sunshine."},
+        {"label":"Pick the worn Works stamp","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Taro stamps the last one twice, for luck. The spelling mistake becomes compulsory in schools.","echo":"A new textbook is printed with the same mistake."},
+        {"label":"Commission a personal hallmark","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger keeps the die for your estate. Every bucket in the Ring now thanks you by name.","echo":"Your name earns a penny on every bucket."}
       ]
     },
     {
@@ -550,8 +550,8 @@
       "body": "'The dangerous bit is when it looks finished,' says Taro. 'Where do you want the first casting to cool?'",
       "link": "hammer",
       "options": [
-        {"label":"In the station hall","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Travellers thaw their gloves on your legacy.","echo":"Travellers thaw their gloves on your legacy."},
-        {"label":"In the Ledger strongroom","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The books are pleasantly warm for a week. The station hall is told about it.","echo":"The books are pleasantly warm for a week."}
+        {"label":"In the station hall","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Travellers warm their pies on your legacy. Pies now need a permit.","echo":"The station now sells tickets to stand near it."},
+        {"label":"In the Ledger strongroom","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The books are pleasantly warm for a week. The station hall is told about it.","echo":"Station hall pays for the borrowed warmth."}
       ]
     },
     {
@@ -559,11 +559,11 @@
       "id": "open.7",
       "speaker": "PELL AVRA",
       "title": "The estate of air",
-      "body": "'They have left me the penthouse,' Pell says. 'As you know, it has never been troubled by walls. I should like an address.'",
+      "body": "'They left me the penthouse,' Pell says. 'Never troubled by walls, of course. I only need a postcode.'",
       "link": "seals",
       "options": [
-        {"label":"Offer the address of my desk","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell starts forwarding you the weather.","echo":"Pell starts forwarding you the weather."},
-        {"label":"Register it as a minor palace","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Sable issues a warrant for a smaller throne.","echo":"Sable issues a warrant for a smaller throne."}
+        {"label":"Offer the address of my desk","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Pell starts forwarding you the rain. Postage is due.","echo":"A weather bill arrives at your desk each morning."},
+        {"label":"Register it as a minor palace","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Sable issues a warrant for a smaller throne.","echo":"The palace is taxed on the walls it does not have."}
       ]
     },
     {
@@ -574,8 +574,8 @@
       "body": "The estate's rent book has sprouted a family tree. Its branches reach twelve kitchens, and any kitchen it touches owes the estate a dinner. The Director has asked to be an heir on Fridays.",
       "link": "rent",
       "options": [
-        {"label":"Auction the naming rights","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"The tree becomes the National Elm of Ledger. Residents are required to water the paperwork.","echo":"The tree becomes the National Elm of Ledger."},
-        {"label":"Join the kitchens by a gallery","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The smell of onions acquires a right of way. Anybody not crying is asked for a permit.","echo":"The smell of onions acquires a right of way."},
+        {"label":"Auction the naming rights","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":0,"trustBefore":2,"reply":"The tree becomes the National Elm of Ledger. Residents are required to water the paperwork.","echo":"Every leaf gets a tiny tax stamp."},
+        {"label":"Join the kitchens by a gallery","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The smell of onions acquires a right of way. Anybody not crying is asked for a permit.","echo":"Every window takes a toll on the smell."},
         {"label":"Create a hereditary office","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Every new steward must now call you cousin and bring a cake. You send back the ones with raisins.","echo":"Every new steward must now call you cousin."}
       ]
     },
@@ -587,8 +587,8 @@
       "body": "Rusk has been selling the view in jars ever since the Ministry billed families for an empty floor. The Ministry is furious. It meant to sell them nothing first.",
       "link": "draft",
       "options": [
-        {"label":"Award a medal for clarity","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Rusk returns the ribbon and keeps the pin. Everyone else has to hand in their jars to be admired.","echo":"Rusk returns the ribbon and keeps the pin."},
-        {"label":"Charge a deposit on the glass","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The first returned jar contains a cloud. It is fined for travelling without a lid.","echo":"The first returned jar contains a cloud."}
+        {"label":"Award a medal for clarity","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Rusk returns the ribbon and keeps the pin. Everyone else has to hand in their jars to be admired.","echo":"Visitors pay to admire the jars."},
+        {"label":"Charge a deposit on the glass","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"The first returned jar contains a cloud. It is fined for travelling without a lid.","echo":"One cloud is held until the fine is paid."}
       ]
     },
     {
@@ -599,8 +599,8 @@
       "body": "'I have a hungry building and a small pot,' says Nima. 'Half the cabinet comes just to smell it cooking. Give me a place at the table.'",
       "link": "course",
       "options": [
-        {"label":"Seat Nima on the roof council","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Pell has to move the chimney to hold a vote.","echo":"Pell has to move the chimney to hold a vote."},
-        {"label":"Give her the Director's menu","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Nima underlines the word OPTIONAL in butter.","echo":"Nima underlines the word OPTIONAL in butter."}
+        {"label":"Seat Nima on the roof council","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Pell has to move the chimney to hold a vote. Two wards miss supper.","echo":"The roof council now meets at Nima's serving hatch."},
+        {"label":"Give her the Director's menu","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Nima underlines the word OPTIONAL in butter.","echo":"The Director now eats everything Nima sends up."}
       ]
     },
     {
@@ -610,9 +610,9 @@
       "title": "A pneumatic heir",
       "body": "The block's lift was removed because the Director once had to wait for it. Works offers a speaking tube, so that people on the top floors can at least describe their shopping.",
       "options": [
-        {"label":"Build the tube","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Pell can order soup without troubling gravity. It arrives through the tube.","echo":"Pell can order soup without troubling gravity."},
+        {"label":"Build the tube","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Pell can order soup without troubling gravity. It arrives through the tube.","echo":"Speaking tube costs a credit per floor."},
         {"label":"Unveil the lift doors","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"There is no lift behind them. The unveiling lasts longer than the journey would have.","echo":"The unveiling lasts longer than the journey."},
-        {"label":"Pay for a motor as well","patron":2,"rank":1,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Nima rides up with the first pot. The lift stops at every floor and apologises to the Director.","echo":"Nima rides up with the first pot."}
+        {"label":"Pay for a motor as well","patron":2,"rank":1,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Nima rides up with the first pot. The lift stops at every floor and apologises to the Director.","echo":"Every apology is deducted from Nima's pay."}
       ]
     },
     {
@@ -623,7 +623,7 @@
       "body": "The will leaves one striped canvas. It could keep the rain off the market or off the ministers, who are mostly indoors.",
       "link": "lease",
       "options": [
-        {"label":"Shade the market","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The lane spends its first dry morning outdoors. A sunshine surcharge is added, out of fairness.","echo":"The lane spends its first dry morning outdoors."},
+        {"label":"Shade the market","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The lane spends its first dry morning outdoors. A sunshine surcharge is added, out of fairness.","echo":"Shade under the awning costs a credit an hour."},
         {"label":"Cover the cabinet box","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The ministers enjoy an unobstructed view of other people getting wet.","echo":"The ministers enjoy an unobstructed view of the rain."}
       ]
     },
@@ -635,8 +635,8 @@
       "body": "'You understand what you inherit when you accept a desk?' Vale puts her accounts on top of yours.",
       "link": "awning",
       "options": [
-        {"label":"Share the liability with Vale","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"She takes the heavier ledger and the better pencil.","echo":"She takes the heavier ledger and the better pencil."},
-        {"label":"Ask Ledger for a valuation","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Your chair is worth more empty.","echo":"Your chair is worth more empty."}
+        {"label":"Share the liability with Vale","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"She takes the heavier ledger and the better pencil.","echo":"The ledger now lists Vale first and you second."},
+        {"label":"Ask Ledger for a valuation","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Your chair is worth more empty.","echo":"The valuation arrives with an invoice for the visit."}
       ]
     },
     {
@@ -647,8 +647,8 @@
       "body": "'There's no door in the courtesy carriage,' Quen says. 'Our guest was meant to be above that sort of thing.'",
       "link": "fare",
       "options": [
-        {"label":"Lend Quen a saw","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The passenger list gains a carpenter.","echo":"The passenger list gains a carpenter."},
-        {"label":"Promote the carriage to monument","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The carriage is excused from moving.","echo":"The carriage is excused from moving."}
+        {"label":"Lend Quen a saw","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The passenger list gains a carpenter.","echo":"A fare box is bolted to the new door."},
+        {"label":"Promote the carriage to monument","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The carriage is excused from moving.","echo":"Visitors now pay to look at the carriage."}
       ]
     },
     {
@@ -659,9 +659,9 @@
       "body": "Third class has been moved to face a wall. The canal was giving passengers ideas about leaving by boat. Works could turn the benches round. Ceremony could improve the wall.",
       "link": "glass",
       "options": [
-        {"label":"Turn the benches round","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Passengers discover the canal. A small charge is added for the discovery.","echo":"Passengers discover the canal."},
-        {"label":"Order a painted sunrise","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The painter works through the night. Passengers must say how lovely it is before the tram will move.","echo":"The painter works through the night."},
-        {"label":"Purchase the canal frontage","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger puts a frame around the real thing. Looking at the edges is still free.","echo":"Ledger puts a frame around the real thing."}
+        {"label":"Turn the benches round","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Passengers discover the canal. A small charge is added for the discovery.","echo":"The view is sold as a day excursion."},
+        {"label":"Order a painted sunrise","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"The painter works through the night. Passengers must say how lovely it is before the tram will move.","echo":"Every ticket includes one compliment for the painter."},
+        {"label":"Purchase the canal frontage","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger puts a frame around the real thing. Looking at the edges is still free.","echo":"Canal water is sold by the bucket."}
       ]
     },
     {
@@ -671,7 +671,7 @@
       "title": "Platform zero",
       "body": "There is a warm, carpeted platform between platforms one and two. It was kept quiet in case the public wanted it. It has a clock and no obvious means of support.",
       "options": [
-        {"label":"Let it as furnished lodgings","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Pell sends an enquiry by return. Other passengers may listen to the carpet on request.","echo":"Pell sends an enquiry by return."},
+        {"label":"Let it as furnished lodgings","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"Pell sends an enquiry by return. Other passengers may listen to the carpet on request.","echo":"Pell lets the platform as a room. The clock is extra."},
         {"label":"Underpin the platform","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"Taro bills you for three very long bolts. The public is let in. The carpet is taken up first, in case they like it.","echo":"Taro submits a bill for three very long bolts."}
       ]
     },
@@ -683,8 +683,8 @@
       "body": "'We weighed the passenger,' Taro says. 'It's the exact weight of a vacant chair and a wet overcoat.'",
       "link": "casting",
       "options": [
-        {"label":"Enter the coat on the roll","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren supplies the coat with a badge.","echo":"Oren supplies the coat with a badge."},
-        {"label":"Stand for the passenger","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"At your example the entire carriage stands up. The seats are taken away as surplus.","echo":"At your example the entire carriage stands up."}
+        {"label":"Enter the coat on the roll","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren supplies the coat with a badge.","echo":"The coat now draws a salary and a pension."},
+        {"label":"Stand for the passenger","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"At your example the entire carriage stands up. The seats are taken away as surplus.","echo":"Standing passengers pay the same fare."}
       ]
     },
     {
@@ -695,9 +695,9 @@
       "body": "The mapmaker was told that every line should lead to the Ministry. The new one starts there as well. Passengers who wanted to go somewhere else are asked what is wrong with the Ministry.",
       "link": "platform",
       "options": [
-        {"label":"Print a pocket edition","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Your commute now fits under a thumbnail. Everyone else's has been left off for clarity.","echo":"Your commute now fits under a thumbnail."},
-        {"label":"Insert a market stop","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima sends the evening meal by rail. It has to pass the Ministry twice and arrives lighter.","echo":"Nima sends the evening meal by rail."},
-        {"label":"Obtain a fixed price for eternity","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger caps the line at one revolution. Passengers asleep at the end begin again at full fare.","echo":"Ledger caps the line at one revolution."}
+        {"label":"Print a pocket edition","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Your commute now fits under a thumbnail. Everyone else's has been left off for clarity.","echo":"Every other route is sold as a blank page."},
+        {"label":"Insert a market stop","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima sends the evening meal by rail. It has to pass the Ministry twice and arrives lighter.","echo":"Ministry adds a toll at each crossing."},
+        {"label":"Obtain a fixed price for eternity","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger caps the line at one revolution. Passengers asleep at the end begin again at full fare.","echo":"Repeat passengers must pay again at the door."}
       ]
     },
     {
@@ -708,8 +708,8 @@
       "body": "The wet coat holds Venn's return ticket, punched for the day of your appointment. The coat has been fined daily for dripping.",
       "link": "chair",
       "options": [
-        {"label":"Leave it in Malk's keeping","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren hangs it on the peg marked EXPECTED.","echo":"Oren hangs it on the peg marked EXPECTED."},
-        {"label":"Have the sleeves shortened","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk measures the distance from cuff to signature.","echo":"Ilk measures the distance from cuff to signature."}
+        {"label":"Leave it in Malk's keeping","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren hangs it on the peg marked EXPECTED.","echo":"The coat is added to the payroll under EXPECTED."},
+        {"label":"Have the sleeves shortened","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk measures the distance from cuff to signature.","echo":"The coat is altered. The return ticket is cancelled."}
       ]
     },
     {
@@ -720,8 +720,8 @@
       "body": "'I used to sit in that carriage,' says Sable. 'It is an excellent place to learn how little one weighs.'",
       "link": "coat",
       "options": [
-        {"label":"Give him the whole window","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The Director wipes a circle in the steam.","echo":"The Director wipes a circle in the steam."},
-        {"label":"Charge the fare to his estate","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger quietly opens a new book.","echo":"Ledger quietly opens a new book."}
+        {"label":"Give him the whole window","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The Director wipes a circle in the steam.","echo":"The whole window is roped off for the Director."},
+        {"label":"Charge the fare to his estate","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger quietly opens a new book for his sighs.","echo":"The estate is billed for the fare and the view."}
       ]
     },
     {
@@ -732,8 +732,8 @@
       "body": "'My press has printed the book perfectly,' says Ilk. 'It has also printed the absence of the last page.'",
       "link": "proof",
       "options": [
-        {"label":"Give her the night press","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The gears begin turning in the cellar.","echo":"The gears begin turning in the cellar."},
-        {"label":"Certify the absence","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Sable frames the hole between two panes of glass.","echo":"Sable frames the hole between two panes of glass."}
+        {"label":"Give her the night press","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The gears begin turning in the cellar.","echo":"Blank pages now outsell the book by lunchtime."},
+        {"label":"Certify the absence","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Sable frames the hole between two panes of glass. Viewings cost two credits.","echo":"The empty frame gets its own ticket office."}
       ]
     },
     {
@@ -744,9 +744,9 @@
       "body": "The missing page says whose signatures count. Until it turns up, every wedding and library card since spring is suspended. Ledger recognises only odd pages. Works reads both sides.",
       "link": "carbon",
       "options": [
-        {"label":"Pay by the odd page","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"The account shrinks. So does the cabinet. Couples married on even pages are asked to stay friends.","echo":"The account shrinks. So does the cabinet."},
-        {"label":"Fund a two-sided edition","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The typesetters meet their opposite numbers. Couples may collect each other from the front desk.","echo":"The typesetters meet their opposite numbers."},
-        {"label":"Bind an appendix under my seal","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"The appendix has its own table of contents. Anyone who isn't in it may apply to be a footnote.","echo":"The appendix has its own table of contents."}
+        {"label":"Pay by the odd page","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"The account shrinks. So does the cabinet. Couples married on even pages are asked to stay friends.","echo":"Even-page weddings are filed as two singles."},
+        {"label":"Fund a two-sided edition","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"The typesetters meet their opposite numbers. Couples may collect each other from the front desk.","echo":"Collecting each other costs one credit."},
+        {"label":"Bind an appendix under my seal","patron":3,"rank":1,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"The appendix has its own table of contents. Anyone who isn't in it may apply to be a footnote.","echo":"Footnotes cost one credit a line."}
       ]
     },
     {
@@ -756,8 +756,8 @@
       "title": "A narrow majority",
       "body": "The cabinet can fit in one more name if all public print is made smaller. The Treasurer's brother-in-law sells reading glasses and has agreed in principle.",
       "options": [
-        {"label":"Make the margins smaller","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Ilk has to stand sideways to read the result. The notice saying where to buy glasses is the smallest of all.","echo":"Ilk has to stand sideways to read the result."},
-        {"label":"Place the chair in trust","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger keeps the seat warm with a cashbox. The print stays as it was. The glasses go up anyway.","echo":"Ledger keeps the seat warm with a cashbox."}
+        {"label":"Make the margins smaller","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Ilk has to stand sideways to read the result. The notice saying where to buy glasses is the smallest of all.","echo":"Glasses seller pays for the tiny notice."},
+        {"label":"Place the chair in trust","patron":3,"rank":0,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger keeps the seat warm with a cashbox. The print stays as it was. The glasses go up anyway.","echo":"Glasses seller pays for every reprint."}
       ]
     },
     {
@@ -768,8 +768,8 @@
       "body": "Rusk holds up the missing page. 'There was never any writing on it. We kept it because it was the best sheet in the book.'",
       "link": "jar",
       "options": [
-        {"label":"Borrow it for a day","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Rusk takes a receipt for one unspoiled future.","echo":"Rusk takes a receipt for one unspoiled future."},
-        {"label":"Commission a facsimile","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk prints an expensive and very good blank.","echo":"Ilk prints an expensive and very good blank."}
+        {"label":"Borrow it for a day","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Rusk takes a receipt for one unspoiled future.","echo":"The page comes back late. The fine is a second blank page."},
+        {"label":"Commission a facsimile","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"Ilk prints an expensive and very good blank. The watermark says NO.","echo":"The blank copy is accepted as the official page."}
       ]
     },
     {
@@ -780,9 +780,9 @@
       "body": "The public gallery was closed after somebody in it yawned. With nobody to watch, the lower chamber has sent only its chair and the upper chamber only the cushion.",
       "link": "folio",
       "options": [
-        {"label":"Open proceedings","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The chair carries the first motion with a creak. It turns out to be a tax.","echo":"The chair carries the first motion with a creak."},
-        {"label":"Pay the fare for both chambers","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Quen brings two extra trams. The members arrive in time for tea and vote to raise the price of it.","echo":"Quen brings two extra trams."},
-        {"label":"Take the deciding seat","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Both sides of your cushion now say RESERVED.","echo":"Both sides of your cushion now say RESERVED."}
+        {"label":"Open proceedings","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"The chair carries the first motion with a creak. It turns out to be a tax.","echo":"A new tax applies to every empty place."},
+        {"label":"Pay the fare for both chambers","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Quen brings two extra trams. The members arrive in time for tea and vote to raise the price of it.","echo":"Tea drinkers pay the extra fare at the counter."},
+        {"label":"Take the deciding seat","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Both sides of your cushion now say RESERVED.","echo":"Both chambers now send their expenses to your office."}
       ]
     },
     {
@@ -793,8 +793,8 @@
       "body": "There is room for one more line in the book. The public was consulted and said 'bread'. This was recorded as no preference.",
       "link": "plate",
       "options": [
-        {"label":"Set the names of the wards","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Lantern fits by the width of a hair. The wards are charged by the letter.","echo":"Lantern fits by the width of a hair."},
-        {"label":"Set my title in capitals","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The title takes up all the lead in the room. Tomorrow's price list is printed as a shrug.","echo":"The title takes up all the lead in the room."}
+        {"label":"Set the names of the wards","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"Lantern fits by the width of a hair. The wards are charged by the letter.","echo":"Lantern pays again for its own name."},
+        {"label":"Set my title in capitals","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The title takes up all the lead in the room. Tomorrow's price list is printed as a shrug.","echo":"A surcharge is printed where the prices were."}
       ]
     },
     {
@@ -805,8 +805,8 @@
       "body": "'Venn asked me to leave him out,' Vale says. 'He thought a missing name lasted longer. Shall I leave you out too?'",
       "link": "press",
       "options": [
-        {"label":"Ask Vale to keep a private roll","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"She writes the first letter and covers the rest.","echo":"She writes the first letter and covers the rest."},
-        {"label":"Take the largest line","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Ilk has to order another alphabet.","echo":"Ilk has to order another alphabet."}
+        {"label":"Ask Vale to keep a private roll","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"She writes the first letter and covers the rest.","echo":"The roll stays private. Its index is published."},
+        {"label":"Take the largest line","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Ilk has to order another alphabet.","echo":"The largest line is printed on a fold-out page."}
       ]
     },
     {
@@ -817,8 +817,8 @@
       "body": "'Here is your first badge,' says Oren. 'Look at the back. The warm patch is yours now.'",
       "link": "coat",
       "options": [
-        {"label":"Ask him to witness the last day","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren places the spare cup between you.","echo":"Oren places the spare cup between you."},
-        {"label":"Send the badge upstairs","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The Director's office sends back a length of ribbon.","echo":"The Director's office sends back a length of ribbon."}
+        {"label":"Ask him to witness the last day","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Oren places the spare cup between you.","echo":"Oren signs as witness on every file you open."},
+        {"label":"Send the badge upstairs","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The Director's office sends back a length of ribbon. No biscuit.","echo":"The ribbon is filed as your letter of resignation."}
       ]
     },
     {
@@ -829,9 +829,9 @@
       "body": "The succession seal lost its handle on Tuesday, so nothing since then has been legal. Nobody is to mention it. It can be mounted on a cane, a public desk or the arm of the Director's chair.",
       "link": "seals",
       "options": [
-        {"label":"Fit it to the cane","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Each step leaves a small red sun. Anybody you walk past is approved, whatever they wanted.","echo":"Each step leaves a small red sun."},
-        {"label":"Bolt it to the public desk","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima brings the first paper for stamping. The desk will be open daily from four until five past.","echo":"Nima brings the first paper for stamping."},
-        {"label":"Fit it to my armrest","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger enters your chair as a permanent expense. Applicants must crouch slightly, for the angle.","echo":"Ledger enters your chair as a permanent expense."}
+        {"label":"Fit it to the cane","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":2,"loyaltyBefore":2,"services":-3,"tension":3,"trust":-1,"reply":"Each step leaves a small red sun. Anybody you walk past is approved, whatever they wanted.","echo":"Every doorstep you pass pays for its stamp."},
+        {"label":"Bolt it to the public desk","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Nima brings the first paper for stamping. The desk will be open daily from four until five past.","echo":"Waiting for the stamp costs a credit a minute."},
+        {"label":"Fit it to my armrest","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Ledger enters your chair as a permanent expense. Applicants must crouch slightly, for the angle.","echo":"Every applicant pays extra for crouching."}
       ]
     },
     {
@@ -842,8 +842,8 @@
       "body": "There is a spare minute before the cabinet meets. It turned up in the lining of the public's lunch. Somebody ought to have it.",
       "link": "dial",
       "options": [
-        {"label":"Sell it back to the clock office","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"The clock office puts it in a drawer marked RAIN. The public is thanked for not noticing.","echo":"The clock office puts it in a drawer marked RAIN."},
-        {"label":"Give Quen a final departure","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"A last tram rattles across the square. It isn't on the timetable, so it is fined on arrival.","echo":"A last tram rattles across the square."}
+        {"label":"Sell it back to the clock office","patron":3,"rank":0,"cost":-2,"stability":1,"loyalty":-1,"services":-2,"tension":1,"trust":2,"reply":"The clock office puts it in a drawer marked RAIN. The public is thanked for not noticing.","echo":"Spare minute is rented out by the hour."},
+        {"label":"Give Quen a final departure","patron":2,"rank":0,"cost":4,"stability":3,"loyalty":1,"services":4,"tension":-2,"trust":-2,"reply":"A last tram rattles across the square. It isn't on the timetable, so it is fined on arrival.","echo":"Last passengers are each fined for the ride."}
       ]
     },
     {
@@ -854,8 +854,8 @@
       "body": "'You will have noticed that I never promised you my seat,' says Sable. 'I was rather hoping you would be the last to notice.'",
       "link": "close.9",
       "options": [
-        {"label":"Let Malk take the minutes","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The Director asks for a glass of water.","echo":"The Director asks for a glass of water."},
-        {"label":"Give Sable the first word","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Sable thanks his chair. At length.","echo":"Sable thanks his chair. At length."}
+        {"label":"Let Malk take the minutes","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"The Director asks for a glass of water. Safely lukewarm.","echo":"Malk's minutes list everyone except you."},
+        {"label":"Give Sable the first word","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Sable thanks his chair. At length.","echo":"The meeting runs three hours. Nothing is decided."}
       ]
     },
     {
@@ -866,9 +866,9 @@
       "body": "Three offices have sent bills for one chair. The wood, the polish and the privilege of sitting. They were to be paid out of the school milk. The milk has raised no objection.",
       "link": "quorum",
       "options": [
-        {"label":"Pay for the privilege","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":2,"services":-1,"tension":2,"trust":1,"reply":"Ceremony removes the rope. The milk is thanked for its service.","echo":"Ceremony removes the rope."},
-        {"label":"Pay the joiners","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Works tightens the last screw. The children get their milk after all, in a commemorative thimble.","echo":"Works tightens the last screw."},
-        {"label":"Accept Ledger's valuation","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger locks away the original invoice. The milk is reclassified as furniture.","echo":"Ledger locks away the original invoice."}
+        {"label":"Pay for the privilege","patron":1,"rank":0,"cost":-1,"stability":-2,"loyalty":0,"loyaltyBefore":2,"services":-1,"tension":2,"trust":1,"reply":"Ceremony removes the rope. The milk is thanked for its service.","echo":"The school milk pays for the ceremony."},
+        {"label":"Pay the joiners","patron":2,"rank":0,"cost":3,"stability":1,"loyalty":-2,"services":5,"tension":-3,"trust":2,"reply":"Works tightens the last screw. The children get their milk after all, in a commemorative thimble.","echo":"The thimble comes out of the children's milk fund."},
+        {"label":"Accept Ledger's valuation","patron":3,"rank":1,"cost":1,"stability":4,"loyalty":1,"services":-1,"tension":-2,"trust":-2,"reply":"Ledger locks away the original invoice. The milk is reclassified as furniture.","echo":"Milk is registered as household furniture."}
       ]
     },
     {
@@ -879,9 +879,9 @@
       "body": "Ilk waits with one finger on the press. Tomorrow's orders need a heading. The orders were written last week.",
       "link": "press",
       "options": [
-        {"label":"In the name of the Director","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Sable stands. So do two other people.","echo":"Sable stands. So do two other people."},
-        {"label":"By authority of the three wards","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The market bell answers the press.","echo":"The market bell answers the press."},
-        {"label":"Under my own hand","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":2,"reply":"Your signature dries before anyone can add a word.","echo":"Your signature dries before anyone can add a word."}
+        {"label":"In the name of the Director","patron":1,"rank":0,"cost":0,"stability":2,"loyalty":4,"services":-3,"tension":3,"trust":-1,"reply":"Sable stands. So do two other people.","echo":"Every order now carries Sable's name in red ink."},
+        {"label":"By authority of the three wards","patron":2,"rank":0,"cost":0,"stability":-3,"loyalty":-2,"services":3,"tension":1,"trust":1,"reply":"The market bell answers the press.","echo":"Each ward receives a copy and a bill for the ink."},
+        {"label":"Under my own hand","patron":3,"rank":2,"cost":3,"stability":2,"loyalty":2,"services":0,"tension":-2,"trust":0,"trustBefore":2,"reply":"Your signature dries before anyone can add a word. It is larger than Sable's.","echo":"Ilk keeps the type set for your signature."}
       ]
     },
     {
@@ -892,8 +892,8 @@
       "body": "'You have given the city ten days,' Vale says. 'It has given you one chair. What shall I put in the book?'",
       "link": "name10",
       "options": [
-        {"label":"Held jointly with Records","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Vale initials the margin. Your names touch.","echo":"Vale initials the margin. Your names touch."},
-        {"label":"Occupied until further notice","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The book closes on the tail of your signature.","echo":"The book closes on the tail of your signature."}
+        {"label":"Held jointly with Records","patron":3,"rank":0,"cost":0,"stability":-2,"loyalty":-2,"services":1,"tension":-1,"trust":5,"reply":"Vale initials the margin. Your names touch.","echo":"Vale's name is painted on the door beside yours."},
+        {"label":"Occupied until further notice","patron":1,"rank":0,"cost":2,"stability":3,"loyalty":5,"services":0,"tension":1,"trust":-3,"reply":"The book closes on the tail of your signature.","echo":"The door says OCCUPIED. It does not say by whom."}
       ]
     }
   ],

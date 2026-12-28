@@ -26,7 +26,7 @@ namespace Veyr.Tests
                 var b=Records.Open();
                 var s=Office.Replay(b,391,"0000000000000");
                 Records.Save(path,s,"1/report/0");
-                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":6","\"version\":1"));
+                File.WriteAllText(path,File.ReadAllText(path).Replace("\"version\":8","\"version\":1"));
                 var n=Office.Advance(b,Records.Load(b,path,out _),new StartShift(2));
                 Assert.IsTrue(n.Accepted);
                 Records.Save(path,n.State,n.Id);
@@ -37,7 +37,7 @@ namespace Veyr.Tests
             finally{File.Delete(path);File.Delete(path+".bak");}
         }
 
-        [TestCase("0020112000110110100010010010210000000111001001011100101110010001100001000211",Ending.Ascension)]
+        [TestCase("1010102120101000010002111001201020110100000000200001110101021111100111200020",Ending.Ascension)]
         [TestCase("1000102111200000110011001111001110121000001011000010100021111011100010010000",Ending.Betrayal)]
         [TestCase("0121102011221110001010011011010001111012002000200100100120000111010101101210",Ending.Consolidation)]
         [TestCase("1021011021010120111002011000200021010001111000210000111100001001100110111000",Ending.Collapse)]
@@ -92,14 +92,20 @@ namespace Veyr.Tests
                 File.Move(p,p+".tmp");
                 Assert.AreEqual("0",Records.Load(b,p,out var note).Tape);
                 Assert.IsNotEmpty(note);
-                File.Move(p+".tmp",p+".bak");
+                // The rescued copy outlives a save that fails on its way out, and becomes the backup of one that works.
+                using(File.Open(p+".new",FileMode.Create,FileAccess.ReadWrite,FileShare.None))
+                    Assert.Throws<IOException>(()=>Records.Save(p,Office.Replay(b,391,"00"),"1/brief/0"));
+                Assert.AreEqual("0",Records.Load(b,p,out _).Tape);
+                Records.Save(p,Office.Replay(b,391,"00"),"1/brief/0");
+                Assert.AreEqual("00",Records.Load(b,p,out _).Tape);Assert.IsFalse(File.Exists(p+".tmp"));
+                Assert.IsTrue(File.Exists(p+".bak"));
                 File.WriteAllText(p,"incomplete");
                 Records.Save(p,Office.Replay(b,391,"01"),"1/brief/1",true);
                 Assert.AreEqual("01",Records.Load(b,p,out _).Tape);
                 File.WriteAllText(p,"incomplete");
                 Assert.AreEqual("0",Records.Load(b,p,out _).Tape);
             }
-            finally{File.Delete(p);File.Delete(p+".bak");File.Delete(p+".tmp");}
+            finally{File.Delete(p);File.Delete(p+".bak");File.Delete(p+".tmp");File.Delete(p+".new");}
         }
 
         // Written by the real earlier players during their own verification runs, not by this code.
@@ -123,6 +129,29 @@ namespace Veyr.Tests
                 Assert.IsEmpty(note);Assert.AreEqual(day,s.Day);Assert.AreEqual(ending,s.Outcome);
                 File.Move(p,p+".bak");File.WriteAllText(p,"{damaged");
                 Assert.AreEqual(s.Tape,Records.Load(b,p,out note).Tape);Assert.IsNotEmpty(note);
+            }
+            finally{File.Delete(p);File.Delete(p+".bak");}
+        }
+
+        [Test] public void ALedgerKeepsThePricesItWasBegunWith()
+        {
+            string p=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json");
+            try
+            {
+                var b=Records.Open();
+                foreach(bool earlier in new[]{false,true})
+                {
+                    // Turns the reading room into a bath on day one, which used to please the Director more.
+                    int glass=Array.FindIndex(b.cards,c=>c.id=="glass");
+                    var s=Office.Replay(b,391,new string('0',glass),earlier:earlier);
+                    StringAssert.Contains("Loyalty "+(earlier?"+3":"+1"),s.Preview(b.cards[glass],0));
+                    var n=Office.File(b,s,new FileDecision("glass",0));
+                    Assert.AreEqual(s.Loyalty+(earlier?3:1),n.State.Loyalty);
+                    Records.Save(p,n.State,n.Id);
+                    StringAssert.Contains(earlier?"\"version\":6":"\"version\":8",File.ReadAllText(p));
+                    var back=Records.Load(b,p,out string note);
+                    Assert.IsEmpty(note);Assert.AreEqual(earlier,back.Earlier);Assert.AreEqual(n.State.Loyalty,back.Loyalty);
+                }
             }
             finally{File.Delete(p);File.Delete(p+".bak");}
         }

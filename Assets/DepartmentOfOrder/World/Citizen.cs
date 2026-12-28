@@ -4,6 +4,8 @@ namespace Veyr
 {
     public sealed class Citizen : MonoBehaviour
     {
+        public CastHemRig hem;
+        public void ShapeHem(float weight){if(hem)hem.Apply(weight);}
         public Transform coat, head, left, right, armL, armR, shinL, shinR, footL, footR, handL, handR;
         public Transform maw, lip, lidL, lidR, browL, browR, pupilL, pupilR;
         public float distance, phase, posture, brow;
@@ -18,15 +20,29 @@ namespace Veyr
         float route, ease=1, hold, clock, attention, greeting, gaze, jaw, speech, blink=1.3f, dart;
         Vector2 glance;
         System.Random nerves;
+        CounterAct performer;
+        CastAct cast;
+        CastCrowdAct crowd;
+        internal CastLifeAct life;
 
         void Awake()
         {
             start=transform.position; facing=transform.rotation; clock=route=phase;
+            performer=GetComponent<CounterAct>();
+            cast=GetComponent<CastAct>();
+            crowd=GetComponent<CastCrowdAct>();if(crowd)crowd.Init(this);
             nerves=new System.Random(name.Length*31+(int)(phase*70));
             var lens=Camera.main??FindAnyObjectByType<Camera>();
             if(lens)visitor=lens.transform;
         }
         public void Watch(Transform lens)=>visitor=lens;
+        // A caption can reach an inactive resident before Awake; use the existing rigs.
+        public void SetMood(Expression mood,string gesture)
+        {
+            if(!performer&&!cast){performer=GetComponent<CounterAct>();cast=GetComponent<CastAct>();}
+            if(life)life.Cue(mood!=Expression.Neutral||!string.IsNullOrEmpty(gesture));
+            if(performer)performer.SetMood(mood,gesture);else if(cast)cast.SetMood(mood,gesture);
+        }
         public void Sit(Transform lens){visitor=lens;onAir=true;start=transform.position;facing=transform.rotation;}
         public Vector3 Sole(bool leftFoot)=>(leftFoot?footL:footR).position;
         public bool Turning {get; private set;}
@@ -37,15 +53,18 @@ namespace Veyr
 
         // During stance each ankle moves back by exactly the distance travelled.
         // For the return stroke use a low arc and solve the two equal bones in the sagittal plane.
-        static void Plant(Transform thigh,Transform knee,Transform boot,float cycle,float stride,float weight)
+        static void Plant(Transform thigh,Transform knee,Transform boot,float cycle,float stride,float weight,bool tailored)
         {
             float u=Mathf.Repeat(cycle,1f);
             bool swing=u>=.5f;
             float t=swing?(u-.5f)*2:u*2;
             float arc=swing?Mathf.Sin(t*Mathf.PI)*weight:0;
             float z=(swing?Mathf.SmoothStep(-.5f,.5f,t):.5f-t)*stride*weight;
-            const float bone=.413f;
-            float drop=.762f-.128f*arc;
+            float bone=tailored?-knee.localPosition.y:.413f;
+            // Malk's hips sit low and back. Solve to exactly the same pavement
+            // targets as the upright gait, even at a sudden stop.
+            if(tailored)z-=thigh.localPosition.z;
+            float drop=(tailored?thigh.localPosition.y-.079f:.762f)-.128f*arc;
             float tilt=-Mathf.Atan2(z,drop)*Mathf.Rad2Deg;
             float bend=Mathf.Acos(Mathf.Clamp01(Mathf.Sqrt(z*z+drop*drop)/(2*bone)))*Mathf.Rad2Deg;
             thigh.localRotation=Quaternion.Euler(tilt-bend,0,0);
@@ -83,7 +102,7 @@ namespace Veyr
             clock+=dt;
             speech=Mathf.MoveTowards(speech,talk>.02f?1:0,dt*(talk>.02f?6:1.4f));
             float cycle=0,weight=0,bank=0;
-            const float stride=.535f;
+            float stride=cast?cast.Stride:crowd?crowd.Stride:.535f;
             Stance=-1;Turning=false;
             if(distance>0)
             {
@@ -96,7 +115,7 @@ namespace Veyr
                 // nobody freezes on one leg and no planted foot has to slide.
                 Vector3 ahead=visitor&&!onAir?transform.InverseTransformPoint(visitor.position):Vector3.back;
                 float pitch=stride*transform.lossyScale.z,gone=a*pace,rest=Mathf.Ceil(gone/pitch-.002f)*pitch;
-                bool blocked=a<seconds&&rest<distance&&ahead.z>-.15f&&ahead.z<1.75f&&Mathf.Abs(ahead.x)<.62f;
+                bool blocked=a<seconds&&rest<distance&&ahead.z>-.15f&&ahead.z<(crowd?crowd.GiveWayDistance:1.75f)&&Mathf.Abs(ahead.x)<.62f;
                 // Somebody who steps in closer than the next full stride, or into the last short one
                 // before the turn, gets an abrupt halt. The feet come together on the spot.
                 float scale=transform.lossyScale.z,room=Mathf.Min(rest,distance)-gone;
@@ -125,8 +144,20 @@ namespace Veyr
                 weight*=1-hold;
                 Stance=Mathf.Repeat(cycle,1)<.5f?0:1;
             }
-            Plant(left,shinL,footL,cycle,stride,weight);
-            Plant(right,shinR,footR,cycle+.5f,stride,weight);
+            // Vale stands to attention. Ease back into the standard stride height
+            // when walking so the solver always has room to reach the planted foot.
+            if(performer&&performer.supervisor){
+                float height=Mathf.Lerp(.897f,.841f,weight);
+                left.localPosition=new Vector3(left.localPosition.x,height,0);
+                right.localPosition=new Vector3(right.localPosition.x,height,0);
+            }
+            if(cast)cast.Plant(cycle,weight,this);
+            else if(crowd)crowd.Plant(cycle,weight,this);
+            else {
+                Plant(left,shinL,footL,cycle,stride,weight,performer);
+                Plant(right,shinR,footR,cycle+.5f,stride,weight,performer);
+                ShapeHem(weight);
+            }
             float swing=Mathf.Cos(cycle*2*Mathf.PI)*weight;
             Vector3 local=visitor?transform.InverseTransformPoint(visitor.position):Vector3.back;
             bool near=onAir||local.z>.1f && local.sqrMagnitude<25 && Mathf.Abs(local.x)<local.z*1.8f;
@@ -135,6 +166,13 @@ namespace Veyr
             greeting=Mathf.Max(0,greeting-dt*1.05f);
             float gesture=calm?0:Mathf.Sin(greeting*Mathf.PI)*attention;
             float face=near?Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-42,42):0;
+            if(life&&life.Step(dt,local))return;
+            if(performer){
+                performer.Act(this,dt,clock,face,near,weight,swing,bank);
+                return;
+            }
+            if(cast){cast.Act(this,dt,clock,face,near,weight,swing,bank);return;}
+            if(crowd){crowd.RankStep(dt,local,visitor&&!onAir);crowd.Act(this,clock,face,weight,swing,bank);return;}
             gaze=Mathf.LerpAngle(gaze,face,1-Mathf.Exp(-6*dt));
             float breathe=calm?0:Mathf.Sin(clock*2.1f);
             // Two unrelated rhythms keep a speaker's hands from looping with the sentence.

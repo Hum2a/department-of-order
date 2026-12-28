@@ -7,5 +7,14 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Assets/DepartmentOfOrder/Core/*.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastCrowdPlan.cs" Link="CastCrowdPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastRankPlan.cs" Link="CastRankPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastRankPose.cs" Link="CastRankPose.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastLifePlaces.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastLifePlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/Grips.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/PlayerHandsPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastEndingPlan.cs" Link="CastEndingPlan.cs" />
+    <Compile Include="../Assets/DepartmentOfOrder/World/CastEndingGrip.cs" Link="CastEndingGrip.cs" />
   </ItemGroup>
 </Project>

@@ -11,7 +11,7 @@
 
 Each shift has six slips. Show one request and three short refusals together, in fixed left, middle, right slots. No navigation or confirmation step. Suggested bindings are 1 / 2 / 3 or D-pad left / down / right. Let the player read during the first second while the stamp rises (1.5 seconds in relaxed). Make **WAIT** and **STAMP** distinct in text and shape. Keep the refusal and relevant object visible until the paper moves. Avoid relying on sound or colour.
 
-Six equal intervals take 40 seconds, or 60 relaxed. No extra points for speed. Too early, wrong or missed costs the slip. A second stamp on the same paper spoils it, even if the first matched. No penalty carries over. Four correct covering all three keys earns grade 1. Five or six earns grade 2. Otherwise grade 0. Each lane is correct twice. Opposite slips (1 and 4, 2 and 5, 3 and 6) never share a lane, so repeating any sequence of three choices gets at most three right.
+Six equal intervals took 40 seconds, or 60 relaxed. They now take 72 and 132, see [Fair duties](FAIR-DUTIES.md). No extra points for speed. Too early, wrong or missed costs the slip. A second stamp on the same paper spoils it, even if the first matched. No penalty carries over. Four correct covering all three keys earns grade 1. Five or six earns grade 2. Otherwise grade 0. Each lane is correct twice. Opposite slips (1 and 4, 2 and 5, 3 and 6) never share a lane, so repeating any sequence of three choices gets at most three right.
 
 ## Calling the pure rules
 

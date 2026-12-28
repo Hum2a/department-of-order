@@ -82,7 +82,7 @@ namespace Veyr
         public string Title { get; }
         public float Length { get; }
         public float TurnLength => Length / Count;
-        public float ReadTime => TurnLength * .15f;
+        public float ReadTime { get; }
         public float Elapsed => (float)clock;
         public float Left => Math.Max(0, Length - Elapsed);
         public bool Over => Index == Count;
@@ -115,7 +115,10 @@ namespace Veyr
             if (day == null) throw new ArgumentNullException(nameof(day));
             day.Validate();
             Title = day.title;
-            Length = relaxed ? 60 : 40;
+            // Time to read the complaint and all three excuses. A stamped form moves along early,
+            // so only an unread one ever uses it all.
+            Length = relaxed ? 132 : 72;
+            ReadTime = relaxed ? 1.5f : 1;
             var rng = new Random(unchecked(seed * 31 + day.day));
             pile = (GrievanceSlip[])day.slips.Clone();
             for (int i = Count - 1; i > 0; i--)
