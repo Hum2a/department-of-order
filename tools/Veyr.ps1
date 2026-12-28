@@ -48,6 +48,22 @@ foreach ($id in $manifest.PSObject.Properties.Name) {
 }
 Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds and launches to test licensing."
 $output = Join-Path $root 'Builds/CarbonCopy'
+# What an error box says, so a failed launch can be explained.
+function Read-VeyrBox([int]$Id) {
+    if (!('VeyrBox' -as [type])) { Add-Type @"
+using System;using System.Text;using System.Collections.Generic;using System.Runtime.InteropServices;
+public static class VeyrBox {
+ delegate bool Each(IntPtr h,IntPtr p);
+ [DllImport("user32.dll")] static extern bool EnumWindows(Each e,IntPtr p);
+ [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h,Each e,IntPtr p);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,StringBuilder l,uint f,uint t,out IntPtr r);
+ static string Text(IntPtr h){var b=new StringBuilder(2048);IntPtr r;SendMessageTimeout(h,13,(IntPtr)2048,b,2,500,out r);return b.ToString();}
+ public static string Read(int id){var o=new List<string>();EnumWindows((h,p)=>{uint w;GetWindowThreadProcessId(h,out w);if(w==id){o.Add(Text(h));EnumChildWindows(h,(c,q)=>{o.Add(Text(c));return true;},IntPtr.Zero);}return true;},IntPtr.Zero);return string.Join(" | ",o);}
+}
+"@ }
+    [VeyrBox]::Read($Id)
+}
 function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $player = Join-Path $Directory 'DepartmentOfOrder.exe'
     $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$(if ($Full) {'full'} else {$Height}).log"
@@ -70,6 +86,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
         if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
+        if ($process.MainWindowTitle -eq 'Fatal error') { $said = Read-VeyrBox $process.Id; Stop-Process -Id $process.Id -Force; throw "The game stopped with an error box: $said" }
         # Seen once: a player that hung as it opened and never wrote a line.
         if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) {
             # What was it waiting for? This happens about once in ten launches and has never been explained.

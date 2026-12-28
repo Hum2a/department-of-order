@@ -362,6 +362,7 @@ namespace Veyr
             CommitPiece();
             for(int i=active;i<previous;i++)
             {
+                if(!pool[i].gameObject.activeSelf)continue;
                 pool[i].gameObject.SetActive(false);
                 Stats.Canvases=1;
             }
@@ -381,7 +382,10 @@ namespace Veyr
             for(int j=active;j<pool.Count;j++)
             {
                 if(!(pool[j] is T match)||regions.ContainsKey(match)!=region)continue;
-                graphic=match;pool[j]=pool[active];pool[active]=match;break;
+                graphic=match;pool[j]=pool[active];pool[active]=match;
+                // A spare from storage trades places with a piece that may still be showing. That one has to be put away too.
+                if(active<previous&&j>=previous)previous=j+1;
+                break;
             }
             created=!graphic;pending=true;dirty=false;
             if(!graphic)
@@ -580,6 +584,7 @@ namespace Veyr
         {
             FinishPage();
             least=99;Canvas.ForceUpdateCanvases();
+            for(int i=active;i<pool.Count;i++)if(pool[i].gameObject.activeSelf)return "(left over from another page) "+pool[i].name+" "+pool[i].rectTransform.sizeDelta;
             for(int i=0;i<active;i++)
                 if(pool[i] is Lettering l)
                 {
