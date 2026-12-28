@@ -112,6 +112,7 @@ namespace Veyr
         }
         void Begin(bool resume)
         {
+            FinishSave();
             notice="";
             state=resume?saved:new Shift(seeds[seedChoice]);
             queued=resume?"recap":"intro";staged.Clear();
@@ -122,15 +123,44 @@ namespace Veyr
         void Persist(string eventId)
         {
             using var cost=Frames.Mark("save");
-            try{Records.Save(file,state,eventId,fromBackup);saved=state;fromBackup=false;unsaved=null;}
-            catch(Exception){unsaved=eventId;retryAt=Time.unscaledTime+3;}
+            FinishSave();
+            string path=file;bool keep=fromBackup;filed=state;filedAs=eventId;
+            if(testing&&!lively)
+            {
+                try{Records.Save(path,filed,eventId,keep);Filed(null);}
+                catch(Exception e){Filed(e);}
+                return;
+            }
+            // A disk can take several frames to answer. The words are settled now and written elsewhere.
+            string words=Records.Text(filed,eventId);
+            writing=System.Threading.Tasks.Task.Run(()=>Records.Write(path,words,keep));
+        }
+        System.Threading.Tasks.Task writing;
+        Shift filed;
+        string filedAs;
+        void Filed(Exception fault)
+        {
+            if(fault==null){saved=filed;fromBackup=false;unsaved=null;}
+            else{unsaved=filedAs;retryAt=Time.unscaledTime+3;}
+        }
+        // One at a time and in order. Leaving, or opening another ledger, waits for the last.
+        void FinishSave()
+        {
+            if(writing==null)return;
+            var last=writing;writing=null;
+            try{last.Wait();Filed(null);}catch(Exception e){Filed(e);}
+        }
+        void SaveClock()
+        {
+            if(writing==null||!writing.IsCompleted)return;
+            bool was=unsaved!=null;FinishSave();if(was!=(unsaved!=null))Draw();
         }
         // A checkpoint the disk refused. It stays on every page, and is tried again, until it is written.
         string unsaved;
         float retryAt;
         void RetrySave()
         {
-            if(unsaved==null||state==null||Time.unscaledTime<retryAt)return;
+            if(unsaved==null||writing!=null||state==null||Time.unscaledTime<retryAt)return;
             Persist(unsaved);if(unsaved==null)Draw();
         }
         void SavePrefs()

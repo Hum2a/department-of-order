@@ -19,6 +19,8 @@ namespace Veyr
         void Clocked()
         {
             if(Frames.Book==null)return;
+            FrameTimingManager.CaptureFrameTimings();
+            if(FrameTimingManager.GetLatestTimings(1,latest)==1&&latest[0].frameStartTimestamp!=seen){seen=latest[0].frameStartTimestamp;timings.Add(latest[0]);}
             long now=Stopwatch.GetTimestamp();int swept=GC.CollectionCount(0);
             if(lastTick!=0)
             {
@@ -30,10 +32,15 @@ namespace Veyr
             lastTick=now;lastSwept=swept;lastPlace=busy&&!playing?passage:stretch;
         }
         string lastPlace="start";
+        // What the machine itself says about each frame, a few frames late.
+        readonly FrameTiming[] latest=new FrameTiming[1];
+        readonly List<FrameTiming> timings=new List<FrameTiming>(8192);
+        ulong seen;
 
         IEnumerator SmoothRun()
         {
-            lively=true;prefs.low=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLow")>=0;prefs.tube=2;Apply();
+            lively=true;whole=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyFull")>=0;prefs.low=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLow")>=0;prefs.tube=2;Apply();
+            yield return new WaitForSecondsRealtime(1);
             double hz=Screen.currentResolution.refreshRateRatio.value;
             Debug.Log($"DOO START smooth {Screen.width}x{Screen.height} {Screen.fullScreenMode} on {hz:F1} Hz, vsync {QualitySettings.vSyncCount}, limit {Application.targetFrameRate}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {(prefs.low?"low":"medium")}, first frame {Time.realtimeSinceStartup:F2} s after the engine");
             IEnumerator Hold(string name,float seconds,Action<float> move=null)
@@ -77,6 +84,11 @@ namespace Veyr
                 Debug.Log($"DOO SMOOTH {s.Key}: {v.Length} frames, median {v[v.Length/2]:F1}, slowest 1% {v.Skip(v.Length-worst).Average():F1}, longest {v[v.Length-1]:F1} ms; over 16.7: {v.Count(x=>x>16.7f)}, 25: {v.Count(x=>x>25)}, 50: {v.Count(x=>x>50)}, 100: {v.Count(x=>x>100)}");
             }
             foreach(string line in done.Report(hz).Split('\n'))Debug.Log("DOO SMOOTH all "+line);
+            foreach(bool late in new[]{false,true})
+            {
+                var some=timings.Where(t=>t.cpuFrameTime>16.7==late).ToArray();if(some.Length==0)continue;
+                Debug.Log($"DOO SMOOTH {(late?"late":"prompt")} frames {some.Length}: whole {some.Average(t=>t.cpuFrameTime):F1}, main {some.Average(t=>t.cpuMainThreadFrameTime):F1}, waiting to show {some.Average(t=>t.cpuMainThreadPresentWaitTime):F1}, render thread {some.Average(t=>t.cpuRenderThreadFrameTime):F1}, graphics chip {some.Average(t=>t.gpuFrameTime):F1} ms");
+            }
             Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
         }
     }

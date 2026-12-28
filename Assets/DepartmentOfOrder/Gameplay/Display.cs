@@ -12,6 +12,7 @@ namespace Veyr
         const float ScreenTrial=10;
         int draftKind,draftWidth,draftHeight,trialShown;
         float trialEnds;
+        bool whole;    // A check that has been given the whole screen.
         (int kind,int width,int height) kept;
         bool Trying=>trialEnds>0;
 
@@ -26,7 +27,7 @@ namespace Veyr
             var plan=Planned(prefs.display,prefs.limit,prefs.screenWidth,prefs.screenHeight);
             if(testing&&!smooth){QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;return;}
             QualitySettings.vSyncCount=plan.VSync;Application.targetFrameRate=plan.Cap;
-            if(testing||Application.isEditor)return;
+            if(testing&&!whole||Application.isEditor)return;
             var mode=plan.Mode==ScreenKind.Borderless?FullScreenMode.FullScreenWindow:plan.Mode==ScreenKind.Exclusive?FullScreenMode.ExclusiveFullScreen:FullScreenMode.Windowed;
             if(Screen.width!=plan.Width||Screen.height!=plan.Height||Screen.fullScreenMode!=mode)Screen.SetResolution(plan.Width,plan.Height,mode);
         }

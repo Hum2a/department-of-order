@@ -53,7 +53,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11'); if (!$Sound -and $Action -ne 'Reel') { $arguments += '-noaudio' } }
-    if ($Action -eq 'Smooth') { $arguments = @('-logFile',('"' + $playerLog + '"'),'-veyReview','-veySmooth'); if (!$Full) { $arguments += @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height) }; if ($Low) { $arguments += '-veyLow' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
+    if ($Action -eq 'Smooth') { $arguments = @('-logFile',('"' + $playerLog + '"'),'-veyReview','-veySmooth'); if ($Full) { $arguments += '-veyFull' } else { $arguments += @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height) }; if ($Low) { $arguments += '-veyLow' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Mishaps') { $arguments += @('-veyHands','-veyMishaps') }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }

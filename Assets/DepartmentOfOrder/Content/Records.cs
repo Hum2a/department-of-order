@@ -97,8 +97,13 @@ namespace Veyr
 
         public static void Save(string path, Shift s, string id, bool retainBackup=false)
         {
-            Write(path,JsonUtility.ToJson(new Record
-                {version=s.Legacy?2:s.Biscuits?s.Earlier?6:s.Balanced?8:7:s.Found!=0?5:s.Commend.Length>0?4:3,found=s.Found,commend=s.Commend,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id}),retainBackup);
+            Write(path,Text(s,id),retainBackup);
+        }
+        // The words alone. Writing them can then be left to another thread.
+        public static string Text(Shift s, string id)
+        {
+            return JsonUtility.ToJson(new Record
+                {version=s.Legacy?2:s.Biscuits?s.Earlier?6:s.Balanced?8:7:s.Found!=0?5:s.Commend.Length>0?4:3,found=s.Found,commend=s.Commend,seed=s.Seed,tape=s.Tape,day=s.Day,rank=s.Rank,last=id});
         }
 
         static Shift Read(Book b,string path)
