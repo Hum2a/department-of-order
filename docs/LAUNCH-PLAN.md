@@ -5,7 +5,7 @@ Every ticket until the game is ready to play and sell. Each agent works through 
 ## How to work
 
 1. **Take the next ticket in your queue that is not blocked.** Claim it in Projects. If it is blocked, take the one after it.
-2. **Start from `origin/claude/batch-next`**, in your own worktree, on the branch the ticket names. Claude keeps that branch joined and compiling. Merge it again before you finish. Never rebase or force-push.
+2. **Start from `origin/main`**, in your own worktree, on the branch the ticket names. If your ticket builds on one of your earlier branches that is not merged yet, merge that branch in. Merge `origin/main` again before you finish. Never rebase or force-push.
 3. **No Unity.** Claude does every Unity build, test, picture and measurement. Do not open Unity, run `tools/Veyr.ps1` with a Unity action, or touch `UNITY-SLOT.txt`. If something must be seen in Unity, say exactly what to look for.
 4. **Check it without Unity.** Run `dotnet run --project Validation/Verify.csproj` and give the result. Add a check that fails if your work breaks. Draw a preview for anything visual and look at it yourself, at the size a player sees it.
 5. **Open one draft pull request per ticket, to `main`**, with the Dxx and PRJ numbers, the exact command and result, pictures, and what has not been seen in the game.
@@ -21,6 +21,21 @@ Do not merge, release, force-push, change the version, download or buy anything,
 - **Smooth.** Menus and pages move with weight and snap. Reduced motion keeps the meaning and drops the movement.
 - **Felt.** An ending should leave the player with one strong feeling.
 - **Made with care.** If something looks unfinished or generic, it is not done.
+
+## Who changes what in the current batch (D98 to D113)
+
+This batch comes from Humza's first proper play. Where it differs from the table further down, this list wins.
+
+| Files | Owner |
+|---|---|
+| `UI/Letterpress`, `UI/Lettering`, `UI/Cutout`; `World/Quarter`, `Consequences`, `StreetPrints`; `Gameplay/Living`; `Core/FrameLedger`, `DisplayPlan`, `SetupPlan`, `PageLedger`, `Highlights`, `Achievements`, `Citations` | Dot |
+| `Icons.json`, `PageLife.json`; `UI/Icons`, `StatWheel`, `PageDress`; `Core/IconMotion`, `WheelPlan`, `WheelShow`, `PageLife` | Antigravity |
+| `Highlights.json`, `Portraits.json`; `UI/Portraits`; `Core/PortraitMotion`, `MusicPlan`; `Audio/Conductor`, `Gameplay/Music`, cue levels in `Audio/Score` and `Repertoire`; `launch/achievements` | OpenCode |
+| `Gameplay/Session`, `Gameplay/Flow`, `Core/Shift`, `Phrases.json`, `Core/Phrasebook`, and every line that connects new work to the game | Claude |
+
+Each ticket may add one call line to `Validation/Program.cs`. A new file under `Assets` needs a `.meta` with a new GUID.
+
+Queues, in order. **Dot:** the field list in D105, then D98, D99, D100, D105, D110. **Antigravity:** D102, D103, D104, D109. **OpenCode:** D107, D108, D106, D111. **Claude:** D101, D113, then D112 when Humza has a Steam account.
 
 ## Who changes what
 
@@ -46,7 +61,9 @@ Reference PC, 1080: no frame over 16.7 ms, a 3,800-triangle target for each crow
 - The package opens offline on a second PC, and store pictures, words, trailer and notices are ready.
 - Humza has decided where to sell it, at what price, and says go.
 
-## The queues
+## The earlier queues
+
+These were the queues before D98. Projects shows what is still open.
 
 Work down your own list. Skip a ticket only while it is blocked, then come back to it.
 
