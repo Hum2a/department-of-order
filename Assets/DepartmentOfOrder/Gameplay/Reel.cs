@@ -102,6 +102,7 @@ namespace Veyr
             var back=new GameObject("Picture",typeof(Canvas)).GetComponent<Canvas>();back.renderMode=RenderMode.ScreenSpaceCamera;back.worldCamera=glass;back.planeDistance=.3f;back.sortingOrder=-100;
             var view=new GameObject("View",typeof(RectTransform)).AddComponent<UnityEngine.UI.RawImage>();view.transform.SetParent(back.transform,false);view.texture=proofSurface;
             view.rectTransform.anchorMin=Vector2.zero;view.rectTransform.anchorMax=Vector2.one;view.rectTransform.sizeDelta=Vector2.zero;
+            DontDestroyOnLoad(glass.gameObject);DontDestroyOnLoad(back.gameObject);
             canvas.worldCamera=glass;camera35.glass=glass;camera35.surface=glass.targetTexture;
             string only=at+2<args.Length?args[at+2]:"";
             bool Wanted(string name)=>only==""||only[0]=='-'||Array.IndexOf(only.Split(','),name)>=0;
