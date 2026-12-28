@@ -122,8 +122,11 @@ namespace Veyr
                 bool opened=false;yield return Sample("card page, limit "+cap,8,t=>{if(!opened){opened=true;state=Office.Replay(book,391,week.Substring(0,30));Show(Mode.Card);Draw();}});
                 mode=Mode.Walk;Draw();
             }
-            Application.targetFrameRate=120;
-            foreach(int round in new[]{1,2})yield return Desks(" round "+round);
+            foreach(int cap in new[]{120,-1,120})
+            {
+                Application.targetFrameRate=cap;
+                yield return Desks(", limit "+cap);
+            }
         }
         // As fast as the machine can go, one saving at a time, in the two heaviest streets.
         IEnumerator Looks()
