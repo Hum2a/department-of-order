@@ -187,24 +187,46 @@ namespace Veyr
                     if(++n>8)break;
                     var to=f.to-(f.at+head);Position(f.at,Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg,0);Draw();yield return Shot($"44-close-{place}-{n}");
                 }
-                // Straight at everybody in turn, at a run.
-                float nearest=99;int met=0;
-                foreach(var person in FindObjectsByType<Citizen>(FindObjectsSortMode.None))
+                // Straight at everybody in turn, at a run. Once at full speed and once as a slow PC would play it.
+                foreach(int rate in new[]{0,20})
                 {
-                    if(person.gameObject.layer==Booth.Layer)continue;
-                    var spot=person.transform.position;Vector3 from=default;float best=99;
-                    foreach(var p in reached){float d=Mathf.Abs(Vector3.ProjectOnPlane(p-spot,Vector3.up).magnitude-1.4f);if(d<best){best=d;from=p;}}
-                    if(best>.3f)continue;
-                    met++;Position(from,0,0);
-                    for(int i=0;i<45;i++)
+                    int sync=QualitySettings.vSyncCount,cap=Application.targetFrameRate;
+                    if(rate>0){QualitySettings.vSyncCount=0;Application.targetFrameRate=rate;}
+                    float nearest=99;int met=0,trapped=0;string worst="";
+                    foreach(var person in FindObjectsByType<Citizen>(FindObjectsSortMode.None))
                     {
-                        var to=person.transform.position-walker.transform.position;yaw=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
-                        Walk(Vector2.up,Vector2.zero,true);yield return null;
-                        nearest=Mathf.Min(nearest,Vector3.ProjectOnPlane(person.transform.position-walker.transform.position,Vector3.up).magnitude);
+                        if(person.gameObject.layer==Booth.Layer)continue;
+                        var spot=person.transform.position;Vector3 from=default;float best=99;
+                        foreach(var p in reached){float d=Mathf.Abs(Vector3.ProjectOnPlane(p-spot,Vector3.up).magnitude-1.4f);if(d<best){best=d;from=p;}}
+                        if(best>.3f)continue;
+                        met++;Position(from,0,0);
+                        for(float run=0;run<.75f;run+=Mathf.Min(.05f,Time.deltaTime))
+                        {
+                            var was=walker.transform.position;var stood=person.transform.position;
+                            var to=stood-was;yaw=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
+                            Walk(Vector2.up,Vector2.zero,true);var after=walker.transform.position;yield return null;
+                            float gap=Vector3.ProjectOnPlane(person.transform.position-walker.transform.position,Vector3.up).magnitude;
+                            if(gap<nearest)
+                            {
+                                nearest=gap;
+                                worst=$"{person.name} at {person.transform.position} from {stood}, player {was} to {after}, {Time.deltaTime*1000:F0} ms, {run:F2} s in";
+                            }
+                        }
+                        if(met==1&&rate==0)yield return Shot($"45-person-{place}");
+                        // However close they stand, there is always a way out.
+                        var held=walker.transform.position;float freed=0;
+                        for(int turn=0;turn<360&&freed<.8f;turn+=45)
+                        {
+                            Position(held,turn,0);
+                            for(float run=0;run<.35f;run+=Mathf.Min(.05f,Time.deltaTime)){Walk(Vector2.up,Vector2.zero,true);yield return null;}
+                            freed=Mathf.Max(freed,Vector3.ProjectOnPlane(walker.transform.position-held,Vector3.up).magnitude);
+                        }
+                        if(freed<.8f){trapped++;Debug.Log($"DOO NOSE trapped by {person.name} at {held}, moved {freed:F2} m");}
                     }
-                    if(met==1)yield return Shot($"45-person-{place}");
+                    QualitySettings.vSyncCount=sync;Application.targetFrameRate=cap;
+                    if(met>0)Mishap(nearest>.36f,$"ran at {met} people in place {place}{(rate>0?" at "+rate+" frames a second":"")}, nearest {nearest:F2} m ({worst})");
+                    if(met>0)Mishap(trapped==0,$"walked away from all of them, trapped by {trapped}");
                 }
-                if(met>0)Mishap(nearest>.36f,$"ran at {met} people in place {place}, nearest {nearest:F2} m");
             }
         }
     }
