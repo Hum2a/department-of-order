@@ -401,6 +401,7 @@ namespace Veyr
             "session.07-records|0",
             "session.archive-quarter|0",
             "session.civic-lift|0",
+            "session.controller-unplugged|0",
             "session.esc|0",
             "session.g-lobby|0",
             "session.iron-ring|0",

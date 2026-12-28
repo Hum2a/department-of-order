@@ -79,12 +79,8 @@ namespace Veyr
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
             LoadPreferences();
-            prefs.fov=Mathf.Clamp(prefs.fov,55,90);prefs.scale=Mathf.Clamp(prefs.scale,.9f,1.22f);
-            prefs.sense=Mathf.Clamp(prefs.sense,.04f,.32f);
             if(testing) prefs=new Preferences{low=Screen.height<900,calm=false};
-            if(prefs.swap){prefs.use=1;prefs.swap=false;}
-            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
-            ValidateBindings();SetupInput();
+            Tidy();SetupInput();
             walker=new GameObject("Clerk",typeof(CharacterController)).GetComponent<CharacterController>();
             walker.height=1.83f;walker.radius=.31f;walker.center=new Vector3(0,.92f,0);
             walker.stepOffset=.28f;walker.minMoveDistance=0;
@@ -122,6 +118,20 @@ namespace Veyr
             pictures=Pictures.Load();letterheads=Letterheads.Load();LoadHonourArt();
             yield return Travel(1,false,true);
             if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
+        }
+
+        // A settings file can be readable and still hold nonsense.
+        void Tidy()
+        {
+            var usual=new Preferences();
+            float Keep(float v,float low,float high,float normal)=>float.IsNaN(v)?normal:Mathf.Clamp(v,low,high);
+            prefs.fov=Keep(prefs.fov,55,90,usual.fov);prefs.scale=Keep(prefs.scale,.9f,1.22f,usual.scale);
+            prefs.sense=Keep(prefs.sense,.04f,.32f,usual.sense);
+            prefs.fx=Keep(prefs.fx,0,1,usual.fx);prefs.room=Keep(prefs.room,0,1,usual.room);
+            prefs.score=Keep(prefs.score,0,1,usual.score);prefs.dialogue=Keep(prefs.dialogue,0,1,usual.dialogue);
+            if(prefs.swap){prefs.use=1;prefs.swap=false;}
+            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
+            ValidateBindings();
         }
 
         bool ReadPreferences(string path)
@@ -239,8 +249,7 @@ namespace Veyr
                 yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
                 SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
                 area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
-                // The Ministry's doors stand proud of the wall behind them. Nobody gets their eyes inside one.
-                if(Outside){var stop=quarter.gameObject.AddComponent<BoxCollider>();stop.center=new Vector3(0,2.4f,8.4f);stop.size=new Vector3(5,4.8f,1);}
+                KeepClear();
             }
             quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
             audioBus.chapter=state.Day;audioBus.ward=next;
@@ -287,6 +296,24 @@ namespace Veyr
             walker.transform.rotation=Quaternion.Euler(0,yaw,0);
             eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
         }
+        // Doors, shop fronts, posts and trims stand proud of the walls behind them. Nobody gets their eyes inside one.
+        void KeepClear()
+        {
+            // They hold back bodies only. Layer 2 leaves sight lines alone, so a sheet pinned to the wall stays in view.
+            var stops=new GameObject("Stops"){layer=2};stops.transform.SetParent(quarter.transform,false);
+            void Stop(float x,float y,float z,float w,float h,float d)
+            {var stop=stops.AddComponent<BoxCollider>();stop.center=new Vector3(x,y,z);stop.size=new Vector3(w,h,d);}
+            float side=area==6?7.26f:Outside?9.28f:area==3?0:7.36f;
+            foreach(int s in new[]{-1,1})
+            {
+                if(side>0)Stop(s*(side+.5f),2.4f,-4,1,4.8f,40);
+                if(area==2)Stop(s*1.9f,1.6f,6.78f,.08f,3.14f,.1f);
+                if(area==6)Stop(s*6.28f,2.4f,9.4f,2.9f,4.8f,3.11f);
+            }
+            if(Outside)Stop(0,2.4f,8.4f,5,4.8f,1);
+            foreach(var part in quarter.GetComponentsInChildren<MeshRenderer>(true))
+                if((part.name=="Shutter"||part.name=="Standard")&&!part.GetComponent<Collider>())part.gameObject.AddComponent<BoxCollider>();
+        }
         void Walk(Vector2 input,Vector2 turn,bool sprint)
         {
             yaw+=turn.x;pitch=Mathf.Clamp(pitch-turn.y,-76,76);Look();
@@ -294,6 +321,8 @@ namespace Veyr
             float speed=sprint?5.65f:3.44f;
             var start=walker.transform.position;
             walker.Move((Vector3.ClampMagnitude(dir,1)*speed-Vector3.up*3.7f)*Mathf.Min(.05f,Time.deltaTime));
+            var aside=Vector3.ClampMagnitude(Citizen.Elbow(walker.transform.position),6*Mathf.Min(.05f,Time.deltaTime));
+            if(aside!=Vector3.zero)walker.Move(aside);
             if(walker.transform.position.y<-1)
             {
                 // There is nothing down there. Start again from the door.
@@ -353,7 +382,8 @@ namespace Veyr
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
             Recoil();
-            if(testing&&!keyTest) return;
+            // A test's controller comes and goes between checks. Nobody is holding it then.
+            if(testing&&!keyTest){pad=false;return;}
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
             if(mode==Mode.Bindings&&listening>=0){rowHold.Wait();sideHold.Wait();Capture(k,g);return;}
             bool down(Key key)=>k!=null&&k[key].wasPressedThisFrame;

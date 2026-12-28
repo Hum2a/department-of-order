@@ -36,6 +36,23 @@ namespace Veyr
             if(lens)visitor=lens.transform;
         }
         public void Watch(Transform lens)=>visitor=lens;
+        static readonly System.Collections.Generic.List<Citizen> about=new System.Collections.Generic.List<Citizen>();
+        void OnEnable()=>about.Add(this);
+        void OnDisable()=>about.Remove(this);
+        // How far to step aside so nobody ends up inside anybody. It leans to one side, so walking straight
+        // at a person goes round them and never sticks.
+        public static Vector3 Elbow(Vector3 at,float room=.5f)
+        {
+            var push=Vector3.zero;
+            foreach(var person in about)
+            {
+                var away=at-person.transform.position;
+                if(person.onAir||Mathf.Abs(away.y)>1.2f)continue;
+                away.y=0;float d=away.magnitude;
+                if(d<room)push+=Quaternion.Euler(0,20,0)*(d>.001f?away/d:Vector3.right)*(room-d);
+            }
+            return push;
+        }
         // A caption can reach an inactive resident before Awake; use the existing rigs.
         public void SetMood(Expression mood,string gesture)
         {
