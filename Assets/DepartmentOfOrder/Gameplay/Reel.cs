@@ -1,0 +1,168 @@
+using System;
+using System.Collections;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+using UnityEngine;
+using UnityEngine.Rendering;
+using Debug=UnityEngine.Debug;
+
+namespace Veyr
+{
+    // Sits beside the listener. Films the offscreen picture through ffmpeg and keeps the game's own sound,
+    // which is then silenced so that nobody else at the computer has to hear it.
+    public sealed class Film:MonoBehaviour
+    {
+        public const int Rate=30;
+        public RenderTexture surface;
+        public string ffmpeg,folder;
+        readonly List<float> heard=new List<float>();
+        readonly ConcurrentBag<byte[]> spare=new ConcurrentBag<byte[]>();
+        BlockingCollection<(byte[] data,int copies)> reels;
+        Process press;Thread hand;
+        double began;int sent,late,channels=2;bool rolling;string title;
+        public float Seconds=>(float)(Time.realtimeSinceStartupAsDouble-began);
+
+        public void Roll(string name)
+        {
+            title=name;heard.Capacity=Mathf.Max(heard.Capacity,48000*80);lock(heard)heard.Clear();sent=late=0;
+            reels=new BlockingCollection<(byte[],int)>(12);
+            press=Process.Start(new ProcessStartInfo(ffmpeg,$"-y -loglevel error -f rawvideo -pix_fmt rgba -s {surface.width}x{surface.height} -r {Rate} -i - "+
+                "-vf vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 "+
+                $"-c:v libx264 -preset veryfast -crf 13 \"{Path.Combine(folder,name+".mp4")}\"")
+                {UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true});
+            hand=new Thread(()=>{var to=press.StandardInput.BaseStream;
+                foreach(var (data,copies) in reels.GetConsumingEnumerable()){for(int i=0;i<copies;i++)to.Write(data,0,data.Length);spare.Add(data);}
+                to.Flush();to.Close();});
+            hand.Start();began=Time.realtimeSinceStartupAsDouble;rolling=true;StartCoroutine(Turn());
+        }
+        IEnumerator Turn()
+        {
+            while(rolling)
+            {
+                yield return new WaitForEndOfFrame();
+                int due=(int)((Time.realtimeSinceStartupAsDouble-began)*Rate)+1;
+                if(!rolling||due<=sent)continue;
+                int copies=due-sent;sent=due;late+=copies-1;
+                AsyncGPUReadback.Request(surface,0,TextureFormat.RGBA32,r=>{
+                    if(!spare.TryTake(out var data))data=new byte[surface.width*surface.height*4];
+                    r.GetData<byte>().CopyTo(data);reels.Add((data,copies));});
+            }
+        }
+        public void Cut()
+        {
+            rolling=false;AsyncGPUReadback.WaitAllRequests();reels.CompleteAdding();hand.Join();press.WaitForExit();
+            float[] sound;lock(heard)sound=heard.ToArray();
+            using(var w=new BinaryWriter(File.Create(Path.Combine(folder,title+".wav"))))
+            {
+                int rate=AudioSettings.outputSampleRate;byte[] F(string s)=>System.Text.Encoding.ASCII.GetBytes(s);
+                w.Write(F("RIFF"));w.Write(36+sound.Length*2);w.Write(F("WAVEfmt "));w.Write(16);w.Write((short)1);w.Write((short)channels);
+                w.Write(rate);w.Write(rate*channels*2);w.Write((short)(channels*2));w.Write((short)16);w.Write(F("data"));w.Write(sound.Length*2);
+                foreach(float x in sound)w.Write((short)(Mathf.Clamp(x,-1,1)*32767));
+            }
+            float peak=0;foreach(float x in sound)peak=Mathf.Max(peak,Mathf.Abs(x));
+            Debug.Log($"DOO REEL {title}: {sent} frames, {late} repeated, sound {sound.Length/(float)channels/AudioSettings.outputSampleRate:F2} s, peak {peak:F2}, ffmpeg {press.ExitCode}");
+        }
+        void OnAudioFilterRead(float[] data,int count)
+        {
+            channels=count;if(rolling)lock(heard)heard.AddRange(data);
+            Array.Clear(data,0,data.Length);
+        }
+    }
+
+    // Opt-in with -veyReview -veyReel <ffmpeg>. Plays real scenes for the trailer and takes the store pictures.
+    // Every scene runs on the game's own rules. Only the hand on the keys is a script.
+    public sealed partial class Session
+    {
+        Film camera35;
+        IEnumerator ReelRun()
+        {
+            string[] args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-veyReel");
+            Album("Evidence-Reel");lively=true;Application.targetFrameRate=60;AudioListener.volume=1;
+            prefs.score=0;prefs.low=false;Apply();
+            camera35=eye.gameObject.AddComponent<Film>();camera35.surface=proofSurface;camera35.folder=evidence;camera35.ffmpeg=args[at+1];
+            string only=at+2<args.Length?args[at+2]:"";
+            bool Wanted(string name)=>only==""||only[0]=='-'||Array.IndexOf(only.Split(','),name)>=0;
+
+            // Cases, chosen and stamped at the desk.
+            foreach(var (id,option) in new[]{("loaf",1),("stair",1),("glass",0),("salt",1),("course",0),("lift",0),("casting",0),("seal10",2),("press",1),("sable",0),("call.4",0),("call.9",0)})
+            {
+                if(!Wanted(id))continue;
+                yield return SetReel(Array.FindIndex(book.cards,c=>c.id==id),4);
+                mode=Mode.Walk;Draw();for(int i=0;i<30;i++)yield return null;
+                camera35.Roll("case-"+id);Show(Mode.Card);
+                yield return Until35(option==0?2.2f:1.5f);
+                for(int i=0;i<option;i++){Select(focus+1);yield return Until35(2.1f+i*.45f);}
+                yield return Until35(3.2f);Choose();yield return Until35(7.6f);camera35.Cut();
+            }
+            // The three wards on their last visit, with all that has been done to them.
+            foreach(var (place,day) in new[]{(5,7),(6,8),(1,9),(5,4)})
+            {
+                string name="walk-"+place+"-"+day;if(!Wanted(name))continue;
+                yield return SetReel(Array.FindIndex(book.cards,c=>c.day==day),place);
+                Show(Mode.Walk);Position(new Vector3(0,.07f,-13),0,-4);for(int i=0;i<40;i++)yield return null;
+                camera35.Roll(name);
+                while(camera35.Seconds<10)
+                {
+                    float t=camera35.Seconds;yaw=11*Mathf.Sin(t*.62f);pitch=-3+1.5f*Mathf.Sin(t*.5f);
+                    Walk(new Vector2(0,.8f),Vector2.zero,false);yield return null;
+                }
+                camera35.Cut();
+            }
+            foreach(string job in new[]{"tube","air","window"})
+            {
+                if(!Wanted(job))continue;
+                int last=-1;
+                for(int n=week.Length-1;n>0&&last<0;n--)
+                {
+                    state=Office.Replay(book,391,week.Substring(0,n));
+                    if(!state.Signed&&RushDue&&state.Day<10&&(state.AtWindow?"window":state.OnAir?"air":"tube")==job)last=n;
+                }
+                Require(last>0,"No "+job+" to film");if(last<0)continue;
+                yield return SetReel(last,4);NextFile();for(int i=0;i<60;i++)yield return null;
+                if(wire!=null)while(!takes.IsCompleted)yield return null;
+                focus=0;camera35.Roll("job-"+job);yield return Until35(1);ChooseRush();
+                float wait=0;int turns=0;
+                while(camera35.Seconds<27&&rushPhase==1)
+                {
+                    float dt=Mathf.Min(.1f,Time.unscaledDeltaTime);wait+=dt;RushFrame(dt);if(rushPhase!=1)break;
+                    if(rush!=null&&wire==null&&grille==null&&wait>.62f&&rush.Queue.Count>0)
+                    {wait=0;int tray=rush.Tray(rush.Queue[0]);RushSort(++turns==9?(tray+1)%3:tray);}
+                    if(wire!=null){var w=wire.Current;if(w!=null&&w.Banned&&!w.Cut&&wire.Elapsed>w.At+.12f)AirCut();}
+                    if(grille!=null)
+                    {
+                        if(!grille.Ready)wait=0;
+                        else if(wait>.55f){wait=0;for(int lane=0;lane<Grievance.Lanes;lane++)if(grille.Refusal(lane)==Excuse()){GrilleStamp(lane);break;}}
+                    }
+                    yield return null;
+                }
+                camera35.Cut();Hush();rush=null;wire=null;grille=null;rushPhase=0;mode=Mode.Walk;
+            }
+            // The opening, one morning and the title page, exactly as the game stages them.
+            film=true;
+            if(Wanted("intro")){yield return SetReel(0,1);busy=true;camera35.Roll("intro");yield return Play("intro");camera35.Cut();busy=false;}
+            foreach(int day in new[]{4,8})
+                if(Wanted("morning-"+day)){yield return SetReel(Array.FindIndex(book.cards,c=>c.day==day),book.At(day).area);busy=true;camera35.Roll("morning-"+day);yield return Play("morning");camera35.Cut();busy=false;}
+            if(Wanted("title"))
+            {
+                state=new Shift(391);focus=0;yield return Travel(1,false,true);yield return Until35(0);for(int i=0;i<40;i++)yield return null;
+                camera35.Roll("title");Show(Mode.Title);yield return Until35(9);camera35.Cut();
+            }
+            film=false;
+            Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
+        }
+        string Excuse()=>Array.Find(complaints.For(state.Day).slips,s=>s.complaint==grille.Complaint).refusal;
+        IEnumerator Until35(float seconds){while(camera35.Seconds<seconds)yield return null;}
+        // The same ten days every time, stopped where the scene wants them.
+        IEnumerator SetReel(int position,int place)
+        {
+            speech.Skip();rush=null;wire=null;grille=null;rushPhase=0;notice="";queued=null;
+            state=Office.Replay(book,391,week.Substring(0,position));
+            if(state.Signed)state=Office.Advance(book,state,new StartShift(state.Day+1)).State;
+            bool was=film;film=false;yield return Travel(place);film=was;
+            mode=Mode.Walk;Draw();
+        }
+    }
+}
