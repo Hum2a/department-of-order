@@ -100,8 +100,8 @@ namespace Veyr
         {
             pending=null;playing=null;
             if(!source)return;
-            source.Stop();
-            if(source.clip){var old=source.clip;source.clip=null;Destroy(old);}
+            Waits.Time("voice stop",source.Stop);
+            if(source.clip){var old=source.clip;Waits.Time("voice unload",()=>source.clip=null);Destroy(old);}
         }
         void OnDestroy(){Silence();}
 
@@ -136,9 +136,9 @@ namespace Veyr
                     if(working==Caption&&pending==null&&source.volume>0)
                     {
                         playing=job.Result;
-                        source.clip=AudioClip.Create(working.id,playing.data.Length,1,Voice.Rate,false);
-                        source.clip.SetData(playing.data,0);
-                        source.Play();startedAt=Time.unscaledTime;
+                        AudioClip made=null;Waits.Time("voice create",()=>made=AudioClip.Create(working.id,playing.data.Length,1,Voice.Rate,false));
+                        Waits.Time("voice fill",()=>made.SetData(playing.data,0));
+                        Waits.Time("voice play",()=>{source.clip=made;source.Play();});startedAt=Time.unscaledTime;
                         expected=Mathf.Max(expected,startedAt-cuedAt+(float)playing.data.Length/Voice.Rate+.35f);
                     }
                 }

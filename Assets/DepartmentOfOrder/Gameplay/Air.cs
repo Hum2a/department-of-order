@@ -33,8 +33,8 @@ namespace Veyr
         {
             sounding=-1;
             if(!announcer)return;
-            announcer.Stop();
-            if(announcer.clip){var old=announcer.clip;announcer.clip=null;Destroy(old);}
+            Waits.Time("word stop",announcer.Stop);
+            if(announcer.clip){var old=announcer.clip;Waits.Time("word unload",()=>announcer.clip=null);Destroy(old);}
         }
         void Mumble(int i)
         {
@@ -42,9 +42,9 @@ namespace Veyr
             Hush();
             if(prefs.dialogue<=0||!takes.IsCompleted||takes.IsFaulted||takes.Result[i].Length==0)return;
             var data=takes.Result[i];
-            announcer.clip=AudioClip.Create("Word",data.Length,1,Voice.Rate,false);
-            announcer.clip.SetData(data,0);
-            announcer.volume=prefs.dialogue*.8f;announcer.Play();sounding=i;
+            AudioClip made=null;Waits.Time("word create",()=>made=AudioClip.Create("Word",data.Length,1,Voice.Rate,false));
+            Waits.Time("word fill",()=>made.SetData(data,0));
+            announcer.volume=prefs.dialogue*.8f;Waits.Time("word play",()=>{announcer.clip=made;announcer.Play();});sounding=i;
         }
 
         void AirCut()
