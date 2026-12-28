@@ -64,7 +64,7 @@ namespace Veyr
             {
                 if(state.Signed)state=Office.Advance(book,state,new StartShift(state.Day+1)).State;
                 way=1;Show(Mode.Card);yield return Hold("page",1.4f);
-                for(int f=0;f<Current.options.Length&&mode==Mode.Card;f++){focus=f;stretch="stamp";Choose();}
+                for(int f=0;mode==Mode.Card&&f<Current.options.Length;f++){focus=f;stretch="stamp";Choose();}
                 yield return Hold("stamp",1.5f);
             }
             foreach(var next in new[]{Mode.Journal,Mode.Options,Mode.Honours,Mode.Pause}){page=0;Show(next);yield return Hold("page",1);}
