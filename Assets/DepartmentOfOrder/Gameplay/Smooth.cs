@@ -37,12 +37,21 @@ namespace Veyr
         readonly List<FrameTiming> timings=new List<FrameTiming>(8192);
         ulong seen;
 
+        // A number given on the command line, as in -veySync 0.
+        static int Given(string name,int otherwise)
+        {
+            var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,name);
+            return at>=0&&at+1<args.Length&&int.TryParse(args[at+1],out int n)?n:otherwise;
+        }
         IEnumerator SmoothRun()
         {
-            lively=true;whole=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyFull")>=0;prefs.low=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLow")>=0;prefs.tube=2;Apply();
+            bool brief=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyBrief")>=0;
+            lively=true;whole=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyFull")>=0;prefs.low=Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLow")>=0;prefs.tube=2;prefs.display=Given("-veyKind",0);Apply();
+            QualitySettings.vSyncCount=Given("-veySync",QualitySettings.vSyncCount);Application.targetFrameRate=Given("-veyCap",Application.targetFrameRate);QualitySettings.maxQueuedFrames=Given("-veyQueue",QualitySettings.maxQueuedFrames);
+            var shown=Screen.mainWindowDisplayInfo;
             yield return new WaitForSecondsRealtime(1);
             double hz=Screen.currentResolution.refreshRateRatio.value;
-            Debug.Log($"DOO START smooth {Screen.width}x{Screen.height} {Screen.fullScreenMode} on {hz:F1} Hz, vsync {QualitySettings.vSyncCount}, limit {Application.targetFrameRate}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {(prefs.low?"low":"medium")}, first frame {Time.realtimeSinceStartup:F2} s after the engine");
+            Debug.Log($"DOO START smooth {Screen.width}x{Screen.height} {Screen.fullScreenMode} on {hz:F1} Hz, vsync {QualitySettings.vSyncCount}, limit {Application.targetFrameRate}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {(prefs.low?"low":"medium")}, queue {QualitySettings.maxQueuedFrames}, display {shown.width}x{shown.height} at {shown.refreshRate.value:F0}, first frame {Time.realtimeSinceStartup:F2} s after the engine");
             IEnumerator Hold(string name,float seconds,Action<float> move=null)
             {
                 stretch=name;float began=Time.realtimeSinceStartup;
@@ -54,17 +63,18 @@ namespace Veyr
                 yaw=(t%10<5?0:180)+Mathf.Sin(t*1.3f)*60;pitch=0;Look();};
             yield return Hold("settling",1);
             Frames.Book=new FrameLedger(24000);lastTick=0;
-            yield return Hold("title",3);
-            foreach(int round in new[]{1,2})
+            yield return Hold("title",brief?1:3);
+            foreach(int round in brief?new[]{1}:new[]{1,2})
             {
                 state=Office.Replay(book,391,week.Substring(0,round==1?0:30));
-                foreach(int place in round==1?new[]{1,2,3,4}:new[]{5,2,6})
+                foreach(int place in brief?new[]{1,4}:round==1?new[]{1,2,3,4}:new[]{5,2,6})
                 {
                     destination=4;passage="curtain to "+place+(place==2?" again":"");if(round==1&&place==2)passage="curtain to 2";
                     yield return Travel(place);
                     yield return Hold("walk "+place,place==3?1.5f:5,stroll);
                 }
             }
+            if(!brief){
             passage="curtain to 2 again";yield return Travel(2);
             state=Office.Replay(book,391,week.Substring(0,30));
             for(int n=0;n<6;n++)
@@ -75,7 +85,7 @@ namespace Veyr
                 yield return Hold("stamp",1.5f);
             }
             foreach(var next in new[]{Mode.Journal,Mode.Options,Mode.Honours,Mode.Pause}){page=0;Show(next);yield return Hold("page",1);}
-            Show(Mode.Walk);
+            Show(Mode.Walk);}
             var done=Frames.Book;Frames.Book=null;
             foreach(var s in stretches)
             {

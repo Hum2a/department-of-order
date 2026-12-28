@@ -11,6 +11,7 @@ param(
     [switch]$Sound,
     # For Smooth: a real window. -Full uses the whole screen, -Low the Low picture setting.
     [switch]$Full,
+    [string]$Extra = '',
     [switch]$Low,
     [string]$Gpu = '',
     # For Reel: where ffmpeg.exe is, and which scenes to film. Empty films them all.
@@ -49,11 +50,11 @@ Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds an
 $output = Join-Path $root 'Builds/CarbonCopy'
 function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $player = Join-Path $Directory 'DepartmentOfOrder.exe'
-    $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$Height.log"
+    $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$(if ($Full) {'full'} else {$Height}).log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11'); if (!$Sound -and $Action -ne 'Reel') { $arguments += '-noaudio' } }
-    if ($Action -eq 'Smooth') { $arguments = @('-logFile',('"' + $playerLog + '"'),'-veyReview','-veySmooth'); if ($Full) { $arguments += '-veyFull' } else { $arguments += @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height) }; if ($Low) { $arguments += '-veyLow' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
+    if ($Action -eq 'Smooth') { $arguments = @('-logFile',('"' + $playerLog + '"'),'-veyReview','-veySmooth'); if ($Full) { $arguments += '-veyFull' } else { $arguments += @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height) }; if ($Low) { $arguments += '-veyLow' }; if ($Extra) { $arguments += $Extra.Split(' ') }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Mishaps') { $arguments += @('-veyHands','-veyMishaps') }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
