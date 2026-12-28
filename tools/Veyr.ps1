@@ -3,7 +3,10 @@ param(
     [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
-    [ValidateSet(720,1080)][int]$Height = 1080
+    [ValidateSet(720,1080)][int]$Height = 1080,
+    # For Probe: compare picture settings, and pick a graphics chip by number.
+    [switch]$Looks,
+    [int]$Gpu = -1
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -44,7 +47,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
-    if ($Action -eq 'Probe') { $arguments += '-veyProbe' }
+    if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Gpu -ge 0) { $arguments += @('-gpu',$Gpu) } }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.

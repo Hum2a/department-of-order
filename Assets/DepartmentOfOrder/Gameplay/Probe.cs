@@ -5,6 +5,8 @@ using System.Linq;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Profiling;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Veyr
 {
@@ -18,7 +20,6 @@ namespace Veyr
 #else
         static ulong Cycles()=>0;
 #endif
-        static float Private(){using var p=System.Diagnostics.Process.GetCurrentProcess();return p.PrivateMemorySize64/1048576f;}
         readonly Dictionary<string,ProfilerRecorder> counters=new Dictionary<string,ProfilerRecorder>();
 
         IEnumerator ProbeRun()
@@ -32,7 +33,8 @@ namespace Veyr
             foreach(var n in new[]{"Draw Calls Count","SetPass Calls Count","Triangles Count","Shadow Casters Count"})
                 counters[n]=ProfilerRecorder.StartNew(ProfilerCategory.Render,n);
             Application.targetFrameRate=120;
-            state=Office.Replay(book,391,week);
+            state=Office.Replay(book,391,week);Ledger("at the start");
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLooks")>=0){yield return Looks();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             foreach(int round in new[]{1,2})
                 foreach(int place in new[]{1,2,3,4,5,6})
                 {
@@ -72,6 +74,33 @@ namespace Veyr
             foreach(var c in counters.Values)c.Dispose();counters.Clear();
             Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
         }
+        // As fast as the machine can go, one saving at a time, in the two heaviest streets.
+        IEnumerator Looks()
+        {
+            var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
+            void Shade(bool on){foreach(var data in pipe.rendererDataList)foreach(var part in data.rendererFeatures)if(part is ScreenSpaceAmbientOcclusion)part.SetActive(on);}
+            foreach(int place in new[]{5,1})
+            {
+                prefs.low=false;Apply();yield return Travel(place);mode=Mode.Walk;Draw();for(int i=0;i<60;i++)yield return null;
+                foreach(string look in new[]{"medium","medium no copies","medium two cascades","low","low one cascade","low one cascade no shade"})
+                {
+                    prefs.low=look.StartsWith("low");Apply();Application.targetFrameRate=-1;
+                    bool copies=look=="medium"||look=="low";pipe.supportsCameraOpaqueTexture=copies;pipe.supportsCameraDepthTexture=copies;
+                    pipe.shadowCascadeCount=look.Contains("cascade")?1:4;Shade(!look.Contains("no shade"));
+                    if(look=="medium two cascades")pipe.shadowCascadeCount=2;
+                    for(int i=0;i<20;i++)yield return null;
+                    var times=new List<float>();float began=Time.realtimeSinceStartup;
+                    for(float t=0;t<5;t=Time.realtimeSinceStartup-began)
+                    {
+                        walker.transform.position=new Vector3(0,.07f,Mathf.Lerp(-12,5,Mathf.PingPong(t/2.5f,1)));yaw=(t<2.5f?0:180)+Mathf.Sin(t*1.3f)*60;pitch=0;Look();
+                        yield return null;times.Add(Time.unscaledDeltaTime*1000);
+                    }
+                    Patrolled(look+", place "+place,times);
+                    walker.transform.position=new Vector3(0,.07f,-6);yaw=0;Look();yield return Shot("50-"+place+"-"+look.Replace(' ','-'));
+                }
+            }
+            prefs.low=false;pipe.supportsCameraOpaqueTexture=pipe.supportsCameraDepthTexture=true;pipe.shadowCascadeCount=4;Shade(true);Apply();
+        }
         IEnumerator Sample(string name,float seconds,Action<float> move)
         {
             var times=new List<float>();var turns=new List<ulong>();var notes=new List<(float t,float ms,ulong cycles,int swept,long heap)>();
@@ -95,7 +124,7 @@ namespace Veyr
         {
             const float M=1048576f;
             string line="";foreach(var c in counters)if(c.Value.Valid&&c.Key.EndsWith("Memory"))line+=$", {c.Key.Replace(" Memory","")} {c.Value.CurrentValue/M:F0}";
-            Debug.Log($"DOO PROBE memory {when}: private {Private():F0} MiB{line}, held {Profiler.GetTotalAllocatedMemoryLong()/M:F0}, driver {Profiler.GetAllocatedMemoryForGraphicsDriver()/M:F0}");
+            Debug.Log($"DOO PROBE memory {when}: {line.TrimStart(',',' ')}, held {Profiler.GetTotalAllocatedMemoryLong()/M:F0}, driver {Profiler.GetAllocatedMemoryForGraphicsDriver()/M:F0}");
             void Kind<T>(string what,int show) where T:UnityEngine.Object
             {
                 var found=Resources.FindObjectsOfTypeAll<T>().Select(o=>(o,Profiler.GetRuntimeMemorySizeLong(o))).OrderByDescending(p=>p.Item2).ToArray();
