@@ -52,6 +52,17 @@ for (const pic of deck.pictures || []) {
       if (op.t === 'oval' && !(op.rx > 0 && op.ry > 0)) {
         fail(`${ctx}: non-positive oval radii ${op.rx},${op.ry}`);
       }
+      // Nothing clips a drawing to its frame, so a shape that leaves it covers the case text underneath.
+      let box = null;
+      if (op.t === 'oval') box = [op.x - op.rx, op.y - op.ry, op.x + op.rx, op.y + op.ry];
+      else if (op.t === 'poly' && Array.isArray(op.p)) {
+        const xs = op.p.filter((_, k) => k % 2 === 0), ys = op.p.filter((_, k) => k % 2 === 1);
+        box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      } else if (op.w > 0 && op.h > 0) box = [op.x, op.y, op.x + op.w, op.y + op.h];
+      if (box) {
+        const spill = Math.max(-box[0], -box[1], box[2] - pic.width, box[3] - pic.height);
+        if (spill > 2.5) fail(`${ctx}: ${op.t} leaves the frame by ${spill.toFixed(1)}`);
+      }
     }
   };
   checkOps(pic.shapes, `${pic.id}:base`);
