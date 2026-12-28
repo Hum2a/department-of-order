@@ -16,6 +16,9 @@
     index = (i + items.length) % items.length;
     const item = items[index];
     const thumb = item.querySelector('img');
+    // Never leave the previous picture under this caption while the new one loads.
+    img.style.visibility = 'hidden';
+    img.onload = img.onerror = function () { img.style.visibility = ''; };
     img.src = item.dataset.full || thumb.src;
     img.alt = thumb.alt;
     caption.textContent = item.dataset.caption || thumb.alt;

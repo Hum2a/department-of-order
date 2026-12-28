@@ -369,21 +369,6 @@ img { display: block; max-width: 100%; height: auto; }
   text-align: left;
   transition: transform 110ms ease, border-color 110ms ease;
 }
-.temp-badge {
-  position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
-  z-index: 2;
-  background: var(--red);
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.16rem 0.45rem;
-  letter-spacing: 0.05em;
-  box-shadow: 2px 2px 0 #000;
-}
-.gallery-item.is-temp { border-color: var(--red); }
 
 .video-slot {
   margin: 0;
