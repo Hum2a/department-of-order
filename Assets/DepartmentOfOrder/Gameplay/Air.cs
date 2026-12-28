@@ -34,7 +34,7 @@ namespace Veyr
             sounding=-1;
             if(!announcer)return;
             announcer.Stop();
-            if(announcer.clip){var old=announcer.clip;announcer.clip=null;Destroy(old);}
+            if(announcer.clip){var old=announcer.clip;announcer.clip=null;Switchboard.Retire(old);}
         }
         void Mumble(int i)
         {

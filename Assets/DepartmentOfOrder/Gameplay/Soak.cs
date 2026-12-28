@@ -58,13 +58,17 @@ namespace Veyr
                     for(int i=0;i<30;i++)yield return null;
                     bool open=place==1||place>=5;
                     if(place!=3)
+                        {ulong before=Cycles();int swept=System.GC.CollectionCount(0);long usual=0,count=0;
                         for(float start=Time.realtimeSinceStartup,t=0;t<5;t=Time.realtimeSinceStartup-start)
                         {
                             float along=Mathf.PingPong(t/2.5f,1);
                             walker.transform.position=new Vector3(0,.07f,open?Mathf.Lerp(-12,5,along):Mathf.Lerp(-5.5f,1.5f,along));
                             yaw=(t<2.5f?0:180)+Mathf.Sin(t*1.3f)*60;pitch=0;Look();
-                            yield return null;times.Add(Time.unscaledDeltaTime*1000);
-                        }
+                            yield return null;float ms=Time.unscaledDeltaTime*1000;times.Add(ms);
+                            ulong now=Cycles();int gone=System.GC.CollectionCount(0);usual+=(long)(now-before);count++;
+                            if(ms>16.7f)Debug.Log($"DOO SOAK slow in {place} at {t:F1} s: {ms:F1} ms, own work {(now-before)/(double)(usual/count):F1}x usual, collections {gone-swept}");
+                            before=now;swept=gone;
+                        }}
                     // Leaf through the paperwork as well. Pages are where new shapes get made.
                     for(int n=2;n<40;n+=4)
                     {

@@ -118,8 +118,10 @@ namespace Veyr
                 }
             }
             Apply();
+            // Unpack the drawings now. The first case used to stop the game for a moment while it read them all.
+            pictures=Pictures.Load();letterheads=Letterheads.Load();LoadHonourArt();
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():ReviewRun());
+            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():ReviewRun());
         }
 
         bool ReadPreferences(string path)
@@ -173,11 +175,16 @@ namespace Veyr
             if(hadPrimary)notice=T("session.unreadable-preferences-defaults");
         }
 
+        // Corner shading is the dearest thing on a built-in graphics chip. Low goes without.
+        static void Shade(UniversalRenderPipelineAsset pipe,bool on)
+        {
+            foreach(var data in pipe.rendererDataList)foreach(var part in data.rendererFeatures)if(part is ScreenSpaceAmbientOcclusion)part.SetActive(on);
+        }
         void Apply()
         {
             QualitySettings.vSyncCount=0;Application.targetFrameRate=testing? -1 : 120;
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
-            if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;}
+            if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;pipe.shadowCascadeCount=prefs.low?1:4;Shade(pipe,!prefs.low);}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;

@@ -101,8 +101,11 @@ namespace Veyr
             pending=null;playing=null;
             if(!source)return;
             source.Stop();
-            if(source.clip){var old=source.clip;source.clip=null;Destroy(old);}
+            if(source.clip){var old=source.clip;source.clip=null;Retire(old);}
         }
+        // Unloading a sound the mixer has only just let go of stops the whole game until its next block,
+        // about 20 ms. Give it time to finish first.
+        public static void Retire(AudioClip clip)=>Destroy(clip,.5f);
         void OnDestroy(){Silence();}
 
         // The only place a line becomes sound. A recorded performance for one id would replace it here.

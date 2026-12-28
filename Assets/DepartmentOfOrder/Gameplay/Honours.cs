@@ -29,13 +29,15 @@ namespace Veyr
             else if(down>0)Select(focus==n?0:Mathf.Min(n,focus+HonoursWide));
             else Select(focus==n?n-HonoursWide:focus<HonoursWide?n:focus-HonoursWide);
         }
+        void LoadHonourArt()
+        {
+            if(honourArt!=null)return;
+            honourArt=new Dictionary<string,Pictures.DrawOp[]>();
+            foreach(var one in JsonUtility.FromJson<HonourDeck>(Resources.Load<TextAsset>("CitationArt").text).citations)honourArt[one.id]=one.shapes;
+        }
         void DrawHonours()
         {
-            if(honourArt==null)
-            {
-                honourArt=new Dictionary<string,Pictures.DrawOp[]>();
-                foreach(var one in JsonUtility.FromJson<HonourDeck>(Resources.Load<TextAsset>("CitationArt").text).citations)honourArt[one.id]=one.shapes;
-            }
+            LoadHonourArt();
             var all=Citations.All;
             ui.Paper(T("honours.on-display",honours.Count,all.Length),T("honours.petty-honours"),"",0);
             for(int i=0;i<all.Length;i++)

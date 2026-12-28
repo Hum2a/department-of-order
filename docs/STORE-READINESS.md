@@ -60,6 +60,7 @@ Official pages: [SmartScreen reputation for Windows app developers](https://lear
 | Clean build/package tested on a second PC, offline launch, SHA-256, version/source id | Private local process exists; no public store build yet. |
 | Five real first-time playtests (D63 Part 2/3) and follow-up fixes | **Not started**; kit only in draft PR. |
 | Store copy, 5+ current 1080p screenshots, required capsules, real gameplay trailer | **Not made.** |
+| System requirements | **Measured on one PC only** — see `docs/reviews/D86-SPEED.md` for tested figures and an untested suggested minimum. Try a real weaker PC first. |
 | EULA/privacy/support contact and bundled third-party licence texts | **Not finalised**; reconcile `docs/NOTICES.md` and `docs/ART-LICENSES.md` with the shipped archive. |
 | Price, taxes/payout, refund/support process, age/content survey, AI survey answers | **Decision needed from Humza.** |
 | Code signing / SmartScreen plan | **Decision needed**; unsigned warnings expected otherwise. |

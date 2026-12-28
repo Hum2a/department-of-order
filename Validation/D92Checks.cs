@@ -111,8 +111,10 @@ static class D92Checks
             "Conductor stops the fanfare before releasing stings, parts and stands");
         string strike = Method(conductor, "void Strike(Stand s)");
         Require(strike.Length > 0 && strike.Contains("a.Stop()") && strike.IndexOf("a.Stop()", StringComparison.Ordinal) < strike.IndexOf("Destroy(a)", StringComparison.Ordinal) &&
-            strike.Contains("Destroy(c)") && strike.Contains("if(s==null||s.dropped)return;"),
+            strike.Contains("if(c)Switchboard.Retire(c);") && strike.Contains("if(s==null||s.dropped)return;"),
             "Strike never releases a stand twice or stops a clip after destroying it");
+        Require(Regex.IsMatch(Game("Audio/Switchboard.cs"), @"static void Retire\(AudioClip clip\)=>Destroy\(clip,\.5f\);"),
+            "Retire destroys the clip, once the mixer has let go of it");
     }
 
     public static void Run()

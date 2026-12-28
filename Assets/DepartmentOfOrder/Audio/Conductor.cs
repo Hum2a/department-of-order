@@ -131,7 +131,7 @@ namespace Veyr
             if(s==null||s.dropped)return;
             s.dropped=true;s.room.Release();
             if(s.parts!=null)foreach(var a in s.parts)if(a){a.Stop();a.clip=null;Destroy(a);}
-            foreach(var c in s.clips)if(c)Destroy(c);
+            foreach(var c in s.clips)if(c)Switchboard.Retire(c);
         }
 
         void Conduct(float dt)

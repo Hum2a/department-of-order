@@ -1169,7 +1169,7 @@ namespace Veyr
             if (skipNext) { skipNext = false; return; }
             float ms = Time.unscaledDeltaTime * 1000f;
             if (ms > WorstFrameMs) WorstFrameMs = ms;
-            if (ms > 16.7f) SlowFrames++;
+            if (ms > 16.7f) { SlowFrames++; if (Application.isBatchMode) Debug.Log($"DOO STAGE slow frame {FramesObserved}: {ms:F1} ms, {System.GC.CollectionCount(0)} collections so far"); }
             FramesObserved++;
             if ((FramesObserved & 7) == 0)
             {
