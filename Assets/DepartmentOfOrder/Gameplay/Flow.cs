@@ -337,6 +337,12 @@ namespace Veyr
         Letterheads letterheads;
         UnityEngine.Object prompted;
         float promptedAt=-9;
+        // The balances, part way to their new figures just after a stamp.
+        string Scores()
+        {
+            var was=mode==Mode.Stamp&&ledgerBefore!=null?ledgerBefore:state;
+            return T("flow.cr-order-loyalty",Rolled(was.Credits,state.Credits),Rolled(was.Stability,state.Stability),Rolled(was.Loyalty,state.Loyalty),Rolled(was.Services,state.Services),Rolled(was.Tension,state.Tension),Rolled(was.Trust,state.Trust));
+        }
         void Draw()
         {
             using var cost=Frames.Mark("draw");
@@ -349,8 +355,7 @@ namespace Veyr
             void Choices(float x,float y,float w,float h,params string[] labels)
             {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
             string header=T("flow.day-of-filed",state.Day,state.Clock,RankName(state.Grade).ToUpperInvariant(),state.Cases,state.Quota);
-            var was=mode==Mode.Stamp&&ledgerBefore!=null?ledgerBefore:state;
-            string scores=T("flow.cr-order-loyalty",Rolled(was.Credits,state.Credits),Rolled(was.Stability,state.Stability),Rolled(was.Loyalty,state.Loyalty),Rolled(was.Services,state.Services),Rolled(was.Tension,state.Tension),Rolled(was.Trust,state.Trust));
+            string scores=Scores();rollRegion=-1;
             string controls=pad?T("flow.d-pad-select"):T("flow.arrows-select-enter");
             switch(mode)
             {
@@ -497,7 +502,8 @@ namespace Veyr
                     float column=hasStampedPic?436:904,ledgerY=hasStampedPic?458:386,noteY=hasStampedPic?494:424,choiceY=hasStampedPic?536:470;
                     ui.Paper(header,chosen.label,reply,hasStampedPic?178:143,true,0,hasStampedPic?436:902);
                     ui.Type(hasStampedPic?Letterpress.Fold(lastForecast,26):lastForecast,186,hasStampedPic?374:337,column,hasStampedPic?78:43,ScaleChoice,Teal,true);
-                    ui.Slab(182,ledgerY,906,34,Base,5);ui.Type(scores,198,ledgerY,878,34,ScaleNumber,Cream,true);
+                    ui.Slab(182,ledgerY,906,34,Base,5);
+                    rollY=ledgerY;rolledTo=scores;rollRegion=ui.Live(RollFigures);
                     if(!state.Signed&&state.OfferAt(Current))
                         ui.Type(T("flow.next-file")+Today.offers[state.Bid],186,noteY,907,38,ScaleNumber,Gold,true);
                     else if(Alarm&&!state.Signed)ui.Type(Liability,186,noteY,907,38,ScaleNumber,Error,true);

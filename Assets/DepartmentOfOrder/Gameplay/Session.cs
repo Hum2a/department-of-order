@@ -557,9 +557,20 @@ namespace Veyr
             if(mode==Mode.Stamp&&ledgerBefore!=null)
             {
                 if(Time.unscaledTime-stampTime>.75f)ledgerBefore=null;
-                Draw();
+                // Only the figures move, so only the figures are drawn, and no oftener than the eye can read.
+                if(ledgerBefore!=null&&Time.unscaledTime<rollNext)return;
+                rollNext=Time.unscaledTime+.033f;
+                string now=Scores();
+                if(now==rolledTo)return;
+                rolledTo=now;
+                using var cost=Frames.Mark("roll");
+                if(!ui.UpdateLive(rollRegion,RollFigures))Draw();
             }
         }
+        int rollRegion=-1;
+        float rollY,rollNext;
+        string rolledTo;
+        void RollFigures(Letterpress l)=>l.Type(rolledTo,198,rollY,878,34,ScaleNumber,Cream,true);
         int Rolled(int from,int to)
         {
             float u=Mathf.Clamp01((Time.unscaledTime-stampTime-.12f)/.55f);

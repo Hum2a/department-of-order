@@ -101,9 +101,9 @@ namespace Veyr
                 Debug.Log($"DOO SMOOTH {s.Key}: {v.Length} frames, median {v[v.Length/2]:F1}, slowest 1% {v.Skip(v.Length-worst).Average():F1}, longest {v[v.Length-1]:F1} ms; over 16.7: {v.Count(x=>x>16.7f)}, 25: {v.Count(x=>x>25)}, 50: {v.Count(x=>x>50)}, 100: {v.Count(x=>x>100)}");
             }
             foreach(string line in done.Report(hz).Split('\n'))Debug.Log("DOO SMOOTH all "+line);
-            // What the game itself did in each frame, leaving out the wait for the screen. Other programs
+            // What the game itself did in each frame. Unity already leaves out the wait for the screen. Other programs
             // spoil the figures above far more than these.
-            var own=timings.Select(t=>t.cpuMainThreadFrameTime-t.cpuMainThreadPresentWaitTime).OrderBy(t=>t).ToArray();
+            var own=timings.Select(t=>t.cpuMainThreadFrameTime).OrderBy(t=>t).ToArray();
             if(own.Length>100)Debug.Log($"DOO SMOOTH own work {own.Length} frames: median {own[own.Length/2]:F1}, p99 {own[(int)(own.Length*.99f)]:F1}, most {own[own.Length-1]:F1} ms; over 10: {own.Count(t=>t>10)}, 16.7: {own.Count(t=>t>16.7)}, 25: {own.Count(t=>t>25)}, 50: {own.Count(t=>t>50)}");
             foreach(bool late in new[]{false,true})
             {
