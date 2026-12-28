@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Reel','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080,
@@ -9,7 +9,10 @@ param(
     [switch]$Pauses,
     [switch]$Endings,
     [switch]$Sound,
-    [string]$Gpu = ''
+    [string]$Gpu = '',
+    # For Reel: where ffmpeg.exe is, and which scenes to film. Empty films them all.
+    [string]$Ffmpeg = '',
+    [string]$Scenes = ''
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -46,11 +49,12 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$Height.log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
-    if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11'); if (!$Sound) { $arguments += '-noaudio' } }
+    if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11'); if (!$Sound -and $Action -ne 'Reel') { $arguments += '-noaudio' } }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
     if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Endings) { $arguments += '-veyEndings' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
+    if ($Action -eq 'Reel') { if (!(Test-Path -LiteralPath $Ffmpeg)) { throw 'Reel needs -Ffmpeg <path to ffmpeg.exe>' }; $arguments += @('-veyReel',('"' + $Ffmpeg + '"')); if ($Scenes) { $arguments += $Scenes } }
     $window = 'Hidden'
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
@@ -60,6 +64,8 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
         if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
+        # Seen once: a player that hung as it opened and never wrote a line.
+        if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) { Stop-Process -Id $process.Id -Force; throw "The game hung as it opened and wrote no log. Run this step again" }
         # A run that has thrown never finishes. Do not sit out the clock.
         if ((++$passes % 30) -eq 0 -and $Verify -and (Test-Path $playerLog) -and (Select-String 'Exception:' $playerLog -Quiet -ErrorAction SilentlyContinue)) { Stop-Process -Id $process.Id -Force; throw "The game threw an exception and was stopped. Inspect $playerLog" }
         Start-Sleep -Milliseconds 300
@@ -72,7 +78,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     (Select-String '^DOO ' $playerLog).Line
     "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
 }
-if ($Action -in 'Review','Hands','Soak','City','Probe') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -in 'Review','Hands','Soak','City','Probe','Reel') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }

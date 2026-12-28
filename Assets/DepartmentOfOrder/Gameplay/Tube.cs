@@ -272,7 +272,7 @@ namespace Veyr
                 ui.Zone(x,490,322,132);
                 ui.Slab(x,490,322,132,landed?(bad?Error:Teal):Inks[i],9);ui.Slab(x+6,496,310,120,Base,9);
                 ui.Box(x+18,510,80,80,Cream);SealMark(i,x+30,522,56,Inks[i],Vector2.zero,0);
-                if(landed){ui.Box(x+278,498,34,34,bad?Error:Teal);ui.Type(bad?"X":"OK",x+278,498,34,34,ScaleCaption,Base,true,true);}
+                if(landed){ui.Box(x+278,576,34,34,bad?Error:Teal);ui.Type(bad?"X":"OK",x+278,576,34,34,ScaleCaption,Base,true,true);}
                 ui.Headline(Trays[i],x+112,510,190,42,28,Cream);
                 ui.Type(use[i],x+112,556,196,46,ScaleBody,Gold,true);
             }

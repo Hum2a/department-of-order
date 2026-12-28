@@ -125,14 +125,14 @@ namespace Veyr
             ui.Box(px-8,bad0?158:160,16,bad0?5:3,bad0?Error:Cream);
             // Heavy vertical iron grille bars (extra bolted bar on 3rd visit!)
             for(int b=0;b<5;b++)ui.Box(186+b*220,114,visit==2?7:4,190,visit==2?"b8985566":"0d0f1224");
-            if(visit>=1){var cr=ui.Box(152,118,90,4,Base);cr.localRotation=Quaternion.Euler(0,0,-24);}
-            if(visit>=2)ui.Box(144,210,988,7,Gold);
+            if(visit>=1){var cr=ui.Box(790,134,90,4,Base);cr.localRotation=Quaternion.Euler(0,0,-24);}
+            if(visit>=2)ui.Box(144,290,988,7,Gold);
             if(open)ui.Box(144,300,988*Mathf.Clamp01(grille.TurnLeft/grille.TurnLength),4,hurry?Error:Red);
             // Heavy wooden rubber stamp poised above the counter (drops on stamp!)
             float stampDrop=open?0:24;
             ui.Box(1082,126+stampDrop,14,32,Red);ui.Box(1068,156+stampDrop,42,10,Base);
             ui.Type(T("window.at-the-window",grille.Index+1,Grievance.Count),172,124,560,30,ScaleLabel,"4d5b5c",true);
-            ui.Type("\""+grille.Complaint+"\"",172,154,936,138,ScaleDisplay,Base,true);
+            ui.Type("\""+grille.Complaint+"\"",172,154,764,138,ScaleDisplay,Base,true);
 
             string verdict=result==StampResult.Refused?T("window.refused-correctly"):result==StampResult.Mismatch?T("window.wrong-excuse"):
                 result==StampResult.TooSoon?T("window.too-soon"):result==StampResult.Smudged?T("window.stamped-twice"):
