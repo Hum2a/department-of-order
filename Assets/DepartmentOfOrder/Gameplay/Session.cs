@@ -20,6 +20,7 @@ namespace Veyr
             public int use;
             public int endings,carbons;    // What this player has seen, across every campaign.
             public int tube;    // 0 standard, 1 relaxed, 2 off.
+            public int display,limit,screenWidth,screenHeight;    // See DisplayPlan. Nought is the screen's own.
             public Key[] keys;
         }
         // Assigned by the generator. The picture telephone reuses the same tailored cast.
@@ -27,7 +28,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form,Honours}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form,Honours,Screen}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -62,6 +63,8 @@ namespace Veyr
         IEnumerator Start()
         {
             string[] args=Environment.GetCommandLineArgs();
+            // Writing out where each ordinary line came from costs more than the line.
+            Application.SetStackTraceLogType(LogType.Log,StackTraceLogType.None);
             string manifest=Path.Combine(Application.dataPath,"..","source.txt");
             if(!Application.isEditor && File.Exists(manifest)) {
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
@@ -192,7 +195,7 @@ namespace Veyr
         }
         void Apply()
         {
-            QualitySettings.vSyncCount=0;Application.targetFrameRate=testing&&!smooth? -1 : 120;
+            ApplyScreen();
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
             if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;pipe.shadowCascadeCount=prefs.low?1:4;Shade(pipe,!prefs.low);}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
@@ -241,19 +244,21 @@ namespace Veyr
             ui.Veil=0;
             if(area!=next)
             {
-                if(area!=0)
-                {
-                    SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(0));
-                    AsyncOperation gone;using(Frames.Mark("area.unload"))gone=SceneManager.UnloadSceneAsync(area);
-                    yield return gone;
-                }
-                AsyncOperation come;using(Frames.Mark("area.load"))come=SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
-                yield return come;
-                using(Frames.Mark("area.active"))SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
-                area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
+                bool ready=coming!=null&&comingTo==next;
+                if(!ready){yield return Leave(area);Fetch(next);}
+                coming.allowSceneActivation=true;yield return coming;coming=null;
+                var scene=SceneManager.GetSceneByBuildIndex(next);
+                using(Frames.Mark("area.active"))SceneManager.SetActiveScene(scene);
+                if(ready)yield return Leave(area);
+                area=next;Log("place",area);quarter=null;
+                foreach(var root in scene.GetRootGameObjects())if(!quarter)quarter=root.GetComponentInChildren<Quarter>();
                 KeepClear();
             }
-            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
+            // A little each frame, all of it behind the curtain.
+            quarter.Stage();
+            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);
+            yield return quarter.Settle();
+            LeaveSheet();if(menuScene)ReleaseSetup();
             audioBus.chapter=state.Day;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
@@ -270,14 +275,45 @@ namespace Veyr
             if(waited>0){lateGround++;Debug.Log($"DOO GROUND waited {waited} steps in {area}");Position(entry,facing,tilted);}
             settle=lift&&!prefs.calm?1:0;
             eye.fieldOfView=prefs.fov-3*settle;
-            string scene=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
+            string act=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
             // The evening and the ending play once. Walking back out is only walking.
-            if(queued==null&&scene!=null&&!staged.Add(scene+state.Day))scene=null;
+            if(queued==null&&act!=null&&!staged.Add(act+state.Day))act=null;
             queued=null;
-            if(scene!=null)yield return Play(scene);
+            if(act!=null)yield return Play(act);
             ui.Veil=1;
+            // The first pictures of a new place are the slowest. Nobody needs to see them being made.
+            if(!testing||lively)for(int i=0;i<3;i++)yield return null;
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
             StartCoroutine(Fade(0,.32f));
+        }
+        // The lift knows where it is going, so the next floor is read from the disk on the way.
+        AsyncOperation coming;
+        int comingTo;
+        void Fetch(int next)
+        {
+            using var cost=Frames.Mark("area.load");
+            coming=SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);coming.allowSceneActivation=false;comingTo=next;
+        }
+        IEnumerator Leave(int place)
+        {
+            if(place==0)yield break;
+            ParkExtras();
+            if(SceneManager.GetActiveScene().buildIndex==place)SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(0));
+            AsyncOperation gone;using(Frames.Mark("area.unload"))gone=SceneManager.UnloadSceneAsync(place);
+            yield return gone;
+        }
+        // What a stamp does to the world outside waits until the seal has landed.
+        int filing;
+        IEnumerator Consequence()
+        {
+            int mine=++filing;
+            if(!testing||lively)for(float t=0;t<.8f&&!busy;t+=Time.unscaledDeltaTime)yield return null;
+            // Walking off sets everything up again anyway, and a later stamp covers an earlier one.
+            if(busy||mine!=filing||!quarter)yield break;
+            bool spread=!testing||lively;
+            if(spread)quarter.Stage();
+            quarter.Apply(state,prefs.calm,book,words);Populate(false);
+            if(spread)yield return quarter.Settle();
         }
         Vector3 entry;
         int lateGround;
@@ -387,7 +423,7 @@ namespace Veyr
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
-            Recoil();
+            Recoil();ScreenTrialClock();
             if(smooth)return;
             // A test's controller comes and goes between checks. Nobody is holding it then.
             if(testing&&!keyTest){pad=false;return;}
@@ -462,6 +498,7 @@ namespace Veyr
                 return;
             }
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
+            if(mode==Mode.Screen&&!Trying&&focus<3&&(left||right)){AdjustScreen(right?1:-1);return;}
             if(mode==Mode.Carbon&&(left||right)){TurnSheet(right?1:-1);return;}
             if(mode==Mode.Form&&(left||right)){TurnForm(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}

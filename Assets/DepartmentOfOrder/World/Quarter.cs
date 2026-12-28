@@ -57,6 +57,7 @@ namespace Veyr
             pumped=Time.frameCount;
             long start=System.Diagnostics.Stopwatch.GetTimestamp();
             int done=0;
+            using var cost=Frames.Mark("city.settle");
             while(!Settled && SetupPlan.Continue(done,(System.Diagnostics.Stopwatch.GetTimestamp()-start)*1000.0/System.Diagnostics.Stopwatch.Frequency))
             {
                 if(!jobs.Peek().MoveNext())jobs.Dequeue();

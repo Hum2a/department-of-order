@@ -38,7 +38,6 @@ namespace Veyr
         void Populate(bool arriving)=>quarter.Schedule(PreparePeople(arriving));
         IEnumerator PreparePeople(bool arriving)
         {
-            using var cost=Frames.Mark("people");
             bool live=!quarter.bare&&state.Outcome==Ending.Pending;
             if(Outside)
             {

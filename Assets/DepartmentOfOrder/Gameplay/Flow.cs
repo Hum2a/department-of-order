@@ -22,7 +22,7 @@ namespace Veyr
             if(next==Mode.Card){if(Current.IsCase)audioBus.Type();else audioBus.Call();}
             if(next==Mode.Journal||next==Mode.Note||next==Mode.Review||next==Mode.Carbon)audioBus.Paper();
             bool walking=mode==Mode.Walk;
-            bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
+            bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings||mode==Mode.Screen;
             audioBus.paused=stopped;Time.timeScale=stopped?0:1;
             if(announcer){if(stopped)announcer.Pause();else if(mode==Mode.Rush)announcer.UnPause();else Hush();}
             if(!testing){Cursor.lockState=walking?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!walking;}
@@ -98,6 +98,7 @@ namespace Veyr
                 case Mode.Bindings:listening=-1;SavePrefs();Show(Mode.Options,BindingsRow);break;
                 case Mode.Journal:Show(returnTo,returnFocus);break;
                 case Mode.Confirm:Show(Mode.Title);break;
+                case Mode.Screen:if(Trying){ReturnScreen();break;}SavePrefs();Show(Mode.Options,ScreenRow);break;
                 case Mode.Options:SavePrefs();Log("comfort",TextSize,OnOff(prefs.contrast),OnOff(prefs.calm));Show(optionsFrom);break;
                 case Mode.Pause:Show(pauseFrom,priorFocus);break;
                 case Mode.Credits:Show(Mode.Review);break;
@@ -139,7 +140,7 @@ namespace Veyr
             catch(Exception){notice=T("flow.settings-could-not");}
         }
         // Settings rows that other code needs to find.
-        const int BindingsRow=11,MotionRow=13,DiaryRow=17;
+        const int BindingsRow=12,MotionRow=14,DiaryRow=18;
         void Adjust(int d)
         {
             float Cycle(float v,float min,float max,float step)
@@ -148,28 +149,29 @@ namespace Veyr
             }
             switch(focus)
             {
-                // PICTURE (0-3)
+                // PICTURE (0-4)
                 case 0:prefs.low=!prefs.low;break;
                 case 1:prefs.fov=Cycle(prefs.fov,55,90,5);break;
                 case 2:prefs.scale=Cycle(prefs.scale,.9f,1.2f,.1f);break;
                 case 3:prefs.contrast=!prefs.contrast;break;
-                // SOUND (4-7)
-                case 4:prefs.score=Cycle(prefs.score,0,1,.05f);break;
-                case 5:prefs.fx=Cycle(prefs.fx,0,1,.1f);break;
-                case 6:prefs.room=Cycle(prefs.room,0,1,.1f);break;
-                case 7:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
-                // CONTROLS (8-12)
-                case 8:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
-                case 9:prefs.invert=!prefs.invert;break;
-                case 10:prefs.toggle=!prefs.toggle;break;
+                case ScreenRow:OpenScreen();return;
+                // SOUND (5-8)
+                case 5:prefs.score=Cycle(prefs.score,0,1,.05f);break;
+                case 6:prefs.fx=Cycle(prefs.fx,0,1,.1f);break;
+                case 7:prefs.room=Cycle(prefs.room,0,1,.1f);break;
+                case 8:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
+                // CONTROLS (9-13)
+                case 9:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
+                case 10:prefs.invert=!prefs.invert;break;
+                case 11:prefs.toggle=!prefs.toggle;break;
                 case BindingsRow:Show(Mode.Bindings);return;
-                case 12:RestoreLayout(!prefs.leftHand);break;
-                // COMFORT (13-15)
+                case 13:RestoreLayout(!prefs.leftHand);break;
+                // COMFORT (14-16)
                 case MotionRow:prefs.calm=!prefs.calm;break;
-                case 14:prefs.hideHints=!prefs.hideHints;break;
-                case 15:prefs.hideHands=!prefs.hideHands;break;
-                // GAME (16-17)
-                case 16:prefs.tube=(prefs.tube+d+3)%3;break;
+                case 15:prefs.hideHints=!prefs.hideHints;break;
+                case 16:prefs.hideHands=!prefs.hideHands;break;
+                // GAME (17-18)
+                case 17:prefs.tube=(prefs.tube+d+3)%3;break;
                 case DiaryRow:ToggleDiary();break;
                 default:Back();return;
             }
@@ -212,6 +214,7 @@ namespace Veyr
                 case Mode.Dossier:Back();break;
                 case Mode.Bindings:Bind();break;
                 case Mode.Options:Adjust(1);break;
+                case Mode.Screen:AdjustScreen(1);break;
                 case Mode.Card:
                     if(focus==Current.options.Length){Show(Mode.Walk);break;}
                     var r=Office.File(book,state,new FileDecision(Current.id,focus));
@@ -221,8 +224,8 @@ namespace Veyr
                     state=r.State;lastEvent=r.Id;if(state.Outcome!=Ending.Pending)Log("ending",state.Outcome);
                     reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
                     Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
-                    quarter.Apply(state,prefs.calm,book,words);Populate(false);stampTime=Time.unscaledTime;
-                    Show(Mode.Stamp);ui.Shout(Outcry(state.Position));break;
+                    stampTime=Time.unscaledTime;
+                    Show(Mode.Stamp);StartCoroutine(Consequence());ui.Shout(Outcry(state.Position));break;
                 case Mode.Stamp:
                     if(state.Signed)Show(Mode.Review);
                     else if(FirstBrief&&state.Day>1&&focus==1)StartCoroutine(Travel(4));
@@ -363,6 +366,7 @@ namespace Veyr
                 case Mode.Rush:DrawRush();break;
                 case Mode.Dossier:Dossier();break;
                 case Mode.Bindings:BindingPage();break;
+                case Mode.Screen:ScreenPage();break;
                 case Mode.Options:
                     ui.Backdrop();ui.Slab(113,26,1066,668,Red,14);ui.Slab(107,20,1066,668,Base,14);
                     ui.Headline(T("flow.preferences-left-right"),148,38,980,44,32,Cream,.6f);
@@ -378,6 +382,7 @@ namespace Veyr
                     ui.Choice(T("flow.field-of-view")+prefs.fov,focus,148,170,474,40);
                     ui.Choice(T("flow.text-size")+prefs.scale.ToString("P0"),focus,148,212,474,40);
                     ui.Choice(T("flow.high-contrast")+Yes(prefs.contrast),focus,148,254,474,40);
+                    ui.Choice(T("screen.row")+KindName(prefs.display),focus,148,296,474,40);
                     Group(T("flow.group-sound"),148,343,474);
                     ui.Choice(T("flow.score")+prefs.score.ToString("P0"),focus,148,374,474,40);
                     ui.Choice(T("flow.effects")+prefs.fx.ToString("P0"),focus,148,416,474,40);
