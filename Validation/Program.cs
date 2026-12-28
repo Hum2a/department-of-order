@@ -7,6 +7,7 @@ PhraseChecks.Run();
 D69Checks.Run(book);
 CastLifePlacementChecks.Run(book);
 EchoChecks.Run(book);
+SetupChecks.Run(book);
 GlyphChecks.Run();
 PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
