@@ -299,8 +299,10 @@ namespace Veyr
         // Doors, shop fronts, posts and trims stand proud of the walls behind them. Nobody gets their eyes inside one.
         void KeepClear()
         {
+            // They hold back bodies only. Layer 2 leaves sight lines alone, so a sheet pinned to the wall stays in view.
+            var stops=new GameObject("Stops"){layer=2};stops.transform.SetParent(quarter.transform,false);
             void Stop(float x,float y,float z,float w,float h,float d)
-            {var stop=quarter.gameObject.AddComponent<BoxCollider>();stop.center=new Vector3(x,y,z);stop.size=new Vector3(w,h,d);}
+            {var stop=stops.AddComponent<BoxCollider>();stop.center=new Vector3(x,y,z);stop.size=new Vector3(w,h,d);}
             float side=area==6?7.26f:Outside?9.28f:area==3?0:7.36f;
             foreach(int s in new[]{-1,1})
             {

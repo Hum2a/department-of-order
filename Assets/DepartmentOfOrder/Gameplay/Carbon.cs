@@ -107,7 +107,7 @@ namespace Veyr
                 float d=1.1f+.3f*(i/24),a=i*15*Mathf.Deg2Rad;
                 var foot=new Vector3(s.x+d*Mathf.Sin(a),.07f,s.z+d*Mathf.Cos(a));
                 walker.enabled=false;
-                bool clear=!Physics.CheckCapsule(foot+Vector3.up*.4f,foot+Vector3.up*1.5f,.31f)&&Physics.Raycast(foot+Vector3.up,Vector3.down,1.3f);
+                bool clear=!Physics.CheckCapsule(foot+Vector3.up*.4f,foot+Vector3.up*1.5f,.31f,~0)&&Physics.Raycast(foot+Vector3.up,Vector3.down,1.3f);
                 var from=foot+Vector3.up*1.63f;var gap=loose.transform.TransformPoint(0,0,-.03f)-from;
                 bool facing=Vector3.Dot(loose.transform.forward,gap)>.2f*gap.magnitude;
                 if(!clear||!facing||Physics.Raycast(from,gap.normalized,gap.magnitude)||Unseen(from)){walker.enabled=true;continue;}
