@@ -18,8 +18,9 @@ namespace Veyr
 
         static DisplayPlan Planned(int kind,int limit,int width,int height)
         {
-            var own=Display.main;
-            return new DisplayPlan(own.systemWidth,own.systemHeight,Screen.currentResolution.refreshRateRatio.value,kind,limit,width,height);
+            // Whichever screen the game is on, not always the first.
+            var own=Screen.mainWindowDisplayInfo;
+            return new DisplayPlan(own.width,own.height,own.refreshRate.value,kind,limit,width,height);
         }
         // Checks run in the window they were given.
         void ApplyScreen()
@@ -39,10 +40,10 @@ namespace Veyr
         bool Redrawn=>draftKind!=prefs.display||draftKind!=0&&(draftWidth!=prefs.screenWidth||draftHeight!=prefs.screenHeight);
         static List<(int w,int h)> Sizes()
         {
-            var list=new List<(int w,int h)>();var own=Display.main;
+            var list=new List<(int w,int h)>();var own=Screen.mainWindowDisplayInfo;
             foreach(var r in Screen.resolutions)
-                if(r.width>=1280&&r.height>=720&&r.width<=own.systemWidth&&r.height<=own.systemHeight&&!list.Contains((r.width,r.height)))list.Add((r.width,r.height));
-            if(!list.Contains((own.systemWidth,own.systemHeight)))list.Add((own.systemWidth,own.systemHeight));
+                if(r.width>=1280&&r.height>=720&&r.width<=own.width&&r.height<=own.height&&!list.Contains((r.width,r.height)))list.Add((r.width,r.height));
+            if(!list.Contains((own.width,own.height)))list.Add((own.width,own.height));
             return list;
         }
         void AdjustScreen(int d)

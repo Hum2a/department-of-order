@@ -74,7 +74,14 @@ namespace Veyr
                     yield return Hold("walk "+place,place==3?1.5f:5,stroll);
                 }
             }
-            if(!brief){
+            if(brief)
+            {
+                // The same loop with nothing to draw or move. Whatever is late here is not the game's own work.
+                quarter.gameObject.SetActive(false);eye.enabled=false;ui.gameObject.SetActive(false);
+                yield return Hold("nothing at all",4);
+                quarter.gameObject.SetActive(true);eye.enabled=true;ui.gameObject.SetActive(true);
+            }
+            else{
             passage="curtain to 2 again";yield return Travel(2);
             state=Office.Replay(book,391,week.Substring(0,30));
             for(int n=0;n<6;n++)

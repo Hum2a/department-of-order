@@ -71,7 +71,12 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
         if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
         # Seen once: a player that hung as it opened and never wrote a line.
-        if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) { Stop-Process -Id $process.Id -Force; throw "The game hung as it opened and wrote no log. Run this step again" }
+        if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) {
+            # What was it waiting for? This happens about once in ten launches and has never been explained.
+            $process.Refresh(); "HUNG cpu $($process.TotalProcessorTime.TotalSeconds) s, window '$($process.MainWindowTitle)', $([int]($process.WorkingSet64/1MB)) MB" | Out-Host
+            $process.Threads | Group-Object ThreadState,WaitReason | ForEach-Object { "  threads $($_.Count) $($_.Name)" } | Out-Host
+            ($process.Modules | ForEach-Object ModuleName) -join ' ' | Out-Host
+            Stop-Process -Id $process.Id -Force; throw "The game hung as it opened and wrote no log. Run this step again" }
         # A run that has thrown never finishes. Do not sit out the clock.
         if ((++$passes % 30) -eq 0 -and $Verify -and (Test-Path $playerLog) -and (Select-String 'Exception:' $playerLog -Quiet -ErrorAction SilentlyContinue)) { Stop-Process -Id $process.Id -Force; throw "The game threw an exception and was stopped. Inspect $playerLog" }
         Start-Sleep -Milliseconds 300
