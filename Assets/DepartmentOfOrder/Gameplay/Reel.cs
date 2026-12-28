@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using Debug=UnityEngine.Debug;
 
 namespace Veyr
@@ -34,7 +35,13 @@ namespace Veyr
                 $"-c:v libx264 -preset veryfast -crf 13 \"{Path.Combine(folder,name+".mp4")}\"")
                 {UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true});
             hand=new Thread(()=>{var to=press.StandardInput.BaseStream;
-                foreach(var (data,copies) in reels.GetConsumingEnumerable()){for(int i=0;i<copies;i++)to.Write(data,0,data.Length);spare.Add(data);}
+                int n=0;
+                foreach(var (data,copies) in reels.GetConsumingEnumerable())
+                {
+                    // Once a second the untouched picture is kept as well, to choose store pictures from.
+                    if(n/Rate!=(n+copies)/Rate)File.WriteAllBytes(Path.Combine(folder,$"{title}-{(n+copies)/Rate:00}.rgba"),data);
+                    for(int i=0;i<copies;i++)to.Write(data,0,data.Length);n+=copies;spare.Add(data);
+                }
                 to.Flush();to.Close();});
             hand.Start();began=Time.realtimeSinceStartupAsDouble;rolling=true;StartCoroutine(Turn());
         }
@@ -83,6 +90,12 @@ namespace Veyr
             Album("Evidence-Reel");lively=true;Application.targetFrameRate=60;AudioListener.volume=1;
             prefs.score=0;prefs.low=false;Apply();
             camera35=eye.gameObject.AddComponent<Film>();camera35.surface=proofSurface;camera35.folder=evidence;camera35.ffmpeg=args[at+1];
+            // Players see the pages laid straight over the picture. A second lens keeps the room's grading off them here too.
+            var canvas=ui.GetComponent<Canvas>();canvas.gameObject.layer=5;eye.cullingMask&=~(1<<5);
+            var glass=new GameObject("Glass").AddComponent<Camera>();glass.transform.SetParent(eye.transform,false);
+            glass.cullingMask=1<<5;glass.nearClipPlane=.05f;glass.farClipPlane=2;glass.enabled=true;
+            var over=glass.GetUniversalAdditionalCameraData();over.renderType=CameraRenderType.Overlay;over.renderPostProcessing=false;
+            eye.GetUniversalAdditionalCameraData().cameraStack.Add(glass);canvas.worldCamera=glass;
             string only=at+2<args.Length?args[at+2]:"";
             bool Wanted(string name)=>only==""||only[0]=='-'||Array.IndexOf(only.Split(','),name)>=0;
 
@@ -128,7 +141,7 @@ namespace Veyr
                 while(camera35.Seconds<27&&rushPhase==1)
                 {
                     float dt=Mathf.Min(.1f,Time.unscaledDeltaTime);wait+=dt;RushFrame(dt);if(rushPhase!=1)break;
-                    if(rush!=null&&wire==null&&grille==null&&wait>.62f&&rush.Queue.Count>0)
+                    if(rush!=null&&wire==null&&grille==null&&wait>.78f&&rush.Queue.Count>0)
                     {wait=0;int tray=rush.Tray(rush.Queue[0]);RushSort(++turns==9?(tray+1)%3:tray);}
                     if(wire!=null){var w=wire.Current;if(w!=null&&w.Banned&&!w.Cut&&wire.Elapsed>w.At+.12f)AirCut();}
                     if(grille!=null)
