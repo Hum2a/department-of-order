@@ -37,7 +37,7 @@ The previous reference build is `Builds/Campaign/DepartmentOfOrder.exe`, source 
 | D42 · PRJ-2603 | 7afef44 | First day on virtual keyboard alone and controller alone, with every other device disabled and a shaking virtual mouse ignored. 0.8.1 adds a day by mouse. | Physical devices. |
 | D34 · PRJ-2604 | dbb0c5d | Hosted pure job passed. Read-only checkout, no self-hosted runner. | Owner review of branch protection. |
 | D43 · PRJ-2605 | 258e189 | Fresh clone tested and built through the launcher. | More failure-path testing across installations. |
-| D51 · PRJ-2606 | 2faf043 | Provenance, speech implementation, internal notices and metadata checks. No distributed voice assets. | Owner and redistribution rights review. |
+| D51 · PRJ-2606 | 2faf043 | Full public history scan, 21 exact third-party texts in the package and no private paths in the build. See [the review](reviews/D51-RIGHTS.md). | Three owner decisions listed there. |
 | D18 · PRJ-2580 | f6f88f4 | Windows player repeated three first-day paths, save, Continue, recovery and 0.3 import at both heights. | Disconnected launch and natural pacing. |
 | D44 · PRJ-2607 | 2faf043 | Opening and ending images, two earlier Day One archives and current Windows diagnostics available. Campaign remains separate. | Open. Human controls, first impressions, duration, offline and listening. |
 | D19 · PRJ-2581 | ed99f7d | Rank, option locks, promotion signs and regressions exercised by campaign scripts and pure tests. | Progression feel. |

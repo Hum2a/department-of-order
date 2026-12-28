@@ -95,6 +95,10 @@ Calls, greetings, reactions, scenes and closing lines are spoken. When the perso
 
 For a first-time player session, use the [one-page host guide](playtest/HOST-GUIDE.md) and the other pages in the [playtest kit](playtest/HOST-GUIDE.md): observation sheet, ten-question interview, consent note, optional [play log](playtest/PLAY-LOG.md) and [steps for another PC](playtest/ANOTHER-PC.md). The [review kit](REVIEW-KIT.md) keeps the capture notes. The play log is off until you turn it on.
 
+## Licences
+
+The `Third-Party-Notices` folder beside the game holds the licence for every component made by somebody else. Start with `INDEX.txt`.
+
 ## Limits
 
 The campaign remains under review. The city uses three compact exteriors and the same Ministry interiors. English text only. The nine primary keyboard actions can be reassigned. Camera arrows, menu safety keys and controller buttons use fixed bindings. The music and effects are synthesized in Unity. People on foot stop when you are in their way, and you step around them rather than through them. If a controller is unplugged while you are walking or at a desk game, the game pauses until you resume. Automatic checks use a virtual keyboard and controller. Physical controller ergonomics and a natural first-time play duration have not been confirmed.
