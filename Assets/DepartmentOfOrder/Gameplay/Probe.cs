@@ -113,7 +113,7 @@ namespace Veyr
         {
             Font.textureRebuilt+=font=>Debug.Log($"DOO PROBE   letters redrawn for {font.name} at {Time.realtimeSinceStartup:F1}, {font.material.mainTexture.width}x{font.material.mainTexture.height}");
             yield return Travel(1);mode=Mode.Walk;Draw();
-            foreach(int cap in new[]{120,-1,60})
+            foreach(int cap in new[]{120})
             {
                 Application.targetFrameRate=cap;
                 quarter.gameObject.SetActive(false);eye.enabled=false;ui.gameObject.SetActive(false);
