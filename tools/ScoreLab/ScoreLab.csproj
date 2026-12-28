@@ -6,6 +6,7 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Assets/DepartmentOfOrder/Core/MusicPlan.cs" />
     <Compile Include="../../Assets/DepartmentOfOrder/Audio/Score.cs" />
     <Compile Include="../../Assets/DepartmentOfOrder/Audio/Repertoire.cs" />
     <Compile Include="../../Assets/DepartmentOfOrder/Audio/Band.cs" />

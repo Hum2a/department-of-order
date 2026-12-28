@@ -17,7 +17,7 @@ namespace Veyr
             if(speech&&speech.Caption?.speaker==Director)vanity=Mathf.Max(vanity,vanity>0?4:14);
             bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
             if(playing)
-                tuned=staging=="intro"?"title":staging=="final"?state.Outcome.ToString():staging=="carbons"?"archive":Room();
+                tuned=staging=="intro"?"":staging=="final"?state.Outcome.ToString():staging=="carbons"?"archive":Room();
             else if(mode==Mode.Rush&&rushPhase==1)
             {
                 vanity=0;
@@ -34,7 +34,7 @@ namespace Veyr
             else if(!busy&&!stopped)
                 tuned=quarter&&quarter.bare?"title":mode==Mode.Credits||mode==Mode.Form&&formFrom==Mode.Credits?"credits":vanity>0&&state.Outcome==Ending.Pending?"sable":Room();
             else if(riding)tuned="lift";
-            audioBus.Perform(tuned,good,bad);
+            audioBus.Perform(tuned,good,bad,MusicPlan.MainSpeech(speech.Active,speech.Passing));
         }
         string Room()=>state.Outcome!=Ending.Pending?state.Outcome.ToString():
             area==1?"archive":area==5?"lantern":area==6?"iron":area==3?"lift":"office";

@@ -42,8 +42,9 @@ namespace Veyr
         readonly Dictionary<string,int> places=new Dictionary<string,int>();
         readonly ConcurrentQueue<float[]> spare=new ConcurrentQueue<float[]>();
         AudioSource fanfare;
-        string wanted="",asked="";
-        float askedAt,drive,trouble,duck=1,hold,loud;
+        readonly MusicPlan plan=new MusicPlan();
+        float drive,trouble,duck=1,hold,loud;
+        bool mainSpeech;
         // For tests and the scripted runs.
         public string Playing=>now?.cue.id;
         public int Turns {get;private set;}
@@ -58,11 +59,10 @@ namespace Veyr
             Held=Math.Max(Held,sum);
         }
 
-        // What the scene calls for. Good runs and trouble are 0 to 1.
-        public void Perform(string cue,float good=0,float bad=0)
+        // What the scene calls for. Good runs and trouble are 0 to 1. Main speech lowers music; mutters do not.
+        public void Perform(string cue,float good=0,float bad=0,bool mainSpeech=false)
         {
-            drive=good;trouble=bad;
-            if(cue!=asked){asked=cue;askedAt=Time.unscaledTime;}
+            drive=good;trouble=bad;this.mainSpeech=mainSpeech;plan.Ask(cue);
         }
         void Rehearse()
         {
@@ -134,28 +134,28 @@ namespace Veyr
             foreach(var c in s.clips)if(c)Switchboard.Retire(c);
         }
 
+        void SavePlace(Stand s)
+        {
+            // Streets and offices are picked up where they were left, at the top of a phrase.
+            if(s.cue.layers==1&&s.length>60*Band.Rate)places[s.cue.id]=MusicPlan.PhraseStart(s.Place,s.barFrames*8,s.length);
+        }
         void Conduct(float dt)
         {
             foreach(var s in stings.Values)Turn(s);
-            // A door opened and closed again is not worth a change of tune.
-            if(asked!=wanted&&(wanted==""||Time.unscaledTime-askedAt>.25f))wanted=asked;
+            plan.Update(dt,cue=>next!=null&&next.cue.id==cue&&next.Ready());
+            string wanted=plan.Wanted;
             if(next!=null&&next.cue.id!=wanted){Strike(next);next=null;}
-            if(wanted!=""&&next==null&&now?.cue.id!=wanted)
+            if(wanted!=""&&next==null&&(now==null||now.cue.id!=wanted))
             {
                 places.TryGetValue(wanted,out int from);
                 next=Seat(Score.Find(wanted),from);Send(new List<Stand>{next});
             }
             if(next!=null)Turn(next);
             if(now!=null)Turn(now);
-            bool waiting=next!=null&&next.Ready();
-            if(now!=null)
+
+            if(plan.StartPending)
             {
-                float bar=Mathf.Clamp((float)now.barFrames/Band.Rate,.8f,1.7f);
-                now.level=Mathf.MoveTowards(now.level,waiting?0:1,dt/bar);
-            }
-            if(waiting&&(now==null||now.level<.4f))
-            {
-                if(now!=null)leaving.Add(now);
+                if(now!=null){now.level=plan.Level;leaving.Add(now);}
                 now=next;next=null;Turns++;Weigh(now);
                 now.parts=new AudioSource[now.cue.layers];double start=AudioSettings.dspTime+.06;
                 for(int i=0;i<now.parts.Length;i++)
@@ -163,20 +163,24 @@ namespace Veyr
                     var a=now.parts[i]=gameObject.AddComponent<AudioSource>();
                     a.playOnAwake=false;a.loop=true;a.volume=0;a.priority=20;a.clip=now.clips[i];a.PlayScheduled(start);
                 }
+                plan.Started(now.cue.id,(float)now.barFrames/Band.Rate);
                 Debug.Log($"DOO MUSIC {now.cue.id} from {(float)now.from/Band.Rate:F0} s");
             }
+            if(plan.ReleasePending)
+            {
+                if(now!=null){SavePlace(now);Strike(now);now=null;}
+                plan.Released();
+            }
+            if(now!=null)now.level=plan.Level;
 
             if((hold-=dt)<=0){hold=0;duck=Mathf.MoveTowards(duck,1,dt*.7f);}
-            loud=Mathf.MoveTowards(loud,music*(paused?.16f:1),dt*.8f);
+            loud=Mathf.MoveTowards(loud,MusicPlan.Mix(music,mainSpeech,paused),dt*MusicPlan.MasterRise);
             if(now!=null)Balance(now,dt);
             for(int i=leaving.Count-1;i>=0;i--)
             {
-                var s=leaving[i];s.level=Mathf.MoveTowards(s.level,0,dt*.8f);Balance(s,dt);
+                var s=leaving[i];s.level=Mathf.MoveTowards(s.level,0,dt*MusicPlan.ReleaseRate);Balance(s,dt);
                 if(s.level>0)continue;
-                // Streets and offices are picked up where they were left, at the top of a phrase.
-                int phrase=s.barFrames*8;
-                if(s.cue.layers==1&&s.length>60*Band.Rate)places[s.cue.id]=s.Place/phrase*phrase%s.length;
-                Strike(s);leaving.RemoveAt(i);
+                SavePlace(s);Strike(s);leaving.RemoveAt(i);
             }
         }
         void Balance(Stand s,float dt)
