@@ -17,6 +17,7 @@ PlayerHandsChecks.Run();
 D92Checks.Run();
 EndingActChecks.Run();
 EndingGripChecks.Run();
+WheelChecks.Run(book);
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
 var fresh = new Shift(391);
 Require(!Office.File(book, fresh, new FileDecision("report",0)).Accepted);
