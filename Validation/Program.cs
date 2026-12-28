@@ -10,6 +10,7 @@ CastLifePlacementChecks.Run(book);
 EchoChecks.Run(book);
 SetupChecks.Run(book);
 GlyphChecks.Run();
+PageChecks.Run();
 PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 MoodChecks.Run();

@@ -107,8 +107,14 @@ namespace Veyr
         public float Widest {get{float w=0;foreach(var line in lines)w=Mathf.Max(w,Wide(line)*Cap/Rows);return w;}}
         public int Placed {get{int n=0;foreach(var line in lines)foreach(char c in line)if(char.IsLetter(c)&&Faces.ContainsKey(c))n++;return n;}}
         // The largest height, no taller than asked, at which the words fit their box.
+        string original;
+        float requested;
+        Vector2 previousBox;
         public void Set(string text,float cap,bool centre,float disorder,Color32 patch,Color32 patchInk)
         {
+            if(original==text && requested==cap && centred==centre && wild==disorder &&
+                tile.Equals(patch) && tileInk.Equals(patchInk) && previousBox==rectTransform.sizeDelta && hopAt==-9)return;
+            original=text;requested=cap;previousBox=rectTransform.sizeDelta;
             hopAt=-9;
             words=text.Trim().ToUpperInvariant();centred=centre;wild=disorder;tile=patch;tileInk=patchInk;
             var box=rectTransform.sizeDelta;

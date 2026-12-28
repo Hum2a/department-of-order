@@ -11,9 +11,16 @@ namespace Veyr
         float dots;
         static readonly List<Vector2> scratch=new List<Vector2>();
         // Points are measured from the middle of the box, upwards positive.
-        public void Set(IList<Vector2> points){edge.Clear();edge.AddRange(points);dots=0;SetVerticesDirty();}
+        public void Set(IList<Vector2> points){
+            if(dots==0&&edge.Count==points.Count)
+            {
+                int i=0;while(i<edge.Count&&edge[i].Equals(points[i]))i++;
+                if(i==edge.Count)return;
+            }
+            edge.Clear();edge.AddRange(points);dots=0;SetVerticesDirty();
+        }
         // A field of printed dots that swells towards the lower right.
-        public void Print(float pitch){dots=pitch;edge.Clear();SetVerticesDirty();}
+        public void Print(float pitch){if(dots==pitch&&edge.Count==0)return;dots=pitch;edge.Clear();SetVerticesDirty();}
         public static float Soft(Graphic g){var c=g.canvas;return .55f/(c?Mathf.Max(.1f,c.scaleFactor):1);}
         protected override void OnPopulateMesh(VertexHelper vh)
         {
