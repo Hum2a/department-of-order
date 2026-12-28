@@ -20,6 +20,10 @@ A frame has to take 16.7 ms or less for a steady 60 a second. The game limits it
 | Five walkable areas, two rounds of 12 s each, day ten | 10.1 ms | 0 |
 | Ten different pages, three of them opened twice | 16.6 ms | 0 |
 | Three desk jobs, 8 s each | 11.5 ms | 0 |
+| Four endings in full, 54 to 62 s each | 66 to 229 ms, once each | 1 each |
+| The same endings skipped from cut to cut | 49 to 93 ms, once each | 1 each |
+
+The one long frame in each ending is its set being built, before the scene starts to move. Every later frame was under 16.7 ms. 720p gave the same result.
 
 - Start-up: 2.3 to 2.4 s from launch to the first frame of the run in most 1080p runs. One launch took 8.2 s and was not explained.
 - Moving between areas: 0.03 to 0.10 s of loading. The longest single frame, 252 ms, came on the first arrival of a run. Later ones were 65 ms or less. The game shows its loading card then.
@@ -42,7 +46,28 @@ The "Low now" row was measured with the same settings switched on by the test, b
 
 ## Memory
 
-Peak private memory for the full 1080p review was 1,119 MiB before the seven new characters and 1,142 MiB with them. All shapes in the busiest street come to 17 MiB and full-screen picture layers to about 144 MiB. Most of the rest is reserved by Unity and the graphics driver. The final figures for this change are in the check below.
+Peak private memory is **not lower**. The packaged build from before this work (`443c3e0`) and the new one (`d9471ea`) ran the 1080p review in turn on the same night:
+
+| Build | First run | Second run |
+|---|---:|---:|
+| Before | 1,221 MiB | 1,219 MiB |
+| After | 1,215 MiB | 1,224 MiB |
+
+The same old build measured 1,144 MiB on an earlier day, so this figure moves by about 75 MiB with the state of the PC. Only compare builds run one after the other. Within one earlier comparison the seven new characters added 23 MiB (1,119 to 1,142).
+
+The review is the heaviest run: it opens everything and takes hundreds of pictures. The playing test peaked at 883 MiB with sound, and the 12-minute walk at 885 MiB. All shapes in the busiest street come to 17 MiB and full-screen picture layers to about 144 MiB. Most of the rest is reserved by Unity and the graphics driver. Nothing large was found that could go without the player seeing it.
+
+## The full Windows check
+
+Run on `d9471ea`: every step finished and no faults were listed. That covers the editor and play tests, review, hands-on run and long walk at 1080p and 720p, the package and the unpacked review. The later commits add only the endings timing test and this page.
+
+| | Peak at 1080p | Peak at 720p |
+|---|---:|---:|
+| Review | 1,212 MiB | 798 MiB |
+| Hands-on run | 1,149 MiB | 753 MiB |
+| Long walk, 21,000 frames | 885 MiB, no slow frames | 715 MiB, one of 17.2 ms |
+
+**Not explained.** In the 1080p review only, endings skipped quickly show single frames of up to about 145 ms at some cuts. The old build does the same (up to 147 ms). The endings timed on their own do not, in full or skipped, so a player is not expected to see them.
 
 ## What the store page can honestly say
 
@@ -56,6 +81,7 @@ Peak private memory for the full 1080p review was 1,119 MiB before the seven new
 ./tools/Veyr.ps1 Probe -Height 1080 -Sound
 ./tools/Veyr.ps1 Probe -Height 1080 -Looks -Gpu 1:Radeon
 ./tools/Veyr.ps1 Probe -Height 1080 -Pauses
+./tools/Veyr.ps1 Probe -Height 1080 -Endings -Sound
 ```
 
-`Probe` walks every area, opens the pages, runs the desk jobs and plays ten days twice. `-Looks` compares picture settings. `-Pauses` repeats the desk jobs with and without the frame limit. `-Gpu` takes a chip number and part of its name, and the run fails if it lands on another chip.
+`Probe` walks every area, opens the pages, runs the desk jobs and plays ten days twice. `-Looks` compares picture settings. `-Pauses` repeats the desk jobs with and without the frame limit. `-Endings` plays all four endings in full, then skipped. `-Gpu` takes a chip number and part of its name, and the run fails if it lands on another chip.
