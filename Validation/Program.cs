@@ -15,6 +15,7 @@ CrowdChecks.Run();
 RankCrowdChecks.Run();
 PlayerHandsChecks.Run();
 D92Checks.Run();
+PortraitChecks.Run();
 EndingActChecks.Run();
 EndingGripChecks.Run();
 void Require(bool valid) { if (!valid) throw new Exception("Invariant failed"); }
