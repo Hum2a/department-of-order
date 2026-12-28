@@ -83,6 +83,24 @@ static class GuardChecks
     public static void Run()
     {
         var book = Load<Book>("Docket.json"); book.Validate();
+        // Keep the free Clerk option intact. Only the other choice is impossible:
+        // a day-four Director cannot exist, even with perfect scores.
+        void InvalidCard(Action<Card> change, string expected)
+        {
+            var copy = Load<Book>("Docket.json");
+            var card = copy.cards.Single(c => c.id == "spoon");
+            change(card);
+            checks++;
+            try { copy.Validate(); }
+            catch (FormatException ex) when (ex.Message == expected) { return; }
+            throw new Exception("D26 accepted " + expected);
+        }
+        InvalidCard(c => c.options[1].rank = 2, "Invalid resolution spoon");
+        InvalidCard(c => c.id = "arrival", "Invalid or duplicate card arrival");
+        InvalidCard(c => c.link = "missing-case", "Invalid or duplicate card spoon");
+        InvalidCard(c => c.link = "bill", "Invalid or duplicate card spoon");
+        Console.WriteLine("PASS D26: early Director, duplicate id, missing link and forward link rejected");
+
         var tubes = Load<TubeBook>("Tubes.json"); tubes.Validate(10);
         var air = Load<AirBook>("Speeches.json"); air.Validate(10);
         var griev = Load<GrievanceBook>("Grievances.json"); griev.Validate(10);

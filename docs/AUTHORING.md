@@ -1,6 +1,6 @@
 # Writing the Veyr docket
 
-Open **Veyr → Docket inspector** in Unity. Select JSON to locate `Assets/DepartmentOfOrder/Content/Resources/Docket.json`. Keep it in UTF-8. The inspector reloads directly from that file, previews option costs and text, and lets you jump to and from earlier references. The preview shows wording and prices. It does not show wrapping, the 1.2 text scale or the running score, so look at the real player as well. After a change click Reload and validate, then run `./tools/Veyr.ps1 Check`. A build also exports the English key list to the ignored `Logs/en.tsv`. That file is a reference for editing. There is no in-game language switch.
+For a text-only trial, start with a disposable copy of the repository. Edit the UTF-8 JSON under `Assets/DepartmentOfOrder/Content/Resources/` in a text editor and run `dotnet run --project Validation/Verify.csproj` from that copy’s root. Leave your real saves and the original files alone. You need the .NET 8 SDK for this part. For the later visual check, open **Veyr → Docket inspector** in Unity. Select JSON to locate `Assets/DepartmentOfOrder/Content/Resources/Docket.json`. Keep it in UTF-8. The inspector reloads directly from that file, previews option costs and text, and lets you jump to and from earlier references. The preview shows wording and prices. It does not show wrapping, the 1.2 text scale or the running score, so look at the real player as well. After a change click Reload and validate, then run `./tools/Veyr.ps1 Check`. A build also exports the English key list to the ignored `Logs/en.tsv`. That file is a reference for editing. There is no in-game language switch.
 
 ## A change without code
 
@@ -9,7 +9,7 @@ Open **Veyr → Docket inspector** in Unity. Select JSON to locate `Assets/Depar
 3. The calendar has one ordered entry per day. Each needs a title, area, news, decree, rule, reason, pencil, update, source, rumour, visitor, topic, opening and after. The topic names a decision from that day. Its headlines array needs one distinct newspaper headline per option in the same order. Keep each to two lines of up to 15 characters, using \n for a line break. The after text follows the actual ruling, so read it after every option. Regenerate if visitor identity or area changes. Days two through ten have two offers matching options 0 and 1 of the fourth case. Area 1 is Archive, 5 is Lantern and 6 is Iron. The initial shift has eight cases. The other shifts have four per day plus check-in, an interruption and a signed appraisal. Replacing a dialogue uses the same fields and a nonempty speaker. Ending identifiers are report or close.N.
 4. Each card has a unique stable id, day, title, body, speaker and two or three options. An optional link points to an earlier id. The earlier choice's echo leads into the later card. Every option needs a label, reply and echo. Cost is a debit. Negative cost adds credits. The other five deltas are signed. Patrons are 0 for none, 1 for Ceremony, 2 for Works and 3 for Ledger. Rank is the minimum grade from 0 to 2. `speaker` is `""` for a case. The delta names are `stability`, `loyalty`, `services`, `tension` and `trust`, each a whole number from -30 to 30. `cost` runs from -20 to 20. `rank` 1 may first appear on day three and `rank` 2 on day seven. Always provide a free option open to a Clerk. Day One's omitted day defaults to 1.
 5. Keep a tight paragraph after combining the optional earlier echo, opening news and body. Preview both compact and enlarged terminal settings. Credit and rank restrictions must be clear even in monochrome.
-6. Run the pure checks and Unity suites. Rerun the player after changing choices or costs. Preserve stable option ordering. The four scripted paths use seed 391. A saved game is a list of option numbers that is replayed from the start. Editing words is always safe. Changing a cost, a delta or the order of options changes the score, and possibly the ending, of campaigns already saved. New choices can change the outcome distribution, and changing the number of files requires updating quotas, migration and fixtures.
+6. Run the pure checks and Unity suites. Rerun the player after changing choices or costs. Preserve stable option ordering. The four scripted paths use seed 391. A saved game is a list of option numbers that is replayed from the start. Wording alone preserves the numeric replay. Check callbacks, line lengths, pictures and voice timing again. Changing a cost, a delta or the order of options changes the score, and possibly the ending, of campaigns already saved. New choices can change the outcome distribution, and changing the number of files requires updating quotas, migration and fixtures.
 
 ## A complete card
 
@@ -29,6 +29,16 @@ This is a valid replacement for the day four case `spoon`. Paste it over the old
 }
 ```
 
+## Give the new choice its own reply on the telephone
+
+Try this on the replacement above. Keep the two old options in order. In the same folder:
+
+1. In `Docket.json`, copy the **first** option to the end of the `spoon` options list as a third entry. Set cost to 0, patron to 1 and leave rank at 0. Replace the label, reply and echo with three different short sentences. Keep their meaning consistent with the later `bill` card. Do not reuse a reply sentence as an echo. Check the day’s topic first. Day four uses `salt`, so this spoon edit needs no extra headline.
+2. In `Lines.json`, append a line to `lines` with id `spoon.2`, speaker `Nima Voss` and a short new `text` reaction. Option numbers start at zero. A cue for an option that does not exist will never play. Check the spelling and number against the card.
+3. In `Moods.json`, copy the `open.4` entry inside `cues` and change the **copy’s** id to `spoon.2`. This supplies Nima’s expression and gesture. For a different speaker use a cue by that same speaker. Veyr Radio has no face and takes no mood. Missing this step gives **Missing mood spoon.2**.
+4. Run the .NET command above. Look for all choices reached, all mood checks passing and exit 0. On this example the count rises from 175 to 176 and the acting cues from 84 to 85. Changing the second spoon option’s rank to 2 should instead give **Invalid resolution spoon**. Director starts on day seven. Undo that deliberate error.
+5. Before keeping a replacement, check that its drawing, later reactions and any city changes still fit every option. Use the editor and rebuilt player checks below when available. Use a fresh ledger, try each choice, listen to the reaction and read the later callback with large text. A trial in the existing slot tests a replacement and a new branch. Adding a calendar slot still needs engineering work.
+
 ## Is it petty enough?
 
 The Ministry makes ordinary life slightly worse for reasons it would be embarrassed to say aloud. Before keeping a case, decree or headline, check that it has all three:
@@ -47,7 +57,7 @@ Paths on this page start at the repository root, except `Content/…`, which is 
 
 | Command | Covers |
 | --- | --- |
-| `dotnet run --project Validation/Verify.csproj` | Docket, tubes, broadcasts, complaints and carbon sheets, without Unity. Needs only the .NET 8 SDK. `./tools/Veyr.ps1 Check` runs the same thing. Neither reads Lines.json. |
+| `dotnet run --project Validation/Verify.csproj` | Docket, tubes, broadcasts, complaints and carbon sheets, without Unity. Needs only the .NET 8 SDK. `./tools/Veyr.ps1 Check` runs the same thing. Both read Lines.json for glyph and mood coverage. These checks do not audition voices or prove scene playback. |
 | `./tools/Veyr.ps1 EditMode` | The four scripted endings, old saves, Lines.json, Phrases.json and the voices. |
 | `./tools/Veyr.ps1 PlayMode` | The scenes, including whether every carbon sheet can be reached. |
 | `./tools/Veyr.ps1 Build` | A new player. It records the current commit, so commit first. |
@@ -79,9 +89,9 @@ Edit `Content/Resources/Lines.json`. Each line requires a stable id, a speaker f
 
 Everything else the interface prints is in `Phrases.json`, one line per phrase: `{"id": "tube.post-cleared", "text": "Post cleared"}`. Edit the text and leave the id alone, because the game finds the phrase by its id.
 
-Numbered gaps such as `{0}` are filled in by the game. `{0:00}` means two digits. A phrase can use its gaps in any order, but it has to keep all of them. `\\n` starts a new line. Spaces at the start or end of a phrase are deliberate, as it is joined to another. `./tools/Veyr.ps1 EditMode` checks for missing, unused and duplicate ids and for lost gaps. `Review` finds text that no longer fits.
+Numbered gaps such as `{0}` are filled in by the game. `{0:00}` means two digits. A phrase can use its gaps in any order, but it has to keep all of them. `\n` starts a new line. Spaces at the start or end of a phrase are deliberate, as it is joined to another. `./tools/Veyr.ps1 EditMode` checks for missing, unused and duplicate ids and for lost gaps. `Review` finds text that no longer fits.
 
-Signs built into the streets are still in `Editor/`, and rank names and the forecast under each choice are still in `Core/`.
+Edit the words for street signs, rank names and forecasts in `Phrases.json`. The editor places signs and the rules choose which phrase to display.
 
 ## Tube deliveries
 
