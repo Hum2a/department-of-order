@@ -452,7 +452,7 @@ namespace Veyr
                     ui.Choice(T("flow.save-and-return"),focus,148,624,980,40);
                     break;
                 case Mode.Confirm:
-                    ui.Paper(T("flow.personnel-replacement"),T("flow.replace-the-active"),T("flow.a-new-shift"));PinUp("sign-warn",1000,52,64);
+                    ui.Paper(T("flow.personnel-replacement"),T("flow.replace-the-active"),T("flow.a-new-shift"));PinUp("sign-warn",1010,46,58);
                     Choices(186,369,902,60,T("flow.keep-current-ledger"),T("flow.replace-and-start"));break;
                 case Mode.Pause:
                     ui.Paper(header,T("flow.on-recess"),Goal());
@@ -566,7 +566,7 @@ namespace Veyr
                     ui.Choice(T("flow.close"),focus,nx,by,nw-82,54);break;
             }
             ui.across=0;
-            if(mode==Mode.Rush&&rushPhase==0)PinUp(JobIcon,1000,50,72);
+            if(mode==Mode.Rush&&rushPhase==0)PinUp(JobIcon,1010,46,58);
             DrawPins();DrawDial();SeatFaces();
             // The caller moves to the clear side of a page that has been pushed over.
             bool aside=DialPage&&mode!=Mode.Card;

@@ -45,6 +45,8 @@ namespace Veyr
             switch(mode)
             {
                 case Mode.Card:
+                    // While they are on the line, the telephone shows them. Nobody needs two of anybody.
+                    if(speech.Caption!=null&&FaceOf(speech.Caption.speaker)==FaceOf(Current.speaker))break;
                     if(!Current.IsCase||state.OfferAt(Current)&&!pictures.TryGet(Current.id,out _))Sit(FaceOf(Current.speaker),1104,184,152);
                     break;
                 case Mode.Stamp:
