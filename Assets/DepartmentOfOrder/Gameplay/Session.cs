@@ -103,7 +103,7 @@ namespace Veyr
             Step("settings and eye");
             audioBus=walker.gameObject.AddComponent<Foley>();
             Step("sounds");
-            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;SetUpFaces();
+            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;SetUpFaces();RehearseAwards();
             var marks=Resources.Load<TextAsset>("Highlights");ui.Marks=Highlights.Load(marks?marks.text:null,JsonUtility.FromJson<Highlights>);
             hands=PlayerHands.Create(ui.GetComponent<Canvas>());
             Step("press and hands");

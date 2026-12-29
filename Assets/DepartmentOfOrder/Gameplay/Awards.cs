@@ -16,10 +16,18 @@ namespace Veyr
         int slipRegion=-1;
         bool unfiled;
 
+        // The first check of a run costs a tenth of a second. It is spent here, behind the curtain, on a blank record.
+        void RehearseAwards()
+        {
+            var blank=AchievementRecord.Decode(Merits.Encode());
+            Achievements.Check(null,new Shift(391),book,blank);blank.Encode();LoadHonourArt();
+        }
+
         // Before is how things stood a moment ago. A ledger just reopened has no before, and says nothing.
         void Merit(Shift before,bool quiet=false)
         {
             if(string.IsNullOrEmpty(settings)||state==null)return;
+            using var cost=Frames.Mark("awards");
             Merits.Endings|=prefs.endings;
             var fresh=Achievements.Check(before,state,book,Merits);
             if(fresh.Length==0&&!unfiled)return;

@@ -319,7 +319,7 @@ namespace Veyr
             for(int i=0;i<4;i++){for(float t=0;t<.12f;t+=Time.unscaledDeltaTime)yield return null;yield return Shot("52-face-talk-"+i,-1);}
             speech.Skip();
             // Honours dropping in over the street and over a page, then hanging in the case.
-            merits=new AchievementRecord();prefs.endings=0;Desk(1);Show(Mode.Walk);yield return Settle();
+            merits=new AchievementRecord();prefs.endings=0;Desk(3);Show(Mode.Walk);yield return Settle();
             Merit(null);Require(Merits.Earned.Length>0&&File.Exists(HonoursFile),"First honour kept");
             yield return Film("53-award-walk",.04f);Require(slip!=null,"First honour announced");
             yield return Film("53-award-walk",.12f,.6f);
