@@ -311,8 +311,8 @@ namespace Veyr
         readonly Dictionary<Graphic,Letterpress> regions=new Dictionary<Graphic,Letterpress>();
         public int Live(Action<Letterpress> draw)
         {
-            int id=active;
-            var anchor=Element<RawImage>(0,0,1280,720,"00000000",0,true);
+            int id=active;float kept=across;across=0;
+            var anchor=Element<RawImage>(0,0,1280,720,"00000000",0,true);across=kept;
             if(!regions.TryGetValue(anchor,out var local))
             {
                 var node=new GameObject("Live",typeof(RectTransform),typeof(Canvas));
@@ -322,9 +322,12 @@ namespace Veyr
                 local.font=font;local.heavy=heavy;
                 regions.Add(anchor,local);
             }
+            local.page.anchoredPosition=Vector2.zero;local.page.localRotation=Quaternion.identity;local.page.localScale=Vector3.one;
             UpdateLive(id,draw);
             return id;
         }
+        // The sheet a region is drawn on, for moving all of it at once.
+        public RectTransform Region(int id)=>id>=0&&id<active&&regions.TryGetValue(pool[id],out var local)?local.page:null;
         public bool UpdateLive(int id,Action<Letterpress> draw)
         {
             if(id<0||id>=active||!regions.TryGetValue(pool[id],out var local))return false;
@@ -334,7 +337,7 @@ namespace Veyr
             if(local.Stats.Canvases>0)dirty=true;
             return true;
         }
-        public void Zone(float x,float y,float w,float h)=>hits.Add(new Rect(x,y,w,h));
+        public void Zone(float x,float y,float w,float h)=>hits.Add(new Rect(x+across,y,w,h));
         public int Count=>hits.Count;
         Camera Lens{get{var c=GetComponent<Canvas>();return c.renderMode==RenderMode.ScreenSpaceOverlay?null:c.worldCamera;}}
         // Where on the screen to point for a row or tray.
@@ -353,6 +356,7 @@ namespace Veyr
         void Dirty(){if(pending)dirty=true;}
         void CommitPiece()
         {
+            if(plate){plate.End();plate=null;}
             if(!pending)return;
             Stats.Piece(created,dirty);
             pending=false;
@@ -372,12 +376,14 @@ namespace Veyr
         {
             FinishPage();previous=active;Stats.Begin(size);
             hits.Clear();grounds.Clear();movers.Clear();hopping.Clear();rows.Clear();
-            active=0;chosen=-1;stamp=arrow=null;faint=null;offScale=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
+            active=0;across=0;bake=false;spin=0;chosen=-1;stamp=arrow=null;faint=null;offScale=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
             if(still)Discard();
         }
+        // Moves everything drawn after it sideways, rows and all. A new page starts at nought.
+        public float across;
         T Element<T>(float x,float y,float w,float h,string tint,float tilt=0,bool region=false) where T:Graphic
         {
-            CommitPiece();
+            CommitPiece();x+=across;
             T graphic=null;
             for(int j=active;j<pool.Count;j++)
             {
@@ -431,10 +437,11 @@ namespace Veyr
         void Lay(float x,float y,float w,float h,string tint)
         {
             var c=Tint(tint);
-            if(c.a>.6f)grounds.Add((new Rect(x,y,w,h),c.r*.3f+c.g*.59f+c.b*.11f>.52f,c));
+            if(c.a>.6f)grounds.Add((new Rect(x+across,y,w,h),c.r*.3f+c.g*.59f+c.b*.11f>.52f,c));
         }
         bool Pale(float x,float y)
         {
+            x+=across;
             for(int i=grounds.Count-1;i>=0;i--)if(grounds[i].area.Contains(new Vector2(x,y)))return grounds[i].pale;
             return false;
         }
@@ -452,6 +459,7 @@ namespace Veyr
         void Weigh(string line,float x,float y,string tint,bool large)
         {
             if(!audit||line.Trim().Length==0)return;
+            x+=across;
             for(int i=grounds.Count-1;i>=0;i--)
             {
                 if(!grounds[i].area.Contains(new Vector2(x,y)))continue;
@@ -465,15 +473,35 @@ namespace Veyr
 
         public RectTransform Box(float x,float y,float w,float h,string c)
         {
-            Lay(x,y,w,h,c);return Element<Image>(x,y,w,h,c).rectTransform;
+            Lay(x,y,w,h,c);
+            if(bake)
+            {
+                float a=w/2,b=h/2;
+                corners[0]=new Vector2(-a,b);corners[1]=new Vector2(a,b);corners[2]=new Vector2(a,-b);corners[3]=new Vector2(-a,-b);
+                Press(x,y,w,h,c,corners);return null;
+            }
+            return Element<Image>(x,y,w,h,c,spin).rectTransform;
         }
         // Any straight-sided piece. Points are measured from its middle.
         public RectTransform Shape(float x,float y,float w,float h,string c,IList<Vector2> points)
         {
             Lay(x,y,w,h,c);
-            var cut=Element<Cutout>(x,y,w,h,c);cut.Set(points);return cut.rectTransform;
+            if(bake){Press(x,y,w,h,c,points);return null;}
+            var cut=Element<Cutout>(x,y,w,h,c,spin);cut.Set(points);return cut.rectTransform;
         }
         static readonly Vector2[] corners=new Vector2[4];
+        // While this is set, cut pieces go onto one shared plate and nothing is handed back. Type still stands on its own.
+        public bool bake;
+        // Turns each piece about its own middle.
+        public float spin;
+        Plate plate;
+        void Press(float x,float y,float w,float h,string c,IList<Vector2> points)
+        {
+            if(!plate){var next=Element<Plate>(-across,0,1280,720,"ffffff");next.Begin();plate=next;}
+            plate.Add(points,new Vector2(x+across+w/2-640,360-y-h/2),spin,Tint(c));
+        }
+        // Says what a piece of type stands on, where the shape under it is not a plain box.
+        public void Ground(float x,float y,float w,float h,string c)=>Lay(x,y,w,h,c);
         // A cut slab. Lean pushes the top to the right and the foot to the left. Skew raises the right end.
         public RectTransform Slab(float x,float y,float w,float h,string c,float lean=10,float skew=0)
         {
@@ -644,7 +672,7 @@ namespace Veyr
         // One line of a crooked menu. The chosen line is red, larger, pushed out and carries an arrow.
         public void Choice(string label,int focus,float x,float y,float w,float h,string hint="",bool allowed=true)
         {
-            int n=hits.Count,first=active;hits.Add(new Rect(x,y,w,h));
+            int n=hits.Count,first=active;hits.Add(new Rect(x+across,y,w,h));
             bool on=focus==n,pale=Pale(x+w/2,y+h/2);
             float lean=Mathf.Min(9,h*.17f),skew=Mathf.Min(2.4f,h*.05f)*(n%2==0?1:-1);
             float now=Lettering.Now;
@@ -714,9 +742,10 @@ namespace Veyr
             Lay(-1200,-560,3680,1840,veil);wanted=Tint(veil);
             if(cloth.color.a==0)cloth.color=new Color(wanted.r,wanted.g,wanted.b,0);
             if(still){cloth.color=wanted;cloth.enabled=true;}
-            int first=active;
+            int first=active;float kept=across;across=0;
             Shape(-900,-300,3080,1320,Red,new[]{new Vector2(-1540,-330),new Vector2(1540,560),new Vector2(1540,170),new Vector2(-1540,-560)});
             Dots(1010,-40,420,330,17,"0d0f1270");
+            across=kept;
             Move(first,-700,240,turnedAt,.22f);
         }
         static readonly Vector2[] sheet=new Vector2[34];
@@ -740,7 +769,7 @@ namespace Veyr
         // Crisp stat chips under a choice: arrow + sign + colour so size and direction read at a glance.
         public void ChoiceChips(string label,int focus,float x,float y,float w,float h,IList<StatChip> chips,string note="",bool allowed=true)
         {
-            int n=hits.Count,first=active;hits.Add(new Rect(x,y,w,h));
+            int n=hits.Count,first=active;hits.Add(new Rect(x+across,y,w,h));
             bool on=focus==n,pale=Pale(x+w/2,y+h/2);
             float lean=Mathf.Min(9,h*.17f),skew=Mathf.Min(2.4f,h*.05f)*(n%2==0?1:-1);
             float now=Lettering.Now;

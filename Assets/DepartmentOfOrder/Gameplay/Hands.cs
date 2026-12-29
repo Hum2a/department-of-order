@@ -309,7 +309,7 @@ namespace Veyr
                 }
                 var card=Current;focus=0;mode=Mode.Card;Draw();
                 if(card.id=="salt"||card.id=="hammer")yield return Shot(set+"card-"+card.id);else yield return Fits("card "+card.id);
-                ledgerBefore=null;mode=Mode.Stamp;
+                mode=Mode.Stamp;
                 var before=state;
                 for(int k=0;k<card.options.Length;k++)
                 {
@@ -327,6 +327,7 @@ namespace Veyr
             state=Office.Replay(book,391,lean.Substring(0,book.Start(9)));focus=0;
             Require(state.Signed&&state.Day==8&&state.Sulk==3,"Hungry evening");
             mode=Mode.Review;Draw();yield return Shot(set+"tin-sulk");
+            mode=Mode.Wheel;Draw();yield return Shot(set+"wheel");
             mode=Mode.Dossier;Draw();yield return Shot(set+"brief");
             mode=Mode.Credits;focus=0;Draw();yield return Shot(set+"credits");
             mode=Mode.Form;for(sheet=0;sheet<form.pages.Length;sheet++){Draw();yield return Shot(set+"form-"+(sheet+1));}sheet=0;
@@ -409,6 +410,7 @@ namespace Veyr
                 for(float t=0;t<.6f;t+=Time.unscaledDeltaTime)yield return null;
                 Require(mode==Mode.Pause&&!ui.Moving,"Return settled "+tag);
             }
+            yield return DialFilm();
             prefs.calm=false;lively=false;state=desk;
         }
         // Pictures a set time apart. Saving one takes longer than a frame, so the clock is held.

@@ -87,23 +87,30 @@ namespace Veyr
 
         void NextMorning()
         {
-            int old=state.Grade;
+            int old=state.Grade;var had=state;
             var n=Office.Advance(book,state,new StartShift(state.Day+1));
             if(!n.Accepted){notice=T(n.Message);Draw();return;}
             state=n.State;
+            Weigh(had,state.Grade>old?WheelReason.Promotion:state.Grade<old?WheelReason.Demotion:WheelReason.Morning,.5f);
             Persist(n.Id);
             // A change of rank is announced instead of the morning, never on top of it.
             promoted=old!=state.Grade;if(promoted)audioBus.Sting(state.Grade>old?"promotion":"demotion");
             queued="morning";StartCoroutine(Travel(Today.area));
         }
 
-        void ReturnTitle(){FinishSave();state=new Shift(391);StartCoroutine(Travel(1,false,true));}
+        void ReturnTitle(){FinishSave();weighed=null;state=new Shift(391);StartCoroutine(Travel(1,false,true));}
 
-        void Appraisal(string scores)
+        void Appraisal()
         {
+            ui.across=-96;
             bool final=state.Day==book.DayCount;
             ui.Paper(T("campaign.vale-personnel-review")+state.Clock,ReportName,Closing());
-            ui.Slab(182,327,906,34,Base,5);ui.Type(scores,198,327,878,34,ScaleNumber,Cream,true);
+            string[] offices={"patron-ceremony","patron-works","patron-ledger"};int[] worth={state.Ceremony,state.Works,state.Ledger};
+            for(int i=0;i<3;i++)
+            {
+                float px=182+303*i;ui.Slab(px,322,296,42,Base,5,1);PinUp(offices[i],px+10,320,46);
+                ui.Type(T(offices[i].Replace('-','.')),px+72,322,150,42,ScaleNumber,Cream,true);ui.Headline(worth[i].ToString(),px+226,322,56,42,20,Gold,0,true);
+            }
             string news;
             if(final)news=Today.update+"     /     "+RankName(state.Grade)+"     /     "+T("campaign.leads",T(state.SponsorId));
             else

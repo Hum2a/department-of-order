@@ -28,7 +28,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form,Honours,Screen}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form,Honours,Screen,Wheel}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -435,7 +435,7 @@ namespace Veyr
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
-            SaveClock();Recoil();ScreenTrialClock();
+            SaveClock();Recoil();DialClock();ScreenTrialClock();
             if(smooth)return;
             // A test's controller comes and goes between checks. Nobody is holding it then.
             if(testing&&!keyTest){pad=false;return;}
@@ -454,6 +454,7 @@ namespace Veyr
                 else {returnTo=mode;returnFocus=focus;page=LastPage;Show(Mode.Journal);}
                 return;
             }
+            if((down(prefs.keys[WheelIndex])||(g!=null&&g.rightShoulder.wasPressedThisFrame))&&(DialPage||mode==Mode.Walk||mode==Mode.Wheel)){OpenDial();return;}
             bool ok=act.WasPressedThisFrame()||down(Key.Enter)||down(Key.NumpadEnter);
             if(mode==Mode.Walk)
             {
@@ -543,7 +544,6 @@ namespace Veyr
         Hold rowHold,sideHold;
         // Filing has weight. The desk, the page and the eye all take the blow.
         float recoil;
-        Shift ledgerBefore;
         void Jolt(float strength){if(!prefs.calm){ui.Shake(strength);recoil=Mathf.Max(recoil,strength*.09f);}}
         void Recoil()
         {
@@ -553,28 +553,6 @@ namespace Veyr
                 eye.transform.localRotation=Quaternion.Euler(pitch+recoil*1.7f,0,Mathf.Sin(Time.unscaledTime*39)*recoil*.5f);
                 if(mode!=Mode.Walk)eye.fieldOfView=prefs.fov-recoil*2.4f;
             }
-            // Balances run up or down to the new figure after the seal lands.
-            if(mode==Mode.Stamp&&ledgerBefore!=null)
-            {
-                if(Time.unscaledTime-stampTime>.75f)ledgerBefore=null;
-                // Only the figures move, so only the figures are drawn, and no oftener than the eye can read.
-                if(ledgerBefore!=null&&Time.unscaledTime<rollNext)return;
-                rollNext=Time.unscaledTime+.033f;
-                string now=Scores();
-                if(now==rolledTo)return;
-                rolledTo=now;
-                using var cost=Frames.Mark("roll");
-                if(!ui.UpdateLive(rollRegion,RollFigures))Draw();
-            }
-        }
-        int rollRegion=-1;
-        float rollY,rollNext;
-        string rolledTo;
-        void RollFigures(Letterpress l)=>l.Type(rolledTo,198,rollY,878,34,ScaleNumber,Cream,true);
-        int Rolled(int from,int to)
-        {
-            float u=Mathf.Clamp01((Time.unscaledTime-stampTime-.12f)/.55f);
-            return Mathf.RoundToInt(Mathf.Lerp(from,to,1-(1-u)*(1-u)));
         }
         void Select(int i)
         {
