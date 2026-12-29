@@ -4,88 +4,60 @@ using UnityEngine;
 
 namespace Veyr
 {
-    // Thin drawer for D109 living-page dressings (Resources/PageLife.json).
-    // Uses Letterpress public calls + D102 Icons only; hides completely in High Contrast mode.
+    // The things left lying about beside each page. Drawn under the paper, on one shared plate.
     public sealed class PageDress
     {
-        readonly Dictionary<string, PageLife.PageDef> byId = new Dictionary<string, PageLife.PageDef>(StringComparer.Ordinal);
-        readonly Icons icons;
-        string lastJoke;
+        readonly Dictionary<string,PageLife.PageDef> pages=new Dictionary<string,PageLife.PageDef>(StringComparer.Ordinal);
+        static readonly Vector2[] round=new Vector2[24];
 
-        public PageDress(Icons icons = null) { this.icons = icons; }
-
-        public static PageDress Load(Icons icons = null)
+        public static PageDress Load()
         {
-            var res = new PageDress(icons);
-            var asset = Resources.Load<TextAsset>("PageLife");
-            if (!asset) return res;
-            var deck = JsonUtility.FromJson<PageLife.Deck>(asset.text);
-            if (deck?.pages == null) return res;
-            for (int i = 0; i < deck.pages.Length; i++)
-                if (!string.IsNullOrEmpty(deck.pages[i]?.id))
-                    res.byId[deck.pages[i].id] = deck.pages[i];
-            return res;
+            var all=new PageDress();
+            var asset=Resources.Load<TextAsset>("PageLife");
+            var deck=asset?JsonUtility.FromJson<PageLife.Deck>(asset.text):null;
+            if(deck?.pages!=null)foreach(var p in deck.pages){PageLife.Gather(p);all.pages[p.id]=p;}
+            return all;
         }
+        public bool Has(string id)=>id!=null&&pages.ContainsKey(id);
+        public bool Moves(string id)=>Has(id)&&pages[id].things>0;
+        public IEnumerable<string> Ids=>pages.Keys;
 
-        public void Behind(Letterpress ui, string pageId, Shift s, float time = -1f) => DrawLayer(ui, pageId, s, "behind", time);
-        public void Front(Letterpress ui, string pageId, Shift s, float time = -1f) => DrawLayer(ui, pageId, s, "front", time);
-
-        void DrawLayer(Letterpress ui, string pageId, Shift s, string layer, float time)
+        public void Draw(Letterpress ui,string id,int day,int heat,float time)
         {
-            if (ui == null || ui.contrast || !byId.TryGetValue(pageId ?? "", out var def)) return;
-            int day = s != null ? s.Day : 1;
-            int ord = s != null ? s.Stability : 50;
-            int heat = s != null ? s.Tension : 34;
-            int loy = s != null ? s.Loyalty : 45;
-            float t = time >= 0f ? time : Lettering.Now;
-
-            var props = PageLife.Pick(def, day, ord, heat, loy, lastJoke);
-            int liveIdx = 0;
-            for (int i = 0; i < props.Count; i++)
+            if(!Has(id))return;
+            ui.bake=true;
+            foreach(var p in pages[id].props)
             {
-                var pr = props[i];
-                if (pr.layer != layer) continue;
-                bool isLive = !string.IsNullOrEmpty(pr.motion) && pr.motion != "none";
-                var pose = PageLife.Evaluate(pr, isLive ? liveIdx++ : 0, t, ui.still, ord);
-                if (!string.IsNullOrEmpty(pr.joke) && layer == "front") lastJoke = pr.joke;
-
-                float x = pr.x + pose.Dx, y = pr.y + pose.Dy;
-                switch (pr.t)
+                if(day<p.minDay||heat<p.minHeat)continue;
+                var pose=PageLife.Evaluate(p,time,ui.still);
+                float cx,cy;
+                if(p.t=="poly")
                 {
-                    case "rect":
-                        {
-                            var rt = ui.Box(x, y, pr.w, pr.h, pr.c);
-                            if (Mathf.Abs(pose.RotDeg) > 0.1f && rt) rt.localRotation = Quaternion.Euler(0, 0, -pose.RotDeg);
-                            break;
-                        }
-                    case "slab":
-                        {
-                            var rt = ui.Slab(x, y, pr.w, pr.h, pr.c, 6f);
-                            if (Mathf.Abs(pose.RotDeg) > 0.1f && rt) rt.localRotation = Quaternion.Euler(0, 0, -pose.RotDeg);
-                            break;
-                        }
+                    float x0=p.p[0],x1=x0,y0=p.p[1],y1=y0;
+                    for(int i=0;i<p.p.Length;i+=2){x0=Mathf.Min(x0,p.p[i]);x1=Mathf.Max(x1,p.p[i]);y0=Mathf.Min(y0,p.p[i+1]);y1=Mathf.Max(y1,p.p[i+1]);}
+                    cx=(x0+x1)/2;cy=(y0+y1)/2;
+                }
+                else if(p.t=="oval"){cx=p.x;cy=p.y;}
+                else{cx=p.x+p.w/2;cy=p.y+p.h/2;}
+                // A thing turns about its own hinge, and every scrap of it goes along.
+                float r=pose.Turn*Mathf.Deg2Rad,sin=Mathf.Sin(r),cos=Mathf.Cos(r),dx=cx-p.px,dy=cy-p.py;
+                float shiftX=p.px+dx*cos-dy*sin+pose.Dx-cx,shiftY=p.py+dx*sin+dy*cos+pose.Dy-cy;
+                if(pose.Turn==0){shiftX=pose.Dx;shiftY=pose.Dy;}
+                ui.spin=-(p.rot+pose.Turn);
+                switch(p.t)
+                {
+                    case "rect":ui.Box(p.x+shiftX,p.y+shiftY,p.w,p.h,p.c);break;
+                    case "slab":ui.Slab(p.x+shiftX,p.y+shiftY,p.w,p.h,p.c,6);break;
                     case "oval":
-                        {
-                            var pts = new Vector2[16];
-                            float rx = pr.w * 0.5f, ry = pr.h * 0.5f;
-                            for (int k = 0; k < 16; k++)
-                            {
-                                float a = k * Mathf.PI * 2f / 16f;
-                                pts[k] = new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry);
-                            }
-                            var rt = ui.Shape(x - rx, y - ry, pr.w, pr.h, pr.c, pts);
-                            if (Mathf.Abs(pose.RotDeg) > 0.1f && rt) rt.localRotation = Quaternion.Euler(0, 0, -pose.RotDeg);
-                            break;
-                        }
+                        for(int i=0;i<round.Length;i++){float a=i*Mathf.PI*2/round.Length;round[i]=new Vector2(Mathf.Cos(a)*p.w/2,Mathf.Sin(a)*p.h/2);}
+                        ui.Shape(cx-p.w/2+shiftX,cy-p.h/2+shiftY,p.w,p.h,p.c,round);break;
                     case "poly":
-                        if (pr.p != null && pr.p.Length >= 6) ui.Poly(pr.c, pr.p);
-                        break;
-                    case "icon":
-                        if (icons != null && !string.IsNullOrEmpty(pr.icon))
-                            icons.Draw(ui, pr.icon, x, y, pr.w, ui.still ? IconMode.Still : IconMode.Idle, t);
-                        break;
+                        var at=new float[p.p.Length];
+                        for(int i=0;i<at.Length;i+=2){at[i]=p.p[i]+shiftX;at[i+1]=p.p[i+1]+shiftY;}
+                        ui.Poly(p.c,at);break;
                 }
             }
+            ui.spin=0;ui.bake=false;
         }
     }
 }

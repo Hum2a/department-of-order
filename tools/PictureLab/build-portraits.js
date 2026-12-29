@@ -443,7 +443,7 @@ portraits.push({
       o('head', REF.sable.hairShade, 56, 61, 8, 12), o('head', REF.sable.hairShade, 104, 60, 8, 12),
       o('head', C.blush, 66, 78, 5, 4), o('head', C.blush, 94, 78, 5, 4),
       o('head', REF.sable.skinShade, 80, 77, 3.5, 4),
-      p('mouth', REF.sable.hairBase, 67, 84, 74, 79.5, 80, 81.5, 86, 79.5, 93, 84, 89.5, 86.5, 82, 83.5, 80, 85, 78, 83.5, 70.5, 86.5), ...eyes, ...brows, ...mouth, ...biscuit
+      p('mouth', '9db3ae', 67, 84, 74, 79.5, 80, 81.5, 86, 79.5, 93, 84, 89.5, 86.5, 82, 83.5, 80, 85, 78, 83.5, 70.5, 86.5), ...eyes, ...brows, ...mouth, ...biscuit
     ];
   })
 });

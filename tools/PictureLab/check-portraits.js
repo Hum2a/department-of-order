@@ -394,10 +394,9 @@ for (const p of deck.portraits || []) {
 }
 
 // ---- Source contracts for the two Unity-facing files ----
-const ui = fs.readFileSync(path.join(repo, 'Assets', 'DepartmentOfOrder', 'UI', 'Portraits.cs'), 'utf8');
-for (const sig of ['PortraitView Bust(', 'PortraitView Card(', 'PortraitView Chip(']) ok(ui.includes(sig), `UI/Portraits.cs is missing ${sig.trim()}`);
-ok(ui.includes('ui.Box(') && ui.includes('ui.Poly(') && ui.includes('ui.Shape(') && ui.includes('ui.Slab(') && ui.includes('ui.Type('), 'UI/Portraits.cs must draw through Letterpress public calls');
-ok(!/GetComponent|GetField|BindingFlags|\.pool\b/.test(ui), 'UI/Portraits.cs must use Letterpress public calls only');
+const ui = fs.readFileSync(path.join(repo, 'Assets', 'DepartmentOfOrder', 'UI', 'Likeness.cs'), 'utf8');
+for (const kind of ['rect', 'slab', 'poly', 'oval']) ok(ui.includes(`case "${kind}"`), `UI/Likeness.cs cannot cut a ${kind}`);
+for (const part of ['back', 'body', 'head', 'eyes', 'brows', 'mouth', 'prop']) ok(ui.includes(`"${part}"`), `UI/Likeness.cs leaves out the ${part}`);
 ok(fs.existsSync(path.join(repo, 'Assets', 'DepartmentOfOrder', 'Core', 'PortraitMotion.cs')), 'Core/PortraitMotion.cs missing');
 const preview = path.join(__dirname, 'preview-portraits.html');
 ok(fs.existsSync(preview), 'tools/PictureLab/preview-portraits.html missing');

@@ -1,463 +1,167 @@
-// Generates Assets/DepartmentOfOrder/Content/Resources/PageLife.json (D109 / PRJ-6248, Round 3).
-// 24 bold, funny cut-paper page scenes (1280x720):
-//   - ONE large main prop (>= 150 px on its longest side) running off the edge in the free margin
-//   - 2–3 supporting props that touch or overlap the main prop (zero loose scattered small bits!)
-//   - Every page has a DIFFERENT main prop and DIFFERENT silhouette
-//   - Strictly honours the NEW layout keep-out zones (12 px clearance for ALL front pieces)
-//   - Limits: <= 30 pieces/page, <= 12 live, <= 3 moving at once
-const fs = require('fs');
-const path = require('path');
-
-const B = '0d0f12', D = '24282d', C = 'f6ecd4', R = 'c4291c', G = 'e8ac57', T = '8fd7c4', DT = '17594d', M = 'b4bbb8';
-const BR = '6e4c2e', CR = 'd9c49c';
-
-const p = (id, joke, layer, t, x, y, w, h, c, extra = {}) => ({
-  id, joke, layer, t, x, y, w, h, c,
-  minDay: extra.minDay || 1,
-  minHeat: extra.minHeat || 0,
-  maxOrder: extra.maxOrder || 100,
-  minLoyalty: extra.minLoyalty || 0,
-  motion: extra.motion || 'none',
-  icon: extra.icon || '',
-  rot: extra.rot || 0,
-  p: extra.p || null,
-});
-
-// Helper: regular polygon array for bold gears/seals/rings
-function gearPoly(cx, cy, rOut, rIn, teeth, rotDeg = 0) {
-  const pts = [];
-  const n = teeth * 4;
-  for (let i = 0; i < n; i++) {
-    const step = i % 4;
-    const r = (step === 1 || step === 2) ? rOut : rIn;
-    const ang = (rotDeg + (i / n) * 360) * Math.PI / 180;
-    pts.push(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * r));
+// Writes Assets/DepartmentOfOrder/Content/Resources/PageLife.json: the things left lying about beside each page.
+// Everything is drawn under the paper, so it may run behind it. The page is 1280 x 720, but a wide screen shows
+// far more on either side: nothing may stop dead at x 0 or x 1280. Things are whole, or run to -700 and 1980.
+// Kept clear for faces: call 1106-1256 x 186-364, stamp / day-report / journal 1096-1214 x 18-158,
+// left margin 10-128 x 80-264 on pause, confidential, credits and air-start, right margin 1152-1270 x 60-244 on carbons.
+const fs = require('fs'), path = require('path');
+const B = '0d0f12', D = '24282d', C = 'f6ecd4', R = 'c4291c', G = 'e8ac57', T = '8fd7c4', DT = '17594d', M = 'b4bbb8', BR = '6e4c2e', CR = 'd9c49c', W = '8b1c27', S = '66727a';
+const rect = (x, y, w, h, c, rot = 0) => ({ t: 'rect', x, y, w, h, c, rot });
+const oval = (x, y, w, h, c) => ({ t: 'oval', x, y, w, h, c, rot: 0 });
+const poly = (c, ...p) => ({ t: 'poly', x: 0, y: 0, w: 0, h: 0, c, rot: 0, p });
+// A black edge around the whole of a thing, as if cut out with scissors.
+const grow = (s, n) => {
+  if (s.t === 'poly') {
+    const p = s.p, m = p.length / 2; let ax = 0, ay = 0, area = 0;
+    for (let i = 0; i < m; i++) { const j = (i + 1) % m; area += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
+    const side = area > 0 ? 1 : -1, q = [];
+    for (let i = 0; i < m; i++) {
+      const a = (i + m - 1) % m, b = (i + 1) % m;
+      let ux = p[i * 2] - p[a * 2], uy = p[i * 2 + 1] - p[a * 2 + 1], vx = p[b * 2] - p[i * 2], vy = p[b * 2 + 1] - p[i * 2 + 1];
+      const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy); ux /= lu; uy /= lu; vx /= lv; vy /= lv;
+      let nx = (uy + vy) * side, ny = -(ux + vx) * side; const d = Math.max(.7, (nx * uy - ny * ux) * side);
+      q.push(Math.round((p[i * 2] + nx / d * n) * 10) / 10, Math.round((p[i * 2 + 1] + ny / d * n) * 10) / 10);
+    }
+    return { ...s, c: B, p: q };
   }
-  return pts;
-}
+  if (s.t === 'oval') return { ...s, c: B, w: s.w + n * 2, h: s.h + n * 2 };
+  return { ...s, c: B, x: s.x - n, y: s.y - n, w: s.w + n * 2, h: s.h + n * 2 };
+};
+// edged: only these make the outline. detail: drawn on top without one.
+const cut = (edged, detail = [], n = 6) => [...edged.map(s => grow(s, n)), ...edged, ...detail];
+const thing = (joke, shapes, motion = 'none', px = 0, py = 0) => shapes.map(s => ({ ...s, joke, motion, px, py }));
+const dome = (cx, cy, rx, ry, c) => { const p = []; for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; p.push(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry)); } return poly(c, ...p); };
+const gear = (cx, cy, r0, r1, teeth, c) => { const p = []; for (let i = 0; i < teeth * 4; i++) { const r = i % 4 === 1 || i % 4 === 2 ? r0 : r1, a = i / (teeth * 4) * Math.PI * 2; p.push(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)); } return poly(c, ...p); };
+const steam = (x, y) => [thing('steam', [oval(x, y, 50, 62, C), oval(x + 34, y - 58, 40, 50, C), oval(x + 6, y - 104, 28, 34, C)], 'rise')].flat();
+const mug = (x, y, c) => thing('mug', cut([oval(x - 8, y + 86, 64, 92, c), rect(x, y, 128, 170, c), oval(x + 64, y + 170, 128, 34, c)],
+  [oval(x - 6, y + 86, 30, 54, D), rect(x, y, 128, 170, c), oval(x + 64, y, 140, 46, B), oval(x + 64, y, 122, 32, C), oval(x + 64, y + 3, 106, 24, BR), rect(x + 14, y + 40, 12, 104, C)]));
 
-// === EXACT ROUND-3 LAYOUT KEEP-OUT ZONES (1280x720) ===
-const PAPER_CASE   = { x: 46,  y: 45,  w: 996,  h: 638 }; // x 46..1042, y 45..683
-const PAPER_OTHER  = { x: 142, y: 45,  w: 996,  h: 638 }; // x 142..1138, y 45..683
-const PAPER_WHEEL  = { x: 48,  y: 42,  w: 1184, h: 636 }; // x 48..1232, y 42..678
-const WHEEL_CASE   = { x: 1030, y: 380, w: 248, h: 296 }; // case, call
-const WHEEL_STAMP  = { x: 1030, y: 158, w: 248, h: 296 }; // stamp, day-report, journal
-const PIC_CASE     = { x: 995,  y: 190, w: 280, h: 175 }; // case picture
-const PORT_STAMP   = { x: 1136, y: 527, w: 142, h: 193 }; // stamp, day-report, journal
-const PORT_OTHER   = { x: 4,    y: 527, w: 138, h: 193 }; // all other pages
-const CAP_OTHER    = { x: 152,  y: 655, w: 986, h: 65 };  // all other pages
-const TITLE_ICONS  = { x: 12,   y: 365, w: 38,  h: 275 }; // title menu icons x 12..50, y 365..640
-const TITLE_MENU   = { x: 50,   y: 80,  w: 410, h: 580 }; // title menu text column
-
-const KO_CASE  = [PAPER_CASE, WHEEL_CASE, PIC_CASE];
-const KO_CALL  = [PAPER_CASE, WHEEL_CASE];
-const KO_STAMP = [PAPER_CASE, WHEEL_STAMP, PORT_STAMP];
-const KO_OTHER = [PAPER_OTHER, PORT_OTHER, CAP_OTHER];
-const KO_TITLE = [TITLE_ICONS, TITLE_MENU];
-const KO_WHEEL = [PAPER_WHEEL];
-
-// Build page cleanly with explicit keep-out array & mainProp id.
-const page = (id, mood, mainProp, safe, keepOut, props) => ({ id, mood, mainProp, safe, keepOut, props });
-
-const pages = [
-  // 1. TITLE — Giant Ministry Pedestal Clock Tower & Flag bleeding off right edge
-  page('title', 'monument-clock-tower', 'title-tower', TITLE_MENU, KO_TITLE, [
-    // Bold angled crimson slash behind right scene
-    p('title-slash', 'banner-slash', 'behind', 'poly', 0, 0, 1280, 720, R, { p: [590,0, 860,0, 680,720, 410,720] }),
-    // MAIN PROP (behind + edge-bleeding): tall pedestal clock tower (360 x 610)
-    p('title-tower-sh', 'clock-tower', 'behind', 'rect', 936, 120, 354, 610, B),
-    p('title-tower', 'clock-tower', 'behind', 'rect', 920, 110, 360, 620, D),
-    p('title-cap', 'clock-tower', 'behind', 'poly', 880, 50, 410, 80, G, { p: [880,120, 1100,48, 1300,120] }),
-    p('title-face-rim', 'clock-tower', 'behind', 'oval', 1098, 286, 232, 232, B),
-    p('title-face', 'clock-tower', 'behind', 'oval', 1098, 286, 200, 200, C),
-    p('title-h12', 'clock-tower', 'front', 'rect', 1092, 198, 12, 24, B),
-    p('title-h6', 'clock-tower', 'front', 'rect', 1092, 350, 12, 24, B),
-    p('title-hand-hr', 'clock-tower', 'front', 'rect', 1090, 224, 16, 70, R, { rot: -42, motion: 'tick' }),
-    p('title-hand-mn', 'clock-tower', 'front', 'rect', 1093, 204, 10, 90, B, { rot: 118, motion: 'tick' }),
-    p('title-pivot', 'clock-tower', 'front', 'oval', 1098, 286, 22, 22, G),
-    // SUPPORTING PROP 1: Waving red/gold pennant overlapping tower top-left
-    p('title-pole', 'tower-flag', 'front', 'rect', 892, 14, 12, 150, B),
-    p('title-flag', 'tower-flag', 'front', 'poly', 730, 18, 166, 74, R, { p: [730,22, 896,18, 896,86, 730,72, 768,48], motion: 'sway' }),
-    // SUPPORTING PROP 2: Crooked Ministry seal badge overlapping tower base
-    p('title-seal-rim', 'base-seal', 'front', 'rect', 846, 520, 154, 154, B, { rot: -8 }),
-    p('title-seal', 'base-seal', 'front', 'rect', 858, 532, 130, 130, G, { rot: -8 }),
-    p('title-seal-in', 'base-seal', 'front', 'rect', 884, 558, 78, 78, R, { rot: -8 }),
-    // SUPPORTING PROP 3: Tiny office clerk hat silhouette peeking off bottom-right
-    p('title-window', 'tower-arch', 'front', 'rect', 1044, 464, 110, 140, G),
-    p('title-arch-in', 'tower-arch', 'front', 'rect', 1058, 478, 82, 116, B),
-  ]),
-
-  // 2. CASE — Giant Spring Binder Clip biting top-right corner + Overflowing Folder
-  page('case', 'giant-binder-clip', 'case-clip-body', PAPER_CASE, KO_CASE, [
-    // Bold behind folder fan spilling off top-right & bottom-left
-    p('case-fan-r', 'folder-fan', 'behind', 'poly', 860, 0, 440, 420, R, { p: [940,-10, 1300,-10, 1300,340, 960,260] }),
-    p('case-fan-l', 'folder-fan', 'behind', 'poly', -10, 320, 160, 420, G, { p: [-10,360, 140,320, 110,730, -10,730] }),
-    // MAIN PROP (front upper-right + behind underlap, >= 180 px): oversized metallic spring binder clip!
-    p('case-clip-wire1', 'binder-clip', 'front', 'poly', 1110, -16, 130, 110, M, { p: [1110,-16, 1134,-16, 1190,82, 1166,82], motion: 'sway' }),
-    p('case-clip-wire2', 'binder-clip', 'front', 'poly', 1200, -16, 90, 110, M, { p: [1258,-16, 1284,-16, 1228,82, 1204,82], motion: 'sway' }),
-    p('case-clip-body', 'binder-clip', 'front', 'slab', 1068, 62, 198, 104, B, { rot: -5 }),
-    p('case-clip-hi', 'binder-clip', 'front', 'rect', 1084, 78, 164, 18, D, { rot: -5 }),
-    p('case-clip-red', 'binder-clip', 'front', 'rect', 1086, 114, 160, 26, R, { rot: -5 }),
-    // SUPPORTING PROP 1: Oversized cream URGENT tag tucked under the clip edge
-    p('case-tag', 'urgent-tag', 'behind', 'rect', 980, 120, 180, 86, C, { rot: 6 }),
-    // SUPPORTING PROP 2: Crooked coffee ring peeking behind left edge of paper
-    p('case-ring', 'coffee-ring', 'behind', 'oval', 40, 230, 130, 130, BR),
-    p('case-ring-in', 'coffee-ring', 'behind', 'oval', 40, 230, 98, 98, D),
-    // SUPPORTING PROP 3: Heat curl corner (only when Heat >= 65) + low-Order tilt tab
-    p('case-heat', 'heat-curl', 'front', 'poly', 0, 0, 32, 32, R, { minHeat: 65, p: [0,0, 32,0, 0,32] }),
-  ]),
-
-  // 3. CALL — Giant Rotary Desk Telephone running off right edge
-  page('call', 'giant-desk-phone', 'call-base', PAPER_CASE, KO_CALL, [
-    // Bold signal wedge behind top edge
-    p('call-wave', 'signal-wedge', 'behind', 'poly', 0, 0, 1280, 180, R, { p: [0,-10, 1290,-10, 1290,150, 0,58] }),
-    // MAIN PROP (front upper-right, ~220 px wide!): boxy red Ministry telephone
-    p('call-base-sh', 'desk-phone', 'front', 'slab', 1072, 116, 224, 184, B, { rot: 4 }),
-    p('call-base', 'desk-phone', 'front', 'slab', 1064, 108, 226, 182, R, { rot: 4 }),
-    p('call-dial-rim', 'desk-phone', 'front', 'oval', 1178, 212, 122, 122, B),
-    p('call-dial', 'desk-phone', 'front', 'oval', 1178, 212, 98, 98, C),
-    p('call-hole1', 'desk-phone', 'front', 'oval', 1178, 174, 18, 18, B),
-    p('call-hole2', 'desk-phone', 'front', 'oval', 1212, 200, 18, 18, B),
-    p('call-hole3', 'desk-phone', 'front', 'oval', 1144, 200, 18, 18, B),
-    p('call-hole4', 'desk-phone', 'front', 'oval', 1178, 248, 18, 18, R),
-    // SUPPORTING PROP 1: Rattling chunky handset jumping above base
-    p('call-handset-b', 'phone-handset', 'front', 'slab', 1058, 36, 228, 56, B, { rot: -4, motion: 'bob' }),
-    p('call-handset', 'phone-handset', 'front', 'slab', 1068, 44, 208, 38, G, { rot: -4, motion: 'bob' }),
-    // SUPPORTING PROP 2: Thick black coiled cord plunging downward behind stat wheel
-    p('call-cord', 'phone-cord', 'behind', 'poly', 1020, 220, 270, 220, B, { p: [1080,220, 1110,220, 1050,380, 1020,380] }),
-    // SUPPORTING PROP 3: Gold "LINE OPEN" pennant tucked behind bottom-left of paper
-    p('call-tab', 'line-tab', 'behind', 'rect', -12, 460, 120, 140, G, { rot: -5 }),
-  ]),
-
-  // 4. STAMP — Giant Heavy Rubber Stamper slamming into an Ink Pad top-right
-  page('stamp', 'giant-stamper-burst', 'stamp-foot', PAPER_CASE, KO_STAMP, [
-    // Bold explosive red burst behind right edge
-    p('stamp-burst', 'ink-burst', 'behind', 'poly', 860, -10, 440, 480, R, { p: [900,-10, 1300,-10, 1300,470, 1000,320, 920,160] }),
-    // MAIN PROP (front top-right, 210 px wide x 136 px tall!): massive wooden-handle stamper!
-    p('stamp-pad', 'ink-pad', 'front', 'rect', 1068, 106, 206, 36, B),
-    p('stamp-ink', 'ink-pad', 'front', 'rect', 1078, 112, 186, 20, R),
-    p('stamp-foot', 'rubber-stamp', 'front', 'slab', 1074, 70, 194, 42, B, { rot: -3, motion: 'bob' }),
-    p('stamp-foot-r', 'rubber-stamp', 'front', 'rect', 1086, 82, 170, 18, G, { rot: -3, motion: 'bob' }),
-    p('stamp-stem', 'rubber-stamp', 'front', 'rect', 1144, 18, 52, 58, B, { motion: 'bob' }),
-    p('stamp-knob', 'rubber-stamp', 'front', 'oval', 1170, 14, 102, 56, R, { motion: 'bob' }),
-    // SUPPORTING PROP 1: Bold crimson ink smear jutting behind the paper top-right
-    p('stamp-smear', 'ink-smear', 'behind', 'oval', 1050, 120, 260, 110, R),
-    // SUPPORTING PROP 2: Stacked gold confetti slabs tumbling down left side behind paper
-    p('stamp-c1', 'stamp-confetti', 'behind', 'slab', -12, 80, 110, 90, G, { rot: 14 }),
-    p('stamp-c2', 'stamp-confetti', 'behind', 'slab', -10, 520, 130, 120, T, { rot: -12 }),
-  ]),
-
-  // 5. DAY-REPORT — Giant Spiral Ledger Spine & Oversized Yellow Pencil
-  page('day-report', 'giant-pencil-ledger', 'dr-pencil', PAPER_CASE, KO_STAMP, [
-    // Tall dark ledger spine along left edge under paper
-    p('dr-spine', 'ledger-spine', 'behind', 'rect', -10, -10, 96, 740, B),
-    p('dr-ring1', 'binder-ring', 'behind', 'oval', 36, 120, 68, 36, G),
-    p('dr-ring2', 'binder-ring', 'behind', 'oval', 36, 300, 68, 36, G),
-    p('dr-ring3', 'binder-ring', 'behind', 'oval', 36, 480, 68, 36, G),
-    // MAIN PROP (front top-right, 224 px wide!): giant diagonal yellow Ministry pencil!
-    p('dr-pencil', 'giant-pencil', 'front', 'rect', 1094, 48, 210, 46, B, { rot: -8 }),
-    p('dr-pencil-body', 'giant-pencil', 'front', 'rect', 1102, 56, 154, 30, G, { rot: -8 }),
-    p('dr-pencil-ferrule', 'giant-pencil', 'front', 'rect', 1256, 56, 22, 30, M, { rot: -8 }),
-    p('dr-pencil-eraser', 'giant-pencil', 'front', 'rect', 1278, 56, 26, 30, R, { rot: -8 }),
-    p('dr-pencil-tip', 'giant-pencil', 'front', 'poly', 1056, 48, 44, 46, C, { p: [1096,56, 1096,86, 1058,72], rot: -8 }),
-    // SUPPORTING PROP 1: Bold gold header strip bleeding behind right top
-    p('dr-stripe', 'ledger-trim', 'behind', 'rect', 1020, -10, 270, 170, G),
-    // SUPPORTING PROP 2: Crooked stamped slip tucked under bottom-right behind portrait
-    p('dr-slip', 'day-slip', 'behind', 'slab', 1010, 560, 150, 160, T, { rot: -5 }),
-  ]),
-
-  // 6. JOURNAL — Giant Bookmark Ribbon & Oversized Brass Key
-  page('journal', 'giant-ribbon-key', 'jr-ribbon', PAPER_CASE, KO_STAMP, [
-    // Deep teal cloth backing running off right edge
-    p('jr-cloth', 'cloth-cover', 'behind', 'rect', 990, -10, 300, 740, DT),
-    // MAIN PROP (front top-right, 210 px wide x 110 px tall!): oversized brass key laying across top margin
-    p('jr-key-bow', 'brass-key', 'front', 'oval', 1220, 74, 88, 88, B),
-    p('jr-key-bow-in', 'brass-key', 'front', 'oval', 1220, 74, 62, 62, G),
-    p('jr-key-hole', 'brass-key', 'front', 'oval', 1220, 74, 24, 24, DT),
-    p('jr-key-shaft', 'brass-key', 'front', 'rect', 1060, 62, 134, 24, G),
-    p('jr-key-tooth1', 'brass-key', 'front', 'rect', 1072, 84, 20, 34, G),
-    p('jr-key-tooth2', 'brass-key', 'front', 'rect', 1108, 84, 20, 26, G),
-    // SUPPORTING PROP 1: Wide red notched bookmark ribbon running down from top edge behind wheel
-    p('jr-ribbon', 'bookmark-ribbon', 'behind', 'poly', 1060, -10, 90, 240, R, { p: [1060,-10, 1146,-10, 1146,200, 1103,164, 1060,200], motion: 'sway' }),
-    // SUPPORTING PROP 2: Index tabs stacked neatly along left edge behind paper
-    p('jr-tab1', 'index-tab', 'behind', 'rect', -8, 120, 92, 64, R),
-    p('jr-tab2', 'index-tab', 'behind', 'rect', -8, 204, 92, 64, G),
-    p('jr-tab3', 'index-tab', 'behind', 'rect', -8, 288, 92, 64, T),
-  ]),
-
-  // 7. WHEEL (NEW 24th page!) — Giant Brass Survey Caliper & Compass Arc behind the full sheet
-  page('wheel', 'giant-brass-caliper', 'wh-arc', PAPER_WHEEL, KO_WHEEL, [
-    // MAIN PROP (behind full wheel sheet, sweeping off BOTH edges!): huge notched gold compass/caliper ring
-    p('wh-arc', 'brass-caliper', 'behind', 'poly', -30, -30, 520, 520, G, { p: gearPoly(80, 120, 290, 238, 12, 10) }),
-    p('wh-arc-in', 'brass-caliper', 'behind', 'oval', 80, 120, 360, 360, B),
-    p('wh-arm-r', 'brass-caliper', 'behind', 'poly', 940, 340, 380, 400, R, { p: [1180,320, 1320,260, 1320,760, 1020,740] }),
-    p('wh-arm-g', 'brass-caliper', 'behind', 'rect', 1236, 40, 54, 620, G),
-    // SUPPORTING PROP 1: Crisp black mounting brackets on left/right thin outer margins
-    p('wh-br-tl', 'dial-bracket', 'front', 'rect', 0, 80, 34, 96, B),
-    p('wh-br-tr', 'dial-bracket', 'front', 'rect', 1246, 540, 34, 96, R),
-    p('wh-br-bot', 'dial-bracket', 'front', 'rect', 540, 692, 200, 28, G),
-  ]),
-
-  // 8. SETTINGS — Giant 8-tooth Gold Gear Cog & Spanner Wrench bleeding off right edge
-  page('settings', 'giant-gear-wrench', 'se-cog', PAPER_OTHER, KO_OTHER, [
-    p('se-bg', 'draft-band', 'behind', 'rect', 1120, -10, 170, 740, DT),
-    // MAIN PROP (behind + front overlap, 280 px!): huge toothed gear cog bleeding off right edge
-    p('se-cog', 'giant-cog', 'behind', 'poly', 1020, 80, 320, 320, G, { p: gearPoly(1210, 260, 185, 138, 8, 12), motion: 'tick' }),
-    p('se-cog-in', 'giant-cog', 'behind', 'oval', 1210, 260, 160, 160, B),
-    // SUPPORTING PROP 1: Heavy black spanner wrench overlapping right margin
-    p('se-wrench', 'spanner', 'front', 'slab', 1164, 340, 54, 240, B, { rot: 12 }),
-    p('se-wrench-hi', 'spanner', 'front', 'rect', 1178, 360, 24, 180, M, { rot: 12 }),
-    // SUPPORTING PROP 2: Drafting ruler strip running down left margin
-    p('se-ruler', 'ruler', 'front', 'rect', 12, 80, 68, 340, G),
-    p('se-rk1', 'ruler', 'front', 'rect', 12, 130, 34, 10, B),
-    p('se-rk2', 'ruler', 'front', 'rect', 12, 200, 48, 10, B),
-    p('se-rk3', 'ruler', 'front', 'rect', 12, 270, 34, 10, B),
-    p('se-rk4', 'ruler', 'front', 'rect', 12, 340, 48, 10, B),
-  ]),
-
-  // 9. CONTROLS — Giant Directional Cross & Red Button Slab tilted off left edge
-  page('controls', 'giant-control-pad', 'ct-pad', PAPER_OTHER, KO_OTHER, [
-    // MAIN PROP (behind + front left margin, 260 px tall!): massive tilted game controller slab
-    p('ct-pad', 'control-pad', 'behind', 'slab', -40, 90, 220, 340, B, { rot: -8 }),
-    p('ct-face', 'control-pad', 'behind', 'slab', -22, 114, 184, 290, C, { rot: -8 }),
-    p('ct-dpad-v', 'dpad-cross', 'front', 'rect', 42, 130, 38, 128, B),
-    p('ct-dpad-h', 'dpad-cross', 'front', 'rect', -2, 174, 124, 38, B),
-    // SUPPORTING PROP 1: Oversized shiny red action button right below cross
-    p('ct-btn-rim', 'action-btn', 'front', 'oval', 60, 336, 98, 98, B),
-    p('ct-btn', 'action-btn', 'front', 'oval', 60, 336, 76, 76, R, { motion: 'bob' }),
-    // SUPPORTING PROP 2: Thick sweeping power cord looping off bottom-right behind paper
-    p('ct-cord', 'pad-cord', 'behind', 'poly', 1100, 120, 200, 480, R, { p: [1120,120, 1290,180, 1290,620, 1160,560] }),
-  ]),
-
-  // 10. PAUSE — Giant Steaming Coffee Mug & Stacked Biscuits on right edge
-  page('pause', 'giant-mug-biscuits', 'pa-mug', PAPER_OTHER, KO_OTHER, [
-    // Bold dark saucer shadow behind right margin
-    p('pa-saucer', 'coffee-mug', 'behind', 'oval', 1200, 380, 260, 260, BR),
-    // MAIN PROP (front right margin, 210 px tall!): steaming teal mug + handle
-    p('pa-handle', 'coffee-mug', 'front', 'oval', 1176, 290, 44, 86, B),
-    p('pa-mug', 'coffee-mug', 'front', 'rect', 1170, 210, 126, 172, T),
-    p('pa-mug-rim', 'coffee-mug', 'front', 'oval', 1233, 212, 126, 44, B),
-    p('pa-mug-brew', 'coffee-mug', 'front', 'oval', 1233, 212, 98, 30, BR),
-    // SUPPORTING PROP 1: Big curling cream steam puffs rising off top-right
-    p('pa-st1', 'mug-steam', 'front', 'oval', 1210, 130, 54, 72, C, { motion: 'bob' }),
-    p('pa-st2', 'mug-steam', 'front', 'oval', 1246, 62, 46, 56, C, { motion: 'drift' }),
-    // SUPPORTING PROP 2: Two fat stacked gold biscuits sitting against the mug base
-    p('pa-b1', 'biscuit-stack', 'front', 'slab', 1158, 404, 120, 42, G, { rot: -4 }),
-    p('pa-b2', 'biscuit-stack', 'front', 'slab', 1164, 442, 122, 42, CR, { rot: 3 }),
-    // SUPPORTING PROP 3: Crooked coaster tab peeking off left margin
-    p('pa-left', 'tea-coaster', 'behind', 'rect', -20, 140, 180, 220, G, { rot: -6 }),
-  ]),
-
-  // 11. CONFIRM — Giant Diagonal Striped Caution Barrier Arm
-  page('confirm', 'giant-barrier-gate', 'cf-arm', PAPER_OTHER, KO_OTHER, [
-    // Bold top & bottom crimson alert strips under paper
-    p('cf-top', 'alert-band', 'behind', 'rect', 0, -4, 1280, 48, R),
-    p('cf-bot', 'alert-band', 'behind', 'rect', 0, 676, 1280, 48, R),
-    // MAIN PROP (behind + front left margin, 320 px!): giant barrier post & striped arm
-    p('cf-post', 'barrier-post', 'front', 'rect', 22, 120, 74, 340, B),
-    p('cf-arm', 'barrier-arm', 'behind', 'slab', -20, 140, 260, 74, G, { rot: -16, motion: 'sway' }),
-    p('cf-str1', 'barrier-arm', 'front', 'slab', 6, 148, 42, 58, R, { rot: -16, motion: 'sway' }),
-    p('cf-str2', 'barrier-arm', 'front', 'slab', 66, 134, 42, 58, R, { rot: -16, motion: 'sway' }),
-    // SUPPORTING PROP 1: Oversized gold warning light cap on top of post
-    p('cf-lamp-b', 'alert-lamp', 'front', 'oval', 59, 98, 78, 78, B),
-    p('cf-lamp', 'alert-lamp', 'front', 'oval', 59, 98, 56, 56, R, { motion: 'bob' }),
-    // SUPPORTING PROP 2: Giant warning triangle tucked behind right side
-    p('cf-tri', 'warn-tri', 'behind', 'poly', 1080, 180, 230, 260, G, { p: [1200,140, 1310,410, 1090,410] }),
-  ]),
-
-  // 12. CONFIDENTIAL — Giant Brass Padlock & Diagonal Black Redaction Bars
-  page('confidential', 'giant-redacted-lock', 'cn-body', PAPER_OTHER, KO_OTHER, [
-    // Sweeping black & red redaction slashes behind right edge
-    p('cn-bar1', 'redaction', 'behind', 'poly', 1000, -10, 300, 740, B, { p: [1080,-10, 1220,-10, 1080,730, 940,730] }),
-    p('cn-bar2', 'redaction', 'behind', 'poly', 1120, -10, 200, 740, R, { p: [1220,-10, 1310,-10, 1180,730, 1080,730] }),
-    // MAIN PROP (front right edge, 210 px tall!): oversized heavy brass padlock
-    p('cn-shackle', 'giant-padlock', 'front', 'poly', 1170, 140, 120, 130, B, { p: [1174,250, 1174,174, 1204,136, 1252,136, 1280,174, 1280,250, 1258,250, 1258,184, 1240,162, 1216,162, 1198,184, 1198,250] }),
-    p('cn-body', 'giant-padlock', 'front', 'rect', 1156, 244, 138, 168, B),
-    p('cn-gold', 'giant-padlock', 'front', 'rect', 1168, 256, 114, 144, G),
-    p('cn-hole', 'giant-padlock', 'front', 'oval', 1225, 314, 34, 34, B),
-    p('cn-slot', 'giant-padlock', 'front', 'rect', 1216, 326, 18, 42, B),
-    // SUPPORTING PROP 1: Bold red wax seal tucked against bottom of lock
-    p('cn-wax', 'wax-seal', 'front', 'oval', 1200, 446, 86, 86, R, { motion: 'bob' }),
-    p('cn-wax-in', 'wax-seal', 'front', 'oval', 1200, 446, 54, 54, B),
-  ]),
-
-  // 13. NOTE — Giant Tilted Yellow Sticky Note & Oversized Metallic Paperclip
-  page('note', 'giant-sticky-clip', 'nt-note', PAPER_OTHER, KO_OTHER, [
-    // MAIN PROP (behind + right edge, 260 px!): huge tilted yellow sticky note sticking out right
-    p('nt-note', 'sticky-note', 'behind', 'slab', 1020, 110, 290, 320, G, { rot: 6 }),
-    p('nt-curl', 'sticky-note', 'behind', 'poly', 1120, 360, 190, 80, CR, { p: [1130,360, 1310,360, 1270,440] }),
-    // SUPPORTING PROP 1: Oversized metallic paperclip clamping top-right of note
-    p('nt-clip-b', 'giant-clip', 'front', 'rect', 1178, 86, 48, 168, B, { rot: -10 }),
-    p('nt-clip-m', 'giant-clip', 'front', 'rect', 1188, 96, 28, 148, M, { rot: -10 }),
-    p('nt-clip-cut', 'giant-clip', 'front', 'rect', 1196, 114, 12, 112, G, { rot: -10 }),
-    // SUPPORTING PROP 2: Chunky red pushpin holding top-left margin
-    p('nt-pin-b', 'pushpin', 'front', 'oval', 64, 118, 66, 66, B),
-    p('nt-pin', 'pushpin', 'front', 'oval', 64, 118, 48, 48, R, { motion: 'bob' }),
-    p('nt-pin-hi', 'pushpin', 'front', 'oval', 54, 108, 16, 16, C),
-  ]),
-
-  // 14. CARBONS — Giant Fanned Teal Duplicate Sheets & Black Ink Roller
-  page('carbons', 'giant-carbon-roller', 'cb-sheet', PAPER_OTHER, KO_OTHER, [
-    // MAIN PROP (behind right edge, 300 px!): fanned teal & black carbon sheets
-    p('cb-sheet-b', 'carbon-stack', 'behind', 'slab', 1040, 60, 260, 440, B, { rot: 5 }),
-    p('cb-sheet', 'carbon-stack', 'behind', 'slab', 1020, 82, 268, 420, T, { rot: 3 }),
-    // SUPPORTING PROP 1: Heavy black ink brayer roller resting on right margin
-    p('cb-handle', 'ink-roller', 'front', 'rect', 1198, 360, 26, 148, R),
-    p('cb-roll-b', 'ink-roller', 'front', 'rect', 1156, 252, 118, 86, B, { motion: 'bob' }),
-    p('cb-roll-hi', 'ink-roller', 'front', 'rect', 1168, 268, 94, 18, M, { motion: 'bob' }),
-    // SUPPORTING PROP 2: Offset teal smear stripe on left margin
-    p('cb-left', 'carbon-smear', 'behind', 'rect', -10, 180, 160, 260, T, { rot: -4 }),
-  ]),
-
-  // 15. HONOURS — Giant Gold Ministry Medal & Sweeping Red/Teal Sash
-  page('honours', 'giant-medal-sash', 'hn-med', PAPER_OTHER, KO_OTHER, [
-    // Sweeping wide diagonal sash behind top-left
-    p('hn-sash-r', 'award-sash', 'behind', 'poly', -10, -10, 220, 520, R, { p: [-10,-10, 190,-10, 120,480, -10,480] }),
-    p('hn-sash-t', 'award-sash', 'behind', 'poly', 60, -10, 120, 520, T, { p: [70,-10, 130,-10, 76,480, 16,480] }),
-    // MAIN PROP (front upper-left, 180 px!): huge scalloped brass medallion!
-    p('hn-med', 'giant-medal', 'behind', 'poly', -14, 160, 170, 200, B, { p: gearPoly(64, 286, 82, 64, 10, 0), motion: 'sway' }),
-    p('hn-med-g', 'giant-medal', 'behind', 'oval', 64, 286, 124, 124, G, { motion: 'sway' }),
-    p('hn-med-r', 'giant-medal', 'behind', 'rect', 42, 264, 44, 44, R, { motion: 'sway' }),
-    // SUPPORTING PROP 1: Bold gold star burst peeking right behind paper
-    p('hn-star', 'gold-burst', 'behind', 'poly', 1080, 80, 220, 340, G, { p: gearPoly(1210, 240, 160, 96, 7, 15) }),
-  ]),
-
-  // 16. CREDITS — Giant Fountain Pen & Dripping Crimson Wax Seal
-  page('credits', 'giant-fountain-pen', 'cr-pen', PAPER_OTHER, KO_OTHER, [
-    // Formal double-trimmed frame behind paper
-    p('cr-trim-l', 'formal-trim', 'behind', 'rect', 0, -10, 58, 740, R),
-    p('cr-trim-r', 'formal-trim', 'behind', 'rect', 1222, -10, 68, 740, DT),
-    // MAIN PROP (front right margin, 300 px tall!): oversized angled fountain pen
-    p('cr-pen', 'fountain-pen', 'front', 'slab', 1184, 70, 54, 260, B, { rot: 6 }),
-    p('cr-pen-band', 'fountain-pen', 'front', 'rect', 1182, 236, 58, 24, G, { rot: 6 }),
-    p('cr-nib', 'fountain-pen', 'front', 'poly', 1180, 326, 60, 96, G, { p: [1182,326, 1238,326, 1206,418], rot: 6 }),
-    // SUPPORTING PROP 1: Dripping crimson wax seal resting directly below nib
-    p('cr-wax', 'wax-blob', 'front', 'oval', 1210, 496, 108, 108, R),
-    p('cr-wax-in', 'wax-blob', 'front', 'oval', 1210, 496, 68, 68, G),
-    p('cr-wax-sq', 'wax-blob', 'front', 'rect', 1196, 482, 28, 28, R),
-  ]),
-
-  // 17. MORNING — Giant Screaming Red Kettle & Steam Cloud
-  page('morning', 'giant-tea-kettle', 'mr-body', PAPER_OTHER, KO_OTHER, [
-    // Warm sunrise diagonal wedge behind top edge
-    p('mr-sun', 'sunrise-wedge', 'behind', 'poly', 0, -10, 1280, 170, G, { p: [-10,-10, 1290,-10, 1290,156, -10,64] }),
-    // MAIN PROP (front right edge, 210 px!): oversized screaming red kettle!
-    p('mr-handle', 'tea-kettle', 'front', 'poly', 1168, 168, 92, 92, B, { p: [1168,248, 1178,176, 1244,176, 1252,248, 1232,248, 1228,198, 1194,198, 1190,248] }),
-    p('mr-body', 'tea-kettle', 'front', 'oval', 1232, 310, 158, 142, B),
-    p('mr-body-r', 'tea-kettle', 'front', 'oval', 1232, 310, 132, 118, R),
-    p('mr-spout', 'tea-kettle', 'front', 'poly', 1152, 260, 56, 74, G, { p: [1154,258, 1196,286, 1188,324, 1152,296] }),
-    // SUPPORTING PROP 1: Bouncing lid + huge steam cloud rising above
-    p('mr-lid', 'kettle-lid', 'front', 'oval', 1226, 232, 68, 28, G, { motion: 'bob' }),
-    p('mr-steam1', 'kettle-steam', 'front', 'oval', 1204, 134, 62, 62, C, { motion: 'drift' }),
-    p('mr-steam2', 'kettle-steam', 'front', 'oval', 1248, 72, 54, 54, C, { motion: 'drift' }),
-  ]),
-
-  // 18. TUBE-START — Giant Brass Pneumatic Pipe Elbow & Launching Canister
-  page('tube-start', 'giant-brass-pipe', 'ts-pipe', PAPER_OTHER, KO_OTHER, [
-    // MAIN PROP (behind + right edge, 440 px tall!): massive brass pipe running top-to-bottom right
-    p('ts-pipe-b', 'brass-pipe', 'behind', 'rect', 1144, -10, 148, 740, B),
-    p('ts-pipe', 'brass-pipe', 'behind', 'rect', 1156, -10, 130, 740, G),
-    p('ts-flange1', 'brass-pipe', 'front', 'rect', 1150, 180, 134, 34, B),
-    p('ts-flange2', 'brass-pipe', 'front', 'rect', 1150, 440, 134, 34, B),
-    // SUPPORTING PROP 1: Red canister shooting upward inside/beside flange
-    p('ts-cap', 'tube-canister', 'front', 'slab', 1170, 250, 94, 144, R, { motion: 'bob' }),
-    p('ts-cap-lbl', 'tube-canister', 'front', 'rect', 1184, 290, 66, 48, C, { motion: 'bob' }),
-    // SUPPORTING PROP 2: Teal directional arrow wedge peeking off left
-    p('ts-left', 'pipe-arrow', 'behind', 'poly', -10, 180, 170, 200, T, { p: [-10,200, 150,280, -10,360] }),
-  ]),
-
-  // 19. TUBE-RESULT — Giant Stacked Canister Trio spilling down left margin
-  page('tube-result', 'giant-canister-pile', 'tr-tray', PAPER_OTHER, KO_OTHER, [
-    // Bold teal delivery tray behind left side
-    p('tr-tray', 'delivery-tray', 'behind', 'poly', -10, 80, 190, 440, T, { p: [-10,80, 170,120, 150,520, -10,520] }),
-    // MAIN PROP (front left margin, 180 px+ stack!): three chunky canisters piled crookedly
-    p('tr-c1', 'canister-stack', 'front', 'slab', 8, 120, 118, 86, G, { rot: -10 }),
-    p('tr-c2', 'canister-stack', 'front', 'slab', 10, 224, 118, 86, R, { rot: 8 }),
-    p('tr-c3', 'canister-stack', 'front', 'slab', 6, 328, 118, 86, B, { rot: -6 }),
-    // SUPPORTING PROP 1: Bold cream band labels on canisters
-    p('tr-l1', 'canister-lbl', 'front', 'rect', 36, 148, 62, 26, C, { rot: -10 }),
-    p('tr-l2', 'canister-lbl', 'front', 'rect', 42, 252, 62, 26, C, { rot: 8 }),
-    // SUPPORTING PROP 2: Giant gold OK stamp wedge behind right margin
-    p('tr-ok', 'ok-wedge', 'behind', 'poly', 1080, 120, 220, 280, G, { p: [1100,260, 1180,360, 1300,120, 1260,90, 1180,280, 1140,220] }),
-  ]),
-
-  // 20. AIR-START — Giant Broadcast Microphone on Boom Arm + Jagged Waves
-  page('air-start', 'giant-broadcast-mic', 'as-mic', PAPER_OTHER, KO_OTHER, [
-    // Bold crimson broadcast wedges radiating behind right edge
-    p('as-w1', 'signal-waves', 'behind', 'poly', 980, 40, 320, 220, R, { p: [1040,180, 1300,30, 1300,160] }),
-    p('as-w2', 'signal-waves', 'behind', 'poly', 980, 260, 320, 220, G, { p: [1040,260, 1300,340, 1300,460] }),
-    // MAIN PROP (front right margin, 220 px tall!): retro boxy microphone head!
-    p('as-mic', 'broadcast-mic', 'front', 'oval', 1218, 220, 118, 168, B, { motion: 'bob' }),
-    p('as-mic-in', 'broadcast-mic', 'front', 'oval', 1218, 220, 90, 136, C, { motion: 'bob' }),
-    p('as-gr1', 'broadcast-mic', 'front', 'rect', 1178, 190, 80, 12, B, { motion: 'bob' }),
-    p('as-gr2', 'broadcast-mic', 'front', 'rect', 1178, 224, 80, 12, B, { motion: 'bob' }),
-    p('as-gr3', 'broadcast-mic', 'front', 'rect', 1178, 258, 80, 12, B, { motion: 'bob' }),
-    // SUPPORTING PROP 1: Heavy black boom arm plunging down to bottom-right
-    p('as-arm', 'mic-boom', 'front', 'rect', 1204, 304, 28, 280, B),
-    p('as-onair', 'on-air-tag', 'front', 'rect', 1158, 52, 116, 48, R, { motion: 'tick' }),
-  ]),
-
-  // 21. AIR-RESULT — Giant Open Censor Scissors & Snipped Ribbon
-  page('air-result', 'giant-censor-scissors', 'ar-blade1', PAPER_OTHER, KO_OTHER, [
-    // Bold black tape band running along bottom behind paper
-    p('ar-band', 'tape-band', 'behind', 'rect', 0, 620, 1280, 110, B),
-    // MAIN PROP (front right margin, 260 px!): giant open red-handled censor scissors
-    p('ar-blade1', 'censor-scissors', 'front', 'poly', 1150, 80, 140, 260, M, { p: [1174,80, 1214,80, 1260,330, 1220,330], motion: 'sway' }),
-    p('ar-blade2', 'censor-scissors', 'front', 'poly', 1150, 80, 140, 260, B, { p: [1258,86, 1286,96, 1204,330, 1170,320], motion: 'sway' }),
-    p('ar-pivot', 'censor-scissors', 'front', 'oval', 1218, 210, 26, 26, G),
-    p('ar-ring1', 'censor-scissors', 'front', 'oval', 1192, 354, 68, 86, R),
-    p('ar-ring1-in', 'censor-scissors', 'front', 'oval', 1192, 354, 36, 52, D),
-    p('ar-ring2', 'censor-scissors', 'front', 'oval', 1252, 366, 68, 86, R),
-    // SUPPORTING PROP 1: Snipped cream speech ribbon curling off top-right
-    p('ar-rib', 'snipped-ribbon', 'behind', 'slab', 1020, 120, 240, 64, C, { rot: -14 }),
-  ]),
-
-  // 22. WINDOW-START — Giant Red Queue-Ticket Dispenser curling ticket off left
-  page('window-start', 'giant-ticket-dispenser', 'ws-disp', PAPER_OTHER, KO_OTHER, [
-    // Iron grille bars running behind right edge
-    p('ws-b1', 'iron-grille', 'behind', 'rect', 1196, -10, 24, 740, B),
-    p('ws-b2', 'iron-grille', 'behind', 'rect', 1244, -10, 24, 740, B),
-    // MAIN PROP (front left margin, 220 px tall!): oversized crimson ticket dispenser
-    p('ws-disp', 'ticket-dispenser', 'front', 'oval', 60, 160, 126, 156, B),
-    p('ws-disp-r', 'ticket-dispenser', 'front', 'oval', 60, 160, 108, 134, R),
-    p('ws-slot', 'ticket-dispenser', 'front', 'rect', 18, 218, 84, 18, B),
-    // SUPPORTING PROP 1: Long curling cream queue ticket tongue hanging down
-    p('ws-tkt', 'queue-ticket', 'front', 'slab', 22, 232, 76, 172, C, { rot: -4, motion: 'bob' }),
-    p('ws-tkt-ln', 'queue-ticket', 'front', 'rect', 34, 274, 52, 16, R, { rot: -4, motion: 'bob' }),
-    p('ws-tkt-l2', 'queue-ticket', 'front', 'rect', 34, 314, 42, 12, B, { rot: -4, motion: 'bob' }),
-  ]),
-
-  // 23. WINDOW-RESULT — Giant Toppling Stack of Red "NO" Refusal Blocks
-  page('window-result', 'giant-no-blocks', 'wr-b1', PAPER_OTHER, KO_OTHER, [
-    // Dark counter edge behind bottom
-    p('wr-counter', 'counter-edge', 'behind', 'rect', 0, 628, 1280, 102, D),
-    // MAIN PROP (front right margin, 320 px tall stack!): toppling tower of crimson NO blocks
-    p('wr-b1', 'no-stack', 'front', 'slab', 1152, 100, 156, 86, R, { rot: -12, motion: 'sway' }),
-    p('wr-b2', 'no-stack', 'front', 'slab', 1156, 204, 126, 86, B, { rot: 10 }),
-    p('wr-b3', 'no-stack', 'front', 'slab', 1152, 308, 126, 86, R, { rot: -7 }),
-    p('wr-b4', 'no-stack', 'front', 'slab', 1158, 412, 126, 86, G, { rot: 6 }),
-    // SUPPORTING PROP 1: Bold X refusal slashes inside blocks
-    p('wr-x1', 'no-stack', 'front', 'rect', 1184, 134, 62, 14, C, { rot: -12, motion: 'sway' }),
-    p('wr-x2', 'no-stack', 'front', 'rect', 1188, 238, 62, 14, R, { rot: 10 }),
-    p('wr-x3', 'no-stack', 'front', 'rect', 1184, 342, 62, 14, C, { rot: -7 }),
-  ]),
-
-  // 24. ENDING-REPORT — Grand Ceremonial Crest Arch & Laurel Sash
-  page('ending-report', 'grand-ministry-crest', 'en-arch-l', PAPER_OTHER, KO_OTHER, [
-    // Sweeping gold & crimson top/bottom banners behind paper
-    p('en-top', 'finale-banner', 'behind', 'poly', -10, -10, 1300, 120, G, { p: [-10,-10, 1290,-10, 1290,118, -10,54] }),
-    p('en-bot', 'finale-banner', 'behind', 'poly', -10, 610, 1300, 120, R, { p: [-10,640, 1290,584, 1290,730, -10,730] }),
-    // MAIN PROP (front left & right flanking towers, 340 px tall!): stepped ceremonial brass crest pillars
-    p('en-arch-l', 'crest-pillar', 'front', 'rect', 14, 110, 74, 360, B),
-    p('en-arch-lg', 'crest-pillar', 'front', 'rect', 24, 124, 54, 332, G),
-    p('en-arch-r', 'crest-pillar', 'front', 'rect', 1192, 110, 74, 360, B),
-    p('en-arch-rg', 'crest-pillar', 'front', 'rect', 1202, 124, 54, 332, R),
-    // SUPPORTING PROP 1: Bold crowning star rosettes atop both pillars
-    p('en-star-l', 'crest-star', 'front', 'poly', 0, 50, 102, 102, R, { p: gearPoly(51, 96, 46, 30, 6, 0), motion: 'sway' }),
-    p('en-star-r', 'crest-star', 'front', 'poly', 1178, 50, 102, 102, G, { p: gearPoly(1229, 96, 46, 30, 6, 30), motion: 'sway' }),
-  ]),
-];
-
-const outPath = path.resolve(__dirname, '../../Assets/DepartmentOfOrder/Content/Resources/PageLife.json');
-fs.writeFileSync(outPath, JSON.stringify({ pages }, null, 2) + '\n', 'utf8');
-console.log(`Wrote ${pages.length} bold round-3 page scenes to ${outPath}`);
+const pages = {
+  // A bulldog clip with more in it than it was built for.
+  case: [
+    ...thing('folder', [poly(R, 1000, -300, 2000, -300, 2000, 250, 1040, 190)]),
+    ...thing('papers', cut([poly(G, 1066, -60, 1296, -60, 1284, 132, 1078, 144), poly(C, 1086, -60, 1270, -60, 1262, 122, 1092, 128)],
+      [rect(1108, 16, 130, 7, M, 1), rect(1108, 36, 142, 7, M, -1), rect(1108, 56, 96, 7, M, 1), rect(1196, 52, 52, 26, R, -8)])),
+    ...thing('clip', cut([poly(M, 1118, 132, 1152, 132, 1160, 186, 1130, 186), poly(M, 1194, 128, 1228, 126, 1222, 180, 1190, 184), poly(D, 1086, 96, 1266, 86, 1286, 146, 1072, 160)],
+      [poly(M, 1098, 106, 1254, 97, 1258, 107, 1096, 117)]), 'sway', 1176, 90),
+    ...thing('tabs', cut([rect(-14, 150, 80, 74, R, -3), rect(-22, 250, 90, 74, G, 2), rect(-10, 352, 80, 74, T, -2), rect(-24, 452, 96, 74, C, 3)])),
+  ],
+  call: [
+    ...thing('wedge', [poly(R, -800, -300, 2100, -300, 2100, 260, -800, 20)]),
+    ...thing('telephone', cut([poly(W, 1096, 78, 1262, 70, 1300, 176, 1066, 184)],
+      [oval(1180, 126, 92, 84, B), oval(1180, 126, 80, 72, C), oval(1180, 102, 13, 13, B), oval(1203, 114, 13, 13, B), oval(1206, 138, 13, 13, B), oval(1154, 114, 13, 13, B), oval(1156, 138, 13, 13, B), oval(1180, 126, 26, 24, G)])),
+    ...thing('handset', cut([poly(G, 1080, 26, 1284, 16, 1290, 44, 1084, 56), poly(G, 1066, 26, 1120, 22, 1118, 78, 1062, 82), poly(G, 1244, 14, 1300, 12, 1308, 66, 1252, 72)], [poly(CR, 1124, 28, 1240, 22, 1241, 30, 1125, 36)]), 'flutter', 1182, 60),
+  ],
+  // The ink went everywhere. This was expected.
+  stamp: [
+    ...thing('burst', [poly(R, 940, -300, 1090, -40, 1130, -320, 1230, -60, 1460, -320, 1360, 40, 1900, 20, 1400, 170, 1700, 420, 1290, 300, 1230, 520, 1130, 300, 960, 430, 1000, 190)]),
+    ...thing('drops', [oval(1300, 480, 34, 34, R), oval(1260, 506, 16, 16, R), oval(20, 96, 40, 40, R), oval(-30, 150, 70, 70, R), oval(28, 170, 18, 18, R), oval(6, 600, 60, 60, R), oval(-50, 560, 90, 90, R)]),
+  ],
+  // Rings of a ledger that is never allowed to close.
+  'day-report': [
+    ...thing('spine', [rect(-700, -300, 760, 1400, B), rect(-700, -300, 730, 1400, W)]),
+    ...thing('rings', [90, 210, 330, 450, 570].flatMap(y => [oval(28, y, 74, 34, B), oval(28, y - 3, 62, 22, G), oval(28, y + 1, 40, 9, B)])),
+    ...thing('pencil', cut([poly(G, 1236, 150, 1274, 160, 1210, 560, 1172, 550), poly(CR, 1172, 550, 1210, 560, 1178, 606), poly(R, 1240, 120, 1280, 130, 1274, 160, 1236, 150)], [poly(B, 1183, 584, 1191, 587, 1178, 606), poly(M, 1236, 146, 1275, 156, 1272, 170, 1233, 160)])),
+  ],
+  journal: [
+    ...thing('cover', [rect(1020, -300, 1000, 1400, B), rect(1034, -300, 1000, 1400, DT), rect(1300, -300, 8, 1400, G)]),
+    ...thing('ribbon', cut([poly(R, 1232, -300, 1282, -300, 1282, 210, 1257, 178, 1232, 210)], [rect(1240, -300, 6, 480, W)])),
+    ...thing('index', cut([rect(-20, 120, 84, 66, R), rect(-20, 200, 84, 66, G), rect(-20, 280, 84, 66, T), rect(-20, 360, 84, 66, C), rect(-20, 440, 84, 66, M)])),
+  ],
+  wheel: [
+    ...thing('ring', [gear(80, 120, 300, 246, 12, G), oval(80, 120, 380, 380, B)]),
+    ...thing('far-ring', [gear(1250, 640, 230, 186, 10, R), oval(1250, 640, 280, 280, B)]),
+  ],
+  settings: [
+    ...thing('cog', cut([gear(1290, 210, 176, 134, 8, G)], [oval(1290, 210, 150, 150, B), oval(1290, 210, 126, 126, R)], 7), 'tick', 1290, 210),
+    ...thing('small-cog', cut([gear(1270, 500, 104, 76, 8, M)], [oval(1270, 500, 70, 70, B)], 7), 'tick', 1270, 500),
+    ...thing('ruler', cut([rect(-8, 60, 92, 560, CR, 2)], [90, 140, 190, 240, 290, 340, 390, 440, 490, 540].map((y, i) => rect(-4 - (y - 340) * .03, y, i % 2 ? 26 : 44, 8, B, 2)))),
+  ],
+  controls: [
+    ...thing('cross', cut([poly(C, -60, 96, 160, 70, 176, 460, -40, 480)], [rect(38, 124, 44, 144, B), rect(-12, 174, 144, 44, B), oval(62, 352, 104, 104, B), oval(62, 348, 82, 82, R), oval(48, 332, 24, 18, C)], 9)),
+    ...thing('stand', cut([poly(S, 1106, 500, 1290, 500, 1318, 590, 1080, 590)], [rect(1100, 566, 200, 10, G)], 7)),
+    ...thing('stick', cut([rect(1187, 250, 24, 256, M), oval(1199, 230, 108, 108, R)], [oval(1178, 206, 30, 22, C)]), 'sway', 1199, 510),
+  ],
+  pause: [
+    ...thing('coaster', [oval(1236, 400, 330, 120, B), oval(1236, 396, 312, 106, W)]),
+    ...mug(1176, 216, T),
+    ...thing('biscuits', cut([rect(1150, 440, 132, 32, G, -4), rect(1160, 478, 132, 32, CR, 3)], [oval(1190, 456, 9, 9, BR), oval(1222, 454, 9, 9, BR), oval(1250, 450, 9, 9, BR)])),
+    ...steam(1222, 150),
+  ],
+  confirm: [
+    ...thing('post', cut([rect(28, 150, 66, 330, S), rect(8, 470, 106, 30, S)])),
+    ...thing('lamp', cut([dome(61, 146, 40, 48, R)], [rect(40, 116, 9, 22, C, 12)])),
+    ...thing('arm', cut([poly(G, -420, 178, 200, 178, 200, 232, -420, 232)], [-380, -290, -200, -110, -20, 70, 160].map(x => poly(R, x, 178, x + 42, 178, x + 18, 232, x - 24, 232))), 'sway', 61, 205),
+    ...thing('warning', cut([poly(G, 1214, 220, 1316, 404, 1112, 404)], [rect(1204, 280, 20, 66, B), oval(1214, 370, 24, 24, B)], 10)),
+  ],
+  confidential: [
+    ...thing('bars', [poly(B, 1080, -300, 1330, -300, 1130, 1100, 880, 1100), poly(R, 1330, -300, 1440, -300, 1240, 1100, 1130, 1100)]),
+    ...thing('padlock', cut([poly(M, 1160, 250, 1160, 180, 1186, 140, 1262, 140, 1288, 180, 1288, 250, 1262, 250, 1262, 190, 1248, 168, 1200, 168, 1186, 190, 1186, 250), rect(1144, 244, 160, 150, G)],
+      [rect(1144, 370, 160, 24, 'b9792d'), oval(1224, 304, 40, 40, B), poly(B, 1216, 312, 1232, 312, 1238, 352, 1210, 352)], 7), 'tick', 1224, 200),
+  ],
+  // Three reminders, one of them to buy reminders.
+  note: [
+    ...thing('sticky-a', cut([poly(G, 1160, 330, 1330, 316, 1338, 470, 1300, 506, 1170, 510)], [poly('b9792d', 1338, 470, 1300, 506, 1296, 466), rect(1182, 366, 118, 8, B, -4), rect(1184, 392, 96, 8, B, -4), rect(1186, 418, 110, 8, R, -4)])),
+    ...thing('pin-a', cut([oval(1244, 326, 34, 34, R)], [oval(1238, 319, 10, 9, C)])),
+    ...thing('sticky-b', cut([poly(T, -40, 200, 118, 212, 110, 380, -46, 366)], [rect(-10, 250, 98, 8, B, 4), rect(-12, 276, 76, 8, B, 4), rect(-14, 302, 90, 8, B, 4)]), 'flutter', 40, 204),
+    ...thing('pin-b', cut([oval(40, 210, 34, 34, R)], [oval(34, 203, 10, 9, C)])),
+  ],
+  // It types in triplicate whether or not anybody is sitting at it.
+  carbons: [
+    ...thing('carriage', [...cut([rect(8, 150, 110, 150, C), rect(-60, 282, 210, 36, M), oval(156, 300, 30, 48, G)], [rect(24, 174, 76, 6, D), rect(24, 192, 64, 6, D), rect(24, 210, 78, 6, D), rect(24, 228, 40, 6, R), rect(24, 246, 70, 6, D)])], 'carriage'),
+    ...thing('typewriter', cut([poly(R, -46, 318, 134, 318, 158, 506, -70, 506)], [rect(-30, 332, 148, 20, B), rect(-24, 338, 136, 5, G),
+      ...[0, 1, 2].flatMap(j => [0, 1, 2, 3, 4].map(i => oval(-22 + i * 33 + j * 5, 380 + j * 32, 23, 21, i === 3 && j === 1 ? G : C))), rect(-6, 474, 110, 14, C)])),
+    ...thing('ink', cut([rect(1158, 430, 112, 130, S), rect(1186, 398, 56, 40, S), rect(1178, 376, 72, 30, R)], [rect(1168, 458, 92, 66, C), rect(1180, 474, 68, 8, B), rect(1180, 492, 50, 8, R), rect(1172, 440, 8, 14, M)])),
+    ...thing('spill', [oval(1290, 566, 130, 36, B), oval(1372, 582, 40, 14, B)]),
+  ],
+  // Second place, in a competition of one.
+  honours: [
+    ...thing('sash', [poly(R, -700, -300, 200, -300, 120, 480, 64, 540, 10, 480, -120, 1000, -700, 1000), poly(T, 70, -300, 130, -300, 84, 500, 64, 524, 44, 500)]),
+    ...thing('medal', cut([gear(64, 286, 78, 64, 10, G)], [oval(64, 286, 100, 100, 'b9792d'), oval(64, 286, 86, 86, G), rect(42, 264, 44, 44, R), rect(53, 275, 22, 22, G)]), 'sway', 64, 90),
+    ...thing('cup', cut([oval(1156, 232, 64, 84, G), oval(1290, 232, 64, 84, G), poly(G, 1150, 180, 1214, 180, 1226, 204, 1240, 180, 1296, 180, 1282, 284, 1246, 322, 1200, 322, 1164, 284), rect(1210, 316, 26, 54, G), rect(1172, 366, 102, 26, 'b9792d')],
+      [oval(1152, 232, 34, 52, D), oval(1294, 232, 34, 52, D), poly(G, 1150, 180, 1214, 180, 1226, 204, 1240, 180, 1296, 180, 1282, 284, 1246, 322, 1200, 322, 1164, 284), poly(CR, 1164, 190, 1178, 190, 1188, 280, 1178, 276), rect(1192, 246, 74, 22, C, -18), rect(1220, 246, 18, 22, CR, -18)])),
+    ...thing('plinth', cut([rect(1156, 392, 134, 86, W)], [rect(1174, 412, 98, 34, G), rect(1186, 425, 74, 7, B)])),
+  ],
+  credits: [
+    ...thing('trim', [rect(1300, -300, 800, 1400, DT), rect(1290, -300, 8, 1400, G), rect(-700, -300, 680, 1400, W), rect(-18, -300, 8, 1400, G)]),
+    ...thing('pen', cut([poly(D, 1214, 60, 1268, 66, 1238, 300, 1184, 293), poly(G, 1184, 293, 1238, 300, 1234, 326, 1180, 319), poly(M, 1184, 322, 1230, 328, 1192, 416)], [poly(M, 1224, 80, 1233, 81, 1207, 284, 1198, 283), rect(1204, 344, 4, 50, B, 14)], 7), 'sway', 1192, 416),
+    ...thing('wax', cut([oval(1204, 492, 114, 108, R), oval(1164, 536, 36, 32, R), oval(1250, 528, 30, 40, R)], [oval(1204, 490, 78, 74, W), rect(1186, 472, 36, 36, R), rect(1195, 481, 18, 18, W)])),
+  ],
+  'tube-start': [
+    ...thing('pipes', [rect(40, 260, 56, 1000, B), rect(48, 260, 40, 1000, G), rect(56, 260, 8, 1000, CR), rect(1174, -300, 108, 1500, B), rect(1186, -300, 84, 1500, G), rect(1200, -300, 12, 1500, CR),
+      rect(1160, 120, 136, 34, B), rect(1166, 126, 124, 22, 'b9792d'), rect(1160, 430, 136, 34, B), rect(1166, 436, 124, 22, 'b9792d')]),
+    ...thing('window', [rect(1186, 170, 84, 240, B), rect(1194, 178, 68, 224, DT)]),
+    ...thing('canister', cut([rect(1200, 236, 56, 104, R), rect(1194, 226, 68, 18, G), rect(1194, 332, 68, 18, G)], [rect(1208, 262, 40, 50, C), rect(1214, 274, 28, 5, B), rect(1214, 288, 20, 5, R)], 3), 'bob'),
+    ...thing('gauge', cut([oval(68, 200, 150, 150, C)], [poly(R, 68, 200, 96, 134, 126, 160, 138, 196), oval(68, 200, 92, 92, C), ...[-120, -80, -40, 0, 40].map(a => rect(66 + 60 * Math.cos((a - 60) * Math.PI / 180) - 2, 198 + 60 * Math.sin((a - 60) * Math.PI / 180) - 1, 9, 5, B, a - 60))], 10)),
+    ...thing('needle', [poly(B, 60, 206, 74, 208, 106, 148), oval(68, 200, 24, 24, G)], 'needle', 68, 200),
+  ],
+  'tube-result': [
+    ...thing('heap', cut([rect(-30, 380, 170, 84, G, 4), rect(-10, 290, 140, 84, R, -7), rect(-36, 200, 150, 84, DT, 6)], [rect(0, 400, 84, 40, C, 4), rect(18, 312, 84, 40, C, -7), rect(-4, 222, 84, 40, C, 6), rect(12, 414, 50, 7, B, 4), rect(30, 326, 50, 7, R, -7), rect(8, 236, 50, 7, B, 6)])),
+    ...thing('jar', cut([rect(1164, 190, 118, 230, T), rect(1152, 160, 142, 36, G), rect(1152, 410, 142, 36, G)], [rect(1196, 206, 58, 196, C, 3), rect(1206, 232, 38, 6, B, 3), rect(1206, 250, 30, 6, B, 3), rect(1206, 268, 36, 6, R, 3), rect(1206, 286, 24, 6, B, 3), rect(1174, 202, 9, 196, C)])),
+  ],
+  'air-start': [
+    ...thing('waves', [poly(R, 1060, 230, 1700, -60, 1700, 130), poly(G, 1060, 250, 1700, 330, 1700, 520), poly(R, 1060, 240, 1700, 160, 1700, 290)]),
+    ...thing('microphone', cut([rect(1206, 300, 26, 260, S), rect(1160, 540, 118, 26, S), rect(1172, 290, 94, 34, G), poly(C, 1160, 150, 1178, 116, 1260, 116, 1278, 150, 1278, 260, 1260, 294, 1178, 294, 1160, 260)],
+      [rect(1172, 142, 94, 11, B), rect(1172, 166, 94, 11, B), rect(1172, 190, 94, 11, B), rect(1172, 214, 94, 11, R), rect(1172, 238, 94, 11, B), rect(1172, 262, 94, 11, B)], 7), 'tick', 1219, 560),
+  ],
+  'air-result': [
+    ...thing('tape', cut([poly(C, 1000, 118, 1226, 84, 1234, 140, 1000, 178), poly(C, 1270, 82, 1470, 130, 1460, 186, 1262, 138)], [poly(R, 1100, 118, 1190, 105, 1192, 116, 1102, 130), poly(R, 1300, 106, 1400, 130, 1398, 141, 1298, 117)])),
+    ...thing('blade-a', cut([poly(M, 1262, 60, 1290, 78, 1214, 330, 1184, 318), oval(1182, 372, 76, 96, R)], [oval(1182, 372, 42, 60, D)]), 'sway', 1222, 236),
+    ...thing('blade-b', cut([poly(CR, 1184, 74, 1156, 90, 1230, 330, 1260, 318), oval(1262, 372, 76, 96, R)], [oval(1262, 372, 42, 60, D), oval(1222, 236, 26, 26, G)])),
+  ],
+  'window-start': [
+    ...thing('bars', [1168, 1224, 1280, 1336, 1392].flatMap(x => [rect(x, -300, 24, 1400, B), rect(x + 4, -300, 16, 1400, S), rect(x + 7, -300, 4, 1400, M)]).concat([rect(1150, 214, 900, 28, B), rect(1150, 218, 900, 20, S), rect(1150, 480, 900, 28, B), rect(1150, 484, 900, 20, S)])),
+    ...thing('machine', cut([rect(-14, 130, 146, 190, R), dome(59, 134, 73, 44, R)], [rect(4, 156, 110, 58, B), rect(12, 164, 94, 42, D), rect(20, 176, 22, 20, R), rect(50, 176, 22, 20, R), rect(80, 176, 16, 20, R), rect(8, 286, 102, 14, B)], 7)),
+    ...thing('ticket', cut([poly(C, 18, 292, 100, 292, 104, 430, 88, 420, 72, 432, 56, 420, 40, 432, 16, 420)], [rect(34, 322, 52, 9, R), rect(34, 344, 42, 7, B), rect(34, 362, 50, 7, B)], 4), 'sway', 59, 292),
+  ],
+  // The spike. Nothing has ever come back off it.
+  'window-result': [
+    ...thing('base', cut([poly(S, 1132, 520, 1306, 520, 1322, 560, 1116, 560), rect(1215, 120, 8, 410, M)])),
+    ...[[462, 5], [398, -6], [334, 4], [270, -5]].flatMap(([y, a], i) => thing('slip-' + i, cut([rect(1156, y, 126, 50, C, a)], [rect(1172, y + 14, 60, 7, B, a), rect(1172, y + 28, 44, 7, B, a), rect(1248, y + 8, 8, 34, R, a + 45), rect(1248, y + 8, 8, 34, R, a - 45)], 4))),
+    ...thing('slip-top', cut([rect(1156, 206, 126, 50, C, -9)], [rect(1172, 224, 60, 7, B, -9), rect(1248, 212, 8, 34, R, 36), rect(1248, 212, 8, 34, R, -54)], 4), 'flutter', 1219, 230),
+    ...thing('bell', cut([rect(54, 226, 16, 30, G), oval(62, 222, 38, 22, G), dome(62, 362, 82, 108, R), rect(-34, 362, 192, 26, G)], [poly(C, 12, 330, 20, 330, 34, 282, 28, 282)], 7), 'tick', 62, 388),
+  ],
+};
+const deck = { pages: Object.entries(pages).map(([id, props]) => ({ id, props: props.map((s, i) => ({ id: `${id}-${i}`, minDay: 1, minHeat: 0, ...s, p: s.p || [] })) })) };
+const out = path.resolve(__dirname, '../../Assets/DepartmentOfOrder/Content/Resources/PageLife.json');
+fs.writeFileSync(out, '{"pages":[\n' + deck.pages.map(p => JSON.stringify(p)).join(',\n') + '\n]}\n');
+console.log(`Wrote ${deck.pages.length} pages, ${deck.pages.reduce((n, p) => n + p.props.length, 0)} pieces.`);

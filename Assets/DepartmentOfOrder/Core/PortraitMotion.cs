@@ -11,6 +11,8 @@ namespace Veyr
         public float MouthScaleX, MouthScaleY;
         public float PropDx, PropDy, PropRot;
 
+        public bool Same(PortraitPose o) => GroupDx == o.GroupDx && GroupDy == o.GroupDy && HeadDy == o.HeadDy && EyeScaleY == o.EyeScaleY &&
+            MouthScaleX == o.MouthScaleX && MouthScaleY == o.MouthScaleY && PropDx == o.PropDx && PropDy == o.PropDy && PropRot == o.PropRot;
         public static PortraitPose Rest => new PortraitPose { EyeScaleY = 1f, MouthScaleX = 1f, MouthScaleY = 1f };
     }
 

@@ -38,6 +38,7 @@ namespace Veyr
         void DrawMutter(Switchboard.Line line)
         {
             ui.Slip(230,664,820,42,Gold);
+            Sit(FaceOf(line.speaker)??portraits.PublicForText(line.text),180,656,50,tilt:0,chip:true);
             ui.Type(line.speaker,246,664,140,42,ScaleLabel,Gold,true);
             ui.Type(line.text,392,664,646,42,ScaleNumber,Cream);
         }
