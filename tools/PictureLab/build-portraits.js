@@ -164,8 +164,8 @@ const REF = {
   sable: { skinBase: 'ffc489', skinShade: 'cd9b70', hairBase: 'cad0c9', hairShade: 'b4ccc6', coatBase: '953645', coatShade: '7d3344' },
   ilk:   { skinBase: 'ffe29d', skinShade: 'daa876', hairBase: '221c2b', hairShade: '211b2a', coatBase: '318685', coatShade: '30637c' },
   voss:  { skinBase: 'd0744d', skinShade: 'c1734d', hairBase: 'b15f2a', hairShade: '995c2d', coatBase: 'a82637', coatShade: '862331' },
-  quen:  { skinBase: 'ffd497', skinShade: 'dacd9a', hairBase: '241f2e', hairShade: '231e2d', coatBase: '34718d', coatShade: '2b4761' },
-  avra:  { skinBase: 'ffe29c', skinShade: 'b9a479', hairBase: '604a4c', hairShade: '494249', coatBase: '986d32', coatShade: '8d632d' },
+  quen:  { skinBase: 'ffd497', skinShade: 'dca87a', hairBase: '241f2e', hairShade: '231e2d', coatBase: '34718d', coatShade: '2b4761' },
+  avra:  { skinBase: 'ffe29c', skinShade: 'd4a072', hairBase: '604a4c', hairShade: '494249', coatBase: '986d32', coatShade: '8d632d' },
   veil:  { skinBase: 'ffd392', skinShade: 'e59f6f', hairBase: '221d2c', hairShade: '26243a', coatBase: 'efebd9', coatShade: 'bcaa95' },
   esch:  { skinBase: 'e68053', skinShade: 'a4704f', hairBase: '664949', hairShade: '5c4749', coatBase: 'c26121', coatShade: 'aa551c' }
 };
@@ -443,7 +443,7 @@ portraits.push({
       o('head', REF.sable.hairShade, 56, 61, 8, 12), o('head', REF.sable.hairShade, 104, 60, 8, 12),
       o('head', C.blush, 66, 78, 5, 4), o('head', C.blush, 94, 78, 5, 4),
       o('head', REF.sable.skinShade, 80, 77, 3.5, 4),
-      ...eyes, ...brows, ...mouth, ...biscuit
+      p('mouth', REF.sable.hairBase, 67, 84, 74, 79.5, 80, 81.5, 86, 79.5, 93, 84, 89.5, 86.5, 82, 83.5, 80, 85, 78, 83.5, 70.5, 86.5), ...eyes, ...brows, ...mouth, ...biscuit
     ];
   })
 });
@@ -505,8 +505,8 @@ portraits.push({
       p('body', REF.ilk.coatBase, 42, 190, 46, 147, 58, 125, 82, 132, 103, 123, 116, 139, 118, 166, 112, 190),
       p('body', REF.ilk.coatShade, 42, 190, 46, 147, 58, 125, 68, 139, 60, 168, 56, 190),
       p('body', REF.ilk.coatShade, 112, 190, 118, 166, 116, 139, 103, 123, 94, 140, 102, 166, 104, 190),
-      neckPoly(REF.ilk.skinShade, 94, 136, 18, 26),
-      p('body', C.cream, 69, 120, 91, 119, 86, 142, 80, 153, 74, 142),
+      neckPoly(REF.ilk.skinShade, 98, 125, 18, 24),
+      p('body', C.cream, 67, 111, 93, 111, 86, 142, 80, 153, 74, 142),
       p('body', REF.ilk.coatShade, 73, 126, 80, 138, 87, 125, 86, 146, 80, 158, 74, 146),
       o('body', C.gold, 91, 152, 1.8, 1.8), o('body', C.gold, 92, 160, 1.8, 1.8), o('body', C.gold, 92, 168, 1.8, 1.8),
       p('head', REF.ilk.skinBase, 80, 72, 102, 62, 101, 86, 88, 103, 80, 108, 71, 103, 60, 86, 58, 62),
@@ -652,8 +652,8 @@ portraits.push({
       p('body', '3d7d99', 96, 150, 102, 146, 137, 190, 100, 190, 80, 158),
       p('body', REF.quen.coatShade, 56, 124, 64, 130, 62, 145, 56, 148, 48, 150, 52, 134),
       p('body', REF.quen.coatShade, 104, 124, 96, 130, 98, 145, 104, 148, 112, 150, 108, 134),
-      neckPoly(REF.quen.skinShade, 94, 134, 18, 26),
-      p('body', C.cream, 70, 120, 90, 120, 86, 143, 80, 151, 75, 143),
+      neckPoly(REF.quen.skinShade, 99, 123, 18, 24),
+      p('body', C.cream, 68, 110, 92, 110, 86, 143, 80, 151, 75, 143),
       p('body', '211f2f', 77, 124, 83, 124, 82, 151, 80, 158, 78, 151),
       p('body', C.gold, 86, 133, 96, 145, 92, 148, 84, 136),
       p('body', C.gold, 90, 154, 95, 157, 92, 160, 87, 157), p('body', C.gold, 90, 164, 95, 167, 92, 170, 87, 167),
@@ -738,8 +738,8 @@ portraits.push({
       p('body', REF.avra.coatBase, 28, 190, 34, 153, 47, 135, 66, 122, 80, 132, 96, 122, 113, 135, 121, 155, 123, 190),
       p('body', REF.avra.coatShade, 28, 190, 34, 153, 47, 135, 62, 139, 52, 166, 50, 190),
       p('body', REF.avra.coatShade, 123, 190, 121, 155, 113, 135, 98, 139, 108, 166, 110, 190),
-      neckPoly(REF.avra.skinShade, 94, 134, 20, 28),
-      p('body', '4a2628', 61, 121, 80, 138, 100, 121, 94, 148, 80, 158, 66, 148),
+      neckPoly(REF.avra.skinShade, 98, 124, 20, 26),
+      p('body', '4a2628', 60, 111, 80, 128, 100, 111, 94, 148, 80, 158, 66, 148),
       p('body', C.cream, 72, 121, 89, 121, 85, 140, 80, 148, 75, 140),
       p('body', C.gold, 92, 148, 97, 153, 95, 159, 91, 154),
       o('head', REF.avra.skinBase, 80, 74, 23, 27), o('head', REF.avra.skinShade, 56, 81, 4.5, 7), o('head', REF.avra.skinShade, 104, 81, 4.5, 7),
@@ -864,7 +864,7 @@ portraits.push({
       p('body', REF.esch.coatBase, 6, 190, 8, 152, 20, 126, 46, 111, 80, 119, 114, 111, 140, 126, 152, 152, 154, 190),
       p('body', REF.esch.coatShade, 6, 190, 8, 152, 20, 126, 44, 126, 34, 162, 32, 190),
       p('body', REF.esch.coatShade, 154, 190, 152, 152, 140, 126, 116, 126, 126, 162, 128, 190),
-      neckPoly(REF.esch.skinShade, 96, 140, 26, 36),
+      neckPoly(REF.esch.skinBase, 96, 140, 26, 36),
       p('body', C.apron, 48, 134, 112, 134, 118, 190, 42, 190),
       p('body', '3a221a', 54, 136, 61, 113, 69, 115, 64, 140),
       p('body', '3a221a', 110, 136, 103, 113, 95, 115, 100, 140),
@@ -872,7 +872,7 @@ portraits.push({
       o('body', C.gold, 54, 146, 2, 2), o('body', C.gold, 106, 146, 2, 2), o('body', C.gold, 80, 135, 2.2, 2.2),
       o('body', REF.esch.skinBase, 126, 172, 9, 10),
       p('head', REF.esch.skinBase, 80, 82, 104, 75, 104, 91, 92, 105, 80, 109, 68, 105, 56, 91, 56, 75),
-      o('head', REF.esch.skinShade, 53, 86, 7, 9), o('head', REF.esch.skinShade, 107, 86, 7, 9),
+      o('head', REF.esch.skinBase, 53, 86, 7, 9), o('head', REF.esch.skinBase, 107, 86, 7, 9),
       p('head', REF.esch.hairBase, 56, 72, 60, 57, 80, 55, 100, 57, 104, 72, 96, 70, 80, 67, 64, 70),
       p('head', REF.esch.hairShade, 52, 57, 108, 57, 106, 63, 54, 63),
       o('head', C.goldD, 66, 59, 11, 11), o('head', C.gold, 66, 59, 8.4, 8.4), o('head', '8fd7c4', 66, 59, 6.2, 6.2), o('head', 'd7f5eb', 63.5, 56.5, 1.8, 1.8),

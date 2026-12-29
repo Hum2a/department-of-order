@@ -39,8 +39,8 @@ const CAST_REF = {
   sable: { skinBase: 'ffc489', skinShade: 'cd9b70', hairBase: 'cad0c9', hairShade: 'b4ccc6', coatBase: '953645', coatShade: '7d3344' },
   ilk:   { skinBase: 'ffe29d', skinShade: 'daa876', hairBase: '221c2b', hairShade: '211b2a', coatBase: '318685', coatShade: '30637c' },
   voss:  { skinBase: 'd0744d', skinShade: 'c1734d', hairBase: 'b15f2a', hairShade: '995c2d', coatBase: 'a82637', coatShade: '862331' },
-  quen:  { skinBase: 'ffd497', skinShade: 'dacd9a', hairBase: '241f2e', hairShade: '231e2d', coatBase: '34718d', coatShade: '2b4761' },
-  avra:  { skinBase: 'ffe29c', skinShade: 'b9a479', hairBase: '604a4c', hairShade: '494249', coatBase: '986d32', coatShade: '8d632d' },
+  quen:  { skinBase: 'ffd497', skinShade: 'dca87a', hairBase: '241f2e', hairShade: '231e2d', coatBase: '34718d', coatShade: '2b4761' },
+  avra:  { skinBase: 'ffe29c', skinShade: 'd4a072', hairBase: '604a4c', hairShade: '494249', coatBase: '986d32', coatShade: '8d632d' },
   veil:  { skinBase: 'ffd392', skinShade: 'e59f6f', hairBase: '221d2c', hairShade: '26243a', coatBase: 'efebd9', coatShade: 'bcaa95' },
   esch:  { skinBase: 'e68053', skinShade: 'a4704f', hairBase: '664949', hairShade: '5c4749', coatBase: 'c26121', coatShade: 'aa551c' }
 };
