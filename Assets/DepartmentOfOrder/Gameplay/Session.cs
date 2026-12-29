@@ -103,7 +103,7 @@ namespace Veyr
             Step("settings and eye");
             audioBus=walker.gameObject.AddComponent<Foley>();
             Step("sounds");
-            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;
+            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;SetUpFaces();
             var marks=Resources.Load<TextAsset>("Highlights");ui.Marks=Highlights.Load(marks?marks.text:null,JsonUtility.FromJson<Highlights>);
             hands=PlayerHands.Create(ui.GetComponent<Canvas>());
             Step("press and hands");
@@ -437,7 +437,7 @@ namespace Veyr
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
-            SaveClock();Recoil();DialClock();ScreenTrialClock();
+            SaveClock();Recoil();DialClock();FaceClock();ScreenTrialClock();
             if(smooth)return;
             // A test's controller comes and goes between checks. Nobody is holding it then.
             if(testing&&!keyTest){pad=false;return;}

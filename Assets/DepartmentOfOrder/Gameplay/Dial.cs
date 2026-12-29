@@ -302,7 +302,21 @@ namespace Veyr
             Show(Mode.Walk);Note(T("flow.public-improvement")+2,book.At(2).rule+T("flow.reason-given")+book.At(2).reason);yield return Settle();yield return Shot("51-ink-note");
             optionsFrom=Mode.Walk;Show(Mode.Options);focus=InkRow;Draw();yield return Settle();yield return Shot("51-ink-settings");
             Require(InkLetters.Strays==0,"Marked letters stand on their own words, "+InkLetters.Strays+" astray");
-            Show(Mode.Walk);
+            // Every page with a face or a mess beside it, and faces caught in the act.
+            Desk(1);yield return Settle();yield return Shot("52-face-call");
+            Choose();yield return Settle();while(ui.Shouting||DialOf.Busy||weighed!=null)yield return null;yield return Shot("52-face-answered");
+            for(int i=0;i<3;i++){Desk(new[]{3,12,25}[i]);if(!Current.IsCase)Desk(new[]{4,13,26}[i]);yield return Settle();if(i==0)yield return Shot("52-face-case");Choose();yield return Film("52-face-filed-"+i,.35f);while(ui.Shouting||DialOf.Busy||weighed!=null)yield return null;yield return Settle();yield return Shot("52-face-filed-"+i+"-after");}
+            Desk(2);
+            foreach(var m in new[]{Mode.Pause,Mode.Dossier,Mode.Carbon,Mode.Journal,Mode.Honours,Mode.Confirm,Mode.Options,Mode.Bindings,Mode.Credits})
+            {
+                sheet=0;page=state.Position;if(m==Mode.Honours)OpenHonours();else Show(m);
+                yield return Settle();yield return Shot("52-face-"+m.ToString().ToLowerInvariant());
+            }
+            for(int i=0;i<form.pages.Length;i++){sheet=i;Show(Mode.Form,2);yield return Settle();yield return Shot("52-face-form-"+i);}
+            sheet=0;Note("Irena Vale",T("flow.desk-four-straight"));yield return Settle();yield return Shot("52-face-note");
+            Desk(1);speech.Cue("copy");Draw();yield return Settle();
+            for(int i=0;i<4;i++){for(float t=0;t<.12f;t+=Time.unscaledDeltaTime)yield return null;yield return Shot("52-face-talk-"+i,-1);}
+            speech.Skip();Show(Mode.Walk);
         }
     }
 }
