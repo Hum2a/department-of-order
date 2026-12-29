@@ -66,14 +66,15 @@ namespace Veyr
                         }
                     case "oval":
                         {
-                            var pts = new Vector2[12];
+                            var pts = new Vector2[16];
                             float rx = pr.w * 0.5f, ry = pr.h * 0.5f;
-                            for (int k = 0; k < 12; k++)
+                            for (int k = 0; k < 16; k++)
                             {
-                                float a = k * Mathf.PI * 2f / 12f;
+                                float a = k * Mathf.PI * 2f / 16f;
                                 pts[k] = new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry);
                             }
-                            ui.Shape(x - rx, y - ry, pr.w, pr.h, pr.c, pts);
+                            var rt = ui.Shape(x - rx, y - ry, pr.w, pr.h, pr.c, pts);
+                            if (Mathf.Abs(pose.RotDeg) > 0.1f && rt) rt.localRotation = Quaternion.Euler(0, 0, -pose.RotDeg);
                             break;
                         }
                     case "poly":
