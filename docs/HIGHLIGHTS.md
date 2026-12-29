@@ -1,6 +1,6 @@
 # D105 / D106 · Highlight addresses
 
-OpenCode owns `Content/Resources/Highlights.json` under `Assets/DepartmentOfOrder`. Dot owns the reader and a separate test fixture. The contract below applies before either PR is joined. Leave all source strings unchanged.
+Leave all source strings unchanged.
 
 ```json
 {"marks":[{"at":"docket/brief/body","words":[{"text":"one good lie","kind":"thing","nth":1}]}]}
@@ -32,25 +32,21 @@ Use exactly three slash-separated segments. Keep original id case and dots. Subs
 
 Examples include `docket/spoon/options.1.reply`, `lines/open.4/text`, `speeches/2/parts.0`, `grievances/3/slips.0.complaint`, `finales/Ascension/epitaph` and `overheard/bath.grumble.cook/lines.0.text`. Record decisions for D106’s required sources including each body and reply. The table also supports optional calendar, title and label marks. Technical stage descriptions need no coverage. The renderer uses the source address, never a global word search.
 
-## Integration for Claude
+## In the game
 
-Apply D100 (#114) first for partial Letterpress and the UI assembly reference. This branch preserves the early contract commit. Decode once with Highlights.Load(asset ? asset.text : null, JsonUtility.FromJson<Highlights>, Resolve). Resolve maps each original address above to its literal source before formatting and returns null for unknown entries. Validate D106 separately with the complete source map. Supply nth explicitly for serializers that zero missing integers. Keep arrays immutable. Assign ui.Ink from preferences (0 full, 1 plain, 2 off). Append bold, center and highlights.For(at) to Type, preserving existing booleans. Motion is static in all modes.
+Choices live in `tools/HighlightLab/marks.json`, one record per address above. After changing a mark or any marked sentence:
 
-| Gameplay site on 676c509 | Address passed through to Type |
-|---|---|
-| Flow 412 Paper body and 419, 464 bid | docket/{card.id}/body and docket/day.D/offers.i |
-| Flow 446 ChoiceChips label, 460 Paper reply and 466 dispatch | docket/{id}/options.i.label, .reply and originating .echo |
-| Flow 488–501 journal Paper and witness | docket/day.D/news or filed option label and reply, then day.D/after or actual encounter field |
-| Flow 505 Memo and Campaign 120 | carry origin through Note, e.g. aftermath/{id}/stages.i.look or docket/day.D/news, rumour, update or headlines.i |
-| Flow 525 caption and Overhear 42 | lines/{line.id}/text and overheard/{remark.id}/lines.i.text |
-| Air 98,185 and 112 | speeches/D/rules.i.text using source index, parts.i only for unchanged quote fragments. Leave moving answer words alone |
-| Carbon 61 | carbons/D/text or hint |
-| Grille 135,151 | grievances/D/slips.i.complaint or refusal by original slip index, only after reveal for answer-bearing marks |
-| Ending 83,90,96,100,102,104 | finales/{ending}/kicker, epitaph, finales/{memory,worst,loss id}/text and finales/{ending}/remaining |
-| Ending headings, footer, 114,120 | finales/labels/{field}, including figuresNote. Leave numerical values alone |
-| Other Type(T(id,...)) calls | phrases/{id}/text only if addressed. Do not infer marks from stats |
+```
+node tools/HighlightLab/check.js --bake
+node tools/HighlightLab/preview.js
+```
 
-Thread each source list through Paper, Memo and ChoiceChips. For composed strings carry both lists at composition time. Preserve source indices across shuffles. Test atlas rebuild, punctuation, multi-line costs, small captions, both densities and maximum text scale in Unity. Positions stay in retained Graphic meshes between dirties. Move both companion layers with the text as a group.
+The first writes `Content/Resources/Highlights.json`, which holds each marked passage whole, with the places to mark in it. `Letterpress.Type` looks for those passages in what it prints, so no page needs to know an address and a word is never marked outside the sentence it was chosen in. `Validation/HighlightChecks.cs` fails if a marked sentence has changed since.
+
+- Mark what makes the sentence matter: the petty rule, the price, the odd detail. A lone noun such as "chair" or "queue" is not worth ink.
+- At most three marks on a case with its reply, two in a spoken line. The complaints window is a matching game and gets none.
+- Rows to press are never marked. Their colours already say which one is chosen.
+- Settings, Reading, Highlighted words: Full, Bold only or Off. With reduced motion the strokes are simply there.
 
 ## Software studies with project IBM Plex Mono and invented copy
 

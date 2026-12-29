@@ -5,114 +5,87 @@ using System.Text;
 namespace Veyr
 {
     public enum HighlightMode { Full, Plain, Off }
-    [Serializable] public sealed class Mark
+    // Part of a printed line, as the reader will see it.
+    public readonly struct Run
     {
-        public string text,kind;
-        public int nth=1;
-        [NonSerialized] internal string source;
+        public readonly int Start,End;
+        public readonly string Kind;
+        public Run(int start,int end,string kind){Start=start;End=end;Kind=kind;}
     }
-    [Serializable] public sealed class HighlightRow { public string at; public Mark[] words; }
+    // Words worth shouting. Each entry is a whole sentence or passage of the script with the places to mark in it,
+    // so a word is only ever marked where somebody chose it. tools/HighlightLab/check.js --bake writes the file.
     [Serializable] public sealed class Highlights
     {
-        public HighlightRow[] marks;
-        [NonSerialized] Dictionary<string,Mark[]> index;
-        public static Highlights Load(string json,Func<string,Highlights> decode,Func<string,string> resolve)
+        [Serializable] public sealed class Ink { public int at,size; public string kind; }
+        [Serializable] public sealed class Passage { public string text; public Ink[] ink; }
+        public Passage[] passages;
+        public static readonly string[] Kinds={"name","thing","rule","cost","clue"};
+        static readonly Run[] None=Array.Empty<Run>();
+        const int Lead=4,Kept=600;
+        [NonSerialized] Dictionary<ulong,List<Passage>> index;
+        [NonSerialized] Dictionary<string,Run[]> known;
+        // Optional ink never prevents reading a page: a missing or damaged file means plain words.
+        public static Highlights Load(string json,Func<string,Highlights> decode)
         {
             try
             {
-                if(!string.IsNullOrEmpty(json))
-                {
-                    var data=decode(json);
-                    data.Validate(resolve);
-                    return data;
-                }
+                if(!string.IsNullOrEmpty(json)){var data=decode(json);data.Sort();return data;}
             }
-            catch(Exception){ /* Optional ink never prevents reading a page. */ }
+            catch(Exception){}
             return new Highlights();
         }
-        public IReadOnlyList<Mark> For(string at)
-            =>index!=null && at!=null && index.TryGetValue(at,out var words)?words:Array.Empty<Mark>();
-
-        static int Locate(string line,string phrase,int nth)
+        static ulong Key(string s,int i)=>(ulong)s[i]<<48|(ulong)s[i+1]<<32|(ulong)s[i+2]<<16|s[i+3];
+        void Sort()
         {
-            if(nth<=0 || string.IsNullOrWhiteSpace(phrase))return -1;
-            int start=-phrase.Length;
-            while(nth-->0)
+            if(passages==null)throw new FormatException("No passages");
+            var next=new Dictionary<ulong,List<Passage>>();
+            foreach(var p in passages)
             {
-                start=line.IndexOf(phrase,start+phrase.Length,StringComparison.Ordinal);
-                if(start<0)return -1;
-            }
-            return start;
-        }
-        public void Validate(Func<string,string> resolve)
-        {
-            index=null;
-            var next=new Dictionary<string,Mark[]>();
-            if(marks==null)throw new FormatException("Missing marks");
-            foreach(var row in marks)
-            {
-                if(row==null||row.at==null||row.words==null||next.ContainsKey(row.at))throw new FormatException("Bad address");
-                string[] addr=row.at.Split('/');
-                if(addr.Length!=3 || Array.IndexOf(new[]{"docket","lines","speeches","aftermath","carbons","grievances","finales","overheard","phrases"},addr[0])<0)
-                    throw new FormatException(row.at);
-                string src=resolve(row.at)??throw new FormatException(row.at);
-                var taken=new bool[src.Length];
-                foreach(var m in row.words)
+                if(p?.text==null||p.ink==null||p.text.Length<Lead)throw new FormatException("Bad passage");
+                int last=0;
+                foreach(var i in p.ink)
                 {
-                    if(m==null||Array.IndexOf(new[]{"name","thing","rule","cost","clue"},m.kind)<0)
-                        throw new FormatException(row.at);
-                    int i=Locate(src,m.text,m.nth);
-                    if(i<0)throw new FormatException(row.at);
-                    for(int j=i;j<i+m.text.Length;j++)
-                    {
-                        if(taken[j])throw new FormatException("Overlap "+row.at);
-                        taken[j]=true;
-                    }
-                    m.source=src;
+                    if(i==null||i.size<=0||i.at<last||i.at+i.size>p.text.Length||Array.IndexOf(Kinds,i.kind)<0)throw new FormatException(p.text);
+                    last=i.at+i.size;
                 }
-                next.Add(row.at,row.words);
+                ulong key=Key(p.text,0);
+                if(!next.TryGetValue(key,out var list))next.Add(key,list=new List<Passage>());
+                list.Add(p);
             }
-            index=next;
+            foreach(var list in next.Values)list.Sort((a,b)=>b.text.Length-a.text.Length);
+            index=next;known=new Dictionary<string,Run[]>();
         }
-        public readonly struct Run
+        static bool Joined(string s,int i)=>i>0&&i<s.Length&&char.IsLetterOrDigit(s[i-1])&&char.IsLetterOrDigit(s[i]);
+        // Every marked passage inside a printed line. Gaps may have been squeezed and words added around it.
+        public Run[] Find(string printed)
         {
-            public readonly int Start,End;
-            public readonly string Kind;
-            public Run(int start,int end,string kind){Start=start;End=end;Kind=kind;}
-        }
-        static string Fold(string line,List<int> offsets=null)
-        {
-            var result=new StringBuilder();
-            for(int i=0;i<line.Length;i++)
+            if(index==null||string.IsNullOrEmpty(printed))return None;
+            if(known.TryGetValue(printed,out var before))return before;
+            var map=new List<int>(printed.Length+1);
+            var folded=new StringBuilder(printed.Length);
+            for(int i=0;i<printed.Length;i++)
             {
-                if(char.IsWhiteSpace(line[i])&&i>0&&char.IsWhiteSpace(line[i-1]))continue;
-                offsets?.Add(i);
-                result.Append(char.IsWhiteSpace(line[i])?' ':line[i]);
+                bool gap=char.IsWhiteSpace(printed[i]);
+                if(gap&&i>0&&char.IsWhiteSpace(printed[i-1]))continue;
+                map.Add(i);folded.Append(gap?' ':printed[i]);
             }
-            offsets?.Add(line.Length);
-            return result.ToString();
-        }
-        public static Run[] Find(string printed,IReadOnlyList<Mark> words)
-        {
-            if(string.IsNullOrEmpty(printed)||words==null||words.Count==0)return Array.Empty<Run>();
-            var map=new List<int>();
-            var flat=Fold(printed,map);
-            var runs=new List<Run>();
-            foreach(var m in words)
+            map.Add(printed.Length);
+            string flat=folded.ToString();
+            List<Run> runs=null;
+            for(int i=0;i+Lead<=flat.Length;i++)
             {
-                if(m==null||string.IsNullOrEmpty(m.text))continue;
-                string needle=Fold(m.text);
-                int at=-1;
-                if(m.source!=null)
+                if(Joined(flat,i)||!index.TryGetValue(Key(flat,i),out var list))continue;
+                foreach(var p in list)
                 {
-                    int prefix=flat.LastIndexOf(Fold(m.source),StringComparison.Ordinal);
-                    int raw=Locate(m.source,m.text,m.nth);
-                    if(prefix>=0 && raw>=0)at=prefix+Fold(m.source.Substring(0,raw)).Length;
+                    int end=i+p.text.Length;
+                    if(end>flat.Length||Joined(flat,end)||string.CompareOrdinal(flat,i,p.text,0,p.text.Length)!=0)continue;
+                    runs??=new List<Run>();
+                    foreach(var ink in p.ink)runs.Add(new Run(map[i+ink.at],map[i+ink.at+ink.size-1]+1,ink.kind));
+                    i=end-1;break;
                 }
-                if(at<0)at=Locate(flat,needle,m.nth);
-                if(at>=0 && at+needle.Length<map.Count)runs.Add(new Run(map[at],map[at+needle.Length],m.kind));
             }
-            return runs.ToArray();
+            if(known.Count>=Kept)known.Clear();
+            return known[printed]=runs==null?None:runs.ToArray();
         }
         public static (int fg,int bg) Pair(string kind,int paper,bool high)
         {

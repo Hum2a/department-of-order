@@ -288,7 +288,21 @@ namespace Veyr
             prefs.calm=true;Desk(2);Choose();yield return Film("50-dial-calm",.5f);
             for(float t=0;t<1.2f;t+=Time.unscaledDeltaTime)yield return null;
             Require(!DialOf.Busy&&weighed==null,"Reduced motion comes to rest");
-            weighed=null;SettleDial();prefs.calm=false;Show(Mode.Walk);
+            weighed=null;SettleDial();prefs.calm=false;Apply();
+            // The pen crossing a page, the same words in every setting, and a line being spoken.
+            int Card(string id)=>Array.FindIndex(book.cards,c=>c.id==id);
+            Desk(2);yield return Settle();Desk(1);yield return Film("51-ink-card",.24f,.32f,.4f,.7f);
+            Require(ui.Marks.Find(Current.body).Length==2,"Marks on the page");
+            prefs.ink=1;Apply();Draw();yield return Settle();yield return Shot("51-ink-plain");
+            prefs.ink=2;Apply();Draw();yield return Settle();yield return Shot("51-ink-off");
+            prefs.ink=0;prefs.contrast=true;prefs.scale=1.2f;Apply();Draw();yield return Settle();yield return Shot("51-ink-contrast");
+            prefs.contrast=false;prefs.scale=1;Apply();
+            foreach(string id in new[]{"loaf","bill","margin"}){Desk(Card(id));yield return Settle();yield return Shot("51-ink-"+id);}
+            Desk(2);speech.Cue("copy");Draw();yield return Settle();yield return Shot("51-ink-caption");speech.Skip();
+            Show(Mode.Walk);Note(T("flow.public-improvement")+2,book.At(2).rule+T("flow.reason-given")+book.At(2).reason);yield return Settle();yield return Shot("51-ink-note");
+            optionsFrom=Mode.Walk;Show(Mode.Options);focus=InkRow;Draw();yield return Settle();yield return Shot("51-ink-settings");
+            Require(InkLetters.Strays==0,"Marked letters stand on their own words, "+InkLetters.Strays+" astray");
+            Show(Mode.Walk);
         }
     }
 }
