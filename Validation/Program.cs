@@ -20,6 +20,7 @@ RankCrowdChecks.Run();
 PlayerHandsChecks.Run();
 D92Checks.Run();
 MusicChecks.Run();
+PortraitChecks.Run();
 EndingActChecks.Run();
 EndingGripChecks.Run();
 WheelChecks.Run(book);

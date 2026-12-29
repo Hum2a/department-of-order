@@ -360,7 +360,7 @@ namespace Veyr
             void Choices(float x,float y,float w,float h,params string[] labels)
             {for(int i=0;i<labels.Length;i++)ui.Choice(labels[i],focus,x,y+(h+6)*i,w,h);}
             string header=T("flow.day-of-filed",state.Day,state.Clock,RankName(state.Grade).ToUpperInvariant(),state.Cases,state.Quota);
-            pins.Clear();dialRegion=pinRegion=-1;
+            pins.Clear();faces.Clear();dialRegion=pinRegion=dressRegion=-1;
             string controls=pad?T("flow.d-pad-select"):T("flow.arrows-select-enter");
             switch(mode)
             {
@@ -451,7 +451,7 @@ namespace Veyr
                     ui.Choice(T("flow.save-and-return"),focus,148,624,980,40);
                     break;
                 case Mode.Confirm:
-                    ui.Paper(T("flow.personnel-replacement"),T("flow.replace-the-active"),T("flow.a-new-shift"));PinUp("sign-warn",1000,52,64);
+                    ui.Paper(T("flow.personnel-replacement"),T("flow.replace-the-active"),T("flow.a-new-shift"));PinUp("sign-warn",1010,46,58);
                     Choices(186,369,902,60,T("flow.keep-current-ledger"),T("flow.replace-and-start"));break;
                 case Mode.Pause:
                     ui.Paper(header,T("flow.on-recess"),Goal());
@@ -565,8 +565,8 @@ namespace Veyr
                     ui.Choice(T("flow.close"),focus,nx,by,nw-82,54);break;
             }
             ui.across=0;
-            if(mode==Mode.Rush&&rushPhase==0)PinUp(JobIcon,1000,50,72);
-            DrawPins();DrawDial();
+            if(mode==Mode.Rush&&rushPhase==0)PinUp(JobIcon,1010,46,58);
+            DrawPins();DrawDial();SeatFaces();
             // The caller moves to the clear side of a page that has been pushed over.
             bool aside=DialPage&&mode!=Mode.Card;
             var line=speech.Caption;
@@ -579,6 +579,7 @@ namespace Veyr
                 if(aside)ui.across=1134;
                 ui.Slab(4,529,138,190,Red,5,3);ui.Box(10,536,124,154,Base);
                 if(face)ui.Picture(booth.Tube,12,538,120,144);
+                else if(!bare&&FaceOf(line.speaker)!=null)Sit(line.speaker=="Veyr Radio"?"radio":FaceOf(line.speaker),11+ui.across,538,121,tilt:0);
                 else ui.Logo(40,568,64,Red,Base);
                 ui.Type(face?T("flow.line-open"):T("flow.tannoy"),10,690,124,26,ScaleCaption,Cream,true,true);
                 if(aside)ui.across=-20;
@@ -589,6 +590,7 @@ namespace Veyr
                 if(!playing)ui.Type(pad?T("flow.x-skip"):KeyLabel(SkipIndex)+T("flow.skip"),1017,667,108,49,ScaleCaption,Muted,true,true);
                 ui.across=0;
             }
+            DrawFaces();
             if(unsaved!=null){ui.Slip(300,3,680,34,Cream,Red);ui.Type(T("flow.could-not-save"),306,3,668,34,ScaleCaption,Cream,true,true);}
             if(notice!=""){ui.Slip(193,663,894,48,Cream,Red);ui.Type(notice,200,663,880,48,ScaleNumber,Cream,true,true);}
         }

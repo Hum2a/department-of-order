@@ -130,6 +130,9 @@ namespace Veyr
             Turned++;Swing();return true;
         }
         public int Turned {get;private set;}
+        public float Began=>turnedAt;
+        // Whatever belongs between the backdrop and the paper.
+        public Action Dress;
         void Discard()
         {
             for(int i=0;i<oldActive;i++)oldPool[i].gameObject.SetActive(false);
@@ -750,6 +753,7 @@ namespace Veyr
             Dots(1010,-40,420,330,17,"0d0f1270");
             across=kept;
             Move(first,-700,240,turnedAt,.22f);
+            Dress?.Invoke();
         }
         static readonly Vector2[] sheet=new Vector2[34];
         // The page itself. Three sides are cut and the last was torn off a pad nobody ordered.

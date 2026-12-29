@@ -113,16 +113,7 @@ namespace Veyr
             // The person at the glass, framed behind iron grille bars, with a visible waiting queue behind them.
             int visit=state.Day>=7?2:state.Day>=4?1:0;
             bool good0=result==StampResult.Refused,bad0=!open&&!good0;
-            float slipSlide=bad0&&!prefs.calm?Mathf.Clamp01(settledFor/.4f)*110:0; // wrongly refused person slides back into queue!
             ui.Slab(152,122,984,190,visit==2?Gold:Red,12,4);ui.Slab(144,114,988,190,Cream,12,4);
-            // Receding queue silhouettes behind the glass + foreground citizen whose face/hat changes!
-            for(int q=0;q<4;q++){float qx=956+q*38;ui.Box(qx,156+q*4,22,74,visit==2?"24282d55":"0d0f1224");ui.Box(qx+2,132+q*4,18,22,"0d0f1230");}
-            float px=1016-slipSlide;
-            ui.Box(px-20,168,40,68,bad0?Red:good0?Teal:Dim);
-            ui.Box(px-14,136,28,30,Base);
-            ui.Box(px-20,130,40,8,Base); // hat brim
-            ui.Box(px-8,148,5,5,good0?Teal:bad0?Error:Cream);ui.Box(px+3,148,5,5,good0?Teal:bad0?Error:Cream);
-            ui.Box(px-8,bad0?158:160,16,bad0?5:3,bad0?Error:Cream);
             // Heavy vertical iron grille bars (extra bolted bar on 3rd visit!)
             for(int b=0;b<5;b++)ui.Box(186+b*220,114,visit==2?7:4,190,visit==2?"b8985566":"0d0f1224");
             if(visit>=1){var cr=ui.Box(790,134,90,4,Base);cr.localRotation=Quaternion.Euler(0,0,-24);}
