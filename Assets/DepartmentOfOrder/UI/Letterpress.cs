@@ -556,7 +556,8 @@ namespace Veyr
             if(audit&&!ReferenceEquals(set,line)&&h<2.4f*px*size)strips.Add(set);
             if(audit&&offScale==null&&!OnScale(px))offScale=$"(off-scale {px}) {set}";
             line=set;
-            if(Pale(x+w/2,y+h/2))c=Printed(c);
+            bool pale=Pale(x+w/2,y+h/2);
+            if(pale)c=Printed(c);
             Weigh(line,x+w/2,y+h/2,c,px>=24||(bold&&px>=19));
             var t=Element<Text>(x,y,w,h,c);
             t.font=bold?heavy:font;t.lineSpacing=.9f;
@@ -570,6 +571,7 @@ namespace Veyr
                 if(t.fontSize!=known)t.fontSize=known;
                 if(t.resizeTextForBestFit)t.resizeTextForBestFit=false;
                 t.resizeTextMaxSize=requested;
+                Highlight(t,x,y,w,h,pale);
                 return t.rectTransform;
             }
             using var cost=Frames.Mark("page.fit");
@@ -589,6 +591,7 @@ namespace Veyr
                 fit=Mathf.Clamp(Mathf.RoundToInt(layout.fontSizeUsedForBestFit/density),10,top);
             t.resizeTextForBestFit=false;t.resizeTextMaxSize=requested;t.fontSize=fit;
             Stats.Remember(line,w,h,requested,bold,density,fit);
+            Highlight(t,x,y,w,h,pale);
             return t.rectTransform;
         }
         // The largest size, up to this one, that keeps the words on one line.
@@ -702,7 +705,7 @@ namespace Veyr
                 arrow=Headline(">",x+12,y+h*.24f,30,h*.52f,h*.5f,Red,0,true);arrowHome=arrow.anchoredPosition;
             }
             else Plain();
-            int words=active;Words(on);
+            int words=active;dry=true;Words(on);dry=false;
             void Words(bool lit)
             {
                 string tone=lit||allowed?Cream:Error;
@@ -797,7 +800,7 @@ namespace Veyr
                 arrow=Headline(">",x+12,y+h*.22f,30,h*.46f,h*.44f,Red,0,true);arrowHome=arrow.anchoredPosition;
             }
             else Plain();
-            int words=active;
+            int words=active;dry=true;
             string tone=on||allowed?Cream:Error;
             Type(label,x+64,y+2,w-78,h*.46f,ScaleChoice,tone,true);
             float cx=x+64,cy=y+h*.52f,ch=Mathf.Max(22,h*.4f);
@@ -828,6 +831,7 @@ namespace Veyr
                 Type(txt,cx+7+point,cy,cw-12-point,ch,chp.big?ScaleNumber:ScaleLabel,fg,true,true);
                 cx+=cw+7;
             }
+            dry=false;
             rows.Add((first,words,active));
             if(on)
             {

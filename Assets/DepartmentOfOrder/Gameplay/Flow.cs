@@ -172,7 +172,7 @@ namespace Veyr
             catch(Exception){notice=T("flow.settings-could-not");}
         }
         // Settings rows that other code needs to find.
-        const int BindingsRow=12,MotionRow=14,DiaryRow=18;
+        const int InkRow=9,BindingsRow=13,MotionRow=15,DiaryRow=19;
         void Adjust(int d)
         {
             float Cycle(float v,float min,float max,float step)
@@ -192,18 +192,20 @@ namespace Veyr
                 case 6:prefs.fx=Cycle(prefs.fx,0,1,.1f);break;
                 case 7:prefs.room=Cycle(prefs.room,0,1,.1f);break;
                 case 8:prefs.dialogue=Cycle(prefs.dialogue,0,1,.1f);break;
-                // CONTROLS (9-13)
-                case 9:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
-                case 10:prefs.invert=!prefs.invert;break;
-                case 11:prefs.toggle=!prefs.toggle;break;
+                // READING (9)
+                case InkRow:prefs.ink=(prefs.ink+d+3)%3;break;
+                // CONTROLS (10-14)
+                case 10:prefs.sense=Cycle(prefs.sense,.04f,.32f,.02f);break;
+                case 11:prefs.invert=!prefs.invert;break;
+                case 12:prefs.toggle=!prefs.toggle;break;
                 case BindingsRow:Show(Mode.Bindings);return;
-                case 13:RestoreLayout(!prefs.leftHand);break;
-                // COMFORT (14-16)
+                case 14:RestoreLayout(!prefs.leftHand);break;
+                // COMFORT (15-17)
                 case MotionRow:prefs.calm=!prefs.calm;break;
-                case 15:prefs.hideHints=!prefs.hideHints;break;
-                case 16:prefs.hideHands=!prefs.hideHands;break;
-                // GAME (17-18)
-                case 17:prefs.tube=(prefs.tube+d+3)%3;break;
+                case 16:prefs.hideHints=!prefs.hideHints;break;
+                case 17:prefs.hideHands=!prefs.hideHands;break;
+                // GAME (18-19)
+                case 18:prefs.tube=(prefs.tube+d+3)%3;break;
                 case DiaryRow:ToggleDiary();break;
                 default:Back();return;
             }
@@ -417,7 +419,7 @@ namespace Veyr
                         ui.Type(name,gx+14,gy,gw-24,26,ScaleCaption,Cream,true);
                         PinUp(icon,gx+gw-52,gy-9,38);
                     }
-                    // Left column: PICTURE + SOUND
+                    // Left column: PICTURE + SOUND + READING
                     Group("set-screen",T("flow.group-picture"),148,96,474);
                     ui.Choice(T("flow.graphics")+(prefs.low?T("flow.low"):T("flow.medium")),focus,148,128,474,40);
                     ui.Choice(T("flow.field-of-view")+prefs.fov,focus,148,170,474,40);
@@ -429,6 +431,8 @@ namespace Veyr
                     ui.Choice(T("flow.effects")+prefs.fx.ToString("P0"),focus,148,416,474,40);
                     ui.Choice(T("flow.atmosphere")+prefs.room.ToString("P0"),focus,148,458,474,40);
                     ui.Choice(T("flow.dialogue")+(prefs.dialogue<.01f?T("flow.muted"):prefs.dialogue.ToString("P0")),focus,148,500,474,40);
+                    Group("play-journal",T("flow.group-reading"),148,546,474);
+                    ui.Choice(T("flow.highlights")+(prefs.ink==0?T("flow.ink-full"):prefs.ink==1?T("flow.ink-plain"):T("flow.off")),focus,148,577,474,40);
                     // Right column: CONTROLS + COMFORT + GAME
                     Group("set-controls",T("flow.group-controls"),654,96,474);
                     ui.Choice(T("flow.sensitivity")+prefs.sense.ToString("0.00"),focus,654,128,474,40);

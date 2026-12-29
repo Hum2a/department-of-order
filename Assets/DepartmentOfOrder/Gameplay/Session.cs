@@ -19,6 +19,7 @@ namespace Veyr
             public bool low,calm,contrast,swap,toggle,invert,hideHints,leftHand,hideHands;
             public int use;
             public int endings,carbons;    // What this player has seen, across every campaign.
+            public int ink;    // Highlighted words. 0 full, 1 bold only, 2 off.
             public int tube;    // 0 standard, 1 relaxed, 2 off.
             public int display,limit,screenWidth,screenHeight;    // See DisplayPlan. Nought is the screen's own.
             public Key[] keys;
@@ -103,6 +104,7 @@ namespace Veyr
             audioBus=walker.gameObject.AddComponent<Foley>();
             Step("sounds");
             ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;
+            var marks=Resources.Load<TextAsset>("Highlights");ui.Marks=Highlights.Load(marks?marks.text:null,JsonUtility.FromJson<Highlights>);
             hands=PlayerHands.Create(ui.GetComponent<Canvas>());
             Step("press and hands");
             speech=gameObject.AddComponent<Switchboard>();
@@ -143,7 +145,7 @@ namespace Veyr
             prefs.fx=Keep(prefs.fx,0,1,usual.fx);prefs.room=Keep(prefs.room,0,1,usual.room);
             prefs.score=Keep(prefs.score,0,1,usual.score);prefs.dialogue=Keep(prefs.dialogue,0,1,usual.dialogue);
             if(prefs.swap){prefs.use=1;prefs.swap=false;}
-            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);
+            prefs.use=Mathf.Clamp(prefs.use,0,2);prefs.tube=Mathf.Clamp(prefs.tube,0,2);prefs.ink=Mathf.Clamp(prefs.ink,0,2);
             ValidateBindings();
         }
 
@@ -213,7 +215,7 @@ namespace Veyr
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
-            ui.size=prefs.scale;ui.contrast=prefs.contrast;
+            ui.size=prefs.scale;ui.contrast=prefs.contrast;ui.Ink=(HighlightMode)prefs.ink;
             if(quarter){quarter.Apply(state,prefs.calm,book,words);Remember();Populate(false);}
         }
         void SetupInput()
