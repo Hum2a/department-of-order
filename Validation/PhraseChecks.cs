@@ -37,7 +37,7 @@ static class PhraseChecks
                 calls++;
             }
             // These raw ids pass through data, e.g. a refusal code or a painted sign.
-            foreach (Match m in Regex.Matches(code, @"""((?:sign|spot|board|rank|patron|effect|office|record)\.[a-z0-9-]*[a-z0-9])"""))
+            foreach (Match m in Regex.Matches(code, @"""((?:sign|spot|board|rank|patron|effect|office|record|wheel)\.[a-z0-9-]*[a-z0-9])"""))
             {
                 string id = m.Groups[1].Value;
                 if (!direct.Contains(m.Groups[1].Index)) Check(id, 0, file);

@@ -114,6 +114,8 @@ namespace Veyr
             int[] scale={0,2,4,7,9};int n=Mathf.Min(streak-1,14);
             Toy(pop,Mathf.Pow(2,(scale[n%5]+12*(n/5))/12f)*.9f);
         }
+        // One figure changing. Good news goes up and bad news comes down.
+        public void Tally(bool good)=>Toy(pop,good?1.5f:.72f,good?.7f:.85f);
         public void Pop()=>keys.PlayOneShot(pop,effects*.35f);
         public void Buzz()=>Toy(buzz,1);
         public void Klaxon(){Toy(klaxon,1,.8f);Duck(.5f);}
