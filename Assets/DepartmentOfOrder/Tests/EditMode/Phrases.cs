@@ -36,6 +36,13 @@ namespace Veyr.Tests
                     Assert.AreEqual(gaps[id],values,id+" in "+Path.GetFileName(file));
                 }
             }
+            // The stat wheel picks its stamped words and its remarks from two lists.
+            foreach(Match m in Regex.Matches(File.ReadAllText("Assets/DepartmentOfOrder/Gameplay/Dial.cs"),"\"(wheel\\.(?:stamp|line)-[0-9-]+)\""))
+            {
+                string id=m.Groups[1].Value;
+                Assert.IsTrue(gaps.TryGetValue(id,out int count),id+" is missing from Phrases.json");
+                Assert.AreEqual(0,count,id+" cannot be filled in");used.Add(id);
+            }
             // Signs, prompts, refusals and effect names are passed around by id. Shutters are numbered in a loop.
             for(int i=1;i<=6;i++)
             {
