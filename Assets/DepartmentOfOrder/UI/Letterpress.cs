@@ -699,7 +699,7 @@ namespace Veyr
                 Headline((n+1).ToString("00"),x+14,y+h*.26f,36,h*.48f,Mathf.Min(15,h*.42f),Muted,0,true);
             }
             // The line keeps its plate until the bar gets there. Its words are already on the move.
-            if(on&&!still&&now<focusAt+FocusTime&&now>=turnedAt+.25f+.022f*n){Plain();first=active;}
+            if(on&&!still&&now<focusAt+FocusTime&&now>=turnedAt+.25f+.022f*Mathf.Min(n,18)){Plain();first=active;}
             if(on)
             {
                 Slab(x-7,y+5,w+9,h,pale?Base:Cream,lean,-skew);
@@ -728,7 +728,7 @@ namespace Veyr
                 lastLabel=label;
             }
             // One movement at a time. Arriving wins, then travelling, then a changed value or a press.
-            float due=turnedAt+.05f+.022f*n;
+            float due=turnedAt+.05f+.022f*Mathf.Min(n,18);
             if(now<due+.2f){Move(first,-190-n*38,0,due,.2f);if(on)Hop(words,active,due,.5f);}
             else if(on&&now<focusAt+FocusTime)
             {

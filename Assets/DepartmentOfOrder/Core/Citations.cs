@@ -16,7 +16,7 @@ namespace Veyr
 
     public static class Citations
     {
-        public const int ExpectedCount = 24;
+        public const int ExpectedCount = 36;
         public const string FileName = "citations.json";
         public static readonly CitationDef[] All =
         {
@@ -48,7 +48,21 @@ namespace Veyr
             C("same-window-twice", "The Twice-Sold View", "For purchasing the canal frontage and then selling Ledger the view out of it.", "Own the window; sell the view.", "curious"),
             C("second-oath", "For Taking the Oath Twice", "For paying for a second oath before anyone had checked the first one.", "Swear again; it is only money.", "curious"),
             C("removable-name", "For Keeping Your Options Open", "For insisting on a removable surname and then signing under your own hand anyway.", "Make the name easy to correct; then do not correct it.", "curious"),
-            C("belt-and-stamp", "For a Belt and a Spare Stamp", "For filing the shape of your keys with Malk while pawning the seal with Ledger.", "Trust Malk with the shape and Ledger with the substance.", "curious")
+            C("belt-and-stamp", "For a Belt and a Spare Stamp", "For filing the shape of your keys with Malk while pawning the seal with Ledger.", "Trust Malk with the shape and Ledger with the substance.", "curious"),
+
+            // Given on the day, whatever happens at the end. Achievements.Check decides these.
+            C("first-file", "The Opening Endorsement", "For stamping the first file and discovering that the paperwork is now your responsibility.", "Stamp the first case of a campaign.", "natural"),
+            C("first-envelope", "The Accepted Envelope", "For taking the offered envelope on the last file of the day, as if favours were postage.", "Take the Bid on a day's last case from day 2.", "approach"),
+            C("commissioner", "The Commissioner's Button", "For being made Commissioner, which is promotion enough to carry the diary and not enough to own the chair.", "Reach the rank of Commissioner.", "natural"),
+            C("director", "The Director's Spare Pen", "For reaching the top floor and being issued the Director's spare pen, which only fills in forms.", "Reach the rank of Director.", "natural"),
+            C("post-commended", "The Pneumatic Commendation", "For sending the post through the tube with no jams and hardly a lunch order lost to the bends.", "Earn COMMENDED in Pneumatic Post.", "approach"),
+            C("air-commended", "The Clean-Cut Commendation", "For taking the whole broadcast to task and letting hardly a scheduled word slip out.", "Earn COMMENDED in Live Broadcast.", "approach"),
+            C("window-commended", "The Neatly Stamped No", "For finding a use for every excuse in the rack and sending almost everybody home disappointed.", "Earn COMMENDED in Complaints Window.", "approach"),
+            C("steady-desk", "The Unbroken Desk", "For ten days at the desk without a single duty noted as anything less than accepted.", "Earn ACCEPTED or COMMENDED on all ten daily duties.", "curious"),
+            C("first-carbon", "The First Loose Sheet", "For pocketing a loose carbon and pretending it was the wind.", "Pick up any one loose carbon sheet.", "natural"),
+            C("all-carbons", "The Complete Third Copy", "For collecting all ten carbons and learning what the Ministry kept in triplicate.", "Find all ten loose carbon sheets in one campaign.", "curious"),
+            C("empty-tin", "The Empty Tin Medal", "For signing the day's ledger with a biscuit tin so bare it echoed.", "Sign off a day with fewer than 2 credits left in the tin.", "curious"),
+            C("four-endings", "Four Ways Out of the Building", "For finding every door out of the Ministry, including the ones that lead back in.", "Reach all four endings across your campaigns.", "curious")
         };
 
         static CitationDef C(string id, string title, string reason, string hint, string kind) =>
@@ -113,7 +127,7 @@ namespace Veyr
                 if (string.IsNullOrWhiteSpace(c.hint) || c.hint.Length > 80) throw new FormatException("Citations: bad hint on " + c.id);
                 if (c.kind != "natural" && c.kind != "approach" && c.kind != "curious") throw new FormatException("Citations: bad kind on " + c.id);
             }
-            for (int k = 0; k < 3; k++) if (All.Count(c => c.kind == new[] { "natural", "approach", "curious" }[k]) != 8) throw new FormatException("Citations: each kind needs 8 entries");
+            for (int k = 0; k < 3; k++) if (All.Count(c => c.kind == new[] { "natural", "approach", "curious" }[k]) != 12) throw new FormatException("Citations: each kind needs 12 entries");
         }
     }
 
@@ -126,19 +140,7 @@ namespace Veyr
 
     public static class CitationStore
     {
-        static readonly JsonSerializerOptions Json = new() { IncludeFields = true, WriteIndented = false };
-
-        public static string[] Load(string path)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return Array.Empty<string>();
-                var file = JsonSerializer.Deserialize<CitationStoreFile>(File.ReadAllText(path), Json);
-                if (file == null || file.earned == null) return Array.Empty<string>();
-                return Clean(file.earned);
-            }
-            catch (Exception) { return Array.Empty<string>(); }
-        }
+        public static string[] Load(string path)=>Clean(AchievementRecord.Load(path).Earned);
 
         static string[] Clean(IEnumerable<string> ids)
         {
@@ -162,19 +164,9 @@ namespace Veyr
 
         public static bool Save(string path, IEnumerable<string> ids)
         {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(path)) return false;
-                var full = Path.GetFullPath(path);
-                var dir = Path.GetDirectoryName(full);
-                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                var tmp = full + ".tmp";
-                File.WriteAllText(tmp, JsonSerializer.Serialize(new CitationStoreFile { earned = Clean(ids) }, Json));
-                if (File.Exists(full)) File.Replace(tmp, full, null);
-                else File.Move(tmp, full);
-                return true;
-            }
-            catch (Exception) { return false; }
+            var record=AchievementRecord.Load(path);
+            foreach(var id in Clean(ids))record.Add(id);
+            return record.Save(path);
         }
     }
 }

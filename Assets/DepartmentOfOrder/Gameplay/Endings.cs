@@ -28,7 +28,7 @@ namespace Veyr
         void FileCitations()
         {
             if (string.IsNullOrEmpty(file)) return;
-            CitationStore.Award(Path.Combine(Path.GetDirectoryName(file), Citations.FileName), book, state);
+            Merit(null);
         }
 
         static string LineAt(ShotEnding plan, float t)

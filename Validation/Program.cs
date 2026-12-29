@@ -310,6 +310,7 @@ FinaleChecks.Run(book);
 ShotChecks.Run(book);
 // D77. Petty citations earned across campaigns.
 CitationChecks.Run(book);
+AchievementChecks.Run(book);
 // D78. Overheard public remarks, fitting, drift and silence.
 OverheardChecks.Run(book);
 

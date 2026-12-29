@@ -120,6 +120,7 @@ namespace Veyr
             queued=resume?"recap":"intro";staged.Clear();
             if(!resume)Persist("start");
             else if(!File.Exists(file))Persist(state.Position==0?"start":state.Local==0?$"{state.Day}/opening":$"{state.Day}/{book.cards[state.Position-1].id}/{state.Tape[state.Position-1]}");
+            if(resume)Merit(null,true);
             StartCoroutine(Travel(state.Signed||state.Local==0?Today.area:state.Local==1?2:4,state.Signed));
         }
         void Persist(string eventId)
@@ -257,7 +258,7 @@ namespace Veyr
                     LogChoice(Current.id,state.Day,focus);
                     state=r.State;lastEvent=r.Id;if(state.Outcome!=Ending.Pending)Log("ending",state.Outcome);
                     reply=r.Aside==null?r.Message:r.Message+T(r.Aside);
-                    Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
+                    Persist(r.Id);if(state.Outcome!=Ending.Pending){prefs.endings|=1<<(int)state.Outcome;SavePrefs();}Merit(had);audioBus.Key(true);audioBus.Slam();Jolt(14);audioBus.heat=state.Tension;
                     stampTime=Time.unscaledTime;Weigh(had,bought?WheelReason.Envelope:WheelReason.Filed,prefs.calm?.1f:.5f);
                     Show(Mode.Stamp);StartCoroutine(Consequence());ui.Shout(Outcry(state.Position));break;
                 case Mode.Stamp:
@@ -590,7 +591,7 @@ namespace Veyr
                 if(!playing)ui.Type(pad?T("flow.x-skip"):KeyLabel(SkipIndex)+T("flow.skip"),1017,667,108,49,ScaleCaption,Muted,true,true);
                 ui.across=0;
             }
-            DrawFaces();
+            DrawFaces();DrawSlip();
             if(unsaved!=null){ui.Slip(300,3,680,34,Cream,Red);ui.Type(T("flow.could-not-save"),306,3,668,34,ScaleCaption,Cream,true,true);}
             if(notice!=""){ui.Slip(193,663,894,48,Cream,Red);ui.Type(notice,200,663,880,48,ScaleNumber,Cream,true,true);}
         }

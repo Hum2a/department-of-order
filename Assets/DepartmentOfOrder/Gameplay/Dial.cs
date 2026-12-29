@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 using static Veyr.Letterpress;
@@ -316,7 +317,19 @@ namespace Veyr
             sheet=0;Note("Irena Vale",T("flow.desk-four-straight"));yield return Settle();yield return Shot("52-face-note");
             Desk(1);speech.Cue("copy");Draw();yield return Settle();
             for(int i=0;i<4;i++){for(float t=0;t<.12f;t+=Time.unscaledDeltaTime)yield return null;yield return Shot("52-face-talk-"+i,-1);}
-            speech.Skip();Show(Mode.Walk);
+            speech.Skip();
+            // Honours dropping in over the street and over a page, then hanging in the case.
+            merits=new AchievementRecord();prefs.endings=0;Desk(3);Show(Mode.Walk);yield return Settle();
+            Merit(null);Require(Merits.Earned.Length>0&&File.Exists(HonoursFile),"First honour kept");
+            yield return Film("53-award-walk",.04f);Require(slip!=null,"First honour announced");
+            yield return Film("53-award-walk",.12f,.6f);
+            for(float t=0;t<4;t+=Time.unscaledDeltaTime)yield return null;Require(slip==null,"The announcement leaves");
+            Desk(2);yield return Settle();awards.Add(new[]{"commissioner","post-commended","first-carbon","empty-tin"});
+            for(float t=0;t<.8f;t+=Time.unscaledDeltaTime)yield return null;yield return Shot("53-award-many");
+            for(float t=0;t<4;t+=Time.unscaledDeltaTime)yield return null;
+            OpenHonours();for(int i=0;i<Citations.All.Length;i++)if(i%3!=1)honours.Add(Citations.All[i].id);
+            focus=11;Draw();yield return Settle();yield return Shot("53-award-case");focus=13;Draw();yield return Settle();yield return Shot("53-award-case-not");
+            Show(Mode.Walk);
         }
     }
 }

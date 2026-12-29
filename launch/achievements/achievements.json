@@ -1,0 +1,578 @@
+[
+  {
+    "id": "long-appointment",
+    "steam_api_name": "HONOUR_LONG_APPOINTMENT",
+    "name": "The Long Appointment",
+    "description": "For arriving at dawn and finding the chair already warm. Reach the Ascension ending.",
+    "hidden": true,
+    "pictures": {
+      "achieved": "icons/HONOUR_LONG_APPOINTMENT_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_LONG_APPOINTMENT_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For arriving at dawn and finding the chair already warm.",
+      "hint": "Let the room rise for you.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "three-keys",
+    "steam_api_name": "HONOUR_THREE_KEYS",
+    "name": "Three Keys, One Lock",
+    "description": "For sharing a door so fairly that it never opens again. Reach the Consolidation ending.",
+    "hidden": true,
+    "pictures": {
+      "achieved": "icons/HONOUR_THREE_KEYS_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_THREE_KEYS_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For sharing a door so fairly that it never opens again.",
+      "hint": "Give everyone a key and nobody an exit.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "acting-grace",
+    "steam_api_name": "HONOUR_ACTING_GRACE",
+    "name": "An Acting Appointment",
+    "description": "For being applauded on a square that has mislaid your name. Reach the Betrayal ending.",
+    "hidden": true,
+    "pictures": {
+      "achieved": "icons/HONOUR_ACTING_GRACE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_ACTING_GRACE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For being applauded on a square that has mislaid your name.",
+      "hint": "Let the banners go up for someone.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "unlit-office",
+    "steam_api_name": "HONOUR_UNLIT_OFFICE",
+    "name": "The Unlit Office",
+    "description": "For keeping the counter open after the last lamp has gone out. Reach the Collapse ending.",
+    "hidden": true,
+    "pictures": {
+      "achieved": "icons/HONOUR_UNLIT_OFFICE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_UNLIT_OFFICE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For keeping the counter open after the last lamp has gone out.",
+      "hint": "Serve by firelight.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "queue-theory",
+    "steam_api_name": "HONOUR_QUEUE_THEORY",
+    "name": "Certificate of Queue Integrity",
+    "description": "For keeping a soup queue the same length by screening it off and calling it a bath. In the Rain from below case, reclassify the room as a bath.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_QUEUE_THEORY_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_QUEUE_THEORY_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For keeping a soup queue the same length by screening it off and calling it a bath.",
+      "hint": "Reclassify the room; leave the queue exactly as long.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "blue-binding",
+    "steam_api_name": "HONOUR_BLUE_BINDING",
+    "name": "Provisional Excellence",
+    "description": "For approving everything in blue so that nothing could be said to have happened. In the colour of approval case, rule that blue is binding.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_BLUE_BINDING_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_BLUE_BINDING_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For approving everything in blue so that nothing could be said to have happened.",
+      "hint": "Rule that blue is binding.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "crimson-order",
+    "steam_api_name": "HONOUR_CRIMSON_ORDER",
+    "name": "The Crimson Seal of Approval",
+    "description": "For insisting on the expensive ink and meaning every drop of it. When the colour of approval case arrives, approve the crimson.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_CRIMSON_ORDER_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_CRIMSON_ORDER_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For insisting on the expensive ink and meaning every drop of it.",
+      "hint": "Approve the crimson.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "something-in-tin",
+    "steam_api_name": "HONOUR_SOMETHING_IN_TIN",
+    "name": "The Solvent Clerk's Certificate",
+    "description": "For reaching the last day with at least ten credits still rattling in the tin. End day 10 with 10 credits or more.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_SOMETHING_IN_TIN_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_SOMETHING_IN_TIN_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For reaching the last day with at least ten credits still rattling in the tin.",
+      "hint": "Keep something back from the stationers.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "travelling-desk",
+    "steam_api_name": "HONOUR_TRAVELLING_DESK",
+    "name": "For a Desk That Gets About",
+    "description": "For installing your travelling desk in a depot that had asked for a bunk. In the sleeper account case, install your travelling desk.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_TRAVELLING_DESK_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_TRAVELLING_DESK_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For installing your travelling desk in a depot that had asked for a bunk.",
+      "hint": "Never work from home; move the office to the night crew.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "long-spoons",
+    "steam_api_name": "HONOUR_LONG_SPOONS",
+    "name": "Services to Soup",
+    "description": "For hiring out the long spoons and keeping the distance respectable. In the matter of precedence case, hire out the long spoons.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_LONG_SPOONS_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_LONG_SPOONS_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For hiring out the long spoons and keeping the distance respectable.",
+      "hint": "Lend the spoons; keep the reach.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "second-entrance",
+    "steam_api_name": "HONOUR_SECOND_ENTRANCE",
+    "name": "For Distinguished Redundancy",
+    "description": "For commissioning a second entrance when the first one had never been used. In the matter of ribbon case, commission a second entrance.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_SECOND_ENTRANCE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_SECOND_ENTRANCE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For commissioning a second entrance when the first one had never been used.",
+      "hint": "Build another way in and call it ambition.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "travelling-office",
+    "steam_api_name": "HONOUR_TRAVELLING_OFFICE",
+    "name": "The Endowed Wanderer's Badge",
+    "description": "For endowing a travelling office instead of taking the chair yourself. In the vacancy upstairs case, endow a travelling office.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_TRAVELLING_OFFICE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_TRAVELLING_OFFICE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For endowing a travelling office instead of taking the chair yourself.",
+      "hint": "Give the chair a suitcase.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "painted-sunrise",
+    "steam_api_name": "HONOUR_PAINTED_SUNRISE",
+    "name": "The Painted Sunrise Medal",
+    "description": "For ordering a sunrise and getting exactly the one you paid for. In the private horizon case, order a painted sunrise.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_PAINTED_SUNRISE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_PAINTED_SUNRISE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For ordering a sunrise and getting exactly the one you paid for.",
+      "hint": "When the windows disappoint, buy a better morning.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "clapper-keeper",
+    "steam_api_name": "HONOUR_CLAPPER_KEEPER",
+    "name": "Keeper of the Clapper",
+    "description": "For keeping the bell's clapper at your own desk so that nobody else could adjourn. In the low bell case, keep the clapper at your desk.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_CLAPPER_KEEPER_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_CLAPPER_KEEPER_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For keeping the bell's clapper at your own desk so that nobody else could adjourn.",
+      "hint": "Hold the small loud part.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "market-stop",
+    "steam_api_name": "HONOUR_MARKET_STOP",
+    "name": "The Pocket Edition Medal",
+    "description": "For inserting one market stop into a timetable built for eternity. In the straight circle case, insert a market stop.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_MARKET_STOP_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_MARKET_STOP_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For inserting one market stop into a timetable built for eternity.",
+      "hint": "Print a small change to a fixed route.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "middle-ambition",
+    "steam_api_name": "HONOUR_MIDDLE_AMBITION",
+    "name": "Commissioner's Certificate of Moderate Progress",
+    "description": "For reaching the last morning as Commissioner: promoted enough to sign, not enough to stop. Finish day 10 as Commissioner.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_MIDDLE_AMBITION_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_MIDDLE_AMBITION_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For reaching the last morning as Commissioner: promoted enough to sign, not enough to stop.",
+      "hint": "Survive without rising all the way.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "personal-furniture",
+    "steam_api_name": "HONOUR_PERSONAL_FURNITURE",
+    "name": "For Personalising the Furniture",
+    "description": "For commissioning a personal hallmark and then bolting the state seal to your own armrest. Pick a personal hallmark in A tune for the books, and fit the seal to your armrest in Acting for the city.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_PERSONAL_FURNITURE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_PERSONAL_FURNITURE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For commissioning a personal hallmark and then bolting the state seal to your own armrest.",
+      "hint": "Put your name on two things in the same morning.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "modesty-triplicate",
+    "steam_api_name": "HONOUR_MODESTY_TRIPLICATE",
+    "name": "Modesty in Triplicate",
+    "description": "For buying a permanent signature and setting your title in capitals above it. Buy a permanent signature in The brass alphabet, and set your title in capitals in Last impressions.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_MODESTY_TRIPLICATE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_MODESTY_TRIPLICATE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For buying a permanent signature and setting your title in capitals above it.",
+      "hint": "Sign forever; then print it larger.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "edible-ministry",
+    "steam_api_name": "HONOUR_EDIBLE_MINISTRY",
+    "name": "Confectionery Administration",
+    "description": "For dissolving the west wing and buying an edible replica to remember it by. In the white mountain case, purchase an edible replica.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_EDIBLE_MINISTRY_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_EDIBLE_MINISTRY_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For dissolving the west wing and buying an edible replica to remember it by.",
+      "hint": "If the building is too large, eat it.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "walking-authority",
+    "steam_api_name": "HONOUR_WALKING_AUTHORITY",
+    "name": "For Walking With Authority",
+    "description": "For fitting the lost seal to a cane so that every step left a small red sun. In the acting for the city case, fit the seal to the cane.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_WALKING_AUTHORITY_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_WALKING_AUTHORITY_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For fitting the lost seal to a cane so that every step left a small red sun.",
+      "hint": "Never lift a seal when you can lean on it.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "same-window-twice",
+    "steam_api_name": "HONOUR_SAME_WINDOW_TWICE",
+    "name": "The Twice-Sold View",
+    "description": "For purchasing the canal frontage and then selling Ledger the view out of it. Buy the canal frontage in A private horizon, and sell Ledger the view in A pleasing surplus.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_SAME_WINDOW_TWICE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_SAME_WINDOW_TWICE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For purchasing the canal frontage and then selling Ledger the view out of it.",
+      "hint": "Own the window; sell the view.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "second-oath",
+    "steam_api_name": "HONOUR_SECOND_OATH",
+    "name": "For Taking the Oath Twice",
+    "description": "For paying for a second oath before anyone had checked the first one. In the duplicate wage case, pay for a second oath.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_SECOND_OATH_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_SECOND_OATH_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For paying for a second oath before anyone had checked the first one.",
+      "hint": "Swear again; it is only money.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "removable-name",
+    "steam_api_name": "HONOUR_REMOVABLE_NAME",
+    "name": "For Keeping Your Options Open",
+    "description": "For insisting on a removable surname and then signing under your own hand anyway. Insist on a removable surname in The brass alphabet, and sign under your own hand in A name for the record.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_REMOVABLE_NAME_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_REMOVABLE_NAME_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For insisting on a removable surname and then signing under your own hand anyway.",
+      "hint": "Make the name easy to correct; then do not correct it.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "belt-and-stamp",
+    "steam_api_name": "HONOUR_BELT_AND_STAMP",
+    "name": "For a Belt and a Spare Stamp",
+    "description": "For filing the shape of your keys with Malk while pawning the seal with Ledger. File the key impression with Malk in Key money, and enter the seal as collateral in Seal with a view.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_BELT_AND_STAMP_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_BELT_AND_STAMP_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For filing the shape of your keys with Malk while pawning the seal with Ledger.",
+      "hint": "Trust Malk with the shape and Ledger with the substance.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "first-file",
+    "steam_api_name": "HONOUR_FIRST_FILE",
+    "name": "The Opening Endorsement",
+    "description": "For stamping the first file and discovering that the paperwork is now your responsibility. Stamp your first case in a campaign.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_FIRST_FILE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_FIRST_FILE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For stamping the first file and discovering that the paperwork is now your responsibility.",
+      "hint": "Stamp the first case of a campaign.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "first-envelope",
+    "steam_api_name": "HONOUR_FIRST_ENVELOPE",
+    "name": "The Accepted Envelope",
+    "description": "For taking the offered envelope on the last file of the day, as if favours were postage. On the last case of a day from day 2, take the Bid by choosing the option marked REBATE.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_FIRST_ENVELOPE_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_FIRST_ENVELOPE_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For taking the offered envelope on the last file of the day, as if favours were postage.",
+      "hint": "Take the Bid on a day's last case from day 2.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "commissioner",
+    "steam_api_name": "HONOUR_COMMISSIONER",
+    "name": "The Commissioner's Button",
+    "description": "For being made Commissioner, which is promotion enough to carry the diary and not enough to own the chair. Reach the rank of Commissioner from day 3.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_COMMISSIONER_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_COMMISSIONER_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For being made Commissioner, which is promotion enough to carry the diary and not enough to own the chair.",
+      "hint": "Reach the rank of Commissioner.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "director",
+    "steam_api_name": "HONOUR_DIRECTOR",
+    "name": "The Director's Spare Pen",
+    "description": "For reaching the top floor and being issued the Director's spare pen, which only fills in forms. Reach the rank of Director from day 7.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_DIRECTOR_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_DIRECTOR_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For reaching the top floor and being issued the Director's spare pen, which only fills in forms.",
+      "hint": "Reach the rank of Director.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "post-commended",
+    "steam_api_name": "HONOUR_POST_COMMENDED",
+    "name": "The Pneumatic Commendation",
+    "description": "For sending the post through the tube with no jams and hardly a lunch order lost to the bends. In Pneumatic Post, earn COMMENDED: no jams, at least 85% accuracy and 14 right sorts (9 on a relaxed day).",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_POST_COMMENDED_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_POST_COMMENDED_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For sending the post through the tube with no jams and hardly a lunch order lost to the bends.",
+      "hint": "Earn COMMENDED in Pneumatic Post.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "air-commended",
+    "steam_api_name": "HONOUR_AIR_COMMENDED",
+    "name": "The Clean-Cut Commendation",
+    "description": "For taking the whole broadcast to task and letting hardly a scheduled word slip out. In Live Broadcast, earn COMMENDED with at least 85% accuracy and no switchboard floods.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_AIR_COMMENDED_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_AIR_COMMENDED_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For taking the whole broadcast to task and letting hardly a scheduled word slip out.",
+      "hint": "Earn COMMENDED in Live Broadcast.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "window-commended",
+    "steam_api_name": "HONOUR_WINDOW_COMMENDED",
+    "name": "The Neatly Stamped No",
+    "description": "For finding a use for every excuse in the rack and sending almost everybody home disappointed. In Complaints Window, earn COMMENDED: refuse at least five people correctly and use each of the three excuses at least once.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_WINDOW_COMMENDED_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_WINDOW_COMMENDED_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For finding a use for every excuse in the rack and sending almost everybody home disappointed.",
+      "hint": "Earn COMMENDED in Complaints Window.",
+      "kind": "approach"
+    }
+  },
+  {
+    "id": "steady-desk",
+    "steam_api_name": "HONOUR_STEADY_DESK",
+    "name": "The Unbroken Desk",
+    "description": "For ten days at the desk without a single duty noted as anything less than accepted. Earn ACCEPTED or COMMENDED for every one of the ten days' duties.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_STEADY_DESK_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_STEADY_DESK_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For ten days at the desk without a single duty noted as anything less than accepted.",
+      "hint": "Earn ACCEPTED or COMMENDED on all ten daily duties.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "first-carbon",
+    "steam_api_name": "HONOUR_FIRST_CARBON",
+    "name": "The First Loose Sheet",
+    "description": "For pocketing a loose carbon and pretending it was the wind. Pick up any one loose carbon sheet in the Ministry.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_FIRST_CARBON_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_FIRST_CARBON_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For pocketing a loose carbon and pretending it was the wind.",
+      "hint": "Pick up any one loose carbon sheet.",
+      "kind": "natural"
+    }
+  },
+  {
+    "id": "all-carbons",
+    "steam_api_name": "HONOUR_ALL_CARBONS",
+    "name": "The Complete Third Copy",
+    "description": "For collecting all ten carbons and learning what the Ministry kept in triplicate. Find all ten loose carbon sheets in a single campaign.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_ALL_CARBONS_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_ALL_CARBONS_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For collecting all ten carbons and learning what the Ministry kept in triplicate.",
+      "hint": "Find all ten loose carbon sheets in one campaign.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "empty-tin",
+    "steam_api_name": "HONOUR_EMPTY_TIN",
+    "name": "The Empty Tin Medal",
+    "description": "For signing the day's ledger with a biscuit tin so bare it echoed. With Sable's biscuit terms in force, sign off any day with fewer than 2 credits left in the tin.",
+    "hidden": false,
+    "pictures": {
+      "achieved": "icons/HONOUR_EMPTY_TIN_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_EMPTY_TIN_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For signing the day's ledger with a biscuit tin so bare it echoed.",
+      "hint": "Sign off a day with fewer than 2 credits left in the tin.",
+      "kind": "curious"
+    }
+  },
+  {
+    "id": "four-endings",
+    "steam_api_name": "HONOUR_FOUR_ENDINGS",
+    "name": "Four Ways Out of the Building",
+    "description": "For finding every door out of the Ministry, including the ones that lead back in. Reach all four endings (Ascension, Consolidation, Betrayal and Collapse) across your campaigns.",
+    "hidden": true,
+    "pictures": {
+      "achieved": "icons/HONOUR_FOUR_ENDINGS_ACHIEVED.png",
+      "unachieved": "icons/HONOUR_FOUR_ENDINGS_UNACHIEVED.png"
+    },
+    "citation": {
+      "reason": "For finding every door out of the Ministry, including the ones that lead back in.",
+      "hint": "Reach all four endings across your campaigns.",
+      "kind": "curious"
+    }
+  }
+]

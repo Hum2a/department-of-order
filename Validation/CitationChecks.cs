@@ -21,11 +21,12 @@ static class CitationChecks
     public static void Run(Book book)
     {
         Citations.Validate();
-        Require(Citations.All.Length == 24, "expected 24 citations");
-        Require(Citations.All.Select(c => c.kind).GroupBy(k => k).All(g => g.Count() == 8), "8 citations per kind");
+        Require(Citations.All.Length == 36, "expected 36 citations");
+        Require(Citations.All.Select(c => c.kind).GroupBy(k => k).All(g => g.Count() == 12), "12 citations per kind");
         var rng = new Random(7717);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var c in Citations.All) counts[c.id] = 0;
+        var final = Citations.All.Where(c => !Achievements.OnTheDay(c.id)).ToArray();
+        foreach (var c in final) counts[c.id] = 0;
         const int campaigns = 4000;
         Shift replaySample = null;
         for (int i = 0; i < campaigns; i++)
@@ -38,7 +39,7 @@ static class CitationChecks
         Require(min > 0, "a citation is never earned");
         Require(max < campaigns, "a citation is earned by everyone");
         Require(max < campaigns * 0.85, "a citation comes to more than 85% of random campaigns");
-        foreach (var c in Citations.All)
+        foreach (var c in final)
         {
             int pct = (int)Math.Round(100.0 * counts[c.id] / campaigns);
             Require(pct >= 1, c.id + " below 1%");
@@ -107,10 +108,10 @@ static class CitationChecks
         Console.WriteLine("Citation frequency over " + campaigns + " seeded random campaigns (legal choices only):");
         foreach (var kind in new[] { "natural", "approach", "curious" })
         {
-            var row = Citations.All.Where(c => c.kind == kind).Select(c => $"{c.id} {Math.Round(100.0 * counts[c.id] / campaigns, 1)}%");
+            var row = final.Where(c => c.kind == kind).Select(c => $"{c.id} {Math.Round(100.0 * counts[c.id] / campaigns, 1)}%");
             Console.WriteLine("  " + kind + ": " + string.Join(", ", row));
         }
-        Console.WriteLine($"PASS citations: 24 petty citations (8 first-campaign, 8 different-approach, 8 curiosity); frequencies {Math.Round(100.0 * min / campaigns, 1)}%-{Math.Round(100.0 * max / campaigns, 1)}%, none impossible and none for everyone; 64 legacy/old-rule campaigns evaluated; replay identical; store handles missing, damaged, duplicate, unknown and unwritable cases; no 6-word overlap with the script");
+        Console.WriteLine($"PASS citations: 36 petty citations (12 of each kind, 12 given on the day); frequencies {Math.Round(100.0 * min / campaigns, 1)}%-{Math.Round(100.0 * max / campaigns, 1)}%, none impossible and none for everyone; 64 legacy/old-rule campaigns evaluated; replay identical; store handles missing, damaged, duplicate, unknown and unwritable cases; no 6-word overlap with the script");
         Console.WriteLine($"PASS citation checks: {checks} assertions");
     }
 
