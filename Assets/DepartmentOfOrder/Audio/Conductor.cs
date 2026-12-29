@@ -123,7 +123,7 @@ namespace Veyr
             // Never write over what is about to be heard. A full reel leaves the copyist waiting.
             if(!s.pages.TryPeek(out var p)||(!s.cue.sting&&s.written[p.layer]+Band.Rate>s.heard+Reel))return;
             s.pages.TryDequeue(out p);
-            s.clips[p.layer].SetData(p.sound,p.at);s.written[p.layer]+=p.sound.Length/2;s.room.Release();
+            using(Frames.Mark("music.upload"))s.clips[p.layer].SetData(p.sound,p.at);s.written[p.layer]+=p.sound.Length/2;s.room.Release();
             if(p.sound.Length==Band.Rate*2&&spare.Count<6)spare.Enqueue(p.sound);
         }
         void Strike(Stand s)

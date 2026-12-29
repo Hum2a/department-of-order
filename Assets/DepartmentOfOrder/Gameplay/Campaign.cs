@@ -13,7 +13,7 @@ namespace Veyr
         string[] earlier;
         void SelectSlot(int n)
         {
-            retryAt=0;RetrySave();unsaved=null;
+            FinishSave();retryAt=0;RetrySave();FinishSave();unsaved=null;
             slot=n;
             string dir=Path.GetDirectoryName(settings);
             file=Path.Combine(dir,"campaign-"+slot+".json");
@@ -97,7 +97,7 @@ namespace Veyr
             queued="morning";StartCoroutine(Travel(Today.area));
         }
 
-        void ReturnTitle(){state=new Shift(391);StartCoroutine(Travel(1,false,true));}
+        void ReturnTitle(){FinishSave();state=new Shift(391);StartCoroutine(Travel(1,false,true));}
 
         void Appraisal(string scores)
         {

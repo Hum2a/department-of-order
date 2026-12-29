@@ -33,7 +33,7 @@ namespace DepartmentOfOrder.Editor
             if (!GraphicsSettings.currentRenderPipeline) throw new Exception("Missing URP");
             Debug.Log("DOO pipeline " + GraphicsSettings.currentRenderPipeline.name);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
-            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.bundleVersion = "0.8.2";

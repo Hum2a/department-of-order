@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Veyr
 {
-    public sealed class Letterpress : MonoBehaviour
+    public sealed partial class Letterpress : MonoBehaviour
     {
         // Two inks and one paper. Ochre and green are only used where red already means something else.
         public const string Base="0d0f12", Dim="24282d", Gold="e8ac57", Cream="f6ecd4",
@@ -107,6 +107,7 @@ namespace Veyr
         // A new page. Way is 1 for onwards and -1 for back. The room itself only settles in. True if anything turned.
         public bool Enter(int id,int way=1,bool bare=false)
         {
+            FinishPage();
             if(leaf==id)return false;
             leaf=id;heading=way;room=bare;travelled=false;lastFocus=priorFocus=-1;lastLabel=null;focusAt=changedAt=-9;
             float now=Lettering.Now;
@@ -195,6 +196,7 @@ namespace Veyr
         bool raise;
         void LateUpdate()
         {
+            FinishPage();
             // The travelling bar passes over its neighbours, not under them.
             if(raise&&chosen>=0&&chosen<rows.Count)for(int i=rows[chosen].first;i<rows[chosen].end;i++)pool[i].transform.SetAsLastSibling();
             raise=false;
@@ -305,6 +307,33 @@ namespace Veyr
             veil.transform.SetParent(layer.transform,false);veil.raycastTarget=false;
             veil.rectTransform.sizeDelta=new Vector2(3680,1840);Veil=0;
         }
+        // A region owns its own Canvas. Register zones on the parent, in page coordinates.
+        readonly Dictionary<Graphic,Letterpress> regions=new Dictionary<Graphic,Letterpress>();
+        public int Live(Action<Letterpress> draw)
+        {
+            int id=active;
+            var anchor=Element<RawImage>(0,0,1280,720,"00000000",0,true);
+            if(!regions.TryGetValue(anchor,out var local))
+            {
+                var node=new GameObject("Live",typeof(RectTransform),typeof(Canvas));
+                node.transform.SetParent(anchor.transform,false);
+                local=node.AddComponent<Letterpress>();local.enabled=false;
+                local.page=local.root=(RectTransform)node.transform;
+                local.font=font;local.heavy=heavy;
+                regions.Add(anchor,local);
+            }
+            UpdateLive(id,draw);
+            return id;
+        }
+        public bool UpdateLive(int id,Action<Letterpress> draw)
+        {
+            if(id<0||id>=active||!regions.TryGetValue(pool[id],out var local))return false;
+            local.contrast=contrast;local.size=size;local.still=still;local.audit=audit;
+            local.ResetPage();local.grounds.AddRange(grounds);
+            draw(local);local.FinishPage();
+            if(local.Stats.Canvases>0)dirty=true;
+            return true;
+        }
         public void Zone(float x,float y,float w,float h)=>hits.Add(new Rect(x,y,w,h));
         public int Count=>hits.Count;
         Camera Lens{get{var c=GetComponent<Canvas>();return c.renderMode==RenderMode.ScreenSpaceOverlay?null:c.worldCamera;}}
@@ -315,36 +344,76 @@ namespace Veyr
             // Rows are pressed where they are seen, even while the page is still arriving.
             RectTransformUtility.ScreenPointToLocalPointInRectangle(page,pos,Lens,out var local);
             var pixel=new Vector2(640+local.x,360-local.y);
-            return hits.FindIndex(r=>r.Contains(pixel));
+            for(int i=0;i<hits.Count;i++)if(hits[i].Contains(pixel))return i;
+            return -1;
+        }
+        public readonly PageLedger Stats=new PageLedger();
+        int previous;
+        bool pending,created,dirty;
+        void Dirty(){if(pending)dirty=true;}
+        void CommitPiece()
+        {
+            if(!pending)return;
+            Stats.Piece(created,dirty);
+            pending=false;
+        }
+        public void FinishPage()
+        {
+            CommitPiece();
+            for(int i=active;i<previous;i++)
+            {
+                if(!pool[i].gameObject.activeSelf)continue;
+                pool[i].gameObject.SetActive(false);
+                Stats.Canvases=1;
+            }
+            previous=0;
         }
         public void ResetPage()
         {
-            for(int i=0;i<active;i++)pool[i].gameObject.SetActive(false);
+            FinishPage();previous=active;Stats.Begin(size);
             hits.Clear();grounds.Clear();movers.Clear();hopping.Clear();rows.Clear();
             active=0;chosen=-1;stamp=arrow=null;faint=null;offScale=null;wanted=new Color(wanted.r,wanted.g,wanted.b,0);
             if(still)Discard();
         }
-        T Element<T>(float x,float y,float w,float h,string tint) where T:Graphic
+        T Element<T>(float x,float y,float w,float h,string tint,float tilt=0,bool region=false) where T:Graphic
         {
+            CommitPiece();
             T graphic=null;
             for(int j=active;j<pool.Count;j++)
             {
-                if(!(pool[j] is T match))continue;
-                graphic=match;pool[j]=pool[active];pool[active]=match;break;
+                if(!(pool[j] is T match)||regions.ContainsKey(match)!=region)continue;
+                graphic=match;pool[j]=pool[active];pool[active]=match;
+                // A spare from storage trades places with a piece that may still be showing. That one has to be put away too.
+                if(active<previous&&j>=previous)previous=j+1;
+                break;
             }
+            created=!graphic;pending=true;dirty=false;
             if(!graphic)
             {
                 var go=new GameObject(typeof(T).Name,typeof(RectTransform));go.transform.SetParent(page,false);
                 graphic=go.AddComponent<T>();pool.Insert(active,graphic);
+                graphic.RegisterDirtyVerticesCallback(Dirty);
+                if(active<previous)previous++;
             }
+            if(!graphic.gameObject.activeSelf){graphic.gameObject.SetActive(true);dirty=true;}
+            if(graphic.transform.GetSiblingIndex()!=active){graphic.transform.SetSiblingIndex(active);dirty=true;}
             active++;
-            graphic.gameObject.SetActive(true);graphic.transform.SetAsLastSibling();
-            graphic.raycastTarget=false;
+            if(graphic.raycastTarget)graphic.raycastTarget=false;
             var r=graphic.rectTransform;
-            r.localRotation=Quaternion.identity;r.localScale=Vector3.one;
-            r.pivot=new Vector2(.5f,.5f);r.anchorMin=r.anchorMax=new Vector2(.5f,.5f);
-            r.sizeDelta=new Vector2(w,h);r.anchoredPosition=new Vector2(x+w/2-640,360-y-h/2);
-            graphic.color=Tint(tint);return graphic;
+            var rotation=Quaternion.Euler(0,0,tilt);
+            if(r.localRotation!=rotation){r.localRotation=rotation;dirty=true;}
+            if(r.localScale!=Vector3.one){r.localScale=Vector3.one;dirty=true;}
+            var middle=new Vector2(.5f,.5f);
+            if(r.pivot!=middle)r.pivot=middle;
+            if(r.anchorMin!=middle)r.anchorMin=middle;
+            if(r.anchorMax!=middle)r.anchorMax=middle;
+            var extent=new Vector2(w,h);
+            var at=new Vector2(x+w/2-640,360-y-h/2);
+            if(r.sizeDelta!=extent){r.sizeDelta=extent;dirty=true;}
+            if(r.anchoredPosition!=at){r.anchoredPosition=at;dirty=true;}
+            var ink=Tint(tint);
+            if(graphic.color!=ink){graphic.color=ink;dirty=true;}
+            return graphic;
         }
         Color Tint(string tint)
         {
@@ -432,9 +501,9 @@ namespace Veyr
             if(!Lettering.Can(line))return Type(line,x,y,w,h,Mathf.RoundToInt(cap*1.1f),c,true,center);
             if(Pale(x+w/2,y+h/2))c=Printed(c);
             Weigh(line,x+w/2,y+h/2,c,cap>=18);
-            var set=Element<Lettering>(x,y,w,h,c);
+            using var cost=Frames.Mark("page.headline");
+            var set=Element<Lettering>(x,y,w,h,c,tilt);
             set.Set(line,cap*Mathf.Lerp(1,size,.6f),center,wild,patch==null?default(Color32):(Color32)Tint(patch),Tint(patch==Red?Cream:patch==Cream?Base:Cream));
-            set.rectTransform.localRotation=Quaternion.Euler(0,0,tilt);
             return set.rectTransform;
         }
         // The wide gaps between items were set for a face with narrow spaces. In typewriter letters they are twice as wide.
@@ -465,15 +534,33 @@ namespace Veyr
             t.font=bold?heavy:font;t.lineSpacing=.9f;
             t.text=line;t.supportRichText=false;t.alignment=center ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;
-            t.resizeTextForBestFit=true;t.resizeTextMinSize=10;
             int top=Mathf.RoundToInt(px*size);
+            int requested=top;
+            float density=t.pixelsPerUnit;
+            if(Stats.Known(line,w,h,requested,bold,density,out int known))
+            {
+                if(t.fontSize!=known)t.fontSize=known;
+                if(t.resizeTextForBestFit)t.resizeTextForBestFit=false;
+                t.resizeTextMaxSize=requested;
+                return t.rectTransform;
+            }
+            using var cost=Frames.Mark("page.fit");
             // Left alone, a label a little too long folds in two and shrinks. One line is often larger.
             if(h<2.4f*top&&line.Length*top*.4f>w&&line.IndexOf('\n')<0)
             {
                 float one=OneLine(t,top,w)*.985f;
                 if(one<top&&one>=h/2.3f)top=Mathf.Max(10,Mathf.FloorToInt(one));
             }
-            t.resizeTextMaxSize=top;t.fontSize=top;
+            var settings=t.GetGenerationSettings(t.rectTransform.rect.size);
+            settings.fontSize=top;
+            settings.resizeTextForBestFit=true;
+            settings.resizeTextMinSize=10;settings.resizeTextMaxSize=top;
+            var layout=t.cachedTextGeneratorForLayout;
+            int fit=top;
+            if(line.Length>0 && layout.Populate(line,settings) && layout.fontSizeUsedForBestFit>0)
+                fit=Mathf.Clamp(Mathf.RoundToInt(layout.fontSizeUsedForBestFit/density),10,top);
+            t.resizeTextForBestFit=false;t.resizeTextMaxSize=requested;t.fontSize=fit;
+            Stats.Remember(line,w,h,requested,bold,density,fit);
             return t.rectTransform;
         }
         // The largest size, up to this one, that keeps the words on one line.
@@ -495,7 +582,9 @@ namespace Veyr
         }
         public string Clipped(out float least)
         {
+            FinishPage();
             least=99;Canvas.ForceUpdateCanvases();
+            for(int i=active;i<pool.Count;i++)if(pool[i].gameObject.activeSelf)return "(left over from another page) "+pool[i].name+" "+pool[i].rectTransform.sizeDelta;
             for(int i=0;i<active;i++)
                 if(pool[i] is Lettering l)
                 {
@@ -505,11 +594,16 @@ namespace Veyr
                 else if(pool[i] is Text t&&t.isActiveAndEnabled&&t.text.Length>0)
                 {
                     var set=t.cachedTextGenerator;
-                    least=Mathf.Min(least,set.fontSizeUsedForBestFit/t.pixelsPerUnit);
+                    least=Mathf.Min(least,t.fontSize);
                     if(set.characterCountVisible<t.text.TrimEnd().Length)return t.text;
                     if(audit&&set.lineCount>1&&strips.Contains(t.text))return "(row broke in two) "+t.text;
-                    if(audit&&set.lineCount>1&&t.text.IndexOf('\n')<0&&OneLine(t,t.resizeTextMaxSize,t.rectTransform.rect.width)>set.fontSizeUsedForBestFit/t.pixelsPerUnit+1)Folded.Add(t.text);
+                    if(audit&&set.lineCount>1&&t.text.IndexOf('\n')<0&&OneLine(t,t.resizeTextMaxSize,t.rectTransform.rect.width)>t.fontSize+1)Folded.Add(t.text);
                 }
+            for(int i=0;i<active;i++)if(regions.TryGetValue(pool[i],out var local))
+            {
+                var error=local.Clipped(out float smallest);least=Mathf.Min(least,smallest);
+                if(error!=null)return error;
+            }
             if(offScale!=null)return offScale;
             return faint;
         }
@@ -517,7 +611,7 @@ namespace Veyr
         public RectTransform Picture(Texture image,float x,float y,float w,float h)
         {
             var frame=Element<RawImage>(x,y,w,h,"ffffff");
-            frame.texture=image;return frame.rectTransform;
+            if(frame.texture!=image){frame.texture=image;dirty=true;}return frame.rectTransform;
         }
         public void Logo(float x,float y,float d)=>Logo(x,y,d,Gold,Base);
         public void Logo(float x,float y,float d,string line,string fill)

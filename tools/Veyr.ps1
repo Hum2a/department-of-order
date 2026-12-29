@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Mishaps','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Reel','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Mishaps','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Reel','Smooth','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080,
@@ -9,6 +9,10 @@ param(
     [switch]$Pauses,
     [switch]$Endings,
     [switch]$Sound,
+    # For Smooth: a real window. -Full uses the whole screen, -Low the Low picture setting.
+    [switch]$Full,
+    [string]$Extra = '',
+    [switch]$Low,
     [string]$Gpu = '',
     # For Reel: where ffmpeg.exe is, and which scenes to film. Empty films them all.
     [string]$Ffmpeg = '',
@@ -44,19 +48,36 @@ foreach ($id in $manifest.PSObject.Properties.Name) {
 }
 Write-Output "Unity $pin, x64 Mono and package lock present. Preflight builds and launches to test licensing."
 $output = Join-Path $root 'Builds/CarbonCopy'
+# What an error box says, so a failed launch can be explained.
+function Read-VeyrBox([int]$Id) {
+    if (!('VeyrBox' -as [type])) { Add-Type @"
+using System;using System.Text;using System.Collections.Generic;using System.Runtime.InteropServices;
+public static class VeyrBox {
+ delegate bool Each(IntPtr h,IntPtr p);
+ [DllImport("user32.dll")] static extern bool EnumWindows(Each e,IntPtr p);
+ [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h,Each e,IntPtr p);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,StringBuilder l,uint f,uint t,out IntPtr r);
+ static string Text(IntPtr h){var b=new StringBuilder(2048);IntPtr r;SendMessageTimeout(h,13,(IntPtr)2048,b,2,500,out r);return b.ToString();}
+ public static string Read(int id){var o=new List<string>();EnumWindows((h,p)=>{uint w;GetWindowThreadProcessId(h,out w);if(w==id){o.Add(Text(h));EnumChildWindows(h,(c,q)=>{o.Add(Text(c));return true;},IntPtr.Zero);}return true;},IntPtr.Zero);return string.Join(" | ",o);}
+}
+"@ }
+    [VeyrBox]::Read($Id)
+}
 function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     $player = Join-Path $Directory 'DepartmentOfOrder.exe'
-    $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$Height.log"
+    $playerLog = Join-Path $root "Logs/CarbonCopy-$Action-player-$(if ($Full) {'full'} else {$Height}).log"
     $width = if ($Height -eq 720) {1280} else {1920}
     $arguments = @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height,'-logFile',('"' + $playerLog + '"'))
     if ($Verify) { $arguments += @('-veyReview','-batchmode','-force-d3d11'); if (!$Sound -and $Action -ne 'Reel') { $arguments += '-noaudio' } }
+    if ($Action -eq 'Smooth') { $arguments = @('-logFile',('"' + $playerLog + '"'),'-veyReview','-veySmooth'); if ($Full) { $arguments += '-veyFull' } else { $arguments += @('-screen-fullscreen','0','-screen-width',$width,'-screen-height',$Height) }; if ($Low) { $arguments += '-veyLow' }; if ($Extra) { $arguments += $Extra.Split(' ') }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Hands') { $arguments += '-veyHands' }
     if ($Action -eq 'Mishaps') { $arguments += @('-veyHands','-veyMishaps') }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
     if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Endings) { $arguments += '-veyEndings' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Reel') { if (!(Test-Path -LiteralPath $Ffmpeg)) { throw 'Reel needs -Ffmpeg <path to ffmpeg.exe>' }; $arguments += @('-veyReel',('"' + $Ffmpeg + '"')); if ($Scenes) { $arguments += $Scenes } }
-    $window = 'Hidden'
+    $window = if ($Action -eq 'Smooth') {'Normal'} else {'Hidden'}
     $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
     $peak = 0; $private = 0; $passes = 0
@@ -65,8 +86,14 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
         if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
+        if ($process.MainWindowTitle -eq 'Fatal error') { $said = Read-VeyrBox $process.Id; Stop-Process -Id $process.Id -Force; throw "The game stopped with an error box: $said" }
         # Seen once: a player that hung as it opened and never wrote a line.
-        if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) { Stop-Process -Id $process.Id -Force; throw "The game hung as it opened and wrote no log. Run this step again" }
+        if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) {
+            # What was it waiting for? This happens about once in ten launches and has never been explained.
+            $process.Refresh(); "HUNG cpu $($process.TotalProcessorTime.TotalSeconds) s, window '$($process.MainWindowTitle)', $([int]($process.WorkingSet64/1MB)) MB" | Out-Host
+            $process.Threads | Group-Object ThreadState,WaitReason | ForEach-Object { "  threads $($_.Count) $($_.Name)" } | Out-Host
+            ($process.Modules | ForEach-Object ModuleName) -join ' ' | Out-Host
+            Stop-Process -Id $process.Id -Force; throw "The game hung as it opened and wrote no log. Run this step again" }
         # A run that has thrown never finishes. Do not sit out the clock.
         if ((++$passes % 30) -eq 0 -and $Verify -and (Test-Path $playerLog) -and (Select-String 'Exception:' $playerLog -Quiet -ErrorAction SilentlyContinue)) { Stop-Process -Id $process.Id -Force; throw "The game threw an exception and was stopped. Inspect $playerLog" }
         Start-Sleep -Milliseconds 300
@@ -79,7 +106,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     (Select-String '^DOO ' $playerLog).Line
     "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
 }
-if ($Action -in 'Review','Hands','Mishaps','Soak','City','Probe','Reel') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -in 'Review','Hands','Mishaps','Soak','City','Probe','Reel','Smooth') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }

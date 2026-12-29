@@ -20,6 +20,7 @@ namespace Veyr
             public int use;
             public int endings,carbons;    // What this player has seen, across every campaign.
             public int tube;    // 0 standard, 1 relaxed, 2 off.
+            public int display,limit,screenWidth,screenHeight;    // See DisplayPlan. Nought is the screen's own.
             public Key[] keys;
         }
         // Assigned by the generator. The picture telephone reuses the same tailored cast.
@@ -27,7 +28,7 @@ namespace Veyr
         public Mesh block;
         public Material wall,trim;
         Booth booth;
-        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form,Honours}
+        enum Mode {Title,Walk,Card,Stamp,Review,Note,Journal,Pause,Options,Confirm,Credits,Bindings,Dossier,Scene,Rush,Carbon,Form,Honours,Screen}
         Mode mode,returnTo,optionsFrom,pauseFrom;
         int area, focus, returnFocus, page, priorFocus, destination;
         bool busy=true, fast, testing, pad;
@@ -62,11 +63,15 @@ namespace Veyr
         IEnumerator Start()
         {
             string[] args=Environment.GetCommandLineArgs();
+            var clock=System.Diagnostics.Stopwatch.StartNew();float engine=Time.realtimeSinceStartup;string opening="";long before=0;
+            void Step(string what){opening+=$", {what} {clock.ElapsedMilliseconds-before}";before=clock.ElapsedMilliseconds;}
+            // Writing out where each ordinary line came from costs more than the line.
+            Application.SetStackTraceLogType(LogType.Log,StackTraceLogType.None);
             string manifest=Path.Combine(Application.dataPath,"..","source.txt");
             if(!Application.isEditor && File.Exists(manifest)) {
                 string hash=File.ReadAllText(manifest).Trim();if(hash.Length==40)revision=hash.Substring(0,8);
             }
-            testing=Array.IndexOf(args,"-veyReview")>=0;
+            testing=Array.IndexOf(args,"-veyReview")>=0;smooth=testing&&Array.IndexOf(args,"-veySmooth")>=0;
             string path=testing ? Path.Combine(Application.persistentDataPath,"Verification","PublicHours",Guid.NewGuid().ToString("N"))
                 : Path.Combine(Application.persistentDataPath,"PublicHours");
             string shelf=testing?path:Application.persistentDataPath;
@@ -75,6 +80,7 @@ namespace Veyr
             settings=Path.Combine(path,"campaign-preferences.json");
             if(testing) Application.runInBackground=true;
             book=Records.Open();words=Records.OpenPhrases();tubes=Records.OpenTubes(book);speeches=Records.OpenSpeeches(book);complaints=Records.OpenGrievances(book);carbons=Records.OpenCarbons(book);form=Records.OpenCredits();aftermath=Records.OpenAftermath(book);remarks=Records.OpenOverheard(book,aftermath);
+            Step("words");
             SelectSlot(1);
             state=new Shift(391);
             // Older preferences are read once and only ever written to the new folder.
@@ -93,14 +99,18 @@ namespace Veyr
             var bloom=vol.profile.Add<Bloom>();bloom.intensity.Override(.17f);bloom.threshold.Override(.87f);
             var vignette=vol.profile.Add<Vignette>();vignette.intensity.Override(.19f);
             var grade=vol.profile.Add<ColorAdjustments>();grade.contrast.Override(7f);grade.saturation.Override(-6f);
+            Step("settings and eye");
             audioBus=walker.gameObject.AddComponent<Foley>();
-            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing;
+            Step("sounds");
+            ui=new GameObject("Ministry press",typeof(RectTransform)).AddComponent<Letterpress>();ui.Init();ui.audit=testing&&!smooth;
             hands=PlayerHands.Create(ui.GetComponent<Canvas>());
+            Step("press and hands");
             speech=gameObject.AddComponent<Switchboard>();
             LoadMoods();
             booth=new GameObject("Picture telephone").AddComponent<Booth>();
             booth.Init(cast,block,wall,trim);
             eye.cullingMask&=~(1<<Booth.Layer);
+            Step("voices and booth");
             if(testing)
             {
                 AudioListener.volume=0;
@@ -116,8 +126,11 @@ namespace Veyr
             Apply();
             // Unpack the drawings now. The first case used to stop the game for a moment while it read them all.
             pictures=Pictures.Load();letterheads=Letterheads.Load();LoadHonourArt();
+            Step("drawings");
             yield return Travel(1,false,true);
-            if(testing) StartCoroutine(Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
+            Step("first street");
+            if(testing)Debug.Log($"DOO OPENING engine {engine*1000:F0} ms{opening}");
+            if(testing) StartCoroutine(smooth?SmoothRun():Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
         }
 
         // A settings file can be readable and still hold nonsense.
@@ -190,11 +203,13 @@ namespace Veyr
         {
             foreach(var data in pipe.rendererDataList)foreach(var part in data.rendererFeatures)if(part is ScreenSpaceAmbientOcclusion)part.SetActive(on);
         }
+        // Low draws the world with about as many dots as a 1520 x 855 picture, however big the screen. Words stay sharp.
+        static float Fewer(bool low)=>low?Mathf.Clamp(Mathf.Sqrt(1300000f/Mathf.Max(1,Screen.width*Screen.height)),.45f,.78f):1;
         void Apply()
         {
-            QualitySettings.vSyncCount=0;Application.targetFrameRate=testing? -1 : 120;
+            ApplyScreen();
             var pipe=(UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
-            if(!Application.isEditor && pipe) {pipe.renderScale=prefs.low?.78f:1;pipe.shadowDistance=prefs.low?18:44;pipe.shadowCascadeCount=prefs.low?1:4;Shade(pipe,!prefs.low);}
+            if(!Application.isEditor && pipe) {pipe.renderScale=Fewer(prefs.low);pipe.shadowDistance=prefs.low?18:44;pipe.shadowCascadeCount=prefs.low?1:4;Shade(pipe,!prefs.low);}
             eye.fieldOfView=prefs.fov;eye.GetUniversalAdditionalCameraData().renderPostProcessing=!prefs.low;
             speech.Volume=prefs.dialogue;
             audioBus.music=prefs.score;audioBus.effects=prefs.fx;audioBus.ambience=prefs.room;
@@ -225,7 +240,7 @@ namespace Veyr
         {
             foreach(var a in new[]{move,aim,act,menu,log,run})a?.Dispose();
         }
-        void OnDestroy(){CloseDiary("quit");DisposeInput();Time.timeScale=1;
+        void OnDestroy(){FinishSave();CloseDiary("quit");DisposeInput();Time.timeScale=1;
             if(proofSurface){proofSurface.Release();Destroy(proofSurface);}
             if(!testing){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}}
 
@@ -241,17 +256,21 @@ namespace Veyr
             ui.Veil=0;
             if(area!=next)
             {
-                if(area!=0)
-                {
-                    SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(0));
-                    yield return SceneManager.UnloadSceneAsync(area);
-                }
-                yield return SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);
-                SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(next));
-                area=next;Log("place",area);quarter=FindAnyObjectByType<Quarter>();
+                bool ready=coming!=null&&comingTo==next;
+                if(!ready){yield return Leave(area);Fetch(next);}
+                coming.allowSceneActivation=true;yield return coming;coming=null;
+                var scene=SceneManager.GetSceneByBuildIndex(next);
+                using(Frames.Mark("area.active"))SceneManager.SetActiveScene(scene);
+                if(ready)yield return Leave(area);
+                area=next;Log("place",area);quarter=null;
+                foreach(var root in scene.GetRootGameObjects())if(!quarter)quarter=root.GetComponentInChildren<Quarter>();
                 KeepClear();
             }
-            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);LeaveSheet();
+            // A little each frame, all of it behind the curtain.
+            quarter.Stage();
+            quarter.bare=menuScene;quarter.Apply(state,prefs.calm,book,words);Remember();Populate(true);
+            yield return quarter.Settle();
+            LeaveSheet();if(menuScene)ReleaseSetup();
             audioBus.chapter=state.Day;audioBus.ward=next;
             audioBus.street=Outside;audioBus.lift=area==3;audioBus.heat=state.Tension;
             if(area==3)
@@ -268,14 +287,45 @@ namespace Veyr
             if(waited>0){lateGround++;Debug.Log($"DOO GROUND waited {waited} steps in {area}");Position(entry,facing,tilted);}
             settle=lift&&!prefs.calm?1:0;
             eye.fieldOfView=prefs.fov-3*settle;
-            string scene=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
+            string act=queued??(reverse&&Outside&&state.Signed&&!menuScene?state.Outcome==Ending.Pending?"dusk":"final":null);
             // The evening and the ending play once. Walking back out is only walking.
-            if(queued==null&&scene!=null&&!staged.Add(scene+state.Day))scene=null;
+            if(queued==null&&act!=null&&!staged.Add(act+state.Day))act=null;
             queued=null;
-            if(scene!=null)yield return Play(scene);
+            if(act!=null)yield return Play(act);
             ui.Veil=1;
+            // The first pictures of a new place are the slowest. Nobody needs to see them being made.
+            if(!testing||lively)for(int i=0;i<3;i++)yield return null;
             busy=false;Show(menuScene?Mode.Title:Mode.Walk);
             StartCoroutine(Fade(0,.32f));
+        }
+        // The lift knows where it is going, so the next floor is read from the disk on the way.
+        AsyncOperation coming;
+        int comingTo;
+        void Fetch(int next)
+        {
+            using var cost=Frames.Mark("area.load");
+            coming=SceneManager.LoadSceneAsync(next,LoadSceneMode.Additive);coming.allowSceneActivation=false;comingTo=next;
+        }
+        IEnumerator Leave(int place)
+        {
+            if(place==0)yield break;
+            ParkExtras();
+            if(SceneManager.GetActiveScene().buildIndex==place)SceneManager.SetActiveScene(SceneManager.GetSceneByBuildIndex(0));
+            AsyncOperation gone;using(Frames.Mark("area.unload"))gone=SceneManager.UnloadSceneAsync(place);
+            yield return gone;
+        }
+        // What a stamp does to the world outside waits until the seal has landed.
+        int filing;
+        IEnumerator Consequence()
+        {
+            int mine=++filing;
+            if(!testing||lively)for(float t=0;t<.8f&&!busy;t+=Time.unscaledDeltaTime)yield return null;
+            // Walking off sets everything up again anyway, and a later stamp covers an earlier one.
+            if(busy||mine!=filing||!quarter)yield break;
+            bool spread=!testing||lively;
+            if(spread)quarter.Stage();
+            quarter.Apply(state,prefs.calm,book,words);Populate(false);
+            if(spread)yield return quarter.Settle();
         }
         Vector3 entry;
         int lateGround;
@@ -373,6 +423,7 @@ namespace Veyr
 
         void Update()
         {
+            Clocked();
             if(playing||riding)SceneInput();
             Music();RetrySave();
             if(!testing||keyTest)Mutter(Mathf.Min(.1f,Time.unscaledDeltaTime));
@@ -384,7 +435,8 @@ namespace Veyr
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
-            Recoil();
+            SaveClock();Recoil();ScreenTrialClock();
+            if(smooth)return;
             // A test's controller comes and goes between checks. Nobody is holding it then.
             if(testing&&!keyTest){pad=false;return;}
             var k=Keyboard.current;var g=Gamepad.current;var mouse=Mouse.current;
@@ -458,6 +510,7 @@ namespace Veyr
                 return;
             }
             if(mode==Mode.Options&&(left||right)){Adjust(right?1:-1);return;}
+            if(mode==Mode.Screen&&!Trying&&focus<3&&(left||right)){AdjustScreen(right?1:-1);return;}
             if(mode==Mode.Carbon&&(left||right)){TurnSheet(right?1:-1);return;}
             if(mode==Mode.Form&&(left||right)){TurnForm(right?1:-1);return;}
             if(mode==Mode.Journal&&(left||right)){Page(right?1:-1);return;}
@@ -504,9 +557,20 @@ namespace Veyr
             if(mode==Mode.Stamp&&ledgerBefore!=null)
             {
                 if(Time.unscaledTime-stampTime>.75f)ledgerBefore=null;
-                Draw();
+                // Only the figures move, so only the figures are drawn, and no oftener than the eye can read.
+                if(ledgerBefore!=null&&Time.unscaledTime<rollNext)return;
+                rollNext=Time.unscaledTime+.033f;
+                string now=Scores();
+                if(now==rolledTo)return;
+                rolledTo=now;
+                using var cost=Frames.Mark("roll");
+                if(!ui.UpdateLive(rollRegion,RollFigures))Draw();
             }
         }
+        int rollRegion=-1;
+        float rollY,rollNext;
+        string rolledTo;
+        void RollFigures(Letterpress l)=>l.Type(rolledTo,198,rollY,878,34,ScaleNumber,Cream,true);
         int Rolled(int from,int to)
         {
             float u=Mathf.Clamp01((Time.unscaledTime-stampTime-.12f)/.55f);

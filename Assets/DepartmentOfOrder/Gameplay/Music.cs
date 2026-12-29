@@ -15,7 +15,7 @@ namespace Veyr
             float good=0,bad=0;
             vanity-=Time.unscaledDeltaTime;
             if(speech&&speech.Caption?.speaker==Director)vanity=Mathf.Max(vanity,vanity>0?4:14);
-            bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings;
+            bool stopped=mode==Mode.Pause||mode==Mode.Options||mode==Mode.Confirm||mode==Mode.Bindings||mode==Mode.Screen;
             if(playing)
                 tuned=staging=="intro"?"title":staging=="final"?state.Outcome.ToString():staging=="carbons"?"archive":Room();
             else if(mode==Mode.Rush&&rushPhase==1)

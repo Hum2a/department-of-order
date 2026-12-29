@@ -223,7 +223,7 @@ namespace Veyr
             bool up=destination==4;
             string label=up?T("curtain.records"):T("curtain.lobby");
             float length=testing&&!film?(quickRoute?0:.35f):2.6f,t=0;
-            audioBus.Gate();
+            audioBus.Gate();Fetch(destination);
             while(t<length&&!nextBeat&&!leaveScene)
             {
                 t+=Mathf.Min(.05f,Time.unscaledDeltaTime);

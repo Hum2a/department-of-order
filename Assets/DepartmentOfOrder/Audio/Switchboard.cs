@@ -139,8 +139,9 @@ namespace Veyr
                     if(working==Caption&&pending==null&&source.volume>0)
                     {
                         playing=job.Result;
+                        using(Frames.Mark("voice.upload")){
                         source.clip=AudioClip.Create(working.id,playing.data.Length,1,Voice.Rate,false);
-                        source.clip.SetData(playing.data,0);
+                        source.clip.SetData(playing.data,0);}
                         source.Play();startedAt=Time.unscaledTime;
                         expected=Mathf.Max(expected,startedAt-cuedAt+(float)playing.data.Length/Voice.Rate+.35f);
                     }

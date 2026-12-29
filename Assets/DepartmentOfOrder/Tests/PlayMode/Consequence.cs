@@ -24,6 +24,8 @@ namespace Veyr.Tests
             yield return null;
             q=Object.FindAnyObjectByType<Quarter>();
             q.Apply(Office.Replay(book,391,""),false,book,words);
+            // The street builds itself a little each frame. Count nothing until it has finished.
+            yield return q.Settle();
             StandIn();
         }
         // Anybody awake in the street will do; the session brings the real cast. Preparing a street puts some
@@ -40,7 +42,7 @@ namespace Veyr.Tests
         [UnityTest] public IEnumerator EachIsBuiltOnceAndLeavesNothingBehind([ValueSource(nameof(Wards))] int ward)
         {
             yield return Open(ward);
-            Show(false,all[0]);Show(false,None);yield return null;
+            Show(false,all[0]);Show(false,None);Quarter.Release();yield return null;
             int meshes=Meshes(),things=Things();
             foreach(var p in all)
             {
@@ -62,7 +64,8 @@ namespace Veyr.Tests
                 Assert.AreEqual(1,q.GetComponents<Consequences>().Length);
                 yield return null;
                 Assert.IsNull(Show(false,None),name);
-                yield return null;
+                // Shapes are kept on purpose for the next visit. Once let go, none may remain.
+                Quarter.Release();yield return null;
                 Assert.AreEqual(meshes,Meshes(),name+" left meshes behind");
                 Assert.AreEqual(things,Things(),name+" left something behind");
             }

@@ -5,9 +5,12 @@ var book = JsonSerializer.Deserialize<Book>(json, new JsonSerializerOptions { In
 book.Validate();
 PhraseChecks.Run();
 D69Checks.Run(book);
+FrameChecks.Run();
 CastLifePlacementChecks.Run(book);
 EchoChecks.Run(book);
+SetupChecks.Run(book);
 GlyphChecks.Run();
+PageChecks.Run();
 PlayLogChecks.Run(book);
 BiscuitChecks.Run(book);
 MoodChecks.Run();
