@@ -427,9 +427,9 @@ namespace Veyr
             if(playing||riding)SceneInput();
             Music();RetrySave();
             if(!testing||keyTest)Mutter(Mathf.Min(.1f,Time.unscaledDeltaTime));
-            if(playing)audioBus.music=prefs.score*hush*(speech.Active?.57f:1);
+            if(playing)audioBus.music=prefs.score*hush;
             if(busy)return;
-            audioBus.music=prefs.score*hush*(speech.Active&&!speech.Passing?.57f:1);
+            audioBus.music=prefs.score*hush;
             if(settle>0)
             {
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
