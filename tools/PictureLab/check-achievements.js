@@ -67,7 +67,7 @@ const csPath = path.join(repo, 'Assets', 'DepartmentOfOrder', 'Core', 'Citations
 const cs = fs.readFileSync(csPath, 'utf8');
 const csharp = [...cs.matchAll(/C\("([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\)/g)]
   .map(m => ({ id: m[1], title: m[2], reason: m[3], hint: m[4], kind: m[5] }));
-Require(csharp.length >= 24, 'Core/Citations.cs parses at least the original 24 honours');
+Require(csharp.length === 36, 'Core/Citations.cs holds all 36 honours');
 for (let i = 0; i < 24; i++) {
   const e = book[i], c = csharp[i];
   Require(e.id === c.id, `entry ${i + 1} id matches Citations.cs`);
@@ -168,16 +168,11 @@ const shapes = new Set();
 for (let i = 0; i < 36; i++) {
   const c = art.citations[i], e = book[i];
   Require(c.id === e.id, `CitationArt entry ${i + 1} is ${e.id}`);
-  Require(c.title === e.name && c.reason === e.citation.reason && c.hint === e.citation.hint && c.kind === e.citation.kind, `CitationArt copy matches ${e.id}`);
-  Require(c.hasArt === true, `CitationArt ${e.id} hasArt`);
-  Require(typeof c.shape === 'string' && c.shape.startsWith('<') && c.shape.length > 20, `CitationArt ${e.id} has an SVG shape`);
-  Require(!/<text|<image|<script|href=|url\(/i.test(c.shape), `CitationArt ${e.id} shape has no words, embedded images or links`);
-  const tags = [...c.shape.matchAll(/<(\w+)/g)].map(m => m[1].toLowerCase());
-  Require(tags.length > 0 && tags.every(t => ['rect', 'circle', 'ellipse', 'polygon', 'path'].includes(t)), `CitationArt ${e.id} uses only the CitationArt shape tags`);
+  Require(/^[0-9a-f]{6}$/i.test(c.ground), `CitationArt ${e.id} has a ground`);
   Require(Array.isArray(c.shapes) && c.shapes.length >= 2, `CitationArt ${e.id} has flattened shapes for the game`);
   Require(c.shapes.every(s => ['rect', 'poly', 'oval'].includes(s.t) && typeof s.c === 'string' && /^[0-9a-f]{6}$/i.test(s.c)), `CitationArt ${e.id} flattened shapes use the game's palette format`);
-  Require(!shapes.has(c.shape), `CitationArt ${e.id} drawing is distinct`);
-  shapes.add(c.shape);
+  Require(!shapes.has(JSON.stringify(c.shapes)), `CitationArt ${e.id} drawing is distinct`);
+  shapes.add(JSON.stringify(c.shapes));
 }
 
 // --- 3. 72 PNG icons: exact size/type, unique, different structure ----------------------

@@ -92,7 +92,7 @@ namespace Veyr
             if(!n.Accepted){notice=T(n.Message);Draw();return;}
             state=n.State;
             Weigh(had,state.Grade>old?WheelReason.Promotion:state.Grade<old?WheelReason.Demotion:WheelReason.Morning,.5f);
-            Persist(n.Id);
+            Persist(n.Id);Merit(had);
             // A change of rank is announced instead of the morning, never on top of it.
             promoted=old!=state.Grade;if(promoted)audioBus.Sting(state.Grade>old?"promotion":"demotion");
             queued="morning";StartCoroutine(Travel(Today.area));

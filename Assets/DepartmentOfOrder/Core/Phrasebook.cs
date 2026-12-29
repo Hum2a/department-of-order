@@ -550,6 +550,8 @@ namespace Veyr
             "finale.turn-to-figures|0",
             "flow.your-hands|0",
             "honours.advice|1",
+            "honours.awarded|0",
+            "honours.awarded-many|1",
             "honours.close|0",
             "honours.kept-in-case|0",
             "honours.not-yet-awarded|0",

@@ -45,7 +45,7 @@ namespace Veyr
         {
             var r=Office.PickUp(state);
             if(!r.Accepted)return;
-            state=r.State;Persist(Checkpoint);
+            var had=state;state=r.State;Persist(Checkpoint);Merit(had);
             prefs.carbons|=1<<(state.Day-1);SavePrefs();
             LeaveSheet();target=null;
             fromFloor=true;sheet=state.Day-1;Show(Mode.Carbon,2);

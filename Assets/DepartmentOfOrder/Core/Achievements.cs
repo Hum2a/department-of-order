@@ -35,7 +35,9 @@ namespace Veyr
             "all-carbons",
             "empty-tin",
             "four-endings"};
-        public static IEnumerable<string> Ids=>Citations.All.Select(c=>c.id).Concat(More);
+        public static IEnumerable<string> Ids=>Citations.All.Select(c=>c.id);
+        // Given on the day it happens, rather than read off the finished campaign.
+        public static bool OnTheDay(string id)=>Array.IndexOf(More,id)>=0;
 
         public static string[] Check(Shift before,Shift after,Book book,AchievementRecord lifetime)
         {
@@ -48,6 +50,7 @@ namespace Veyr
             if(final)lifetime.Endings|=1<<(int)after.Outcome;
             foreach(var c in Citations.All)
             {
+                if(OnTheDay(c.id))continue;
                 if(!final && (c.id=="middle-ambition"||c.id=="something-in-tin"||
                     c.id=="long-appointment"||c.id=="three-keys"||c.id=="acting-grace"||c.id=="unlit-office"))continue;
                 Give(c.id,Citations.Earned(book,after,c.id));

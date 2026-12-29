@@ -437,7 +437,7 @@ namespace Veyr
                 settle=prefs.calm||mode!=Mode.Walk?0:Mathf.Max(0,settle-Time.unscaledDeltaTime*3.7f);
                 eye.fieldOfView=prefs.fov-3*settle*settle;
             }
-            SaveClock();Recoil();DialClock();FaceClock();ScreenTrialClock();
+            SaveClock();Recoil();DialClock();FaceClock();AwardClock();ScreenTrialClock();
             if(smooth)return;
             // A test's controller comes and goes between checks. Nobody is holding it then.
             if(testing&&!keyTest){pad=false;return;}

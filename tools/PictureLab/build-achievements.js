@@ -70,9 +70,8 @@ const ICONS = {
     O(GOLD, 50, 58, 17, 17), O(RED_D, 50, 58, 6, 6)
   ]},
   'unlit-office': { bg: DIM, shapes: [
-    P(GOLD, [24, 16, 76, 16, 66, 52, 34, 52]),
-    O(INK, 50, 60, 14, 12), R(CREAM, 45, 68, 10, 12), R(RED, 24, 80, 52, 10),
-    P(RED, [14, 12, 22, 12, 32, 22, 24, 22]), P(RED, [78, 12, 86, 12, 76, 22, 68, 22])
+    R(MUTED, 48, 0, 4, 18), O(SLATE, 50, 42, 11, 13), P(TEAL_D, [38, 16, 62, 16, 80, 42, 20, 42]),
+    R(GOLD, 6, 74, 88, 10), R(GOLD_D, 12, 84, 76, 16), R(RED, 22, 60, 36, 14), R(CREAM, 27, 65, 26, 4), O(CREAM, 76, 70, 8, 4)
   ]},
   'queue-theory': { bg: TEAL_D, shapes: [
     R(RED, 12, 16, 13, 42), O(CORAL, 18.5, 14, 8, 8),
@@ -93,8 +92,8 @@ const ICONS = {
     P(RED, [36, 68, 50, 68, 45, 94, 30, 86]), P(RED, [50, 68, 64, 68, 70, 86, 55, 94])
   ]},
   'something-in-tin': { bg: TEAL_D, shapes: [
-    R(GOLD, 16, 22, 68, 12), R(CREAM, 20, 34, 60, 42), R(RED, 20, 50, 60, 12),
-    O(GOLD, 36, 78, 13, 13), O(GOLD_D, 36, 78, 6, 6), O(CREAM, 64, 76, 13, 13), O(GOLD, 64, 76, 6, 6)
+    O(GOLD, 50, 23, 14), O(GOLD_D, 50, 23, 7), O(GOLD, 33, 37, 14), O(GOLD_D, 33, 37, 7), O(CREAM, 67, 37, 14), O(GOLD, 67, 37, 7),
+    R(RED, 17, 50, 66, 40), R(MUTED, 12, 44, 76, 10), R(CREAM, 28, 62, 44, 18), R(RED_D, 34, 69, 32, 4)
   ]},
   'travelling-desk': { bg: CREAM, shapes: [
     P(INK, [36, 28, 36, 16, 64, 16, 64, 28, 58, 28, 58, 22, 42, 22, 42, 28]),
@@ -102,8 +101,8 @@ const ICONS = {
     O(INK, 27, 72, 12, 12), O(CREAM, 27, 72, 5, 5), O(INK, 73, 72, 12, 12), O(CREAM, 73, 72, 5, 5)
   ]},
   'long-spoons': { bg: RED, shapes: [
-    O(GOLD, 50, 22, 25, 18), O(GOLD_D, 50, 24, 14, 9),
-    P(CREAM, [44, 34, 56, 34, 58, 94, 42, 94]), O(CORAL, 50, 16, 6, 6)
+    P(CREAM, [12, 60, 88, 60, 72, 92, 28, 92]), O(CREAM, 50, 60, 38, 11), O(CORAL, 50, 60, 31, 7),
+    P(GOLD, [86, 3, 95, 9, 56, 62, 47, 57]), P(GOLD_D, [86, 3, 95, 9, 88, 19, 79, 13]), R(RED_D, 36, 74, 28, 6)
   ]},
   'second-entrance': { bg: CREAM, shapes: [
     R(INK, 12, 12, 34, 78), R(TEAL_D, 54, 12, 34, 78),
@@ -124,9 +123,10 @@ const ICONS = {
     R(GOLD_D, 17, 68, 66, 11), O(INK, 50, 85, 12, 12), O(CREAM, 50, 72, 15, 7)
   ]},
   'market-stop': { bg: INK, shapes: [
-    R(CREAM, 6, 45, 88, 10), O(GOLD, 22, 50, 15, 15), O(INK, 22, 50, 6, 6),
-    O(RED, 78, 50, 15, 15), O(INK, 78, 50, 6, 6),
-    P(TEAL, [50, 22, 69, 50, 50, 78, 31, 50]), P(INK, [50, 34, 61, 50, 50, 66, 39, 50]), O(GOLD, 50, 50, 6, 6)
+    R(CREAM, 17, 30, 5, 40), R(CREAM, 78, 30, 5, 40),
+    ...[0, 1, 2, 3, 4].map(i => P(i % 2 ? CREAM : RED, [18 + i * 12.8, 12, 30.8 + i * 12.8, 12, 27.2 + i * 15.2, 36, 12 + i * 15.2, 36])),
+    O(CORAL, 36, 53, 7), O(GOLD, 50, 52, 7), O(CORAL, 64, 53, 7), R(TEAL, 11, 57, 78, 14),
+    R(CREAM, 0, 82, 100, 6), O(GOLD, 50, 85, 11), O(INK, 50, 85, 5)
   ]},
   'middle-ambition': { bg: INK, shapes: [
     R(MUTED, 8, 66, 24, 24), R(GOLD, 38, 46, 24, 44), R(TEAL, 68, 26, 24, 64),
@@ -157,9 +157,9 @@ const ICONS = {
     O(GOLD, 37.5, 31, 11, 11), O(GOLD_D, 37.5, 31, 5, 5), O(GOLD, 68, 31, 11, 11), O(GOLD_D, 68, 31, 5, 5)
   ]},
   'second-oath': { bg: TEAL_D, shapes: [
-    O(INK, 29, 20, 16, 10), O(INK, 29, 80, 16, 10), R(INK, 14, 20, 30, 60),
-    O(RED, 71, 20, 16, 10), O(RED, 71, 80, 16, 10), R(RED, 56, 20, 30, 60),
-    O(CREAM, 29, 50, 10, 10), O(GOLD, 71, 50, 10, 10)
+    ...[[CREAM, 12, 1], [GOLD, 60, -1]].flatMap(([c, x, s]) => [
+      ...[24, 16, 14, 20].map((y, i) => R(c, x + i * 7.3, y, 6, 36)), R(c, x, 46, 28, 28),
+      P(c, s > 0 ? [x + 26, 58, x + 34, 42, x + 39, 46, x + 28, 70] : [x + 2, 58, x - 6, 42, x - 11, 46, x, 70]), R(RED, x - 3, 74, 34, 26), R(INK, x - 3, 74, 34, 5)])
   ]},
   'removable-name': { bg: INK, shapes: [
     P(GOLD, rotate([8, 26, 90, 20, 94, 76, 12, 82], 4, 50, 50)),
@@ -187,8 +187,8 @@ const ICONS = {
     O(CREAM, 50, 58, 8, 8), O(INK, 50, 58, 3.5, 3.5)
   ]},
   'director': { bg: RED_D, shapes: [
-    P(GOLD, star(50, 28, 23, 10, 5, -90)), P(GOLD, star(27, 67, 22, 9, 5, -90)),
-    P(GOLD, star(73, 67, 22, 9, 5, -90))
+    P(INK, [68, 5, 92, 20, 53, 76, 29, 61]), P(GOLD, [36, 51, 60, 66, 53, 76, 29, 61]), P(CREAM, [30, 63, 50, 76, 17, 95]),
+    P(GOLD, star(26, 27, 19, 8, 5, -90)), P(MUTED, [76, 14, 80, 17, 50, 60, 46, 57])
   ]},
   'post-commended': { bg: TEAL_D, shapes: [
     P(GOLD, [16, 66, 56, 18, 84, 42, 44, 90]), P(RED, [48, 22, 60, 16, 86, 40, 78, 50]),
@@ -206,8 +206,8 @@ const ICONS = {
     O(RED, 76, 72, 19, 19), O(RED_D, 76, 72, 13, 13), R(CREAM, 67, 69, 18, 6)
   ]},
   'steady-desk': { bg: INK, shapes: [
-    R(CREAM, 12, 12, 11, 36), R(CREAM, 27, 12, 11, 36), R(CREAM, 42, 12, 11, 36), R(CREAM, 57, 12, 11, 36), R(CREAM, 72, 12, 11, 36),
-    R(GOLD, 12, 54, 11, 36), R(GOLD, 27, 54, 11, 36), R(GOLD, 42, 54, 11, 36), R(GOLD, 57, 54, 11, 36), R(GOLD, 72, 54, 11, 36)
+    R(CREAM, 10, 16, 80, 74), R(RED, 10, 16, 80, 20), R(MUTED, 26, 8, 7, 18), R(MUTED, 67, 8, 7, 18),
+    ...[0, 1].flatMap(j => [0, 1, 2, 3, 4].map(i => R(j ? TEAL_D : GOLD, 17 + i * 14, 45 + j * 21, 10, 14)))
   ]},
   'first-carbon': { bg: TEAL_D, shapes: [
     P(BLUE, [28, 10, 86, 16, 80, 88, 22, 82]), P(CREAM, [14, 18, 72, 24, 66, 94, 8, 88]),
@@ -295,6 +295,12 @@ const res = cp.spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'B
 if (res.stdout) process.stdout.write(res.stdout);
 if (res.stderr) process.stderr.write(res.stderr);
 if (res.status !== 0) { console.error('PowerShell render failed with exit ' + res.status); process.exit(res.status || 1); }
+
+// The game's own display case hangs the same pictures.
+const round = v => Math.round(v * 100) / 100;
+const flat = s => s.t === 'poly' ? { t: 'poly', c: s.c, p: s.p.map(round) } : s.t === 'rect' ? { t: 'rect', c: s.c, x: round(s.x), y: round(s.y), w: round(s.w), h: round(s.h) } : { t: 'oval', c: s.c, x: s.x, y: s.y, rx: s.rx, ry: s.ry };
+fs.writeFileSync(path.join(repo, 'Assets/DepartmentOfOrder/Content/Resources/CitationArt.json'),
+  '{"citations":[\n' + book.map(e => JSON.stringify({ id: e.id, ground: ICONS[e.id].bg, shapes: ICONS[e.id].shapes.map(flat) })).join(',\n') + '\n]}\n');
 
 // Contact sheet: every picture at full 256 px, 64 px and 32 px, on a light and a dark wall.
 const sheetHtml = makeSheet(book);

@@ -42,7 +42,7 @@ namespace Veyr
         {
             Log("game",state.Day,wire!=null?"broadcast":grille!=null?"window":"tube",rushPhase==0?"skipped":grade.ToString());
             var had=state;state=Office.Award(state,grade).State;Weigh(had,WheelReason.Job,.45f);
-            Persist(Checkpoint);
+            Persist(Checkpoint);Merit(had);
             Hush();
         }
         void ChooseRush()

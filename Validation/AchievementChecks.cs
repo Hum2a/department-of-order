@@ -45,7 +45,7 @@ static class AchievementChecks
                 Expect(result.Accepted,"stamp");
                 Apply(result.State);
             }
-            Expect(record.Earned.Where(id=>Citations.Find(id)!=null).ToHashSet().SetEquals(Citations.Earned(book,s)),"original honours");
+            Expect(record.Earned.Where(id=>!Achievements.OnTheDay(id)).ToHashSet().SetEquals(Citations.Earned(book,s)),"original honours");
             foreach(var id in record.Earned)counts[id]++;
             outcomes.TryAdd(s.Outcome,s);
         }
