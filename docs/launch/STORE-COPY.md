@@ -11,7 +11,7 @@ You’re a clerk in Veyr, and there’s a vacancy upstairs. Spend ten shifts tra
 
 - Choose among 175 options across 76 decision cards. Watch the drawings change on 44 illustrated files.
 - Sort flying forms by seal, cut words from a live broadcast and match perfectly reasonable complaints to the right official excuse.
-- Revisit three districts, collect 24 petty citations and find four ways for your career to end.
+- Revisit three districts, collect 36 petty honours and find four ways for your career to end.
 - Play solo in English with local saves. The officials speak an invented language with captions. Adjust the text, contrast, movement and desk-game pace.
 
 ## Listing notes for Humza
