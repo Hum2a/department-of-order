@@ -178,13 +178,14 @@ namespace Veyr
             yield return Shot("17-improvement-"+day.ToString("00"));
             eye.transform.SetPositionAndRotation(at,turn);eye.fieldOfView=lens;
         }
-        IEnumerator CampaignRun(string tape,Ending outcome,bool complete)
+        IEnumerator CampaignRun(string tape,Ending outcome,bool complete,bool carryOn=false)
         {
             quickRoute=true;
-            Press(3);
-            Press();if(mode==Mode.Confirm)Press(1);
+            if(carryOn)Press(1);
+            else {Press(3);Press();if(mode==Mode.Confirm)Press(1);}
             yield return WaitReady();
-            Require(state.Position==0&&state.Day==1,"New campaign from title");
+            if(carryOn)Require(state.Day>1&&state.Tape==tape.Substring(0,state.Position),"Campaign carried on from title");
+            else Require(state.Position==0&&state.Day==1,"New campaign from title");
             while(true)
             {
                 int day=state.Day;
@@ -289,7 +290,7 @@ namespace Veyr
                     Press(0);yield return WaitReady();Require(mode==Mode.Credits,"Credits");
                     if(complete)yield return Shot("16-credits");
                     Press();yield return WaitReady();Require(mode==Mode.Title,"Return to title");
-                    Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(complete?"normal":"staff pass"));
+                    Debug.Log("DOO ENDING "+outcome+" "+tape+" 10 shifts "+(carryOn?"carried on":complete?"normal":"staff pass"));
                     break;
                 }
                 if(complete)
@@ -307,6 +308,36 @@ namespace Veyr
                 Press();yield return WaitReady();
                 Require(state.Day==day+1 && Records.Load(book,file,out _).Day==state.Day,"Next shift");
             }
+        }
+
+        // Opening an earlier ledger proves little if its last days cannot be worked. Cut the same choices at the
+        // start of day 9, offer them from the older folder, and play on to the ending those old terms give.
+        IEnumerator VeteranRun(int age,string old,Shift veteran)
+        {
+            bool tube=age<2,tin=age==0;
+            string cited=tube?"02020202":"";
+            Shift Under(string tape,string commend)=>Office.Replay(book,391,tape,false,commend,tin,tin,false);
+            int cut=0;foreach(var card in book.cards)if(card.Day<9)cut++;
+            var ninth=Office.Advance(book,Under(veteran.Tape.Substring(0,cut),cited),new StartShift(9)).State;
+            string ledger=Records.Text(ninth,"9/opening");
+            Require(ledger.Contains("\"version\":"+(tin?6:tube?4:3)+","),"Old terms kept in the ledger");
+            Records.Write(old,ledger);
+            string slot3=Path.Combine(Path.GetDirectoryName(file),"campaign-3.json");
+            // The verification ledger only. The import above made it a moment ago.
+            foreach(string stale in Directory.GetFiles(Path.GetDirectoryName(slot3),"campaign-3.json*"))File.Delete(stale);
+            SelectSlot(3);
+            Require(saved!=null&&saved.Day==9&&saved.Tape==ninth.Tape,"Earlier ledger offered on day 9");
+            // These ledgers stop at the last case. The final report is still to sign, so give it its first answer.
+            string whole=veteran.Tape.PadRight(book.cards.Length,'0');
+            // This run jams the tube on day 9 and is commended on day 10.
+            var expected=Under(whole,(tube?cited:"00000000")+"02").Outcome;
+            yield return CampaignRun(whole,expected,false,true);
+            // The title has already put a blank shift in memory. Read the finished ledger back from the disk.
+            var closed=Records.Load(book,file,out string fault);
+            Require(closed!=null&&fault==""&&closed.Tape==whole&&closed.Outcome==expected,"Finished ledger reads back");
+            Require(closed.Biscuits==tin&&closed.Earlier&&!closed.Balanced,"Old terms kept to the end");
+            Require(File.ReadAllText(old)==ledger,"Original unchanged at the end");
+            Debug.Log("DOO VETERAN "+Path.GetFileName(earlier[age])+" day 9 to "+expected+", original unchanged");
         }
 
         // One opening, one lift ride and one doorway at the speed a player sees them.
@@ -479,6 +510,7 @@ namespace Veyr
                 Press(1);yield return WaitReady();
                 Require(File.Exists(file)&&state.Tape==veteran.Tape&&File.ReadAllText(old)==original&&(age!=2||File.ReadAllText(old+".bak")==genuine[age]),"Earlier ledger copied, not moved");
                 Back();Press(3);yield return WaitReady();SelectSlot(home);Draw();
+                yield return VeteranRun(age,old,veteran);SelectSlot(home);Draw();
                 Debug.Log("DOO IMPORT "+Path.GetFileName(earlier[age])+" "+(age==2?"backup":"ledger")+" copied, original unchanged");
             }
             const string rise="1010102120101000010002111001201020110100000000200001110101021111100111200020";
