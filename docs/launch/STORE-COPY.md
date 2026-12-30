@@ -1,5 +1,7 @@
 # Department of Order | Private store draft
 
+**For Steam, use the [Steam pack](../../launch/steam/README.md).** It holds the current page text, pictures, survey answers and upload steps.
+
 ## Short Description
 > **196 characters** — Spend ten shifts in Veyr signing petty decrees. Buy a longer ruler to fix a short staircase, sort the Ministry’s post and decide who gets to sleep in on Sunday. Then walk home past your handiwork.
 

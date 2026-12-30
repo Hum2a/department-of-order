@@ -1,5 +1,7 @@
 # Humza’s launch decision · 28 December 2026
 
+**For Steam, use the [Steam pack](../../launch/steam/README.md).** It holds the current page text, pictures, survey answers and upload steps.
+
 **Keep it private for now.** The game is ready for supervised testing. Get a clean second-PC result and five first-time sessions before setting a date.
 
 **Ready.** [Windows checks](https://github.com/Hum2a/department-of-order/pull/99) passed 80 editor and 33 play tests, scripted play at 720p and 1080p, packaging and an extracted run. [D96](https://projects.humza.website/issues/PRJ-5393) records your approval of the 59-second trailer, silent loop, eight pictures and loaf end card. Keep them. [D88](https://projects.humza.website/issues/PRJ-2634) requires a fresh title picture for the final build number. [D62](https://projects.humza.website/issues/PRJ-2625) records approval of Hum2a and the AI credit wording. Leave both alone.
