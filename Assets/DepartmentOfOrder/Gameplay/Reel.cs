@@ -132,6 +132,32 @@ namespace Veyr
                 }
                 camera35.Cut();
             }
+            // The wheel on the first morning after a promotion, then opened up.
+            if(Wanted("wheel"))
+            {
+                int day=2;Shift was=null;
+                for(;day<=10;day++)
+                {
+                    was=Office.Replay(book,391,week.Substring(0,Array.FindIndex(book.cards,c=>c.day==day)));
+                    if(was.Signed&&Office.Advance(book,was,new StartShift(day)).State.Grade>was.Grade)break;
+                }
+                Require(day<=10,"No promotion to film");
+                yield return SetReel(Array.FindIndex(book.cards,c=>c.day==Mathf.Min(day,10)),1);
+                weighed=null;Show(Mode.Walk);for(int i=0;i<40;i++)yield return null;
+                camera35.Roll("wheel");Weigh(was,WheelReason.Promotion,.5f);Draw();
+                yield return Until35(4.2f);OpenDial();yield return Until35(8);camera35.Cut();
+                Back();weighed=null;SettleDial();
+            }
+            // Honours this run has really earned, announced and then hanging in their case.
+            if(Wanted("honours"))
+            {
+                yield return SetReel(week.Length-3,4);merits=new AchievementRecord();
+                Show(Mode.Walk);for(int i=0;i<40;i++)yield return null;
+                camera35.Roll("honours");Merit(null);
+                yield return Until35(5);OpenHonours();
+                for(int i=0;i<6;i++){yield return Until35(6.2f+i*.45f);Select(focus+1);}
+                yield return Until35(10);camera35.Cut();Show(Mode.Walk);
+            }
             foreach(string job in new[]{"tube","air","window"})
             {
                 if(!Wanted(job))continue;
