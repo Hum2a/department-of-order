@@ -327,9 +327,11 @@ namespace Veyr
             foreach(string stale in Directory.GetFiles(Path.GetDirectoryName(slot3),"campaign-3.json*"))File.Delete(stale);
             SelectSlot(3);
             Require(saved!=null&&saved.Day==9&&saved.Tape==ninth.Tape,"Earlier ledger offered on day 9");
+            // These ledgers stop at the last case. The final report is still to sign, so give it its first answer.
+            string whole=veteran.Tape.PadRight(book.cards.Length,'0');
             // This run jams the tube on day 9 and is commended on day 10.
-            var expected=Under(veteran.Tape,(tube?cited:"00000000")+"02").Outcome;
-            yield return CampaignRun(veteran.Tape,expected,false,true);
+            var expected=Under(whole,(tube?cited:"00000000")+"02").Outcome;
+            yield return CampaignRun(whole,expected,false,true);
             Require(state.Biscuits==tin&&!state.Balanced&&File.ReadAllText(old)==ledger,"Old terms and original kept to the end");
             Debug.Log("DOO VETERAN "+Path.GetFileName(earlier[age])+" day 9 to "+expected+", original unchanged");
         }
