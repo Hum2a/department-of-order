@@ -332,7 +332,11 @@ namespace Veyr
             // This run jams the tube on day 9 and is commended on day 10.
             var expected=Under(whole,(tube?cited:"00000000")+"02").Outcome;
             yield return CampaignRun(whole,expected,false,true);
-            Require(state.Biscuits==tin&&!state.Balanced&&File.ReadAllText(old)==ledger,"Old terms and original kept to the end");
+            // The title has already put a blank shift in memory. Read the finished ledger back from the disk.
+            var closed=Records.Load(book,file,out string fault);
+            Require(closed!=null&&fault==""&&closed.Tape==whole&&closed.Outcome==expected,"Finished ledger reads back");
+            Require(closed.Biscuits==tin&&closed.Earlier==tin&&!closed.Balanced,"Old terms kept to the end");
+            Require(File.ReadAllText(old)==ledger,"Original unchanged at the end");
             Debug.Log("DOO VETERAN "+Path.GetFileName(earlier[age])+" day 9 to "+expected+", original unchanged");
         }
 
