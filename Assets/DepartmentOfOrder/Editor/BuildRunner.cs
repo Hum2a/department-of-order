@@ -28,6 +28,29 @@ namespace DepartmentOfOrder.Editor
             Export(paths,"CarbonCopy");
         }
 
+        // The Ministry seal on the program, its window and the taskbar. Each size is drawn for itself, so the
+        // small ones stay clear. Sizes nobody drew use the next one up.
+        static void Seal()
+        {
+            int[] drawn = {16, 32, 48, 128, 256, 512};
+            var icons = Array.ConvertAll(PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Application), size =>
+            {
+                int use = Array.Find(drawn, d => d >= size);
+                string path = "Assets/DepartmentOfOrder/Editor/Icon/icon-" + (use > 0 ? use : 512) + ".png";
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                if (!importer) throw new Exception("Missing icon " + path);
+                if (importer.mipmapEnabled || importer.textureCompression != TextureImporterCompression.Uncompressed)
+                {
+                    importer.mipmapEnabled = false;
+                    importer.alphaIsTransparency = true;
+                    importer.textureCompression = TextureImporterCompression.Uncompressed;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            });
+            PlayerSettings.SetIcons(NamedBuildTarget.Standalone, icons, IconKind.Application);
+        }
+
         static void Export(string[] paths, string folder)
         {
             if (!GraphicsSettings.currentRenderPipeline) throw new Exception("Missing URP");
@@ -37,6 +60,7 @@ namespace DepartmentOfOrder.Editor
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.bundleVersion = "0.8.2";
+            Seal();
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = paths, target = BuildTarget.StandaloneWindows64,

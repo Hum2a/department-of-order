@@ -36,5 +36,5 @@ Writes into `docs/reviews/D62-icon/`:
 
 - The contact sheet is a code-drawn simulation of light and dark taskbars, not a photograph of Windows Explorer or a taskbar from a built exe. Real Explorer/taskbar and DPI checks come after approval and build.
 - Small sizes were checked on the rendered sheet, not on a physical high-DPI display; the 20/24/40/64/128 sizes are generated for the ICO but were not individually reviewed at actual size yet.
-- **Waiting for Humza's approval of this mark before setting `ProjectSettings` icons for the program and window or rebuilding.** No game files were modified for this draft.
-- Suggested next step after approval: point Unity's Default Icon and Windows Standalone icon at a 256 px source (or use the generated ICO), then capture Explorer and taskbar screenshots from a real build.
+- **Approved by Humza on 30 December 2026.** D115 sets it on the program: `Editor/BuildRunner.cs` picks the size drawn for each use, and `Editor/Icon` holds the files, with a 512 px version for the largest.
+- The icon inside the built program was read back at 32 px and shows the seal. Nobody has looked at it on a real taskbar yet.
