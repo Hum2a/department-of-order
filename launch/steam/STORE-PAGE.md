@@ -102,4 +102,4 @@ The art is drawn from the game's own characters and lettering by `node tools/Sto
 
 ## Trailer
 
-Steam needs at least one trailer showing gameplay. The approved 59-second trailer fits its format, but was filmed before the stat wheel, faces and highlighted words were added. Film those scenes again before using it.
+Steam needs at least one trailer showing gameplay. Humza approved the 49-second third cut on 30 December 2026. It shows the current game. Its [edit record](../../docs/launch/TRAILER-SCRIPT.md) lists every scene. The film is not in this repository.

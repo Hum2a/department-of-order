@@ -24,4 +24,4 @@ Windows x64, offline, first-person satire. Keyboard and mouse, with gamepad cont
 
 [Performance measurements](../reviews/D86-SPEED.md) · [Decision data](../../Assets/DepartmentOfOrder/Content/Resources/Docket.json) · [Pictures](../../Assets/DepartmentOfOrder/Content/Resources/Pictures.json) · [Citations](../../Assets/DepartmentOfOrder/Core/Citations.cs) · [Controls and districts](../PLAY.md)
 
-Humza approved the [trailer, loop, eight pictures and loaf end card](https://projects.humza.website/issues/PRJ-5393). Refresh the versioned title picture for D88. Store, price, support, content and AI answers remain [owner decisions](READY-OR-NOT.md).
+Humza approved the [49-second trailer](TRAILER-SCRIPT.md), and the [loop and eight pictures](https://projects.humza.website/issues/PRJ-5393). Refresh the versioned title picture for D88. Store, price, support, content and AI answers remain [owner decisions](READY-OR-NOT.md).

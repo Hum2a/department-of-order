@@ -53,7 +53,7 @@ async function main(){
       console.log(list.length,'stills');return;
     }
     sound();
-    const enc=spawn(ff,['-v','error','-y','-f','image2pipe','-framerate',FPS,'-c:v','mjpeg','-i','-','-i',path.join(work,'mix.wav'),'-map','0:v','-map','1:a','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','slow','-crf','15','-c:a','aac','-b:a','256k','-movflags','+faststart',path.join(out,'trailer.mp4')],{stdio:['pipe','inherit','inherit']});
+    const enc=spawn(ff,['-v','error','-y','-f','image2pipe','-framerate',FPS,'-c:v','mjpeg','-i','-','-i',path.join(work,'mix.wav'),'-map','0:v','-map','1:a','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','slow','-b:v','20M','-maxrate','30M','-bufsize','40M','-c:a','aac','-b:a','256k','-movflags','+faststart',path.join(out,'trailer.mp4')],{stdio:['pipe','inherit','inherit']});
     const done=once(enc,'close'),began=Date.now();
     for(let n=0;n<frames;n++){if(!enc.stdin.write(await shot(n)))await once(enc.stdin,'drain');if(n%200===0)console.log(n,'of',frames,Math.round((Date.now()-began)/1000)+'s');}
     enc.stdin.end();if((await done)[0])throw Error('The encode failed');console.log(frames,'frames',(frames/FPS).toFixed(2)+'s');

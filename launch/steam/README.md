@@ -20,8 +20,8 @@ Checked against Valve's public pages on 30 December 2026. No account, payment, u
 
 **2. Finish the game build (Claude, on Humza's word).**
 - Link the achievements to Steam (D112). This needs Humza's yes to adding Valve's library.
-- Put the chosen icon on the program and its window. It has none of its own now.
-- Film the trailer again with the current look.
+- Done: the red seal is on the program (D115). Look at it once on a real taskbar.
+- Done: the trailer is refilmed, and Humza approved it on 30 December 2026.
 - Run the full Windows check on the result.
 
 **3. Fill in the store page (Humza).** Use the files above. Choose the support contact. Submit it at least 7 business days before you want it public.
@@ -53,4 +53,4 @@ Publish the Steamworks changes after each round, or the game won't launch from S
 
 ## Still Humza's to decide
 
-Price and date, support contact, icon, survey wording, player terms, the Visual Studio licence question, and whether the game feels ready.
+Price and date, support contact, survey wording, player terms, the Visual Studio licence question, and whether the game feels ready.
