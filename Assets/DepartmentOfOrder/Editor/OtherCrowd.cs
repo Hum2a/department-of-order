@@ -139,7 +139,8 @@ namespace DepartmentOfOrder.Editor
                     Loft(p.Cloth,12,new(hip+72,waist,depth),new(y-154,waist*.99f,depth),
                         new(y-14,sw,depth-14),new(y+44,67,61));
                     Loft(p.Trim,12,new(hem+2,p.HipW+33,depth+46,23),new(hem+15,p.HipW+34,depth+46,23));
-                    if(!dress)Loft(p.Trim,10,new(hip+73,waist+4,depth+3),new(hip+113,waist+5,depth+6));
+                    // The belt goes round the outside of the flare, or the coat shows through it.
+                    if(!dress)Loft(p.Trim,12,new(hip+73,Mathf.Lerp(waist,p.HipW,.27f)+9,depth+16,6),new(hip+113,waist+8,depth+12,4));
                 }else{
                     Loft(p.Cloth,12,new(hem,p.HipW,depth+35,20),new(hem+38,p.HipW+8,depth+33,19),
                         new(hip+124,waist,depth,4),new(y-89,sw*.94f,depth-5),new(y-10,sw,depth-15),new(y+45,69,63));
