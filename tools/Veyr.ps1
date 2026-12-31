@@ -12,6 +12,8 @@ param(
     # For Smooth: a real window. -Full uses the whole screen, -Low the Low picture setting.
     [switch]$Full,
     [string]$Extra = '',
+    # The checks draw off-screen. This plays Review in a real window instead, as a player would see it.
+    [switch]$Window,
     [switch]$Low,
     [string]$Gpu = '',
     # For Reel: where ffmpeg.exe is, and which scenes to film. Empty films them all.
@@ -78,15 +80,17 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Action -eq 'Streets') { $arguments += '-veyStreets'; if ($Extra) { $arguments += $Extra.Split(' ') } }
     if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Endings) { $arguments += '-veyEndings' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Reel') { if (!(Test-Path -LiteralPath $Ffmpeg)) { throw 'Reel needs -Ffmpeg <path to ffmpeg.exe>' }; $arguments += @('-veyReel',('"' + $Ffmpeg + '"')); if ($Scenes) { $arguments += $Scenes } }
-    $window = if ($Action -eq 'Smooth') {'Normal'} else {'Hidden'}
-    $process = Start-Process -FilePath $player -WindowStyle $window -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
+    if ($Extra -and $Action -in 'Review','Soak','Probe') { $arguments += $Extra.Split(' ') }
+    if ($Window) { $arguments = @($arguments | Where-Object { $_ -ne '-batchmode' }) }
+    $style = if ($Window -or $Action -eq 'Smooth') {'Normal'} else {'Hidden'}
+    $process = Start-Process -FilePath $player -WindowStyle $style -WorkingDirectory $Directory -ArgumentList $arguments -PassThru
     # Windows trims the working set when memory is short. Compare builds by private memory.
     $peak = 0; $private = 0; $passes = 0
     while (!$process.HasExited) {
         $process.Refresh()
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
-        if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -in 'Soak','Streets') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
+        if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Window -or $Action -in 'Soak','Streets') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
         if ($process.MainWindowTitle -eq 'Fatal error') { $said = Read-VeyrBox $process.Id; Stop-Process -Id $process.Id -Force; throw "The game stopped with an error box: $said" }
         # Seen once: a player that hung as it opened and never wrote a line.
         if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) {

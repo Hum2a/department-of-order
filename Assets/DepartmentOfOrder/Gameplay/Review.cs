@@ -56,6 +56,8 @@ namespace Veyr
             string lost=ui.Clipped(out float least);
             Require(lost==null,"Clipped text on "+name+": "+lost);
             smallest=Mathf.Min(smallest,least);
+            // With -veyBlind nothing is photographed, to tell the game's own pauses from the camera's.
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyBlind")>=0)yield break;
             Texture2D img;
             if(proofSurface)
             {
@@ -521,14 +523,18 @@ namespace Veyr
             yield return CampaignRun("0121102011221110001010011011010001111012002000200100100120000111010101101210",Ending.Consolidation,false);
             if(Screen.height<900)yield return CampaignRun(rise,Ending.Ascension,false);
             else yield return CampaignRun(fall,Ending.Collapse,false);
-            yield return AscensionLiveCheck();
-            yield return ShotsLiveCheck(Ending.Consolidation,"0121102011221110001010011011010001111012002000200100100120000111010101101210",false);
-            yield return ShotsLiveCheck(Ending.Betrayal,"1000102111200000110011001111001110121000001011000010100021111011100010010000",false);
-            yield return ShotsLiveCheck(Ending.Collapse,fall,true);
+            yield return LiveChecks();
             Debug.Log($"DOO TEXT nothing clipped, smallest {smallest:F1} page pixels");
             Unfolded();
             Debug.Log("DOO FINISH");
             Application.Quit(failed?9:0);
+        }
+        IEnumerator LiveChecks()
+        {
+            yield return AscensionLiveCheck();
+            yield return ShotsLiveCheck(Ending.Consolidation,"0121102011221110001010011011010001111012002000200100100120000111010101101210",false);
+            yield return ShotsLiveCheck(Ending.Betrayal,"1000102111200000110011001111001110121000001011000010100021111011100010010000",false);
+            yield return ShotsLiveCheck(Ending.Collapse,"1021011021010120111002011000200021010001111000210000111100001001100110111000",true);
         }
     }
 }
