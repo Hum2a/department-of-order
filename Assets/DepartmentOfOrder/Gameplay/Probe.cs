@@ -80,6 +80,7 @@ namespace Veyr
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLooks")>=0){yield return Looks();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyPauses")>=0){yield return Pauses();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veySkips")>=0){yield return Skips();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyCases")>=0){yield return Cases();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyEndings")>=0){yield return Finales();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             foreach(int round in new[]{1,2})
                 foreach(int place in new[]{1,2,3,4,5,6})
@@ -151,6 +152,53 @@ namespace Veyr
                 }
                 before=now;swept=gone;heap=full;all=sum;
             }
+        }
+        // Every case as the player opens it, and again after each answer.
+        IEnumerator Cases()
+        {
+            yield return Travel(2);int cases=0;
+            for(int n=0;n<week.Length;n++)
+            {
+                state=Office.Replay(book,391,week.Substring(0,n));
+                if(state.Signed)state=Office.Advance(book,state,new StartShift(state.Day+1)).State;
+                var card=Current;if(!card.IsCase)continue;
+                var before=state;string name=$"70-case-{card.Day:00}-{card.id}-";cases++;
+                focus=0;page=0;Show(Mode.Card);Draw();yield return Shot(name+"open");
+                for(int k=0;k<card.options.Length;k++)
+                {
+                    var filed=Office.File(book,before,new FileDecision(card.id,k));
+                    if(!filed.Accepted)
+                    {
+                        // Beyond this clerk's purse or rank. Another career could have chosen it, so find one that did.
+                        Shift found=null;
+                        for(int seed=0;seed<4000&&found==null;seed++)found=Career(seed,n,k);
+                        Require(found!=null,"Nobody could ever choose "+card.id+"."+k);
+                        state=found;
+                    }
+                    else state=filed.State;
+                    lastForecast=before.Preview(card,k,words);reply=card.options[k].reply;focus=0;stampTime=Time.unscaledTime-5;
+                    Show(Mode.Stamp);Draw();yield return Shot(name+k);
+                }
+            }
+            Debug.Log($"DOO CASES {cases} photographed");
+        }
+        // A clerk who picks at random up to file n and then answers it with k, or nobody if that is refused.
+        Shift Career(int seed,int n,int k)
+        {
+            var dice=new System.Random(seed);var s=Office.Replay(book,391,"");
+            for(int i=0;i<=n;i++)
+            {
+                if(s.Signed)s=Office.Advance(book,s,new StartShift(s.Day+1)).State;
+                var card=book.cards[s.Position];int first=i==n?k:dice.Next(card.options.Length);StepResult(card,first);
+                void StepResult(Card c,int pick)
+                {
+                    var r=Office.File(book,s,new FileDecision(c.id,pick));
+                    for(int j=0;j<c.options.Length&&!r.Accepted&&i<n;j++)r=Office.File(book,s,new FileDecision(c.id,j));
+                    s=r.Accepted?r.State:null;
+                }
+                if(s==null)return null;
+            }
+            return s;
         }
         // The endings pressed through by hand, as fast as the machine goes and then at a player's pace.
         IEnumerator Skips()
