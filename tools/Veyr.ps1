@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Mishaps','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Probe','Reel','Smooth','Check')]
+    [ValidateSet('Preflight','Generate','EditMode','PlayMode','Build','Review','Hands','Mishaps','Soak','Package','ExtractReview','Framing','Storyboard','People','City','Streets','Probe','Reel','Smooth','Check')]
     [string]$Action = 'Check',
     [string]$EditorPath,
     [ValidateSet(720,1080)][int]$Height = 1080,
@@ -75,6 +75,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Action -eq 'Mishaps') { $arguments += @('-veyHands','-veyMishaps') }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
+    if ($Action -eq 'Streets') { $arguments += '-veyStreets' }
     if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Endings) { $arguments += '-veyEndings' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Reel') { if (!(Test-Path -LiteralPath $Ffmpeg)) { throw 'Reel needs -Ffmpeg <path to ffmpeg.exe>' }; $arguments += @('-veyReel',('"' + $Ffmpeg + '"')); if ($Scenes) { $arguments += $Scenes } }
     $window = if ($Action -eq 'Smooth') {'Normal'} else {'Hidden'}
@@ -85,7 +86,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
         $process.Refresh()
         $peak = [math]::Max([long]$peak,[long]$process.WorkingSet64)
         $private = [math]::Max([long]$private,[long]$process.PrivateMemorySize64)
-        if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -eq 'Soak') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
+        if (((Get-Date) - $process.StartTime).TotalMinutes -gt $(if ($Action -in 'Soak','Streets') {20} else {10})) { Stop-Process -Id $process.Id -Force; throw "Player timed out and was stopped. Inspect $playerLog" }
         if ($process.MainWindowTitle -eq 'Fatal error') { $said = Read-VeyrBox $process.Id; Stop-Process -Id $process.Id -Force; throw "The game stopped with an error box: $said" }
         # Seen once: a player that hung as it opened and never wrote a line.
         if (((Get-Date) - $process.StartTime).TotalSeconds -gt 90 -and !((Test-Path $playerLog) -and (Get-Item $playerLog).LastWriteTime -ge $process.StartTime)) {
@@ -106,7 +107,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     (Select-String '^DOO ' $playerLog).Line
     "Peak working set $([math]::Round($peak/1MB,1)) MiB, peak private $([math]::Round($private/1MB,1)) MiB" | Tee-Object -FilePath "$playerLog.mem"
 }
-if ($Action -in 'Review','Hands','Mishaps','Soak','City','Probe','Reel','Smooth') { Invoke-VeyrPlayer $output $true; return }
+if ($Action -in 'Review','Hands','Mishaps','Soak','City','Streets','Probe','Reel','Smooth') { Invoke-VeyrPlayer $output $true; return }
 if ($Action -in 'Package','ExtractReview') {
     $commit = (Get-Content Builds/CarbonCopy/source.txt -Raw).Trim()
     if ($commit -notmatch '^[0-9a-f]{40}$') { throw 'Rebuild with the launcher from a clean source commit.' }

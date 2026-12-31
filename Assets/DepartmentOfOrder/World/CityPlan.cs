@@ -324,7 +324,8 @@ namespace Veyr
             }
             if(p.stage>2)
             {
-                B(Glass,0,1.5f,-.02f,1.78f,2.12f,.36f);
+                // A little deeper than the frame, or its back and the glass share a face and flicker.
+                B(Glass,0,1.5f,-.02f,1.78f,2.12f,.39f);
                 foreach(int s in new[]{-1,1}){B(Brass,s*.89f,1.5f,-.2f,.05f,2.14f,.05f);B(Brass,0,1.5f+s*1.05f,-.2f,1.8f,.05f,.05f);}
                 B(Scarlet,0,1.68f,-.25f,1.86f,.44f,.03f,0,12);Say(word("sign.sold"),0,1.68f,-.275f,1.5f,.38f,Ink,false,12);
             }

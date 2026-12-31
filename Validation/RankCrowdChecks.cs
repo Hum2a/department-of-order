@@ -56,7 +56,7 @@ static class RankCrowdChecks
             Check(count==0?id==-1:id>=0&&id<count,"exactly one of actual active residents");
         }
         foreach(int rank in new[]{0,1,2})foreach(var mood in Enum.GetValues<CastRankPlan.Mood>())foreach(bool d in new[]{false,true})
-        foreach(float x in new[]{-7,-4.98f,-2.17f,-1.82f,0,1.82f,2.17f,4.98f,7})
+        foreach(float x in new[]{-7,-4.8f,-2.17f,-1.82f,0,1.82f,2.17f,4.8f,7})
         foreach(float certified in new[]{0,.05f,.25f,.45f,1,-1,float.NaN})
         {
             float shift=CastRankPlan.RouteOffset(x,certified,rank,mood,d);offsets++;

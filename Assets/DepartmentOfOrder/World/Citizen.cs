@@ -25,8 +25,10 @@ namespace Veyr
         CastCrowdAct crowd;
         internal CastLifeAct life;
 
+        bool awake;
         void Awake()
         {
+            awake=true;
             start=transform.position; facing=transform.rotation; clock=route=phase;
             performer=GetComponent<CounterAct>();
             cast=GetComponent<CastAct>();
@@ -34,6 +36,25 @@ namespace Veyr
             nerves=new System.Random(name.Length*31+(int)(phase*70));
             var lens=Camera.main??FindAnyObjectByType<Camera>();
             if(lens)visitor=lens.transform;
+        }
+        // The two ends of the line this person walks. The same spot for anybody standing.
+        public Vector3 Begins=>distance>0&&awake?start:transform.position;
+        public Vector3 Ends=>Begins+Heading*Vector3.forward*distance;
+        public Quaternion Heading=>distance>0&&awake?facing:transform.rotation;
+        // Two people closer than this, middle to middle, are inside one another.
+        public const float Shoulders=.55f;
+        // The nearest two people can ever come. Nobody turns off their line, so it holds whatever the
+        // timing, however long the clerk has held one of them up.
+        public static float Apart(Citizen p,Citizen q)
+        {
+            Vector3 a=p.Begins,b=p.Ends,c=q.Begins,d=q.Ends;
+            a.y=b.y=c.y=d.y=0;Vector3 u=b-a,v=d-c,w=a-c;
+            float Cross(Vector3 m,Vector3 n)=>m.x*n.z-m.z*n.x;
+            float k=Cross(u,v);
+            if(Mathf.Abs(k)>1e-6f){float s=Cross(v,w)/k,t=Cross(u,w)/k;if(s>=0&&s<=1&&t>=0&&t<=1)return 0;}
+            float To(Vector3 at,Vector3 from,Vector3 to)
+            {var l=to-from;float m=l.sqrMagnitude;return (at-from-l*(m<1e-8f?0:Mathf.Clamp01(Vector3.Dot(at-from,l)/m))).magnitude;}
+            return Mathf.Min(Mathf.Min(To(a,c,d),To(b,c,d)),Mathf.Min(To(c,a,b),To(d,a,b)));
         }
         public void Watch(Transform lens)=>visitor=lens;
         static readonly System.Collections.Generic.List<Citizen> about=new System.Collections.Generic.List<Citizen>();

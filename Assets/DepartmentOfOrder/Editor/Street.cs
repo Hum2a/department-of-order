@@ -64,7 +64,8 @@ namespace DepartmentOfOrder.Editor
                     B(Wood,7*s,.85f+j*.14f,2,2,.11f,.09f);
                 }
                 foreach(int i in new[]{-1,1}) B(Coal,7*s+i*.76f,.26f,1.82f,.11f,.52f,.39f,true);
-                if(ward!=6)Person(s==1?2:4,s*4.98f,-5.29f,0,6.9f);
+                // Between the bulletin board and the feet of the lamp posts. The left one sets off beyond the day's visitor.
+                if(ward!=6)Person(s==1?2:4,s*4.8f,s==1?-5.29f:-4,0,s==1?6.9f:5.6f);
                 if(ward==1)Person(s==1?3:0,s*7,-4.2f,180,10);
                 if(s>0)Person(4,1.82f,-5.18f,0,2.36f);
             }

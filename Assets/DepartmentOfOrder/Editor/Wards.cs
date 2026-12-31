@@ -55,7 +55,7 @@ namespace DepartmentOfOrder.Editor
                 B(Wood,x,.46f,0,2.6f,.92f,1.6f,true);
                 B(Brass,x,.95f,0,2.75f,.1f,1.72f);
                 B(Ink,x,1.37f,0,1.09f,.76f,.92f,false,23);
-                B(Ochre,x,1.78f,0,1.11f,.11f,.92f,false,23);
+                B(Ochre,x,1.78f,0,1.11f,.11f,.95f,false,23);
                 foreach(int s in new[]{-1,1})
                 {
                     B(Wood,x+s*1.19f,1.44f,0,.11f,2.88f,.11f);
@@ -74,7 +74,7 @@ namespace DepartmentOfOrder.Editor
                 for(int n=0;n<16;n++)
                 {
                     float a=n*Mathf.PI/8;
-                    B(n%2==0?Brass:Zinc,x+Mathf.Sin(a),2.17f+Mathf.Cos(a),0,.38f,n%2==0?.59f:.3f,.42f,false,0,-n*22.5f);
+                    B(n%2==0?Brass:Zinc,x+Mathf.Sin(a),2.17f+Mathf.Cos(a),0,.38f,n%2==0?.59f:.3f,n%2==0?.42f:.38f,false,0,-n*22.5f);
                     if(n%4==0)B(Rust,x+.5f*Mathf.Sin(a),2.17f+.5f*Mathf.Cos(a),0,.14f,.97f,.19f,false,0,-n*22.5f);
                 }
                 B(Coal,x,2.17f,0,.59f,.59f,.62f,false,0,45);
