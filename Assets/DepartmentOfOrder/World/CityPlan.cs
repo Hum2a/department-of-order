@@ -91,7 +91,7 @@ namespace Veyr
                 case "hollow":Hollow();Seen(-1.1f,.9f);break;
                 case "jar":Jar();Seen(3.6f,-.5f);break;
                 case "sunrise":Sunrise();Seen(-8.2f,.4f);break;
-                case "title":Title();Seen(0,.2f);break;
+                case "title":Title();Seen(1.2f,2.2f);break;
                 case "facsimile":Facsimile();Seen(-4.4f,-2.5f);break;
                 case "sealed":Sealed();Seen(2,-12.6f);break;
                 default:throw new FormatException("Nothing built for consequence "+p.id);

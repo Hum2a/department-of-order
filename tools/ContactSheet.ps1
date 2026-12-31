@@ -1,12 +1,12 @@
 # Lays pictures out in a labelled grid. Each line of -List: picture path, caption, and optionally the part to keep as x y w h from 0 to 1.
-param([Parameter(Mandatory)][string]$List,[Parameter(Mandatory)][string]$Out,[string]$Title='',[int]$Columns=7,[int]$Width=240,[int]$Text=15,[long]$Quality=88)
+param([Parameter(Mandatory)][string]$List,[Parameter(Mandatory)][string]$Out,[string]$Title='',[int]$Columns=7,[int]$Width=240,[int]$Height=0,[int]$Text=15,[long]$Quality=88)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $rows=@(Get-Content -LiteralPath $List -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object { ,($_ -split "`t") })
 function Part($image,$row){ if($row.Count -gt 2 -and $row[2]){ $n=$row[2] -split ' ' | ForEach-Object { [double]::Parse($_,[Globalization.CultureInfo]::InvariantCulture) }
     New-Object Drawing.RectangleF ([single]($n[0]*$image.Width)),([single]($n[1]*$image.Height)),([single]($n[2]*$image.Width)),([single]($n[3]*$image.Height)) } else { New-Object Drawing.RectangleF 0,0,$image.Width,$image.Height } }
 $first=[Drawing.Image]::FromFile((Resolve-Path -LiteralPath $rows[0][0])); $r=Part $first $rows[0]
-$tall=[int]($Width*$r.Height/$r.Width); $first.Dispose()
+$tall=if($Height){$Height}else{[int]($Width*$r.Height/$r.Width)}; $first.Dispose()
 $gap=8; $band=[int]($Text*1.9); $top=if($Title){[int]($Text*3)}else{$gap}
 $lines=[math]::Ceiling($rows.Count/$Columns)
 $sheet=New-Object Drawing.Bitmap ($Columns*($Width+$gap)+$gap),($top+$lines*($tall+$band+$gap))
