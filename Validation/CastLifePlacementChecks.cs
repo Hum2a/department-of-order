@@ -28,7 +28,7 @@ static class CastLifePlacementChecks
                 {
                     foreach(float z in new[]{-11,-3,4})
                         Require(Distance(p.X,p.Z,s*5.2f,z)>p.Radius+.125f,p.Moment+" lamppost");
-                    if(p.Area!=6) Require(Distance(p.X,p.Z,s*4.98f,Math.Clamp(p.Z,-5.29f,1.61f))>p.Radius+.45f,p.Moment+" moving crowd");
+                    if(p.Area!=6) Require(Distance(p.X,p.Z,s*4.8f,Math.Clamp(p.Z,s>0?-5.29f:-4,1.61f))>p.Radius+.45f,p.Moment+" moving crowd");
                     if(p.Area==1) Require(Distance(p.X,p.Z,s*7,Math.Clamp(p.Z,-14.2f,-4.2f))>p.Radius+.45f,p.Moment+" archive walker");
                 }
                 Require(Distance(p.X,p.Z,1.82f,Math.Clamp(p.Z,-5.18f,-2.82f))>p.Radius+.45f,p.Moment+" reader");

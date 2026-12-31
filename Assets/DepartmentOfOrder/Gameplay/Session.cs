@@ -132,7 +132,7 @@ namespace Veyr
             yield return Travel(1,false,true);
             Step("first street");
             if(testing)Debug.Log($"DOO OPENING engine {engine*1000:F0} ms{opening}");
-            if(testing) StartCoroutine(smooth?SmoothRun():Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
+            if(testing) StartCoroutine(smooth?SmoothRun():Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyStreets")>=0?StreetsRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
         }
 
         // A settings file can be readable and still hold nonsense.
@@ -280,7 +280,7 @@ namespace Veyr
                 audioBus.Ding();
                 quarter.Floor(destination==4?T("session.07-records"):T("session.g-lobby"));
             }
-            entry=new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:-12:area==3?-.68f:reverse?5.52f:-5.96f);
+            entry=new Vector3(menuScene?-1.75f:0,.07f,menuScene?-13:Outside?reverse?5.47f:Quarter.Arrival(next):area==3?-.68f:reverse?5.52f:-5.96f);
             float facing=menuScene? -5 : reverse?180:0,tilted=menuScene?-13:Outside&&!reverse?-9:0;
             Position(entry,facing,tilted);
             // A new street can take a moment to become solid. Nobody walks on it before then.

@@ -80,7 +80,7 @@ namespace Veyr.Tests
             {
                 var state=Office.Replay(book,391,tape);
                 q.Apply(state,true,book,words);Show(true,None);yield return null;StandIn();
-                var start=new Vector3(0,0,state.Signed?5.47f:-12);
+                var start=new Vector3(0,0,state.Signed?5.47f:Quarter.Arrival(ward));
                 foreach(var places in cases)
                 {
                     // The evening tram stands across the middle by itself, so compare with the same street without the change.
@@ -89,7 +89,7 @@ namespace Veyr.Tests
                     Assert.IsTrue(before.ContainsKey(new Vector2Int(0,-48))&&before.ContainsKey(new Vector2Int(0,21)),"The plain street is already shut");
                     Show(true,places);Physics.SyncTransforms();
                     string name=string.Join("+",places.Select(p=>p.id+p.option+p.stage))+(state.Signed?" in the evening":" in the morning");
-                    foreach(var at in new[]{new Vector3(0,.07f,-12),new Vector3(0,.07f,5.47f),new Vector3(-1.75f,.07f,-13)})
+                    foreach(var at in new[]{new Vector3(0,.07f,Quarter.Arrival(ward)),new Vector3(0,.07f,5.47f),new Vector3(-1.75f,.07f,-13)})
                         Assert.IsFalse(Physics.CheckCapsule(at+Vector3.up*.37f,at+Vector3.up*1.52f,.31f),name+" stands on an arrival at "+at);
                     var seen=Sweep.Flood(start,ward);
                     for(int z=-48;z<=21;z++)Assert.IsTrue(seen.ContainsKey(new Vector2Int(0,z))||!before.ContainsKey(new Vector2Int(0,z)),name+" shuts the street at "+z*.25f);

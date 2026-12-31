@@ -100,6 +100,13 @@ namespace Veyr
         bool lastCalm,lastBare;
         public IEnumerable<Citizen> Residents=>citizens;
         Citizen[] citizens;
+        // The player's own camera, even while it is switched off. Any camera would sometimes be the photo booth's.
+        public static Camera Lens()
+        {
+            if(Camera.main)return Camera.main;
+            var tagged=GameObject.FindGameObjectWithTag("MainCamera");var lens=tagged?tagged.GetComponent<Camera>():null;
+            return lens?lens:FindAnyObjectByType<Camera>();
+        }
         void Awake()
         {
             using var cost=Frames.Mark("city.awake");
@@ -281,7 +288,7 @@ namespace Veyr
             if(Needs(SetupPart.Rank))
             {
                 for(int i=0;i<tiers.Length;i++)tiers[i].SetActive(i==s.Grade);
-                for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==(int)s.Outcome);
+                Final((int)s.Outcome);
             }
             if(Needs(SetupPart.People))
             {
@@ -307,7 +314,7 @@ namespace Veyr
                 for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
                 var sky = dark ? new Color(.21f,.27f,.34f) : look == District.Jubilee ? new Color(.81f,.53f,.4f) :
                     look==District.NightLine ? new Color(.32f,.44f,.54f) : new Color(.58f,.68f,.74f);
-                var camera=Camera.main ?? FindAnyObjectByType<Camera>();
+                var camera=Lens();
                 if (camera) camera.backgroundColor=sky;
                 RenderSettings.skybox=null;
                 RenderSettings.ambientMode=AmbientMode.Trilight;
@@ -339,6 +346,22 @@ namespace Veyr
             for(int i=0;i<works.Length;i++)if(works[i])works[i].SetActive(i<day);
         }
 
+        // Where a morning begins, far enough back that every board facing the clerk is whole on the screen.
+        public static float Arrival(int ward)=>ward==1?-15:-13.25f;
+        // An ending brings its own people. Whoever would have walked through them has gone home.
+        public void Final(int ending)
+        {
+            for(int i=0;i<finals.Length;i++)finals[i].SetActive(i==ending);
+            foreach(var gone in sentHome)if(gone)gone.gameObject.SetActive(true);
+            sentHome.Clear();
+            if(ending<=0||ending>=finals.Length)return;
+            var guests=finals[ending].GetComponentsInChildren<Citizen>();
+            foreach(var person in citizens)
+                if(person&&person.distance>0&&person.isActiveAndEnabled&&System.Array.Exists(guests,g=>g!=person&&Citizen.Apart(person,g)<Citizen.Shoulders))
+                {person.gameObject.SetActive(false);sentHome.Add(person);}
+        }
+        readonly List<Citizen> sentHome=new List<Citizen>();
+
         // Anyone in this scene with the speaker's family name moves their mouth with the line.
         public void Speak(string speaker,float level)
         {
@@ -363,8 +386,8 @@ namespace Veyr
             var asleep=new GameObject("Wings");asleep.SetActive(false);
             var g=Instantiate(prefab,asleep.transform);
             var c=g.GetComponent<Citizen>();c.distance=walk;c.phase=phase;
-            g.transform.SetParent(parent,false);asleep.transform.SetParent(parent,false);
             g.transform.localPosition=at;g.transform.localRotation=Quaternion.Euler(0,yaw,0);g.transform.localScale=Vector3.one*scale;
+            g.transform.SetParent(parent,false);
             Destroy(asleep);return g;
         }
         // Malk and Vale have desks. Anybody in the street with their face is given an ordinary one.
@@ -376,7 +399,10 @@ namespace Veyr
                 var old=citizens[i];
                 if(!old||!old.TryGetComponent<CounterAct>(out var act))continue;
                 var t=old.transform;
-                var g=Stand(cast[act.supervisor?4:2],t.parent,t.localPosition,t.localEulerAngles.y,t.localScale.x,old.distance,old.phase);
+                // They may have set off already. Whoever takes over starts the same walk, not one from here.
+                var home=t.parent.InverseTransformPoint(old.Begins);
+                float yaw=(Quaternion.Inverse(t.parent.rotation)*old.Heading).eulerAngles.y;
+                var g=Stand(cast[act.supervisor?4:2],t.parent,home,yaw,t.localScale.x,old.distance,old.phase);
                 g.transform.SetSiblingIndex(t.GetSiblingIndex());
                 old.gameObject.SetActive(false);Destroy(old.gameObject);
                 citizens[i]=g.GetComponent<Citizen>();

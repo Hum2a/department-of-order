@@ -53,8 +53,10 @@ namespace Veyr
             Sheet("Paper",p.paper,0,0,-.004f,p.w,p.h);
             // A sticker has one bold edge. Anything larger has a rule at the head and a thicker one at the foot.
             bool small=p.h<.35f;float bar=small?p.w*.045f:p.h*.05f;
-            if(small)Sheet("Edge",p.accent,-p.w/2+bar/2,0,-.012f,bar,p.h);
-            else {Sheet("Head",p.accent,0,p.h/2-bar*1.4f,-.012f,p.w*.86f,bar*.5f);Sheet("Foot",p.accent,0,-p.h/2+bar,-.012f,p.w,bar*2);}
+            // The coloured band laps a hair over the paper. Ending level with it, the two edges flicker.
+            const float lap=.004f;
+            if(small)Sheet("Edge",p.accent,-p.w/2+bar/2-lap,0,-.012f,bar,p.h+lap*2);
+            else {Sheet("Head",p.accent,0,p.h/2-bar*1.4f,-.012f,p.w*.86f,bar*.5f);Sheet("Foot",p.accent,0,-p.h/2+bar-lap,-.012f,p.w+lap*2,bar*2);}
             var face=new GameObject("Face",typeof(Canvas));face.transform.SetParent(root.transform,false);
             face.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;
             var rt=(RectTransform)face.transform;
