@@ -65,7 +65,7 @@ measured earlier in [D54-CAST.md](../D54-CAST.md) (23.2 MiB for seven people and
 
 The 1080p playthrough twice reported single frames of 23 to 144 ms inside ending scenes. That part of the playthrough presses its way through each scene.
 `Probe -Height 1080 -Endings` played all four endings through, twice each: every pause but one was in the first 0.11 s, as the scene opens (47 to 169 ms),
-and the other was 19 ms. The pauses while skipping are not explained. Nothing here changed the endings.
+and the other was 19 ms. The pauses while skipping came from the check itself, since fixed: see [D101-ENDING-PAUSE.md](D101-ENDING-PAUSE.md).
 
 ## Not covered
 
