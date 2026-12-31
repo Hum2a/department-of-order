@@ -551,10 +551,10 @@ namespace Veyr
         void Title()
         {
             At(6.11f,5.72f);
-            B(Ink,0,1.85f,0,2.9f,3.2f,.08f);
-            foreach(int s in new[]{-1,1}){B(Brass,s*1.46f,1.85f,-.02f,.1f,3.3f,.14f);B(Brass,0,1.85f+s*1.6f,-.02f,3.02f,.1f,.15f);B(Brass,0,2.7f+s*.62f,-.05f,2.7f,.05f,.04f);}
-            // Above the deckchair notice, which got here a day earlier and is lower paid.
-            Say(label,0,2.7f,-.05f,2.6f,1.1f,Lamp,false,0,true);
+            B(Ink,0,2.05f,0,2.9f,3.6f,.08f);
+            foreach(int s in new[]{-1,1}){B(Brass,s*1.46f,2.05f,-.02f,.1f,3.7f,.14f);B(Brass,0,2.05f+s*1.8f,-.02f,3.02f,.1f,.15f);B(Brass,0,3.13f+s*.58f,-.05f,2.7f,.05f,.04f);}
+            // High enough to be read over the deckchair notice, which got here a day earlier and is lower paid.
+            Say(label,0,3.13f,-.05f,2.6f,1.02f,Lamp,false,0,true);
             for(int i=1;i<=3;i++)foreach(int s in new[]{-1,1})
             {
                 float a=.115f*i;B(Red,s*a,1.52f,-.05f,.035f,2*a,.04f);B(Red,0,1.52f+s*a,-.05f,2*a+.035f,.035f,.04f);
@@ -564,7 +564,7 @@ namespace Veyr
             B(Coal,0,.17f,-.33f,2.7f,.34f,.58f);
             foreach(int s in new[]{-1,1}){Drum(Brass,s*1.02f,.44f,-.33f,.42f,.2f);Drum(Coal,s*1.02f,.58f,-.33f,.14f,.1f);}
             B(Coal,0,.42f,-.42f,.46f,.22f,.26f,0,0,-30);B(Lit,0,.5f,-.3f,.36f,.06f,.16f,0,0,-30);
-            Solid(0,1.76f,-.28f,3.04f,3.52f,.74f);
+            Solid(0,1.96f,-.28f,3.04f,3.92f,.74f);
             Stand(Conductor,Zinc,7.3f,4.5f,-90,Paper,.2f,.26f,.02f);
         }
 
