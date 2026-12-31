@@ -26,7 +26,7 @@ namespace Veyr
         void ApplyScreen()
         {
             var plan=Planned(prefs.display,prefs.limit,prefs.screenWidth,prefs.screenHeight);
-            if(testing&&!smooth){QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;return;}
+            if(testing&&!smooth){QualitySettings.vSyncCount=Given("-veySync",0);Application.targetFrameRate=-1;return;}
             QualitySettings.vSyncCount=plan.VSync;Application.targetFrameRate=plan.Cap;
             if(testing&&!whole||Application.isEditor)return;
             var mode=plan.Mode==ScreenKind.Borderless?FullScreenMode.FullScreenWindow:plan.Mode==ScreenKind.Exclusive?FullScreenMode.ExclusiveFullScreen:FullScreenMode.Windowed;

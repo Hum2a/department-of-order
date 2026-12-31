@@ -21,8 +21,45 @@ namespace Veyr
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
         [System.Runtime.InteropServices.DllImport("kernel32.dll",EntryPoint="K32GetProcessMemoryInfo")] static extern bool Memory(IntPtr process,ref Counts counts,uint size);
         static float Private(){var c=new Counts();c.size=(uint)System.Runtime.InteropServices.Marshal.SizeOf<Counts>();return Memory(GetCurrentProcess(),ref c,c.size)?(ulong)c.own/1048576f:0;}
+        // Every thread in the game, so a wait can be laid at the right door.
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct Row{public uint size,usage,id,owner;public int basic,delta;public uint flags;}
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr CreateToolhelp32Snapshot(uint what,uint process);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool Thread32First(IntPtr shot,ref Row row);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool Thread32Next(IntPtr shot,ref Row row);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr OpenThread(uint access,bool inherit,uint id);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint GetCurrentProcessId();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern int GetThreadDescription(IntPtr thread,out IntPtr words);
+        [System.Runtime.InteropServices.DllImport("ntdll.dll")] static extern int NtQueryInformationThread(IntPtr thread,int kind,out IntPtr value,int size,IntPtr back);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)] static extern bool GetModuleHandleExW(uint flags,IntPtr at,out IntPtr module);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)] static extern uint GetModuleFileNameW(IntPtr module,System.Text.StringBuilder name,uint size);
+        sealed class Labourer{public IntPtr handle;public string name;public ulong before;}
+        readonly Dictionary<uint,Labourer> crew=new Dictionary<uint,Labourer>();
+        void Muster()
+        {
+            var shot=CreateToolhelp32Snapshot(4,0);var row=new Row();row.size=(uint)System.Runtime.InteropServices.Marshal.SizeOf<Row>();uint own=GetCurrentProcessId();
+            for(bool more=Thread32First(shot,ref row);more;more=Thread32Next(shot,ref row))
+            {
+                if(row.owner!=own||crew.ContainsKey(row.id))continue;
+                var h=OpenThread(0x40,false,row.id);if(h==IntPtr.Zero)continue;
+                string name="";if(GetThreadDescription(h,out var words)>=0&&words!=IntPtr.Zero)name=System.Runtime.InteropServices.Marshal.PtrToStringUni(words);
+                if(NtQueryInformationThread(h,9,out var start,IntPtr.Size,IntPtr.Zero)>=0&&GetModuleHandleExW(6,start,out var module)){var b=new System.Text.StringBuilder(260);GetModuleFileNameW(module,b,260);name+=" ("+System.IO.Path.GetFileName(b.ToString())+")";}
+                QueryThreadCycleTime(h,out var c);crew[row.id]=new Labourer{handle=h,name=name+" "+row.id,before=c};
+            }
+            CloseHandle(shot);
+        }
+        // Who has worked since the last call, busiest first.
+        string Roll(bool say)
+        {
+            var list=new List<(string,ulong)>();
+            foreach(var h in crew.Values){if(!QueryThreadCycleTime(h.handle,out var c))continue;if(say)list.Add((h.name,c-h.before));h.before=c;}
+            return say?string.Join("; ",list.OrderByDescending(v=>v.Item2).Take(4).Select(v=>$"{v.Item1} {v.Item2/1e6:F0}")):"";
+        }
         static ulong Cycles(){QueryThreadCycleTime(GetCurrentThread(),out var c);return c;}
 #else
+        void Muster(){}
+        string Roll(bool say)=>"";
         static ulong Cycles()=>0;
         static float Private()=>0;
 #endif
@@ -42,6 +79,7 @@ namespace Veyr
             state=Office.Replay(book,391,week);Ledger("at the start");
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyLooks")>=0){yield return Looks();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyPauses")>=0){yield return Pauses();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veySkips")>=0){yield return Skips();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyEndings")>=0){yield return Finales();Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             foreach(int round in new[]{1,2})
                 foreach(int place in new[]{1,2,3,4,5,6})
@@ -92,6 +130,38 @@ namespace Veyr
             Debug.Log("DOO FINISH");Application.Quit(failed?9:0);
         }
         // Every ending as a player sees it: once at its own pace, then again hurried from cut to cut.
+        // Names every slow frame while it runs: this thread's own work, everybody's work, and what the memory did.
+        IEnumerator Trace(string tag,float over=14)
+        {
+            float mustered=0;int resting=0;
+            var self=System.Diagnostics.Process.GetCurrentProcess();
+            ulong before=Cycles();int swept=GC.CollectionCount(0);long heap=GC.GetTotalMemory(false);double all=self.TotalProcessorTime.TotalMilliseconds;
+            while(true)
+            {
+                yield return null;
+                float ms=Time.unscaledDeltaTime*1000;ulong now=Cycles();int gone=GC.CollectionCount(0);long full=GC.GetTotalMemory(false);double sum=self.TotalProcessorTime.TotalMilliseconds;
+                bool slow=ms>over;string roll=Roll(slow);
+                // Counting heads takes about 60 ms, so the two frames after it are not the game's.
+                bool counted=resting>0;resting--;bool counting=Time.realtimeSinceStartup>mustered;
+                if(counting){resting=2;mustered=Time.realtimeSinceStartup+20;Muster();}
+                if(slow&&!counted)
+                {
+                    int shot=stage?stage.CurrentShot:shots?shots.CurrentShot:0;
+                    Debug.Log($"DOO WATCH {tag} frame {Time.frameCount} at {Time.realtimeSinceStartup:F2} shot {shot}: {ms:F1} ms, own {(now-before)/1e6:F1} Mcycles, all threads {sum-all:F0} ms, collections {gone-swept}, heap {heap/1048576f:F1} to {full/1048576f:F1} MiB; {roll}");
+                }
+                before=now;swept=gone;heap=full;all=sum;
+            }
+        }
+        // The endings pressed through by hand, as fast as the machine goes and then at a player's pace.
+        IEnumerator Skips()
+        {
+            foreach(int cap in new[]{-1,120})
+            {
+                Application.targetFrameRate=cap;var watch=StartCoroutine(Trace("limit "+cap));
+                yield return Travel(1);yield return LiveChecks();
+                StopCoroutine(watch);
+            }
+        }
         IEnumerator Finales()
         {
             var tapes=new[]{week,

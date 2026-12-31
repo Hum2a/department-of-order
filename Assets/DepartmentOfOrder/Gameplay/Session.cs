@@ -132,6 +132,7 @@ namespace Veyr
             yield return Travel(1,false,true);
             Step("first street");
             if(testing)Debug.Log($"DOO OPENING engine {engine*1000:F0} ms{opening}");
+            if(testing&&Array.IndexOf(args,"-veyTrace")>=0)StartCoroutine(Trace("trace",22));
             if(testing) StartCoroutine(smooth?SmoothRun():Array.IndexOf(args,"-veyHands")>=0?HandsRun():Array.IndexOf(args,"-veySoak")>=0?SoakRun():Array.IndexOf(args,"-veyStreets")>=0?StreetsRun():Array.IndexOf(args,"-veyCity")>=0?CityRun():Array.IndexOf(args,"-veyProbe")>=0?ProbeRun():Array.IndexOf(args,"-veyReel")>=0?ReelRun():ReviewRun());
         }
 
@@ -421,6 +422,9 @@ namespace Veyr
             if(!proofSurface)return;
             Canvas.ForceUpdateCanvases();
             eye.Render();
+            // Nothing is ever shown on a screen here, so hand each frame over as a window would. Otherwise the graphics
+            // driver saves its work up and does it in one go, and the checks report pauses no player would meet.
+            GL.Flush();
         }
 
         void Update()
