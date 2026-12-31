@@ -25,7 +25,7 @@ namespace DepartmentOfOrder.Editor
                 "171325","30304a","fff1ce","dfaf53","9e652a","307672","8b1823","c62630",
                 "b96643","74372e","ec674d","472035","ecaa79","bf6552","894336","9dada8",
                 "483538","9b531a","193448","31586b","548287","f1d397","d8d0b9","b6ded3",
-                "7a2633","44172b","58302c","cacac0","e8bd86","364853","4e4159","f5ab3b"};
+                "7a2633","44172b","58302c","cacac0","d8a074","364853","4e4159","f5ab3b"};
             var atlas=new Texture2D(Portrait.Swatches,1,TextureFormat.RGBA32,false);
             atlas.filterMode=FilterMode.Point;atlas.wrapMode=TextureWrapMode.Clamp;
             for(int i=0;i<swatches.Length;i++){

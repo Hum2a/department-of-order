@@ -71,7 +71,7 @@ namespace Veyr
                 new(18,130,129,1),new(83,112,117,-6),new(124,91,82,-17),new(157,45,46,-28)),
             // Sable: a delicate face in a scallop of grand borrowed importance.
             new Profile("Sable",11,12,15,24,3,0,-3,13,580,251,78,1,335,1133,5,245,229,1331,42,
-                48,7,32,48,3,65,-76,32,1.337f,1.26f,20.3f,.36f,
+                48,7,32,48,3,65,-76,32,1.337f,1.26f,15.8f,.36f,
                 new(-122,29,44,38),new(-111,73,79,29),new(-84,103,101,10),new(-26,116,124,0),
                 new(34,113,119,-4),new(87,94,102,-14),new(132,65,67,-18),new(147,34,41,-24))
             ,// The replacement: tall pressed office crease, fresh forms, a paper-corner quiff.
