@@ -34,7 +34,7 @@ namespace Veyr
             cast=GetComponent<CastAct>();
             crowd=GetComponent<CastCrowdAct>();if(crowd)crowd.Init(this);
             nerves=new System.Random(name.Length*31+(int)(phase*70));
-            var lens=Camera.main??FindAnyObjectByType<Camera>();
+            var lens=Quarter.Lens();
             if(lens)visitor=lens.transform;
         }
         // The two ends of the line this person walks. The same spot for anybody standing.

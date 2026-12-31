@@ -75,7 +75,7 @@ function Invoke-VeyrPlayer([string]$Directory,[bool]$Verify) {
     if ($Action -eq 'Mishaps') { $arguments += @('-veyHands','-veyMishaps') }
     if ($Action -eq 'Soak') { $arguments += '-veySoak' }
     if ($Action -eq 'City') { $arguments += '-veyCity' }
-    if ($Action -eq 'Streets') { $arguments += '-veyStreets' }
+    if ($Action -eq 'Streets') { $arguments += '-veyStreets'; if ($Extra) { $arguments += $Extra.Split(' ') } }
     if ($Action -eq 'Probe') { $arguments += '-veyProbe'; if ($Looks) { $arguments += '-veyLooks' }; if ($Pauses) { $arguments += '-veyPauses' }; if ($Endings) { $arguments += '-veyEndings' }; if ($Gpu) { $arguments += @('-force-device-index',$Gpu.Split(':')[0]) } }
     if ($Action -eq 'Reel') { if (!(Test-Path -LiteralPath $Ffmpeg)) { throw 'Reel needs -Ffmpeg <path to ffmpeg.exe>' }; $arguments += @('-veyReel',('"' + $Ffmpeg + '"')); if ($Scenes) { $arguments += $Scenes } }
     $window = if ($Action -eq 'Smooth') {'Normal'} else {'Hidden'}

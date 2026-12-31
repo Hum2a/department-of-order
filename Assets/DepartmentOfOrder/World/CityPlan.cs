@@ -225,7 +225,7 @@ namespace Veyr
             B(Wood,0,.38f,0,1.3f,.12f,1.1f);
             foreach(int s in new[]{-1,1})foreach(int e in new[]{-1,1})
             {
-                Drum(Coal,s*.6f,.2f,e*.36f,.4f,.1f,90);Drum(Brass,s*.6f,.2f,e*.36f,.16f,.13f,90);
+                Drum(Coal,s*.62f,.2f,e*.36f,.4f,.1f,90);Drum(Brass,s*.62f,.2f,e*.36f,.16f,.13f,90);
                 B(Brass,s*.6f,1.36f,e*.5f,.06f,1.88f,.06f);
             }
             for(int k=-2;k<=2;k++)
@@ -423,10 +423,10 @@ namespace Veyr
         {
             At(6.33f,2.2f,90);
             for(int k=0;k<5;k++)B(k%2==0?Zinc:Coal,0,1.05f+.2f*k,-.84f,3.84f,.2f,.05f);
-            foreach(int s in new[]{-1,1})for(int k=0;k<5;k++)B(k%2==0?Zinc:Coal,s*1.95f,1.05f+.2f*k,-.13f,.05f,.2f,1.4f);
+            foreach(int s in new[]{-1,1})for(int k=0;k<5;k++)B(k%2==0?Zinc:Coal,s*1.975f,1.05f+.2f*k,-.13f,.05f,.2f,1.4f);
             B(Red,0,1.55f,-.875f,3.5f,.72f,.03f);Say(label,0,1.55f,-.895f,3.3f,.58f,Lamp);
             B(Brass,0,1.08f,-.9f,.26f,.24f,.09f);
-            Solid(0,1,-.16f,3.98f,2,1.5f);
+            Solid(0,1,-.16f,4.04f,2,1.5f);
             At(4.33f,3.5f);
             Drum(Coal,0,.12f,0,.62f,.24f);B(Brass,0,1.2f,0,.24f,2,.24f);B(Wood,0,2.19f,0,.5f,.26f,.5f);
             Drum(Brass,0,2.46f,0,.2f,.28f);Drum(Glass,0,2.53f,0,.44f,.42f);Drum(Brass,0,2.77f,0,.2f,.08f);

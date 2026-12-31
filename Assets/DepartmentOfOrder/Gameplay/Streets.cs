@@ -17,6 +17,8 @@ namespace Veyr
         {
             Album("Evidence-Streets-"+Screen.height);
             state=Office.Replay(book,391,week);
+            yield return Stillness();
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-veyStill")>=0){Debug.Log("DOO FINISH");Application.Quit(failed?9:0);yield break;}
             yield return Meetings();
             yield return Arrivals();
             yield return Shimmer();
@@ -154,6 +156,34 @@ namespace Veyr
             foreach(var p in quarter.blocks)Try(quarter.transform.localToWorldMatrix*Matrix4x4.TRS(p.at,Quaternion.Euler(p.angle),p.size),$"block {p.finish} at {p.at:F2} size {p.size:F2}");
             foreach(var m in FindObjectsByType<MeshFilter>())if(m.sharedMesh==quarter.stone)Try(m.transform.localToWorldMatrix,$"{m.name} of {(m.transform.parent?m.transform.parent.name:"-")} at {m.transform.position:F2}");
             return string.Join(" | ",hits.OrderBy(v=>v.d).Take(3).Select(v=>$"{v.d:F3} m {v.what}"));
+        }
+        // The same view several times over with the clock stopped. Any difference is the picture's own doing.
+        IEnumerator Stillness()
+        {
+            state=At(10);yield return Travel(1);ui.gameObject.SetActive(false);if(hands)hands.gameObject.SetActive(false);
+            Stand(CityPlan.Fullest(new List<AftermathPlace>(CityPlan.Samples(book,aftermath)),1,0));yield return null;Time.timeScale=0;yield return null;
+            foreach(var drops in FindObjectsByType<ParticleSystemRenderer>())drops.enabled=false;
+            var data=eye.GetUniversalAdditionalCameraData();
+            foreach(string way in new[]{"as played","no shadows","no edge smoothing","no finish","as played again"})
+            {
+                data.renderShadows=way!="no shadows";data.renderPostProcessing=way!="no finish";data.antialiasing=way=="no edge smoothing"||way=="no finish"?AntialiasingMode.None:AntialiasingMode.FastApproximateAntialiasing;
+                var takes=new List<Color32[]>();for(int i=0;i<6;i++)takes.Add(Exposed());
+                var say=new List<string>();int peak=0;
+                for(int i=1;i<6;i++){int n=0,most=0;for(int k=0;k<takes[0].Length;k++){int d=Off(takes[i-1][k],takes[i][k]);if(d>0)n++;most=Mathf.Max(most,d);}say.Add($"{n} dots up to {most}");peak=Mathf.Max(peak,most);}
+                Debug.Log($"DOO STILL {way}: {string.Join(", ",say)}");
+                Finding(peak<=2,"The picture moves by itself, "+way);
+                yield return null;
+            }
+            data.renderShadows=data.renderPostProcessing=true;data.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
+            // A picture can also hold still because the corner shading is missing. Prove it is there.
+            if(!prefs.low)
+            {
+                var pipe=(UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;var with=Exposed();Shade(pipe,false);var without=Exposed();Shade(pipe,true);
+                int darker=0;for(int k=0;k<with.Length;k++)if(without[k].r+without[k].g+without[k].b-with[k].r-with[k].g-with[k].b>12)darker++;
+                Debug.Log($"DOO STILL corner shading darkens {100f*darker/with.Length:0.0}% of the picture");
+                Finding(darker>with.Length/100,"The corner shading is missing");
+            }
+            Time.timeScale=1;ui.gameObject.SetActive(true);if(hands)hands.gameObject.SetActive(true);
         }
         IEnumerator Shimmer()
         {

@@ -100,6 +100,13 @@ namespace Veyr
         bool lastCalm,lastBare;
         public IEnumerable<Citizen> Residents=>citizens;
         Citizen[] citizens;
+        // The player's own camera, even while it is switched off. Any camera would sometimes be the photo booth's.
+        public static Camera Lens()
+        {
+            if(Camera.main)return Camera.main;
+            var tagged=GameObject.FindGameObjectWithTag("MainCamera");var lens=tagged?tagged.GetComponent<Camera>():null;
+            return lens?lens:FindAnyObjectByType<Camera>();
+        }
         void Awake()
         {
             using var cost=Frames.Mark("city.awake");
@@ -307,7 +314,7 @@ namespace Veyr
                 for(int i=0;i<variants.Length;i++) variants[i].SetActive(i==(int)look);
                 var sky = dark ? new Color(.21f,.27f,.34f) : look == District.Jubilee ? new Color(.81f,.53f,.4f) :
                     look==District.NightLine ? new Color(.32f,.44f,.54f) : new Color(.58f,.68f,.74f);
-                var camera=Camera.main ?? FindAnyObjectByType<Camera>();
+                var camera=Lens();
                 if (camera) camera.backgroundColor=sky;
                 RenderSettings.skybox=null;
                 RenderSettings.ambientMode=AmbientMode.Trilight;
