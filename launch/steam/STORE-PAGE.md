@@ -1,6 +1,6 @@
 # Steam store page: what to type and where
 
-Draft for Humza. Nothing here has been entered in Steamworks. Check the facts again on the final build.
+The facts tables are plain on purpose. The jokes are in the two descriptions, and every one comes from something in the game. Nothing here has been entered in Steamworks. Check the facts again on the final build.
 
 ## Basic info
 
@@ -21,33 +21,76 @@ Draft for Humza. Nothing here has been entered in Steamworks. Check the facts ag
 ## Short description
 
 <!-- short:start -->
-Spend ten shifts in Veyr signing petty decrees. Buy a longer ruler to fix a short staircase, sort the Ministry’s post and decide who gets to sleep in on Sunday. Then walk home past your handiwork.
+The library is flooding. You could rent a pump, or stamp a form that makes it a public bath. Spend ten shifts as a clerk in the pettiest government ever to run out of red ink. Refuse the public politely, flatter three rival offices, then walk home through what you signed.
 <!-- short:end -->
 
 ## About this game
 
 <!-- long:start -->
-The reading room leaks. You could fix the roof. Or you could declare it a public bath.
+[b]The library is flooding. The Director’s nephew certified it dry, so there can’t be any water. Readers with wet feet are being fined for contradicting a nephew.[/b]
 
-You’re a clerk in Veyr, and there’s a vacancy upstairs. Spend ten shifts trading favours between three rival offices. Leave enough in the tin for the Director’s biscuits. Take the lift back down and see what your signature did to the street.
+You could rent a pump. Or you could stamp a form that makes it a public bath.
 
-[h2]At the desk[/h2]
+Congratulations on your new job at the Ministry. The chair is still warm. Please don’t ask about the chair.
+
+[h2]Your duties[/h2]
+Spend ten shifts behind a desk in the city of Veyr, solving problems the Ministry caused, in ways that cause the next ones. Your files are drawn from 76 cases with 175 possible decisions. Some recent business:
 [list]
-[*]Your files are drawn from 76 cases with 175 possible decisions. Every one moves the city’s numbers, and rarely the way you’d hope.
-[*]Sort flying post by seal, cut forbidden words from a live broadcast and refuse the public with a perfectly reasonable excuse.
+[*][b]The ceremonial loaf.[/b] The Founder’s face has been baked into all of tomorrow’s bread. Slicing it is an offence. There is no other bread.
+[*][b]One flight short.[/b] The stairs don’t reach the top floor, because the surveyor had to use up the small ruler first. He suggests lowering the top floor.
+[*][b]A matter of ribbon.[/b] The tram depot has been finished for seven years. It can’t open until the ribbon is cut. The scissors are inside.
+[*][b]The colour of approval.[/b] The Ministry is out of red ink. It used the last of it underlining a complaint about the price of ink.
+[*][b]Seats of honour.[/b] Every bench on Platform Four has been removed. The platform now counts as a standing ovation. An invoice has arrived for the applause.
+[/list]
+Every stamp moves the city’s money, mood and services, and rarely the way you’d hope. Three offices want favours. They can’t all have them. They have all kept the receipt.
+
+[h2]Other duties, as assigned[/h2]
+[list]
+[*][b]Sort the post.[/b] It arrives by pneumatic tube, at speed, with new rules halfway through. Nobody will apologise.
+[*][b]Cut the broadcast.[/b] Someone important is live to the whole city. You have a button and a list of forbidden words. The public will quote whatever is left.
+[*][b]Refuse the public.[/b] “May I use the napkin on my lap?” Certainly not. A napkin must salute at chin height. Find the matching excuse and stamp it.
 [/list]
 
-[h2]On the way home[/h2]
+[h2]Your walk home[/h2]
+Every morning the Ministry announces a public improvement. It gets built in the street, and it stays there. Each comes with an official reason and, in pencil, the real one:
 [list]
-[*]Walk three districts as each morning’s “public improvement” is built in the street. It stays there.
-[*]Collect 36 petty honours and find four ways for your career to end.
+[*][b]Queues get a queue.[/b] Officially, the public has shown a real talent for waiting. Really, the Office of Queues was about to lose a desk.
+[*][b]Trams stop forty metres past the stop.[/b] Officially, a brisk walk at no extra charge. Really, a minister likes to park there. It’s flat.
+[*][b]Birthdays are merged and held on the Director’s.[/b] Officially, it saves candles. Really, he got fewer cards than a baker.
+[*][b]Nobody may walk faster than the Deputy Minister.[/b] Officially, haste is a leading cause of arriving. Really, he was overtaken by a boy eating a bun.
+[/list]
+Walk three districts and meet the people who have to live in them. Some will speak to you. All of them know which desk is yours.
+
+[h2]Your colleagues[/h2]
+[list]
+[*][b]Director Sable[/b] would like a jubilee. The last one was for somebody else.
+[*][b]Irena Vale[/b] has room for one name on the succession list, and will let you tell one good lie to get on it.
+[*][b]Oren Malk[/b] keeps the records, and will gladly be a witness. Consider what to.
+[*][b]Sera Ilk[/b] runs the press, and has left a space on page one. Do you intend to be news?
+[*][b]Nima Voss[/b] makes the soup, and has been fined for leaving customers hungry. The customers don’t exist.
+[/list]
+They all speak fluent official, a language we invented so that nobody could hold them to it. Captions are provided.
+
+[h2]Staff benefits[/h2]
+[list]
+[*]36 petty honours, including the Certificate of Queue Integrity, Services to Soup, and one for selling a view you’d just bought.
+[*]Four ways for your career to end. None of them is a pension.
+[*]Larger text, high contrast, reduced motion, and desk games you can slow down or switch off. This is the only department that has ever made anything easier.
+[*]Single-player and offline. No account needed. Your saves stay on your own PC, which the Ministry considers rude.
 [/list]
 
-[h2]At your pace[/h2]
-[list]
-[*]Larger text, high contrast, reduced motion, muted voices with captions, and desk games you can slow down or switch off.
-[*]No account or internet connection needed to play.
-[/list]
+[h2]Frequently refused questions[/h2]
+[b]Am I the hero?[/b]
+You’re the clerk.
+
+[b]Can I make life better for people?[/b]
+Occasionally. It will be noticed.
+
+[b]Is this based on a real government?[/b]
+No. Veyr is fictional. Any resemblance to your local council has been filed.
+
+[b]What happened to the last clerk?[/b]
+This question is in the wrong queue.
 <!-- long:end -->
 
 ## Features to tick
@@ -80,6 +123,11 @@ Pick these in the tag wizard, most important first: Comedy, Satire, Choices Matt
 | Storage | 200 MB | 200 MB |
 
 The recommended column is the one laptop we measured. A lesser graphics card will very likely do.
+
+Steam also has an "Additional notes" box under each column. Keep the real figures above plain and put the jokes here:
+
+- **Minimum:** Set graphics to Low. The Ministry has always preferred low expectations.
+- **Recommended:** A comfortable chair. Ours is taken.
 
 ## Pictures
 

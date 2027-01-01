@@ -6,7 +6,8 @@ Checked against Valve's public pages on 30 December 2026. No account, payment, u
 
 | | |
 |---|---|
-| [Store page text, tags and picture list](STORE-PAGE.md) | Draft to approve |
+| [Store page text, tags and picture list](STORE-PAGE.md) | Approved |
+| [Two announcement posts](ANNOUNCEMENTS.md) | Approved. Add the release date |
 | `art/` and `screenshots/` | All the sizes Steam asks for |
 | [Content and AI survey answers](CONTENT-SURVEY.md) | Draft to approve |
 | [Steam Cloud settings](CLOUD.md) | Ready to enter, then test on two PCs |
