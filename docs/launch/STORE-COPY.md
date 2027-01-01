@@ -1,5 +1,7 @@
 # Department of Order | Private store draft
 
+**For Steam, use the [Steam pack](../../launch/steam/README.md).** It holds the current page text, pictures, survey answers and upload steps.
+
 ## Short Description
 > **196 characters** — Spend ten shifts in Veyr signing petty decrees. Buy a longer ruler to fix a short staircase, sort the Ministry’s post and decide who gets to sleep in on Sunday. Then walk home past your handiwork.
 
@@ -22,4 +24,4 @@ Windows x64, offline, first-person satire. Keyboard and mouse, with gamepad cont
 
 [Performance measurements](../reviews/D86-SPEED.md) · [Decision data](../../Assets/DepartmentOfOrder/Content/Resources/Docket.json) · [Pictures](../../Assets/DepartmentOfOrder/Content/Resources/Pictures.json) · [Citations](../../Assets/DepartmentOfOrder/Core/Citations.cs) · [Controls and districts](../PLAY.md)
 
-Humza approved the [trailer, loop, eight pictures and loaf end card](https://projects.humza.website/issues/PRJ-5393). Refresh the versioned title picture for D88. Store, price, support, content and AI answers remain [owner decisions](READY-OR-NOT.md).
+Humza approved the [49-second trailer](TRAILER-SCRIPT.md), and the [loop and eight pictures](https://projects.humza.website/issues/PRJ-5393). Refresh the versioned title picture for D88. Store, price, support, content and AI answers remain [owner decisions](READY-OR-NOT.md).

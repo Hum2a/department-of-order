@@ -2,6 +2,8 @@
 
 **Information only. Checked 2026-12-27 against the public official pages linked below. No accounts, payments, uploads, store pages or releases were created; no legal advice is given and rules change, so re-read each page before submission.** This is the D62 Part 1 store list from `docs/PLAY.md` version 0.8.2 and the repository contents at that time. [D97](launch/READY-OR-NOT.md) updates the game and approval status on 28 December 2026.
 
+**Update, 30 December 2026.** The [Steam pack](../launch/steam/README.md) now holds the store page text, art, screenshots, survey drafts, cloud settings and upload script. The Steam rows below describe the position on 27 December.
+
 ## The game as it stands today
 
 - Windows x64 first-person bureaucratic comedy, single-player, offline, English only; Unity 6000.7.1f1; ten shifts, 76 cards, 175 choices, three desk activities, three districts, four endings.
